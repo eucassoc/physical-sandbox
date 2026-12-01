@@ -532,7 +532,7 @@ def _parser() -> argparse.ArgumentParser:
                          "saved over it meanwhile. Put it after REF and PATH")
     pu.set_defaults(run=_cmd_push)
 
-    lg = sub.add_parser("login", help="sign in to PS.com with a code entered at /vr (push does this when needed)")
+    lg = sub.add_parser("login", help="sign in to PS.com with a code entered in the PS.com app (push does this when needed)")
     lg.set_defaults(run=_cmd_login)
 
     cg = sub.add_parser("catalog", help="catalog tools")

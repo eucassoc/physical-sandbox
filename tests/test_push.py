@@ -239,7 +239,7 @@ def test_a_json_that_is_not_a_record_is_refused(tmp_path, catalog_server):
 def test_login_keeps_the_token_and_reuses_it(home, catalog_server):
     said = []
     assert login(catalog_server.url, log=said.append) == "tok-1"
-    assert any(f"Open {catalog_server.url}/vr and enter the code 123456" in s for s in said)
+    assert any(f"Open {catalog_server.url}/app/ and sign in" in s and "enter the code 123456" in s and "/vr" not in s for s in said)
     kept = home / ".config" / "physical-sandbox" / "ps-com-token.json"
     data = json.loads(kept.read_text())
     assert data["base"] == catalog_server.url and data["token"] == "tok-1"

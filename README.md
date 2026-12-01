@@ -206,7 +206,9 @@ psbx push <handle>/statue statue.stl             # an object (beside its object.
 psbx push <handle>/run-1:1 record.json --public  # a record (schemaVersion 3), published
 ```
 
-The first push signs in: it prints a 6-digit code to enter at `<PS.com>/vr`, and keeps the token in
+The first push signs in: it prints a 6-digit code to enter in the PS.com app (sign in at
+`<PS.com>/app/`, choose "Connect a VR headset" from the icon at the top right, enter the code and press
+"Allow"), and keeps the token in
 `~/.config/physical-sandbox/ps-com-token.json` (mode 0600) until it expires (`psbx login` does only this
 step). You push under your own handle, decided once on PS.com at `/catalog/me`. Everything is private (only
 you see it) unless you add `--public`. A version that is already there is refused (`taken`); without a

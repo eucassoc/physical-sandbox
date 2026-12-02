@@ -187,7 +187,7 @@ def login_status(base: str) -> dict:
 
 def login(base: str, *, log=print) -> str:
     """base -> token. Reuses the kept token while it is valid; otherwise shows a code to enter in the PS.com app
-    (``{base}/app/``, "Connect a VR headset"; ``/vr`` only shows a headset's own code)."""
+    (``{base}/app/?new``, "Connect a VR headset": a bare ``/app/`` is sent on to the catalog; ``/vr`` only shows a headset's own code)."""
     base = base.rstrip("/")
     token = kept_token(base)
     if token:
@@ -198,7 +198,7 @@ def login(base: str, *, log=print) -> str:
     except (KeyError, TypeError) as e:
         raise CatalogError(f"{base}/api/vr/start: unexpected answer") from e
     # The address stands alone between spaces: a terminal that opens addresses on a click takes just it
-    log(f'Open {base}/app/ and sign in. Then choose "Connect a VR headset" from the icon at the top right, '
+    log(f'Open {base}/app/?new and sign in. Then choose "Connect a VR headset" from the icon at the top right, '
         f'enter the code {user_code} and press "Allow".')
     deadline = time.monotonic() + GIVE_UP_S
     while time.monotonic() < deadline:

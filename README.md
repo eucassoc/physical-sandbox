@@ -207,7 +207,7 @@ psbx push <handle>/run-1:1 record.json --public  # a record (schemaVersion 3), p
 ```
 
 The first push signs in: it prints a 6-digit code to enter in the PS.com app (sign in at
-`<PS.com>/app/`, choose "Connect a VR headset" from the icon at the top right, enter the code and press
+`<PS.com>/app/?new`, choose "Connect a VR headset" from the icon at the top right, enter the code and press
 "Allow"), and keeps the token in
 `~/.config/physical-sandbox/ps-com-token.json` (mode 0600) until it expires (`psbx login` does only this
 step). You push under your own handle, decided once on PS.com at `/catalog/me`. Everything is private (only

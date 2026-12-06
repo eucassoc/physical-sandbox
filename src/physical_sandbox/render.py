@@ -179,7 +179,9 @@ def _distortion_map(cam: Camera):
     u, v = np.meshgrid(np.arange(cam.width, dtype=np.float32), np.arange(cam.height, dtype=np.float32))
     pts = np.stack([u, v], -1).reshape(-1, 1, 2).astype(np.float64)
     crit = (cv2.TERM_CRITERIA_COUNT | cv2.TERM_CRITERIA_EPS, 50, 1e-9)  # the default 5 steps are off by pixels at strong k1
-    und = cv2.undistortPoints(pts, cam.K, cam.dist, None, None, cam.K, crit).reshape(cam.height, cam.width, 2).astype(np.float32)
+    # OpenCV 4.13 took the stopping rule out of undistortPoints and kept it in undistortPointsIter alone
+    solve = getattr(cv2, "undistortPointsIter", cv2.undistortPoints)
+    und = solve(pts, cam.K, cam.dist, None, cam.K, crit).reshape(cam.height, cam.width, 2).astype(np.float32)
     return und[..., 0].copy(), und[..., 1].copy()
 
 

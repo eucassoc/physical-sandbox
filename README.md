@@ -165,6 +165,50 @@ network is used. To work offline, fetch them ahead of time with `psbx fetch-sam`
 `~/.cache/physical-sandbox/`, or `$PS_CACHE_DIR`; `--dest` puts the file elsewhere, for
 `physical_sandbox.objects.sam_segmenter(weights=...)`).
 
+## A real place as a backdrop
+
+`physical_sandbox.backdrop` draws a machine and loose items over one picture of a real place, one frame at a
+time, through the camera that took the picture. A simulator can store that as one more camera of a dataset, and
+a trial can show it to a policy, so both look at the real place and no 3D model of the room is made.
+[ps-sim](https://github.com/eucassoc/ps-sim)'s `demos --backdrop` and
+[lerobot-env-physical-sandbox](https://github.com/eucassoc/lerobot-env-physical-sandbox)'s `--env.backdrop` use it.
+
+A backdrop file (JSON) sits beside the picture and says where everything is (the numbers here are shortened):
+
+```json
+{"format": "physical-sandbox-backdrop/1",
+ "picture": "desk.png",
+ "camera": {"width": 800, "height": 800, "K": [[1600, 0, 420], [0, 1600, 360], [0, 0, 1]],
+            "dist": [0, 0, 0, 0, 0], "R": [[1, 0, 0], [0, -0.37, -0.93], [0, 0.93, -0.37]], "t": [-0.14, 0.31, 1.21]},
+ "machine": {"ref": "physical-sandbox/openarm:1", "x": 0.15, "y": 0.61, "z": -0.36, "yaw_deg": -90},
+ "items": {"x": 0.15, "y": 0.79, "z": -1.0, "yaw_deg": -90},
+ "surface": {"z": 0, "outline_px": [[1169, 485], [1169, 1095], [30, 1095], [30, 485]]}}
+```
+
+- `camera` is the site camera as `Camera.to_dict()` writes it (from [a fixed site](#fix-a-site)), sized as the
+  picture. Coordinates are the site's: metres, z up, the plane the camera was solved on at z = 0.
+- `machine` is a catalog reference (pulled on first use) or `"urdf"`, a file beside this one, and where its base
+  stands. It may stand below z = 0 (a robot on the floor behind a desk whose top is z = 0).
+- `items` is the frame the item poses are given in, usually the simulator's world.
+- `surface` is optional: the outline, in the picture, of the top the machine stands behind. Inside it nothing
+  below `z` is drawn, because the picture already shows the desk there.
+
+```python
+from physical_sandbox.backdrop import Overlay, load_backdrop
+
+with Overlay(load_backdrop("backdrop.json"), items=model, item_bodies=["orange_cube", "tray"]) as view:
+    rgb = view.frame(joints={"joint1": 0.3}, items={"orange_cube": (0.5, 0.0, 1.02, 1, 0, 0, 0)})
+```
+
+`items` is a MuJoCo model (`MjModel`) holding the named bodies; `frame` takes joint values by name and item
+poses as x, y, z and a quaternion w, x, y, z, and returns the picture as an RGB array. A name the machine or
+the items do not have is an error that lists the names they do have.
+
+Not drawn: anything of the simulator but the named bodies (its table, stand, walls), shadows and textures (an
+item takes its geoms' colours, the machine its URDF's). There is no command that writes a backdrop file yet; it
+is written by hand from a site file. Needs MuJoCo 3.2 or newer. Tried with one desk and one OpenArm; one frame
+of 800 × 800 took about 0.15 s on Linux without a GPU.
+
 ## Take a machine from the catalog
 
 ```sh

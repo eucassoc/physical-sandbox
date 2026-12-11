@@ -170,8 +170,6 @@ network is used. To work offline, fetch them ahead of time with `psbx fetch-sam`
 `physical_sandbox.backdrop` draws a machine and loose items over one picture of a real place, one frame at a
 time, through the camera that took the picture. A simulator can store that as one more camera of a dataset, and
 a trial can show it to a policy, so both look at the real place and no 3D model of the room is made.
-[ps-sim](https://github.com/eucassoc/ps-sim)'s `demos --backdrop` and
-[lerobot-env-physical-sandbox](https://github.com/eucassoc/lerobot-env-physical-sandbox)'s `--env.backdrop` use it.
 
 A backdrop file (JSON) sits beside the picture and says where everything is (the numbers here are shortened):
 

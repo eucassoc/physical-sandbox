@@ -492,6 +492,71 @@ def _cmd_task_check(args) -> int:
     return 1 if result["verdict"] == "fail" else 0
 
 
+def _cmd_sim_fields(args) -> int:
+    from .sim.field import load_fields
+
+    for spec in load_fields(args.fields).values():
+        print(f"{spec.id}  {spec.title}  {spec.engine}  commands: {', '.join(spec.commands)}")
+    return 0
+
+
+def _cmd_sim_trial_run(args) -> int:
+    from .sim.trial import run_trial
+
+    try:
+        vary = json.loads(args.vary) if args.vary else {}
+        if not isinstance(vary, dict) or not all(isinstance(v, dict) for v in vary.values()):
+            raise ValueError("not an object of objects")
+    except ValueError as e:
+        raise InputError(f"--vary {args.vary!r}: use JSON such as "
+                         '\'{"box-1": {"dx": {"uniform": [-0.03, 0.03]}, "dy": [0, 0.02]}}\' (' + str(e) + ")") from None
+
+    def said(line: dict) -> None:
+        why = "" if line["reason"] is None else f"  {line['reason']}"
+        print(f"episode {line['episode']}  {line['result']}{why}  {line['durationS']} s", flush=True)
+
+    dataset = None
+    if args.dataset:
+        from .sim.demos import DatasetWriter
+        dataset = DatasetWriter(args.dataset, args.field, args.fields, backdrop=args.backdrop)
+    try:
+        summary = _reading("the trial", lambda: run_trial(
+            args.field, args.policy, episodes=args.episodes, seed=args.seed, vary=vary, seconds=args.seconds, out=args.out,
+            task=args.task, fields_dir=args.fields, device=args.device, say=lambda text: print(text, file=sys.stderr),
+            on_episode=said, dataset=dataset))
+    finally:
+        if dataset is not None:
+            dataset.close()
+    n = summary["episodes"]
+    print(f"{n} episode{'' if n == 1 else 's'}: {summary['success']} success, {summary['fail']} fail, "
+          f"{summary['unknown']} unknown  ({summary['out']})")
+    if dataset is not None:
+        print(f"dataset: {dataset.kept} episode{'' if dataset.kept == 1 else 's'} written to {args.dataset}")
+    if args.fail_under is not None and summary["success"] / n < args.fail_under:
+        return 1
+    return 0
+
+
+def _cmd_sim_trial_list(args) -> int:
+    from .sim.trial import trial_episodes
+
+    for line in _reading("the trial", trial_episodes, args.folder):
+        if args.json:
+            print(json.dumps(line, ensure_ascii=False))
+        else:
+            print(f"{line['episode']}  {line['result']}  {line['reason'] or '-'}  {line['durationS']} s  {line['record']}")
+    return 0
+
+
+def _cmd_sim_trial_record(args) -> int:
+    from .sim.trial import episode_record
+
+    folder = Path(args.folder)
+    dest = Path(args.out) if args.out else Path(f"{folder.name}-{args.episode}.record.json")
+    print(_reading("the trial", episode_record, folder, args.episode, dest))
+    return 0
+
+
 def _cmd_machine_init(args) -> int:
     from .machine_tools import init
 
@@ -629,6 +694,43 @@ def _parser() -> argparse.ArgumentParser:
     mb.add_argument("--out", help="the folder to write (default: ./<name>-bundle); an earlier bundle there is replaced")
     mb.add_argument("--name", help="the bundle's name, as a catalog name (default: the folder's name)")
     mb.set_defaults(run=_cmd_machine_bundle)
+
+    sm = sub.add_parser("sim", help="a simulated field (MuJoCo): run trials of it and keep every episode as a recording")
+    ssm = sm.add_subparsers(dest="sim_command", required=True)
+    sf = ssm.add_parser("fields", help="list the fields there are")
+    sf.add_argument("--fields", help="a folder of field files of your own")
+    sf.set_defaults(run=_cmd_sim_fields)
+    tr = ssm.add_parser("trial", help="run a field episode after episode, or look at a trial that was run")
+    trs = tr.add_subparsers(dest="trial_command", required=True)
+    rn = trs.add_parser("run", help="run episodes from starts that differ; each is judged and written as a recording")
+    rn.add_argument("--field", default="cell", help="the field (default: cell)")
+    rn.add_argument("--policy", default="pose", help="what moves the machine: pose (fixed poses, no policy), or a "
+                                                     "LeRobot policy (a Hub id or a folder; needs the [lerobot] extra)")
+    rn.add_argument("--episodes", type=int, default=10)
+    rn.add_argument("--seed", type=int, default=0, help="episode n uses seed + n: the same seed is the same start")
+    rn.add_argument("--vary", help="where the items start, as JSON: {item: {dx|dy|yaw_deg: a number, a list (a grid) "
+                                   "or {\"uniform\": [lo, hi]}}}, in metres and degrees from the item's home")
+    rn.add_argument("--seconds", type=float, help="the longest an episode may take (default: the field's, else 30)")
+    rn.add_argument("--task", help="task rules (physical-sandbox.task/1) that decide each episode's result")
+    rn.add_argument("--out", required=True, help="the trial's folder (new or empty)")
+    rn.add_argument("--fail-under", type=float, metavar="SHARE",
+                    help="exit 1 when the share of successful episodes is under this (0..1)")
+    rn.add_argument("--dataset", metavar="DIR", help="also write the successful episodes, with the field's cameras, "
+                                                     "as a LeRobotDataset there (needs the [lerobot] extra)")
+    rn.add_argument("--backdrop", help="with --dataset: a backdrop file; adds the camera 'site', the machine and the "
+                                       "items drawn on a picture of a real place")
+    rn.add_argument("--fields", help="a folder of field files of your own")
+    rn.add_argument("--device", default="auto", help="where a LeRobot policy runs (auto, cpu, cuda, mps)")
+    rn.set_defaults(run=_cmd_sim_trial_run)
+    ls = trs.add_parser("list", help="the episodes of a trial: number, result, reason, seconds, recording")
+    ls.add_argument("folder")
+    ls.add_argument("--json", action="store_true", help="print the lines of episodes.jsonl")
+    ls.set_defaults(run=_cmd_sim_trial_list)
+    rc = trs.add_parser("record", help="copy one episode as a record of its own (to open on a stage, or to push)")
+    rc.add_argument("folder")
+    rc.add_argument("--episode", type=int, required=True)
+    rc.add_argument("-o", "--out", help="the record file (default: <trial>-<episode>.record.json here)")
+    rc.set_defaults(run=_cmd_sim_trial_record)
 
     tk = sub.add_parser("task", help="task rules: goals and constraints a recorded motion is checked against")
     tsub = tk.add_subparsers(dest="task_command", required=True)

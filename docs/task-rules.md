@@ -105,6 +105,23 @@ again. A device with nothing sent yet is not there yet: a condition about it is 
 A motion a recording drives by `routes` is not in its traces and is not checked; the result then carries
 the note `routesNotChecked`.
 
+### When the recording ends
+
+A recording is finite, and nothing is assumed about what would have come after its last frame.
+
+- `always` and `never` are judged at every frame up to and including the last one.
+- A `goal` that has not become true by the last frame has **failed** (`notReached`, at the last frame), not
+  become unknown: the recording is all there is. That holds even when its `byS` is later than the end.
+  One that becomes true at the very last frame passes.
+- In an `order`, a rule that never becomes true after the one before it has failed the same way. A rule that
+  comes after one that never became true is `outOfOrder` when it is true at any frame, `notReached` when not.
+- A recording of one frame is checked at that frame. A speed needs two places, so with one there is nothing
+  to judge and the rule passes.
+- A recording with no sample at all has no frame. Nothing was ever sent of any device, so every rule about
+  one is unknown (`neverSeen`), and so is the whole.
+- A device with nothing sent yet at a frame is not counted there; once something is sent it stays as last
+  sent until the end.
+
 ### Hits
 
 - `with: ["robot"]`: every robot is a box of its size (`lengthM` along +x at yaw 0, `widthM`, `heightM` up

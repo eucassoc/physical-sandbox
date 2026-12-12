@@ -695,19 +695,42 @@ class Stage:
         if not isinstance(spec, str) or not spec.strip():
             raise ValueError("spec must be a record file or lerobot:<dir>#<episode>")
         spec = spec.strip()
+        # The two boxes of 「ステージに送信」 (the same on PS.com's stage and the Node-RED pane): what of the record
+        # goes to the stage. Nothing said is the motion alone, as before the boxes
+        position, send_motion = args.get("position", False) is True, args.get("motion", True) is not False
+        if not position and not send_motion:
+            raise ValueError("「位置」か「動き」を選んでください")
         scene, motion, notes, opened = self._load_motion(spec, ask_latest=slot == "a")
         if opened is not None:
             spec = opened.pop("spec")  # with the version read: a later start opens the same bytes
+        # The position: the placed machine goes where the record has its robot (A only: B is the one compared
+        # with). A record that says no place, and a LeRobot dataset, leave it where it was put
+        moved = None
+        if position and slot == "a" and motion.placed is not None:
+            moved = self._place_at(*motion.placed)
+            scene = load_scene(self.scene_path, scene.site)
+        if not send_motion:
+            return {"movedTo": moved, "spec": spec, "records": []}
         with open_source(self.picture) as source:
             out = screens.screen_data(scene.site, scene, self.camera, [motion], source)
         out["note"] = notes[0] if notes else None
         out["spec"] = spec
+        out["movedTo"] = moved
         if slot == "a":
             out["aOpened"] = opened
             self._update_stage_json(**self._a_keys(spec, opened))
         else:
             self._update_stage_json(b=spec)
         return out
+
+    def _place_at(self, x: float, y: float, yaw: float) -> dict:
+        """The placed machine moved to ``(x, y, yaw)`` in ``scene.json``: where a record has its robot."""
+        site = self._decided_site()
+        placed = self._placed_machine()
+        urdf = Path(placed["urdf"])
+        at = PlacedMachine(load_machine(urdf), str(urdf), float(x), float(y), float(yaw), confirmed_by_person=True)
+        save_placement(self.scene_path, site.id, {placed["id"]: at}, picture=str(self.picture))
+        return {"x": float(x), "y": float(y), "yaw": float(yaw)}
 
     def _grip(self, args: dict) -> float | None:
         """``args["gripThreshold"]``: None (or absent) for the automatic threshold, else a finite number (rad)."""

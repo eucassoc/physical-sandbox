@@ -68,7 +68,11 @@ the robot step after the floor is decided, the motion and compare steps after a 
 3. **動き (Motion).** Pick a motion: a record file (`*.record.json`) in the work folder, or a LeRobot dataset
    found under `$HF_HOME/hub` and `$HF_HOME/lerobot/hub` (`~/.cache/huggingface` unless `HF_HOME` is set) or
    given with `--lerobot`, with its episode number; or type a record's path or `lerobot:<folder>#<episode>`.
-   Choosing from the list loads it (読み込む (Load) reads a typed path); 再生 (Play) draws it over the photo. To move
+   Choosing from the list loads it (読み込む (Load) reads a typed path); 再生 (Play) draws it over the photo.
+   ステージに送信 (Send to the stage) has two boxes for what of a record is sent: 位置 (Position) puts the robot
+   where the record has it (x, y and yaw on the floor), 動き (Motion) reads its motion. With 位置 off the robot
+   stays where you put it and takes the record's motion. A LeRobot dataset, and a record that says no place,
+   leave the robot where it is. To move
    the robot while the motion plays, use the robot step: the shell there follows the motion, and the motion view
    follows the robot. 動画に書き出す (Export video) writes `replay-<label>.mp4` in the work folder, where the
    label is the record file's name without `.record.json` (`<file>-<motion>` when the file holds several motions;

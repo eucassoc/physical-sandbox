@@ -30,6 +30,8 @@ class Motion:
     q: np.ndarray
     source: str = ""
     label: str = ""
+    # Where the recording put the device on the floor, ``(x, y, yaw)`` in the site frame; None when it says none
+    placed: tuple | None = None
 
     def at(self, t: float) -> np.ndarray:
         """Joint angles (J,) at time ``t``: linear between samples, the first/last held outside."""
@@ -156,6 +158,16 @@ def save_record(motions, site_id: str, path, *, floor=None) -> None:
     write_text_atomic(path, json.dumps(record, indent=1) + "\n")  # a failed write leaves the old file whole
 
 
+def _placed_of(dev: dict):
+    """``(x, y, yaw)`` of a device's ``pose`` (``{xyz, rpy}``), or None when it has none of finite numbers."""
+    pose = dev.get("pose")
+    try:
+        x, y, yaw = float(pose["xyz"][0]), float(pose["xyz"][1]), float(pose["rpy"][2])
+    except (TypeError, KeyError, IndexError, ValueError):
+        return None
+    return (x, y, yaw) if all(np.isfinite(v) for v in (x, y, yaw)) else None
+
+
 def load_record(path) -> list:
     """The motions in a recording: every device that names a product and has a trace of joints.
 
@@ -181,7 +193,8 @@ def load_record(path) -> list:
             machine=dev.get("product", ""), joint_names=names,
             t=np.array([s["t"] for s in samples], float),
             q=np.array([[s["joints"][n] for n in names] for s in samples], float),
-            source=dev.get("_source", ""), label=dev.get("displayName", "") if isinstance(dev.get("displayName", ""), str) else ""))
+            source=dev.get("_source", ""), label=dev.get("displayName", "") if isinstance(dev.get("displayName", ""), str) else "",
+            placed=_placed_of(dev)))
     if not motions:
         raise ValueError("no device in the recording has a trace of joint angles"
                          + (f" (skipped: {', '.join(repr(d) for d in skipped)})" if skipped else ""))

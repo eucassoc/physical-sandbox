@@ -198,3 +198,15 @@ def test_save_record_writes_the_floor_when_given(tmp_path):
     assert len(load_record(tmp_path / "with.record.json")) == 2
     save_record(_two_motions(), "site-1", tmp_path / "without.record.json")
     assert "floor" not in json.loads((tmp_path / "without.record.json").read_text())
+
+
+def test_load_record_keeps_where_the_record_put_each_device(tmp_path):
+    # x, y and the yaw of the device's pose; None when the record says no place (or one that is not numbers)
+    q = np.linspace(0, 1, 4).reshape(-1, 1)
+    path = tmp_path / "two.record.json"
+    save_record([motion_from_numpy(q, fps=10, joint_names=["turn"], machine=m, label=m) for m in ("p1", "p2", "p3")], "site", path)
+    raw = json.loads(path.read_text())
+    raw["equipment"]["devices"][0]["pose"] = {"xyz": [1.5, -0.25, 0.74], "rpy": [0, 0, 0.5]}
+    raw["equipment"]["devices"][2]["pose"] = {"xyz": ["a", 0, 0], "rpy": [0, 0, 0]}
+    path.write_text(json.dumps(raw))
+    assert [m.placed for m in load_record(path)] == [(1.5, -0.25, 0.5), None, None]

@@ -121,6 +121,11 @@
         <input type="text" id="motionSpec" placeholder="記録ファイルのパス、PS.com の記録（handle/name:バージョン）、または lerobot:フォルダ#エピソード番号" />
         <button class="chip" id="motionOpen">読み込む</button>
       </div>
+      <div class="bar motionbar sendbar" title="「位置」を外すと、置いてあるロボットは置いた場所のまま、記録の動きをします">
+        <span>ステージに送信</span>
+        <label><input type="checkbox" id="sendPosition" checked /> 位置</label>
+        <label><input type="checkbox" id="sendMotion" checked /> 動き</label>
+      </div>
       <p class="hint" id="motionEmpty"></p>
       <div class="stack">
         <canvas id="tphoto" width="1280" height="720"></canvas>
@@ -812,6 +817,8 @@ const tPlay = document.getElementById('tplay');
 const tClock = document.getElementById('tclock');
 const exportBtn = document.getElementById('exportBtn');
 
+const sendPositionEl = document.getElementById('sendPosition');
+const sendMotionEl = document.getElementById('sendMotion');
 let motionList = { records: [], lerobot: [], catalog: [] };   // what ps_motions_list answered
 let motionStarted = false;
 let latestSpec = null;   // the spec of the newest open, loaded or still loading
@@ -837,7 +844,12 @@ function releaseMotion() {
 
 // Opens a motion by its spec. keep: the machine was placed again, so the same motion is read anew (the trail and
 // the tip move with it) while the frame and the shell stay.
-async function openMotion(spec, { keep = false, done = null } = {}) {
+// send: the two boxes of 「ステージに送信」 for an open a person asked for (what of the record goes to the stage:
+// its position puts the robot where the record has it, its motion plays). An open the page makes itself (the
+// machine was placed again, the page starts, a record was just saved) sends the motion alone: nothing is moved.
+const sendBoxes = () => ({ position: sendPositionEl.checked, motion: sendMotionEl.checked });
+async function openMotion(spec, { keep = false, done = null, send = { position: false, motion: true } } = {}) {
+  if (!send.position && !send.motion) { say('「位置」か「動き」を選んでください', true); return; }
   const mine = ++tgen;
   latestSpec = spec;
   tBar.stop();
@@ -845,11 +857,28 @@ async function openMotion(spec, { keep = false, done = null } = {}) {
   tBar.lock();
   exportBtn.disabled = true;
   updateSaveButtons();
-  if (!keep) { releaseMotion(); tdata = null; tBar.reset(); drawMotion(); }
+  if (!keep && send.motion) { releaseMotion(); tdata = null; tBar.reset(); drawMotion(); }   // the position alone keeps the motion read before
   say(`動き ${spec} を読み込んでいます…`);
   try {
-    const out = await call('ps_motion_open', { spec, slot: 'a' });
+    const out = await call('ps_motion_open', { spec, slot: 'a', position: send.position, motion: send.motion });
     if (mine !== tgen) return;
+    if (out.movedTo) {
+      // The robot stands where the record has it: the robot step shows it there, decided
+      place = { x: out.movedTo.x, y: out.movedTo.y, yaw: out.movedTo.yaw * 180 / Math.PI };
+      placeDirty = false;
+      placeButton.disabled = true;
+      showPlace();
+      drawMachine();
+    }
+    if (!send.motion) {
+      // The position alone: no motion was read. One read before is read anew from where the robot stands now
+      latestSpec = tdata?.spec ?? null;
+      if (out.movedTo && latestSpec) { openMotion(latestSpec, { keep: true, done: '記録の位置にロボットを置きました' }); return; }
+      if (tdata) { tready = true; tBar.unlock(tdata); updateExportButtons(); drawMotion(); }
+      say(out.movedTo ? '記録の位置にロボットを置きました' : 'この記録には位置がありません。ロボットは置いた場所のままです', !out.movedTo);
+      if (out.movedTo && cspec) runCompare({ keep: true });
+      return;
+    }
     latestSpec = out.spec;   // a PS.com record comes back with the version read
     if (!await loadScreenData(out, tGl, [MOTION_COLOR], tHeld, () => mine === tgen)) return;
     tdata = out;
@@ -863,7 +892,10 @@ async function openMotion(spec, { keep = false, done = null } = {}) {
     if (!bSpec) defaultBFrom(spec);
     tBar.set(keep ? tBar.frame : 0);
     requestAnimationFrame(() => { if (mine === tgen) drawMotion(); });   // a fresh WebGL canvas may first show black
-    say(done ?? out.note ?? `動き「${out.records[0].label}」を読み込みました。再生できます`);
+    say(done ?? out.note ?? (out.movedTo
+      ? `動き「${out.records[0].label}」を読み込み、記録の位置にロボットを置きました。再生できます`
+      : `動き「${out.records[0].label}」を読み込みました。再生できます`));
+    if (out.movedTo && cspec) runCompare({ keep: true });   // the comparison is for where it stands now
   } catch (err) {
     if (mine === tgen) fail('動きを読み込めませんでした', err);
   } finally {
@@ -917,21 +949,21 @@ function openPicked() {
   const v = motionPick.value;
   episodeLabel.hidden = !v.startsWith('d:');
   if (v === '') return;
-  if (v.startsWith('r:')) { openMotion(motionList.records[Number(v.slice(2))].spec); return; }
-  if (v.startsWith('c:')) { openMotion(motionList.catalog[Number(v.slice(2))].spec); return; }
+  if (v.startsWith('r:')) { openMotion(motionList.records[Number(v.slice(2))].spec, { send: sendBoxes() }); return; }
+  if (v.startsWith('c:')) { openMotion(motionList.catalog[Number(v.slice(2))].spec, { send: sendBoxes() }); return; }
   const d = motionList.lerobot[Number(v.slice(2))];
   if (d.episodes) episodeEl.max = String(d.episodes - 1);
   else episodeEl.removeAttribute('max');
   const n = Math.max(0, Math.round(Number(episodeEl.value) || 0));
   episodeEl.value = String(n);
-  openMotion(`lerobot:${d.dir}#${n}`);
+  openMotion(`lerobot:${d.dir}#${n}`, { send: sendBoxes() });
 }
 motionPick.addEventListener('change', openPicked);
 episodeEl.addEventListener('change', openPicked);
 document.getElementById('motionOpen').addEventListener('click', () => {
   const spec = motionSpecEl.value.trim();
   if (!spec) { say('記録ファイルのパス、または PS.com の記録（handle/name）を入力してください', true); return; }
-  openMotion(typedSpec(spec));
+  openMotion(typedSpec(spec), { send: sendBoxes() });
 });
 motionSpecEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('motionOpen').click(); });
 

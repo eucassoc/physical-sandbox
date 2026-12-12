@@ -1297,3 +1297,55 @@ def test_the_stage_html_has_the_picked_machines_menu(served):
     assert "ArrowLeft" in html and "ArrowRight" in html and "Escape" in html
     # 15 degrees a press, as PS.com turns
     assert "TURN_STEP_DEG = 15" in html
+
+
+# ---- what of a record goes to the stage: its position, its motion, or both (the two boxes) ----
+
+def _record_at(path, xyz, yaw):
+    raw = json.loads(_record(path).read_text())
+    raw["equipment"]["devices"][0]["pose"] = {"xyz": xyz, "rpy": [0, 0, yaw]}
+    path.write_text(json.dumps(raw))
+    return str(path)
+
+
+def _where(work):
+    m = json.loads((work / "scene.json").read_text())["machines"]["mini"]
+    return [round(float(m[k]), 3) for k in ("x", "y", "yaw")]
+
+
+def test_motion_open_with_the_motion_alone_leaves_the_machine_where_it_was_put(placed, tmp_path):
+    spec = _record_at(tmp_path / "w" / "demo.record.json", [1.5, -0.25, 0.74], 0.5)
+    # nothing said (the tools, pages before the boxes) is the motion alone, as before the boxes
+    for boxes in ({}, {"position": False, "motion": True}):
+        out = call(placed, "ps_motion_open", {"spec": spec, "slot": "a", **boxes})
+        assert len(out["records"]) == 1 and out["movedTo"] is None
+        assert _where(tmp_path / "w") == [0.0, 0.0, 0.0]
+
+
+def test_motion_open_with_the_position_puts_the_machine_where_the_record_has_it(placed, tmp_path):
+    spec = _record_at(tmp_path / "w" / "demo.record.json", [1.5, -0.25, 0.74], 0.5)
+    out = call(placed, "ps_motion_open", {"spec": spec, "slot": "a", "position": True, "motion": True})
+    assert out["movedTo"] == {"x": 1.5, "y": -0.25, "yaw": 0.5} and len(out["records"]) == 1
+    assert _where(tmp_path / "w") == [1.5, -0.25, 0.5]
+    # what is drawn is drawn from there
+    assert [round(v, 3) for v in (out["base"][3], out["base"][7])] == [1.5, -0.25]
+
+
+def test_motion_open_with_the_position_alone_places_and_reads_no_motion(placed, tmp_path):
+    spec = _record_at(tmp_path / "w" / "demo.record.json", [1.5, -0.25, 0.0], 0.5)
+    out = call(placed, "ps_motion_open", {"spec": spec, "slot": "a", "position": True, "motion": False})
+    assert out == {"movedTo": {"x": 1.5, "y": -0.25, "yaw": 0.5}, "spec": spec, "records": []}
+    assert _where(tmp_path / "w") == [1.5, -0.25, 0.5]
+    assert "a" not in json.loads((tmp_path / "w" / "stage.json").read_text())   # no motion was read into A
+
+
+def test_motion_open_with_neither_box_is_refused_and_a_record_without_a_place_stays_put(placed, tmp_path):
+    spec = str(_record(tmp_path / "w" / "demo.record.json"))
+    assert "位置" in call(placed, "ps_motion_open", {"spec": spec, "slot": "a", "position": False, "motion": False})["error"]
+    # the record says no place: the machine stays, and the page is told nothing was placed
+    out = call(placed, "ps_motion_open", {"spec": spec, "slot": "a", "position": True, "motion": True})
+    assert out["movedTo"] is None and len(out["records"]) == 1 and _where(tmp_path / "w") == [0.0, 0.0, 0.0]
+    # B is the one compared with: it never moves the machine
+    at = _record_at(tmp_path / "w" / "b.record.json", [2.0, 2.0, 0.0], 1.0)
+    out = call(placed, "ps_motion_open", {"spec": at, "slot": "b", "position": True, "motion": True})
+    assert out["movedTo"] is None and _where(tmp_path / "w") == [0.0, 0.0, 0.0]

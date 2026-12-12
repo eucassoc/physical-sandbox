@@ -1,0 +1,189 @@
+{
+  "format": "physical-sandbox.field/1",
+  "id": "cell",
+  "title": "OpenArm cell (Enactic)",
+  "kind": "virtual",
+  "engine": "mujoco",
+  "assets": "openarm",
+  "scene": {
+    "mjcf": "cell/demo.xml"
+  },
+  "machine": {
+    "deviceId": "openarm",
+    "product": "openarm",
+    "robotType": "openarm_bimanual",
+    "ikJoints": [
+      "openarm_right_joint1",
+      "openarm_right_joint2",
+      "openarm_right_joint3",
+      "openarm_right_joint4",
+      "openarm_right_joint5",
+      "openarm_right_joint6",
+      "openarm_right_joint7"
+    ],
+    "tcp": {
+      "link": "openarm_right_ee_base_link",
+      "point": [
+        -0.015,
+        0.0,
+        -0.165
+      ],
+      "approach": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    "grasp": {
+      "gripperJoint": "openarm_right_finger_joint1",
+      "open": -0.7854,
+      "closed": 0.0,
+      "approachDir": [
+        0.2,
+        0.95,
+        -0.25
+      ]
+    }
+  },
+  "joints": [
+    {
+      "key": "right_joint1.pos",
+      "joint": "openarm_right_joint1",
+      "actuator": "right_joint1_ctrl"
+    },
+    {
+      "key": "right_joint2.pos",
+      "joint": "openarm_right_joint2",
+      "actuator": "right_joint2_ctrl"
+    },
+    {
+      "key": "right_joint3.pos",
+      "joint": "openarm_right_joint3",
+      "actuator": "right_joint3_ctrl"
+    },
+    {
+      "key": "right_joint4.pos",
+      "joint": "openarm_right_joint4",
+      "actuator": "right_joint4_ctrl"
+    },
+    {
+      "key": "right_joint5.pos",
+      "joint": "openarm_right_joint5",
+      "actuator": "right_joint5_ctrl"
+    },
+    {
+      "key": "right_joint6.pos",
+      "joint": "openarm_right_joint6",
+      "actuator": "right_joint6_ctrl"
+    },
+    {
+      "key": "right_joint7.pos",
+      "joint": "openarm_right_joint7",
+      "actuator": "right_joint7_ctrl"
+    },
+    {
+      "key": "right_gripper.pos",
+      "joint": "openarm_right_finger_joint1",
+      "actuator": "right_finger1_ctrl",
+      "mirror": "openarm_right_finger_joint2"
+    },
+    {
+      "key": "left_joint1.pos",
+      "joint": "openarm_left_joint1",
+      "actuator": "left_joint1_ctrl"
+    },
+    {
+      "key": "left_joint2.pos",
+      "joint": "openarm_left_joint2",
+      "actuator": "left_joint2_ctrl"
+    },
+    {
+      "key": "left_joint3.pos",
+      "joint": "openarm_left_joint3",
+      "actuator": "left_joint3_ctrl"
+    },
+    {
+      "key": "left_joint4.pos",
+      "joint": "openarm_left_joint4",
+      "actuator": "left_joint4_ctrl"
+    },
+    {
+      "key": "left_joint5.pos",
+      "joint": "openarm_left_joint5",
+      "actuator": "left_joint5_ctrl"
+    },
+    {
+      "key": "left_joint6.pos",
+      "joint": "openarm_left_joint6",
+      "actuator": "left_joint6_ctrl"
+    },
+    {
+      "key": "left_joint7.pos",
+      "joint": "openarm_left_joint7",
+      "actuator": "left_joint7_ctrl"
+    },
+    {
+      "key": "left_gripper.pos",
+      "joint": "openarm_left_finger_joint1",
+      "actuator": "left_finger1_ctrl",
+      "mirror": "openarm_left_finger_joint2"
+    }
+  ],
+  "rest": [
+    -0.64233931,
+    0.16334824,
+    0.50120666,
+    1.93533809,
+    0.77147906,
+    -0.5917391,
+    0.92559504,
+    -0.78541878,
+    0.65011197,
+    -0.19272734,
+    -0.36186164,
+    1.94909451,
+    -0.59373608,
+    0.52681484,
+    -0.66823393,
+    0.78539419
+  ],
+  "cameras": {
+    "ceiling": "camera_ceiling",
+    "head_left": "camera_head_left",
+    "head_right": "camera_head_right",
+    "wrist_left": "camera_wrist_left",
+    "wrist_right": "camera_wrist_right"
+  },
+  "items": {
+    "box-1": {
+      "body": "orange_cube",
+      "role": "cube",
+      "slide": true
+    },
+    "tray-1": {
+      "body": "black_frame",
+      "role": "tray",
+      "fixed": true,
+      "centerDz": 0.02
+    },
+    "table-1": {
+      "geom": "cell_table_col",
+      "role": "table",
+      "fixed": true
+    }
+  },
+  "fingers": [
+    "ee_inner_finger",
+    "ee_outer_finger"
+  ],
+  "judge": "tray",
+  "commands": [
+    "pick",
+    "reset",
+    "put",
+    "slide"
+  ],
+  "policies": [
+    "enactic/act-openarm-2-cell-pick_up_cube_mujoco"
+  ]
+}

@@ -13,3 +13,11 @@ This product bundles third-party code in src/physical_sandbox/mcp/widgets/vendor
   @modelcontextprotocol/core, MIT License / Apache License 2.0), zod (MIT License, Copyright Colin McDonnell),
   content-type (MIT License, Copyright Douglas Christopher Wilson) and @standard-schema/spec (MIT License).
   Licences: widgets/vendor/LICENSE-ext-apps.txt.
+
+Downloaded on first use by `psbx sim` (not bundled in this product):
+
+- The OpenArm cell's scene and meshes (MJCF, STL, OBJ; about 21 MB), fetched file by file and checked by sha256
+  from xXFiEsTaDeAmOnXx/gym_openarmv2 at commit e33e11665804e178ec1ee65e59f357f5528e287f (Apache License 2.0),
+  unmodified. They come from Enactic's openarm_mujoco (Copyright 2025-2026 Enactic, Inc., Apache License 2.0),
+  which gym_openarmv2 vendors. The list is src/physical_sandbox/sim/fields/openarm-assets.json; the folder they
+  are kept in gets that repository's LICENSE as MESH_LICENSE and a SOURCE.json naming the commit.

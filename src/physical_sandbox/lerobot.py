@@ -20,7 +20,7 @@ from .motion import Motion
 # Dataset units -> URDF joint range. Per joint: (in_lo, in_hi, sign). The dataset normalises the five
 # arm joints to -100..100 and the gripper to 0..100; the value is mapped linearly onto the URDF's
 # [lower, upper] (sign -1 flips the direction).
-# Checked by eye on lerobot/svla_so101_pickplace (examples/so101-pickplace): with physical-sandbox-proto's
+# Checked by eye on lerobot/svla_so101_pickplace (examples/so101-pickplace): with an
 # SO-101 URDF, the shell drawn from these angles lies on the real arm at rest, at the grasp and over the
 # tray, and each joint turns the right way (sign +1 for all). The ends of each range are not constrained by
 # that check: the site's scale was fitted to the same drawing, so an offset of a few degrees or a range

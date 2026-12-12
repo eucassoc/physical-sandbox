@@ -44,6 +44,8 @@ Issues = "https://github.com/eucassoc/physical-sandbox/issues"
 sam = ["ultralytics"]
 mcp = ["mcp>=2.3"]
 dev = ["pytest", "pillow", "jsonschema", "pandas"]
+sim = ["paho-mqtt>=2"]
+lerobot = ["physical-sandbox[sim]", "lerobot==0.6.1; python_version >= '3.12'"]
 
 [project.scripts]
 psbx = "physical_sandbox.cli:main"
@@ -53,7 +55,13 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "physical_sandbox.mcp" = ["widgets/*.html", "widgets/lib/*.js", "widgets/vendor/*.js", "widgets/vendor/*.txt"]
+"physical_sandbox.sim" = ["fields/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["sam: needs the [sam] extra, the SAM weights and the LeRobot dataset (skipped when absent)"]
+markers = [
+  "sam: needs the [sam] extra, the SAM weights and the LeRobot dataset (skipped when absent)",
+  "sim_assets: needs the cell's assets (downloaded on first use; skipped when absent and PSBX_SIM_FETCH is not 1)",
+  "broker: needs mosquitto on the PATH (skipped when absent)",
+  "slow: builds the wheel",
+]

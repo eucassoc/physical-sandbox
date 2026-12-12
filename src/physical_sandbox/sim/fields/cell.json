@@ -179,6 +179,7 @@
   "judge": "tray",
   "commands": [
     "pick",
+    "place",
     "reset",
     "put",
     "slide"

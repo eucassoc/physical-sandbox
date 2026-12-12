@@ -1349,3 +1349,26 @@ def test_motion_open_with_neither_box_is_refused_and_a_record_without_a_place_st
     at = _record_at(tmp_path / "w" / "b.record.json", [2.0, 2.0, 0.0], 1.0)
     out = call(placed, "ps_motion_open", {"spec": at, "slot": "b", "position": True, "motion": True})
     assert out["movedTo"] is None and _where(tmp_path / "w") == [0.0, 0.0, 0.0]
+
+
+# ---- the episodes of a trial run in the work folder are offered as motions ----
+
+def test_motions_list_offers_the_episodes_of_a_trial_with_their_results(placed, tmp_path, monkeypatch):
+    monkeypatch.setenv("HF_HOME", str(tmp_path / "nohf"))
+    trial = tmp_path / "w" / "trials" / "pick-1"
+    (trial / "episodes").mkdir(parents=True)
+    _record(trial / "episodes" / "0000.record.json")
+    _record(trial / "episodes" / "0001.record.json")
+    (trial / "trial.json").write_text(json.dumps({"format": "physical-sandbox.trial/1"}))
+    (trial / "episodes.jsonl").write_text("\n".join(json.dumps(e) for e in [
+        {"episode": 0, "result": "success", "reason": None, "record": "episodes/0000.record.json"},
+        {"episode": 1, "result": "fail", "reason": "dropped", "record": "episodes/0001.record.json"},
+        {"episode": 2, "result": "unknown", "reason": "x: noPosition", "record": "episodes/0002.record.json"},   # its file is gone
+        {"episode": 3, "result": "fail", "reason": "dropped", "record": "../../../outside.record.json"},          # not in the trial
+    ]) + "\n{not json\n")
+    out = call(placed, "ps_motions_list", {})
+    assert out["records"] == [
+        {"spec": str(trial / "episodes" / "0000.record.json"), "label": "pick-1 #0（できた）"},
+        {"spec": str(trial / "episodes" / "0001.record.json"), "label": "pick-1 #1（できなかった: dropped）"}]
+    opened = call(placed, "ps_motion_open", {"spec": out["records"][1]["spec"], "slot": "a"})
+    assert len(opened["records"]) == 1

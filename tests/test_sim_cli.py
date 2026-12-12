@@ -9,7 +9,7 @@ from sim_helpers import cell_assets
 
 def test_sim_fields_lists_the_fields_there_are(capsys):
     assert main(["sim", "fields"]) == 0
-    assert capsys.readouterr().out.splitlines() == ["cell  OpenArm cell (Enactic)  mujoco  commands: pick, reset, put, slide"]
+    assert capsys.readouterr().out.splitlines() == ["cell  OpenArm cell (Enactic)  mujoco  commands: pick, place, reset, put, slide"]
 
 
 def test_an_unknown_field_is_exit_2_and_lists_the_fields_there_are(tmp_path, capsys):

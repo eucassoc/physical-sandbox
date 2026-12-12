@@ -509,6 +509,7 @@ class Stage:
             for m in motions:
                 label = m.label or m.machine
                 records.append({"spec": str(path) if len(motions) == 1 else f"{path}#{label}", "label": label})
+        records += self._trial_episodes()
         found: list[Path] = []
         for hub in _hub_roots():
             if hub.is_dir():
@@ -527,6 +528,31 @@ class Stage:
             lerobot.append({"dir": str(folder), "name": _dataset_name(folder),
                             "episodes": total if isinstance(total, int) and not isinstance(total, bool) else None})
         return {"records": records, "lerobot": lerobot, "catalog": self._catalog_records()}
+
+    def _trial_episodes(self) -> list[dict]:
+        """The episodes of the trials run into the work folder (``trials/<name>/``, by ``psbx sim trial run``), each
+        named by its trial, its number and how it ended. An episode whose recording is not in the trial's own
+        folder, or is gone, is left out."""
+        words = {"success": "できた", "fail": "できなかった", "unknown": "分からない"}
+        out = []
+        for lines in sorted((self.work / "trials").glob("*/episodes.jsonl")):
+            trial = lines.parent
+            try:
+                text = lines.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            for raw in text.splitlines():
+                try:
+                    line = json.loads(raw)
+                    path = (trial / str(line["record"])).resolve()
+                    result, n = words[line["result"]], int(line["episode"])
+                except (ValueError, KeyError, TypeError):
+                    continue
+                if not path.is_relative_to(trial.resolve()) or not path.is_file():
+                    continue
+                why = f": {line['reason']}" if line.get("reason") and line["result"] != "success" else ""
+                out.append({"spec": str(path), "label": f"{trial.name} #{n}（{result}{why}）"})
+        return out
 
     def _catalog_records(self) -> list[dict]:
         """The signed-in person's records on PS.com (``[{spec, label, own}]``, ``spec`` at the latest version).

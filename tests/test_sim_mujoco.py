@@ -65,6 +65,12 @@ def test_an_item_without_contacts_is_held_up_where_it_is_put_and_touches_nothing
     assert field.item_xyz("box-1")[2] < tcp[2] - 0.01   # with its contacts and weight back, it falls
 
 
+def test_the_joint_values_name_every_joint_and_the_fingers_that_follow(field):
+    values = field.joint_values()
+    assert len(values) == 18 and list(values)[:8] == field.joint_names[:8]
+    assert values["openarm_right_finger_joint2"] == values["openarm_right_finger_joint1"]
+
+
 def test_the_tool_point_follows_the_joints_without_moving_the_field(field):
     q = field.joints()
     tcp, approach = field.fk(q)

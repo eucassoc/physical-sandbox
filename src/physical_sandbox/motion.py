@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import dataclasses
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -37,6 +38,16 @@ class Motion:
         """Joint angles (J,) at time ``t``: linear between samples, the first/last held outside."""
         t = float(t)
         return np.array([np.interp(t, self.t, self.q[:, j]) for j in range(self.q.shape[1])])
+
+
+def in_joint_order(m: Motion, joint_names) -> Motion:
+    """``m`` with its joints in the order of ``joint_names``, when they are the same names in another order (a
+    recording written by something that lists a machine's joints its own way). Anything else is ``m`` itself."""
+    names = list(joint_names)
+    if list(m.joint_names) == names or sorted(m.joint_names) != sorted(names) or len(set(names)) != len(names):
+        return m
+    order = [list(m.joint_names).index(n) for n in names]
+    return dataclasses.replace(m, joint_names=names, q=m.q[:, order])
 
 
 def motion_from_numpy(q, *, fps: float | None = None, t=None, joint_names, machine: str,

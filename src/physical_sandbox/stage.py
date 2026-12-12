@@ -31,7 +31,7 @@ from .push import PushError
 from .fit_screen import A4_M, CHUNK, LOCAL_BRIDGE, decide_floor, default_corners, floor_grid, photo, photo_part
 from .machine import load_machine
 from .mcp.pack import model_part, pack_model
-from .motion import load_record
+from .motion import in_joint_order, load_record
 from .render import render_overlay
 from .scene import PlacedMachine, load_scene, save_placement
 from .screens import compact, pixels
@@ -686,6 +686,8 @@ class Stage:
             stem = stem or _record_stem(path)
             motion = dataclasses.replace(motion, label=f"{stem}-{own}" if several else stem)
         placed = scene.machines.get(motion.machine)
+        if placed is not None:  # the same joints listed another way are the machine's own
+            motion = in_joint_order(motion, placed.machine.joint_names)
         try:
             _check_motion(scene, motion)
         except InputError:

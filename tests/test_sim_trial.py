@@ -76,7 +76,12 @@ def test_an_episodes_record_is_read_by_the_stage_and_holds_the_cube_as_an_item(t
     line = trial_episodes(out)[0]
     path = out / line["record"]
     (motion,) = load_record(path)   # what psbx stage plays: the arm's joints
-    assert motion.machine == "openarm" and len(motion.joint_names) == 16 and motion.t[-1] == pytest.approx(line["durationS"], abs=0.05)
+    # the machine is the catalog's OpenArm, standing where the scene has it: a screen can draw it
+    record = json.loads(path.read_text())
+    arm = record["equipment"]["devices"][0]
+    assert arm["product"] == "physical-sandbox/openarm:1" and arm["pose"] == {"xyz": [0.185, 0.0, 0.6416], "rpy": [0.0, 0.0, 0.0]}
+    # every joint of it, the fingers that follow too
+    assert motion.machine == "physical-sandbox/openarm:1" and len(motion.joint_names) == 18 and motion.t[-1] == pytest.approx(line["durationS"], abs=0.05)
     tracks = load_tracks(path)
     cube, tray = tracks.names["box-1"], tracks.names["tray-1"]
     assert cube.kind == "item" and cube.position[-1][2] > 0 and len(cube.t_ms) > 10

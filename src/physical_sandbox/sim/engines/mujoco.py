@@ -144,6 +144,17 @@ class MujocoField:
     def joints(self) -> np.ndarray:
         return np.array(self.data.qpos[self._qpos], dtype=np.float64)
 
+    def joint_values(self) -> dict:
+        """Every joint by name: those of the joint table, each followed by the joint that follows it (the other
+        finger). What a screen needs to draw the whole machine."""
+        q = self.joints()
+        out = {}
+        for i, row in enumerate(self.spec.joints):
+            out[row.joint] = float(q[i])
+            if row.mirror:
+                out[row.mirror] = float(q[i])
+        return out
+
     def set_joints(self, q) -> None:
         """Put the joints (and those that follow them) at ``q`` at once, and aim the actuators there."""
         q = np.asarray(q, dtype=np.float64)

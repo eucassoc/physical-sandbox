@@ -88,7 +88,7 @@ def run_episode(field, head, where: dict, *, seconds: float, writer=None, on_fra
     def tell(force: bool = False) -> None:
         if writer is None:
             return
-        writer.machine_state(t, field.joint_names, field.joints())
+        writer.machine_state(t, field.joint_values())
         for item in free:
             writer.item_state(t, item, field.item_xyz(item), force)
 

@@ -21,8 +21,8 @@ class RecordWriter:
         self._items: dict = {}  # item id -> [(t, xyz)]
         self._told: dict = {}
 
-    def machine_state(self, t: float, joint_names, q) -> None:
-        self._joints.append((t, {name: _r(v, 5) for name, v in zip(joint_names, q)}))
+    def machine_state(self, t: float, joints: dict) -> None:
+        self._joints.append((t, {name: _r(v, 5) for name, v in joints.items()}))
 
     def item_state(self, t: float, item_id: str, xyz, force: bool = False) -> None:
         """An item is written when it has moved a millimetre (or ``force``: the first time, a fixed item)."""
@@ -40,8 +40,10 @@ class RecordWriter:
             return [{"t": _r(t - t0, 3), key: value} for t, value in samples]
 
         product = self.spec.machine.get("product") or self.machine
+        # where the machine's own origin stands in the scene (the field says; a scene built around it: at the origin)
+        pose = self.spec.machine.get("pose") or {"xyz": [0.0, 0.0, 0.0], "rpy": [0.0, 0.0, 0.0]}
         devices = [{"id": self.machine, "product": product, "owner": "external", "parent": "site",
-                    "pose": {"xyz": [0.0, 0.0, 0.0], "rpy": [0.0, 0.0, 0.0]}}]
+                    "pose": {"xyz": [float(v) for v in pose["xyz"]], "rpy": [float(v) for v in pose["rpy"]]}}]
         devices += [{"id": item_id, "type": "item", "parent": "site"} for item_id in self._items]
         return {
             "schemaVersion": 3,

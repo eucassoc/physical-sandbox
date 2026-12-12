@@ -10,7 +10,7 @@
   },
   "machine": {
     "deviceId": "openarm",
-    "product": "openarm",
+    "product": "physical-sandbox/openarm:1",
     "robotType": "openarm_bimanual",
     "ikJoints": [
       "openarm_right_joint1",
@@ -42,6 +42,18 @@
         0.2,
         0.95,
         -0.25
+      ]
+    },
+    "pose": {
+      "xyz": [
+        0.185,
+        0.0,
+        0.6416
+      ],
+      "rpy": [
+        0.0,
+        0.0,
+        0.0
       ]
     }
   },

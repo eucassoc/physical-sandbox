@@ -402,12 +402,12 @@ class Loop:
 
     def _tell_arm(self) -> None:
         f = self.field
-        q = f.joints()
-        joints = {name: round(float(v), 5) for name, v in zip(f.joint_names, q)}
+        values = f.joint_values()
+        joints = {name: round(v, 5) for name, v in values.items()}
         touching = [i for i in self.free if f.touching(i) > 0]
         self.link.publish(self.arm, "state", {"at": self._at(), "joints": joints, "touching": touching})
         if self.writer is not None:
-            self.writer.machine_state(self.sim_s, f.joint_names, q)
+            self.writer.machine_state(self.sim_s, values)
 
     def _publish_item(self, item_id: str, xyz, speed: float) -> None:
         payload = {"at": self._at(), "type": "item", "parent": "site", "xyz": [round(float(v), 4) for v in xyz],

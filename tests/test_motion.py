@@ -210,3 +210,11 @@ def test_load_record_keeps_where_the_record_put_each_device(tmp_path):
     raw["equipment"]["devices"][2]["pose"] = {"xyz": ["a", 0, 0], "rpy": [0, 0, 0]}
     path.write_text(json.dumps(raw))
     assert [m.placed for m in load_record(path)] == [(1.5, -0.25, 0.5), None, None]
+
+
+def test_a_motion_is_put_in_the_order_of_the_machines_joints_when_the_names_are_the_same():
+    from physical_sandbox.motion import in_joint_order
+    m = motion_from_numpy(np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]), fps=10, joint_names=["a", "b", "c"], machine="x")
+    again = in_joint_order(m, ["c", "a", "b"])
+    assert again.joint_names == ["c", "a", "b"] and again.q.tolist() == [[3.0, 1.0, 2.0], [6.0, 4.0, 5.0]]
+    assert in_joint_order(m, ["a", "b", "c"]) is m and in_joint_order(m, ["a", "b"]) is m and in_joint_order(m, ["a", "b", "d"]) is m

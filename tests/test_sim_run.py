@@ -65,7 +65,7 @@ def test_a_pick_by_the_pose_head_answers_states_and_picked_then_placed(rig):
     run(12)
     assert link.events() == ["picked", "placed"] and loop.holding is None
     arm = link.states(ARM)
-    assert len(arm) > 300 and sorted(arm[-1]) == ["at", "joints", "touching"] and len(arm[-1]["joints"]) == 16
+    assert len(arm) > 300 and sorted(arm[-1]) == ["at", "joints", "touching"] and len(arm[-1]["joints"]) == 18
     assert link.states(CUBE)[-1]["type"] == "item" and link.states(CUBE)[-1]["parent"] == "site"
 
 

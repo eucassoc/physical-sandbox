@@ -11,6 +11,7 @@ def test_the_bundled_cell_field_loads_with_its_joints_rest_pose_cameras_and_item
     cell = load_fields()["cell"]
     assert cell.engine == "mujoco" and cell.assets == "openarm" and cell.scene == {"mjcf": "cell/demo.xml"}
     assert cell.machine["deviceId"] == "openarm" and len(cell.joints) == 16 and len(cell.rest) == 16
+    assert cell.machine["product"] == "physical-sandbox/openarm:1" and cell.machine["pose"]["xyz"] == [0.185, 0.0, 0.6416]
     assert cell.joints[7].mirror == "openarm_right_finger_joint2" and cell.joints[0].actuator == "right_joint1_ctrl"
     assert sorted(cell.cameras) == ["ceiling", "head_left", "head_right", "wrist_left", "wrist_right"]
     assert list(cell.items) == ["box-1", "tray-1", "table-1"] and cell.judge == "tray" and "pick" in cell.commands

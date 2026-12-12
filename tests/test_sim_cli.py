@@ -68,3 +68,52 @@ def test_trial_record_writes_the_chosen_episode_as_a_record(ran, capsys, tmp_pat
     assert json.loads(dest.read_text())["source"] == {"trial": "pick-2", "episode": 1, "seed": 4, "result": "fail"}
     assert str(dest) in capsys.readouterr().out
     assert main(["sim", "trial", "record", str(out), "--episode", "7", "-o", str(dest)]) == 2
+
+
+# ---- check, doctor, run
+
+def test_sim_doctor_lists_what_this_computer_has_and_is_always_0(capsys):
+    assert main(["sim", "doctor"]) == 0
+    rows = dict(line.split(None, 1) for line in capsys.readouterr().out.splitlines())
+    assert rows["Python"].count(".") == 2 and rows["mujoco"][0].isdigit() and set(rows) >= {"paho-mqtt", "lerobot", "torch", "assets"}
+
+
+@pytest.mark.sim_assets
+def test_sim_check_says_ok_line_by_line_and_names_what_is_missing_with_how_to_get_it(capsys, monkeypatch):
+    cell_assets()
+    from physical_sandbox.sim import check
+    monkeypatch.setattr(check, "_has", lambda module: True)
+    assert main(["sim", "check", "--field", "cell", "--policy", "pose"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert all(line.startswith("ok ") for line in lines) and any("field cell" in line for line in lines)
+    assert any("16 joints" in line for line in lines) and any("pose" in line for line in lines)
+    monkeypatch.setattr(check, "_has", lambda module: module != "paho")
+    assert main(["sim", "check"]) == 1
+    out = capsys.readouterr().out
+    assert "NG  paho-mqtt" in out and "physical-sandbox[sim]" in out
+
+
+@pytest.mark.sim_assets
+def test_sim_check_json_prints_one_object_per_line_and_a_broker_that_is_not_there_is_ng(capsys, monkeypatch):
+    cell_assets()
+    from physical_sandbox.sim import check
+    monkeypatch.setattr(check, "_has", lambda module: True)
+    assert main(["sim", "check", "--broker", "mqtt://127.0.0.1:9", "--json"]) == 1
+    rows = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert all(set(r) == {"ok", "what", "text"} for r in rows) and [r for r in rows if not r["ok"]][0]["what"] == "broker"
+
+
+def test_a_lerobot_policy_without_lerobot_says_which_extra_to_install(capsys, monkeypatch):
+    from physical_sandbox.sim import check
+    monkeypatch.setattr(check, "_has", lambda module: module not in ("lerobot", "torch"))
+    monkeypatch.setattr(check, "_scene", lambda spec, say: None)   # no need of the assets for this
+    assert main(["sim", "check", "--policy", "someone/some-policy"]) == 1
+    assert "physical-sandbox[lerobot]" in capsys.readouterr().out
+
+
+def test_sim_run_without_the_sim_extra_says_which_extra_to_install(capsys, monkeypatch):
+    from physical_sandbox.sim import check
+    monkeypatch.setattr(check, "_has", lambda module: module != "paho")
+    assert main(["sim", "run", "--broker", "mqtt://localhost"]) == 1
+    assert "physical-sandbox[sim]" in capsys.readouterr().err
+    assert main(["sim", "run", "--broker", "localhost"]) == 2   # not an mqtt:// address

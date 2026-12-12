@@ -500,6 +500,60 @@ def _cmd_sim_fields(args) -> int:
     return 0
 
 
+def _cmd_sim_check(args) -> int:
+    from .sim.check import check
+
+    rows = check(args.field, args.policy, args.broker, args.fields, say=lambda text: print(text, file=sys.stderr))
+    for ok, what, text in rows:
+        print(json.dumps({"ok": ok, "what": what, "text": text}) if args.json else f"{'ok ' if ok else 'NG '} {text}")
+    return 0 if all(ok for ok, _, _ in rows) else 1
+
+
+def _cmd_sim_doctor(args) -> int:
+    from .sim.check import doctor
+
+    rows = doctor()
+    width = max(len(name) for name, _ in rows)
+    for name, value in rows:
+        print(f"{name.ljust(width)}  {value}")
+    return 0
+
+
+def _cmd_sim_run(args) -> int:
+    import time
+
+    from .sim import check as checks
+    from .sim.link import Link, parse_broker
+
+    _reading("--broker", parse_broker, args.broker)
+    if not checks._has("paho"):
+        print("psbx sim run needs the [sim] extra: pip install 'physical-sandbox[sim]'", file=sys.stderr)
+        return 1
+    from .sim.engines import make_field
+    from .sim.events import make_judge
+    from .sim.field import field_named
+    from .sim.heads import make_head
+    from .sim.record import RecordWriter
+    from .sim.run import Loop, run_over_mqtt
+
+    say = lambda text: print(text, flush=True)  # noqa: E731
+    spec = field_named(args.field, args.fields)
+    field = _reading(f"the field {spec.id!r}", make_field, spec, say)
+    head = _reading(f"the policy {args.policy!r}", make_head, args.policy, field, args.device)
+    writer = RecordWriter(spec, args.site) if args.record else None
+    loop = Loop(field, head, make_judge(spec.judge or "tray"), Link(None, args.site), lambda: int(time.time() * 1000),
+                log=say, writer=writer)
+    print("ready " + json.dumps({"field": spec.id, "engine": spec.engine, "policy": args.policy}), flush=True)
+    try:
+        run_over_mqtt(loop, args.broker, args.site, seconds=args.seconds, say=say)
+    finally:
+        if writer is not None:
+            from ._atomic import write_text_atomic
+            write_text_atomic(args.record, json.dumps(writer.record(Path(args.record).name.split(".")[0]), ensure_ascii=False) + "\n")
+            print(f"recorded {args.record}", flush=True)
+    return 0
+
+
 def _cmd_sim_trial_run(args) -> int:
     from .sim.trial import run_trial
 
@@ -700,6 +754,25 @@ def _parser() -> argparse.ArgumentParser:
     sf = ssm.add_parser("fields", help="list the fields there are")
     sf.add_argument("--fields", help="a folder of field files of your own")
     sf.set_defaults(run=_cmd_sim_fields)
+    for name, helps, run in (("check", "say line by line what the field needs to run here (exit 1 when something is missing)", _cmd_sim_check),
+                             ("run", "run the field live over MQTT: commands in, states and events out", _cmd_sim_run)):
+        q = ssm.add_parser(name, help=helps)
+        q.add_argument("--field", default="cell", help="the field (default: cell)")
+        q.add_argument("--policy", default="pose", help="pose (fixed poses, no policy), or a LeRobot policy "
+                                                        "(a Hub id or a folder; needs the [lerobot] extra)")
+        q.add_argument("--broker", default="mqtt://localhost:1883" if name == "run" else None,
+                       help="the MQTT broker, mqtt://host[:port]" + ("" if name == "run" else " (checked only when given)"))
+        q.add_argument("--fields", help="a folder of field files of your own")
+        if name == "check":
+            q.add_argument("--json", action="store_true", help="one JSON object per line")
+        else:
+            q.add_argument("--site", default="local", help="the site of the topics, ps/<site>/... (default: local)")
+            q.add_argument("--device", default="auto", help="where a LeRobot policy runs (auto, cpu, cuda, mps)")
+            q.add_argument("--record", metavar="OUT.json", help="write what was told as a recording when the run ends")
+            q.add_argument("--seconds", type=float, help="stop after this long (default: until interrupted)")
+        q.set_defaults(run=run)
+    dr = ssm.add_parser("doctor", help="what this computer has for psbx sim (always exit 0)")
+    dr.set_defaults(run=_cmd_sim_doctor)
     tr = ssm.add_parser("trial", help="run a field episode after episode, or look at a trial that was run")
     trs = tr.add_subparsers(dest="trial_command", required=True)
     rn = trs.add_parser("run", help="run episodes from starts that differ; each is judged and written as a recording")

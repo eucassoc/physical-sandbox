@@ -411,6 +411,25 @@ It checks what the recording says, with no physics. The format, every condition 
 [docs/task-rules.md](docs/task-rules.md); `tests/conformance/task-rules.json` holds the cases another
 implementation has to answer the same.
 
+## A simulated field
+
+`psbx sim` runs a MuJoCo scene with a machine in it (the OpenArm cell: two arms, a cube, a tray) and answers
+commands with the machine's joints and the items' places, in the same messages the screens replay.
+
+```sh
+pip install 'physical-sandbox[sim]'
+psbx sim check                                      # downloads the cell's scene the first time (about 21 MB)
+psbx sim run --broker mqtt://localhost:1883         # live: pick, place, reset, put, slide over MQTT
+psbx sim trial run --episodes 20 --out trials/pick-1   # episode after episode, each judged and recorded
+psbx sim trial record trials/pick-1 --episode 7 -o fail-7.record.json
+```
+
+A trial writes one line and one recording per episode, so an episode you choose is a record you can open on
+a stage, check with task rules, or push. `--policy pose` moves the arm by fixed poses with no policy; a
+LeRobot policy runs with `pip install 'physical-sandbox[lerobot]'`. The successful episodes can also be
+written as a LeRobotDataset (`--dataset`). The scene's files are not shipped: they are downloaded once from a
+fixed commit and checked by sha256 (`NOTICE`). Everything is in [docs/sim.md](docs/sim.md).
+
 ## License
 
 Apache-2.0. Copyright Atsushi Kojo. The in-chat screens bundle three.js and the MCP Apps SDK; see `NOTICE`.

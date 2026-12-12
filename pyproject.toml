@@ -19,7 +19,7 @@ dependencies = [
   "fast-simplification",
   "huggingface_hub>=0.34",
 ]
-keywords = ["robotics", "lerobot", "sim-to-real", "augmented-reality", "urdf", "mujoco", "evaluation"]
+keywords = ["robotics", "lerobot", "sim-to-real", "augmented-reality", "urdf", "mujoco", "evaluation", "simulation", "mqtt"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Science/Research",

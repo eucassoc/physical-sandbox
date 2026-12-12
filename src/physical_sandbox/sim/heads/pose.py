@@ -31,6 +31,8 @@ DOWN = np.array([0.0, 0.0, -1.0])
 class PoseHead:
     """Plans a pick or a place on ``begin``, then hands the plan out at FPS in one chunk."""
 
+    plans_each_order = True  # a pick ends lifted: the place into the tray is an order of its own
+
     def __init__(self, field, pace: float = 1.0):
         """``pace``: how many times faster than the numbers above the plan runs (moves, pauses and the grip alike)."""
         self.field = field

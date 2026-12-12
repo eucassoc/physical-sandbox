@@ -380,6 +380,37 @@ needs: it puts `machine` (a catalog ref such as `physical-sandbox/so101`, pulled
 `urdf`, the id to give that URDF file) at `x`, `y` metres and `yaw` radians on the site in `siteDir`, into
 `siteDir/scene.json` unless `scenePath` says another file.
 
+## Task rules
+
+A task file says what a recorded motion has to do and must not do; `psbx task check` replays the recording and
+answers rule by rule.
+
+```json
+{
+  "format": "physical-sandbox.task/1",
+  "places": {"dock": {"circle": {"x": 58, "y": 0, "r": 1.5}}},
+  "goal":   [{"id": "arrive", "reach": {"robot": "lead", "place": "dock", "byS": 120}}],
+  "always": [{"id": "spacing", "distance": {"a": "lead", "b": "follow", "minM": 3}},
+             {"id": "slow", "speed": {"robot": "*", "maxMps": 2.0}}]
+}
+```
+
+```sh
+psbx task check rules.task.json run.record.json
+# FAIL  3612 frames, 120.4 s
+# pass  arrive  t=113.4
+# FAIL  spacing  t=17.07  distanceBelow  {"a": "lead", "b": "follow", "m": 2.413, "minM": 3}
+```
+
+Each rule is **pass**, **fail** (the first frame, a reason and the numbers then) or **unknown** (why it cannot
+be told: a size that was not given, a robot that never says where it is). The exit code is 1 when a rule
+failed, 0 otherwise, 2 when the task file or the recording cannot be used; `--json` prints the result as
+JSON. Over MCP the tool is `ps_task_check`.
+
+It checks what the recording says, with no physics. The format, every condition and every reason are in
+[docs/task-rules.md](docs/task-rules.md); `tests/conformance/task-rules.json` holds the cases another
+implementation has to answer the same.
+
 ## License
 
 Apache-2.0. Copyright Atsushi Kojo. The in-chat screens bundle three.js and the MCP Apps SDK; see `NOTICE`.

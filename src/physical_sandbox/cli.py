@@ -421,6 +421,77 @@ def _cmd_machine_check(args) -> int:
     return 0 if result.ok else 1
 
 
+def task_sizes(record: dict, overrides=()) -> dict:
+    """Outside name → ``{lengthM, widthM, heightM}`` for the robots of a recording: from the ``bundle.json`` of a
+    machine already pulled (no network), then ``NAME=L,W,H`` overrides. A machine never pulled, and one named
+    without a handle (a local one), has none."""
+    from . import catalog
+    from .task import size_of
+
+    devices = {d.get("id"): d for d in ((record.get("equipment") or {}).get("devices") or []) if isinstance(d, dict)}
+    outside = {i: i for i in devices}
+    for name, did in (record.get("names") or {}).items():
+        if did in devices:
+            outside[did] = name
+    sizes = {}
+    for did, dev in devices.items():
+        product = dev.get("product")
+        if not isinstance(product, str) or "/" not in product:
+            continue
+        try:
+            folder = catalog.cached(product)
+            size = size_of(json.loads((folder / "bundle.json").read_text()).get("dimensions")) if folder else None
+        except (InputError, OSError, ValueError, AttributeError):
+            size = None
+        if size:
+            sizes[outside[did]] = size
+    for item in overrides:
+        name, sep, numbers = item.partition("=")
+        try:
+            length, width, height = (float(v) for v in numbers.split(","))
+        except ValueError:
+            length = width = height = float("nan")
+        size = size_of({"lengthM": length, "widthM": width, "heightM": height})
+        if not sep or not name or size is None:
+            raise InputError(f"--size {item!r}: use NAME=LENGTH,WIDTH,HEIGHT in metres, each above 0")
+        sizes[name] = size
+    return sizes
+
+
+def _cmd_task_check(args) -> int:
+    from .task import check, load_task
+
+    task = load_task(args.rules)
+    if args.record is None:
+        ids = task.ids
+        if args.json:
+            print(json.dumps({"format": "physical-sandbox.task-result/1", "verdict": "valid", "rules": ids}))
+        else:
+            print(f"valid  {len(ids)} rule{'' if len(ids) == 1 else 's'}: {', '.join(ids)}")
+        return 0
+    record = _reading(f"the recording {args.record!r}", lambda p: json.loads(Path(p).read_text()), args.record)
+    if not isinstance(record, dict):
+        raise InputError(f"{args.record!r} is not a recording")
+    result = check(task, record, sizes=task_sizes(record, args.size or ()))
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False))
+    else:
+        word = {"pass": "pass", "fail": "FAIL", "unknown": "unknown"}
+        print(f"{word[result['verdict']]}  {result['frames']} frames, {result['durationS']} s")
+        for rule in result["rules"]:
+            parts = [word[rule["verdict"]], rule["id"]]
+            if "robot" in rule:
+                parts.append(f"[{rule['robot']}]")
+            if "t" in rule:
+                parts.append(f"t={rule['t']}")
+            if "reason" in rule:
+                parts += [rule["reason"], json.dumps(rule.get("values") or {}, ensure_ascii=False)]
+            print("  ".join(parts))
+        for note in result.get("notes", ()):
+            print(f"note  {note}")
+    return 1 if result["verdict"] == "fail" else 0
+
+
 def _cmd_machine_init(args) -> int:
     from .machine_tools import init
 
@@ -558,6 +629,17 @@ def _parser() -> argparse.ArgumentParser:
     mb.add_argument("--out", help="the folder to write (default: ./<name>-bundle); an earlier bundle there is replaced")
     mb.add_argument("--name", help="the bundle's name, as a catalog name (default: the folder's name)")
     mb.set_defaults(run=_cmd_machine_bundle)
+
+    tk = sub.add_parser("task", help="task rules: goals and constraints a recorded motion is checked against")
+    tsub = tk.add_subparsers(dest="task_command", required=True)
+    tc = tsub.add_parser("check", help="check a recording against a task file, rule by rule (exit 1 when a rule "
+                                       "fails); without a recording, only the task file's shape")
+    tc.add_argument("rules", help="the task file (physical-sandbox.task/1, see docs/task-rules.md)")
+    tc.add_argument("record", nargs="?", help="the recording (version 3)")
+    tc.add_argument("--json", action="store_true", help="print the result JSON only")
+    tc.add_argument("--size", action="append", metavar="NAME=L,W,H",
+                    help="a robot's size in metres for noHit (repeatable; else from a pulled machine's bundle.json)")
+    tc.set_defaults(run=_cmd_task_check)
 
     m = sub.add_parser("mcp", help="serve the MCP tools on stdio")
     m.set_defaults(run=_cmd_mcp)

@@ -98,7 +98,7 @@ def test_tool_list_marks_the_screen_and_hides_the_screen_only_tools(env):
     assert set(tools) == {"ps_fit_floor", "ps_spike_image", "ps_floor_solve", "ps_objects_propose",
                           "ps_site_decide", "ps_site_status", "ps_compare", "ps_model_part", "ps_compare_part",
                           "ps_objects_part", "ps_catalog_search", "ps_catalog_pull", "ps_catalog_push",
-                          "ps_machine_check", "ps_scene_place"}
+                          "ps_machine_check", "ps_scene_place", "ps_task_check"}
     for name in ("ps_fit_floor", "ps_spike_image", "ps_floor_solve", "ps_objects_propose", "ps_site_decide",
                  "ps_objects_part"):
         assert tools[name]["_meta"]["ui"]["resourceUri"] == "ui://physical-sandbox/fit-floor.html"
@@ -108,6 +108,7 @@ def test_tool_list_marks_the_screen_and_hides_the_screen_only_tools(env):
         assert "model" in (tools[name]["_meta"]["ui"].get("visibility") or ["model"])  # the agent can call it
     assert "ui" not in (tools["ps_site_status"].get("_meta") or {})
     assert "ui" not in (tools["ps_scene_place"].get("_meta") or {})
+    assert "ui" not in (tools["ps_task_check"].get("_meta") or {})
 
 
 def test_the_push_tool_takes_over_and_base_and_says_what_they_do(env):

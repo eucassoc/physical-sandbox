@@ -489,6 +489,26 @@ def ps_compare(siteDir: str, scenePath: str, camera: str, a: str, b: str | None 
     return json.dumps(out, separators=(",", ":"))
 
 
+def ps_task_check(rulesPath: str | None = None, recordPath: str | None = None, rules: dict | None = None,
+                  sizes: dict | None = None) -> str:
+    from ..cli import _reading, task_sizes
+    from ..errors import InputError
+    from ..task import RESULT_FORMAT, TaskError, check, load_task
+
+    try:
+        if (rules is None) == (rulesPath is None):
+            raise TaskError("/", "noRules")  # one of the two, not both
+        task = load_task(rules if rules is not None else Path(rulesPath).expanduser())
+        if recordPath is None:
+            return _json({"format": RESULT_FORMAT, "verdict": "valid", "rules": task.ids})
+        record = _reading(f"recordPath {recordPath!r}", lambda p: json.loads(Path(p).expanduser().read_text()), recordPath)
+        if not isinstance(record, dict):
+            raise InputError(f"recordPath {recordPath!r} is not a recording")
+        return _json(check(task, record, sizes={**task_sizes(record), **(sizes or {})}))
+    except TaskError as e:  # in the answer, so the agent can mend the file: where and why
+        return _json({"error": {"pointer": e.pointer, "reason": e.reason}})
+
+
 @apps.tool(resource_uri=COMPARE_URI, visibility=["app"], description=(
     "One part of the comparison's data (poses, times, pixel paths) as JSON text (screen only). key is ps_compare's "
     "dataKey."))
@@ -543,6 +563,18 @@ server.tool(description="Place a machine on a site, in the site's floor frame in
                         "the machine's id and where it stands. Nobody has looked at the placement yet: say so "
                         "and ask the person to check it in the compare screen or in `psbx stage`, where they "
                         "confirm it.")(ps_scene_place)
+
+server.tool(description="Check a recording against task rules (physical-sandbox.task/1: places, and rules under "
+                        "goal, always, never and order; conditions inside, reach, distance, speed, joint, yaw, "
+                        "noHit, all, any, not). Give the rules as rulesPath (a file) or rules (the JSON itself), "
+                        "and the recording as recordPath. It answers, rule by rule, pass, fail (the first frame, "
+                        "a reason key and the numbers then) or unknown (why it cannot be told); the whole fails "
+                        "when any rule fails. Without recordPath only the rules' shape is checked. Rules that "
+                        "cannot be used come back as error {pointer, reason}: mend that place and ask again. "
+                        "It checks what the recording replays (every trace starts at the same instant), with no "
+                        "physics. noHit against robots needs their sizes: sizes {name: {lengthM, widthM, heightM}}, "
+                        "else a pulled machine's own; buildings and street furniture cannot be told here "
+                        "(solidsNotGiven). Say what is unknown as unknown, not as passed.")(ps_task_check)
 
 
 def main() -> None:

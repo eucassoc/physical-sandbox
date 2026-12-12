@@ -1,0 +1,6204 @@
+{
+ "format": "physical-sandbox.task-conformance/1",
+ "cases": [
+  {
+   "name": "inside: a robot that stays in the lane passes",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "lane": {
+      "polygon": [
+       [
+        -1,
+        -2
+       ],
+       [
+        10,
+        -2
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        -1,
+        2
+       ]
+      ]
+     }
+    },
+    "always": [
+     {
+      "id": "lane",
+      "inside": {
+       "robot": "lead",
+       "place": "lane"
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "pass",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "lane",
+      "verdict": "pass"
+     }
+    ]
+   }
+  },
+  {
+   "name": "inside: leaving the place fails at the first frame outside",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "lane": {
+      "polygon": [
+       [
+        -1,
+        -2
+       ],
+       [
+        7,
+        -2
+       ],
+       [
+        7,
+        2
+       ],
+       [
+        -1,
+        2
+       ]
+      ]
+     }
+    },
+    "always": [
+     {
+      "id": "lane",
+      "inside": {
+       "robot": "lead",
+       "place": "lane"
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "lane",
+      "verdict": "fail",
+      "frame": 2,
+      "t": 2.0,
+      "reason": "outsidePlace",
+      "values": {
+       "robot": "lead",
+       "place": "lane",
+       "position": [
+        8.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "inside: the edge of a polygon is inside",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "lane": {
+      "polygon": [
+       [
+        -1,
+        -2
+       ],
+       [
+        9,
+        -2
+       ],
+       [
+        9,
+        2
+       ],
+       [
+        -1,
+        2
+       ]
+      ]
+     }
+    },
+    "always": [
+     {
+      "id": "lane",
+      "inside": {
+       "robot": "lead",
+       "place": "lane"
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "pass",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "lane",
+      "verdict": "pass"
+     }
+    ]
+   }
+  },
+  {
+   "name": "inside: a robot with joints only has no place, so it is unknown",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "lane": {
+      "polygon": [
+       [
+        -1,
+        -2
+       ],
+       [
+        10,
+        -2
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        -1,
+        2
+       ]
+      ]
+     }
+    },
+    "always": [
+     {
+      "id": "lane",
+      "inside": {
+       "robot": "arm",
+       "place": "lane"
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "a1",
+       "product": "physical-sandbox/scout:1",
+       "pose": {
+        "xyz": [
+         1,
+         1,
+         0
+        ],
+        "rpy": [
+         0,
+         0,
+         0
+        ]
+       }
+      }
+     ]
+    },
+    "names": {
+     "arm": "a1"
+    },
+    "traces": [
+     {
+      "deviceId": "a1",
+      "samples": [
+       {
+        "t": 0,
+        "joints": {
+         "lift": 0
+        }
+       },
+       {
+        "t": 0.5,
+        "joints": {
+         "lift": 0.5
+        }
+       },
+       {
+        "t": 1,
+        "joints": {
+         "lift": 1
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "unknown",
+    "frames": 3,
+    "durationS": 1.0,
+    "rules": [
+     {
+      "id": "lane",
+      "verdict": "unknown",
+      "reason": "noPosition",
+      "values": {
+       "robot": "arm"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name the record does not have is unknown",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "lane": {
+      "polygon": [
+       [
+        -1,
+        -2
+       ],
+       [
+        10,
+        -2
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        -1,
+        2
+       ]
+      ]
+     }
+    },
+    "always": [
+     {
+      "id": "lane",
+      "inside": {
+       "robot": "ghost",
+       "place": "lane"
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "unknown",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "lane",
+      "verdict": "unknown",
+      "reason": "noSuchName",
+      "values": {
+       "robot": "ghost"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "reach: a goal passes at the first frame in the place",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "dock": {
+      "circle": {
+       "x": 9,
+       "y": 0,
+       "r": 0.5
+      }
+     }
+    },
+    "goal": [
+     {
+      "id": "arrive",
+      "reach": {
+       "robot": "lead",
+       "place": "dock"
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "pass",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "arrive",
+      "verdict": "pass",
+      "frame": 3,
+      "t": 3.0
+     }
+    ]
+   }
+  },
+  {
+   "name": "reach: exactly at byS is in time",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "dock": {
+      "circle": {
+       "x": 9,
+       "y": 0,
+       "r": 0.5
+      }
+     }
+    },
+    "goal": [
+     {
+      "id": "arrive",
+      "reach": {
+       "robot": "lead",
+       "place": "dock",
+       "byS": 3
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "pass",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "arrive",
+      "verdict": "pass",
+      "frame": 3,
+      "t": 3.0
+     }
+    ]
+   }
+  },
+  {
+   "name": "reach: after byS is late",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "dock": {
+      "circle": {
+       "x": 9,
+       "y": 0,
+       "r": 0.5
+      }
+     }
+    },
+    "goal": [
+     {
+      "id": "arrive",
+      "reach": {
+       "robot": "lead",
+       "place": "dock",
+       "byS": 2.5
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "arrive",
+      "verdict": "fail",
+      "frame": 3,
+      "t": 3.0,
+      "reason": "reachedLate",
+      "values": {
+       "robot": "lead",
+       "place": "dock",
+       "position": [
+        9.0,
+        0.0,
+        0.0
+       ],
+       "t": 3.0,
+       "byS": 2.5
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "reach: never there fails at the last frame",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "far": {
+      "circle": {
+       "x": 50,
+       "y": 0,
+       "r": 1
+      }
+     }
+    },
+    "goal": [
+     {
+      "id": "arrive",
+      "reach": {
+       "robot": "lead",
+       "place": "far"
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "arrive",
+      "verdict": "fail",
+      "frame": 3,
+      "t": 3.0,
+      "reason": "notReached",
+      "values": {
+       "robot": "lead",
+       "place": "far",
+       "position": [
+        9.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "distance: the limits themselves are allowed",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "gap",
+      "distance": {
+       "a": "lead",
+       "b": "follow",
+       "minM": 2,
+       "maxM": 5
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "pass",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "gap",
+      "verdict": "pass"
+     }
+    ]
+   }
+  },
+  {
+   "name": "distance: too close fails at the first frame",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "gap",
+      "distance": {
+       "a": "lead",
+       "b": "follow",
+       "minM": 3
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "gap",
+      "verdict": "fail",
+      "frame": 2,
+      "t": 2.0,
+      "reason": "distanceBelow",
+      "values": {
+       "a": "lead",
+       "b": "follow",
+       "m": 2.0,
+       "minM": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "distance: too far fails at the first frame",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "gap",
+      "distance": {
+       "a": "lead",
+       "b": "follow",
+       "maxM": 4
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "gap",
+      "verdict": "fail",
+      "frame": 0,
+      "t": 0.0,
+      "reason": "distanceAbove",
+      "values": {
+       "a": "lead",
+       "b": "follow",
+       "m": 5.0,
+       "maxM": 4
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "distance: a robot not there yet is not counted",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "gap",
+      "distance": {
+       "a": "lead",
+       "b": "follow",
+       "minM": 3
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         5,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 1,
+        "position": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "pass",
+    "frames": 3,
+    "durationS": 2.0,
+    "rules": [
+     {
+      "id": "gap",
+      "verdict": "pass"
+     }
+    ]
+   }
+  },
+  {
+   "name": "speed: the limit itself is allowed",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "slow",
+      "speed": {
+       "robot": "lead",
+       "maxMps": 2
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "pass",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "slow",
+      "verdict": "pass"
+     }
+    ]
+   }
+  },
+  {
+   "name": "speed: * is every robot, each with its own verdict, and no item",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "slow",
+      "speed": {
+       "robot": "*",
+       "maxMps": 2
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "slow",
+      "robot": "follow",
+      "verdict": "fail",
+      "frame": 2,
+      "t": 2.0,
+      "reason": "tooFast",
+      "values": {
+       "robot": "follow",
+       "mps": 5.0,
+       "maxMps": 2
+      }
+     },
+     {
+      "id": "slow",
+      "robot": "lead",
+      "verdict": "pass"
+     }
+    ]
+   }
+  },
+  {
+   "name": "joint: the limits themselves are allowed",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "arm",
+      "joint": {
+       "robot": "arm",
+       "joint": "lift",
+       "min": 0,
+       "max": 1
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "a1",
+       "product": "physical-sandbox/scout:1",
+       "pose": {
+        "xyz": [
+         1,
+         1,
+         0
+        ],
+        "rpy": [
+         0,
+         0,
+         0
+        ]
+       }
+      }
+     ]
+    },
+    "names": {
+     "arm": "a1"
+    },
+    "traces": [
+     {
+      "deviceId": "a1",
+      "samples": [
+       {
+        "t": 0,
+        "joints": {
+         "lift": 0
+        }
+       },
+       {
+        "t": 0.5,
+        "joints": {
+         "lift": 0.5
+        }
+       },
+       {
+        "t": 1,
+        "joints": {
+         "lift": 1
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "pass",
+    "frames": 3,
+    "durationS": 1.0,
+    "rules": [
+     {
+      "id": "arm",
+      "verdict": "pass"
+     }
+    ]
+   }
+  },
+  {
+   "name": "joint: above the limit fails at the first frame",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "arm",
+      "joint": {
+       "robot": "arm",
+       "joint": "lift",
+       "max": 0.4
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "a1",
+       "product": "physical-sandbox/scout:1",
+       "pose": {
+        "xyz": [
+         1,
+         1,
+         0
+        ],
+        "rpy": [
+         0,
+         0,
+         0
+        ]
+       }
+      }
+     ]
+    },
+    "names": {
+     "arm": "a1"
+    },
+    "traces": [
+     {
+      "deviceId": "a1",
+      "samples": [
+       {
+        "t": 0,
+        "joints": {
+         "lift": 0
+        }
+       },
+       {
+        "t": 0.5,
+        "joints": {
+         "lift": 0.5
+        }
+       },
+       {
+        "t": 1,
+        "joints": {
+         "lift": 1
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 3,
+    "durationS": 1.0,
+    "rules": [
+     {
+      "id": "arm",
+      "verdict": "fail",
+      "frame": 1,
+      "t": 0.5,
+      "reason": "jointAbove",
+      "values": {
+       "robot": "arm",
+       "joint": "lift",
+       "rad": 0.5,
+       "max": 0.4
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "joint: below the limit fails at the first frame",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "arm",
+      "joint": {
+       "robot": "arm",
+       "joint": "lift",
+       "min": 0.1
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "a1",
+       "product": "physical-sandbox/scout:1",
+       "pose": {
+        "xyz": [
+         1,
+         1,
+         0
+        ],
+        "rpy": [
+         0,
+         0,
+         0
+        ]
+       }
+      }
+     ]
+    },
+    "names": {
+     "arm": "a1"
+    },
+    "traces": [
+     {
+      "deviceId": "a1",
+      "samples": [
+       {
+        "t": 0,
+        "joints": {
+         "lift": 0
+        }
+       },
+       {
+        "t": 0.5,
+        "joints": {
+         "lift": 0.5
+        }
+       },
+       {
+        "t": 1,
+        "joints": {
+         "lift": 1
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 3,
+    "durationS": 1.0,
+    "rules": [
+     {
+      "id": "arm",
+      "verdict": "fail",
+      "frame": 0,
+      "t": 0.0,
+      "reason": "jointBelow",
+      "values": {
+       "robot": "arm",
+       "joint": "lift",
+       "rad": 0.0,
+       "min": 0.1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "joint: a joint the record never names is unknown",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "arm",
+      "joint": {
+       "robot": "arm",
+       "joint": "elbow",
+       "max": 1
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "a1",
+       "product": "physical-sandbox/scout:1",
+       "pose": {
+        "xyz": [
+         1,
+         1,
+         0
+        ],
+        "rpy": [
+         0,
+         0,
+         0
+        ]
+       }
+      }
+     ]
+    },
+    "names": {
+     "arm": "a1"
+    },
+    "traces": [
+     {
+      "deviceId": "a1",
+      "samples": [
+       {
+        "t": 0,
+        "joints": {
+         "lift": 0
+        }
+       },
+       {
+        "t": 0.5,
+        "joints": {
+         "lift": 0.5
+        }
+       },
+       {
+        "t": 1,
+        "joints": {
+         "lift": 1
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "unknown",
+    "frames": 3,
+    "durationS": 1.0,
+    "rules": [
+     {
+      "id": "arm",
+      "verdict": "unknown",
+      "reason": "noSuchJoint",
+      "values": {
+       "robot": "arm",
+       "joint": "elbow"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "yaw: a heading stays as last sent",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "ahead",
+      "yaw": {
+       "robot": "lead",
+       "minDeg": -10,
+       "maxDeg": 10
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "pass",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "ahead",
+      "verdict": "pass"
+     }
+    ]
+   }
+  },
+  {
+   "name": "yaw: outside the range fails at the first frame",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "ahead",
+      "yaw": {
+       "robot": "lead",
+       "minDeg": 20,
+       "maxDeg": 40
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "ahead",
+      "verdict": "fail",
+      "frame": 0,
+      "t": 0.0,
+      "reason": "yawOutside",
+      "values": {
+       "robot": "lead",
+       "deg": 0.0,
+       "minDeg": 20,
+       "maxDeg": 40
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "noHit robot: touching is not a hit, overlapping is",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "clear",
+      "noHit": {
+       "robot": "b",
+       "with": [
+        "robot"
+       ]
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "ra",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "rb",
+       "product": "physical-sandbox/scout:1"
+      }
+     ]
+    },
+    "names": {
+     "a": "ra",
+     "b": "rb"
+    },
+    "traces": [
+     {
+      "deviceId": "ra",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "rb",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         3,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         0.9,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "sizes": {
+    "a": {
+     "lengthM": 1,
+     "widthM": 1,
+     "heightM": 1
+    },
+    "b": {
+     "lengthM": 1,
+     "widthM": 1,
+     "heightM": 1
+    }
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 3,
+    "durationS": 2.0,
+    "rules": [
+     {
+      "id": "clear",
+      "verdict": "fail",
+      "frame": 2,
+      "t": 2.0,
+      "reason": "hitRobot",
+      "values": {
+       "robot": "b",
+       "with": "a"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "noHit robot: without the other robot's size it is unknown",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "clear",
+      "noHit": {
+       "robot": "b",
+       "with": [
+        "robot"
+       ]
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "ra",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "rb",
+       "product": "physical-sandbox/scout:1"
+      }
+     ]
+    },
+    "names": {
+     "a": "ra",
+     "b": "rb"
+    },
+    "traces": [
+     {
+      "deviceId": "ra",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "rb",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         3,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         0.9,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "sizes": {
+    "b": {
+     "lengthM": 1,
+     "widthM": 1,
+     "heightM": 1
+    }
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "unknown",
+    "frames": 3,
+    "durationS": 2.0,
+    "rules": [
+     {
+      "id": "clear",
+      "verdict": "unknown",
+      "reason": "sizeNotGiven",
+      "values": {
+       "robot": "a"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "noHit robot: without its own size it is unknown",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "clear",
+      "noHit": {
+       "robot": "b",
+       "with": [
+        "robot"
+       ]
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "ra",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "rb",
+       "product": "physical-sandbox/scout:1"
+      }
+     ]
+    },
+    "names": {
+     "a": "ra",
+     "b": "rb"
+    },
+    "traces": [
+     {
+      "deviceId": "ra",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "rb",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         3,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         0.9,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "unknown",
+    "frames": 3,
+    "durationS": 2.0,
+    "rules": [
+     {
+      "id": "clear",
+      "verdict": "unknown",
+      "reason": "sizeNotGiven",
+      "values": {
+       "robot": "b"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "noHit building: unknown when no screen looked",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "clear",
+      "noHit": {
+       "robot": "b",
+       "with": [
+        "building"
+       ]
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "ra",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "rb",
+       "product": "physical-sandbox/scout:1"
+      }
+     ]
+    },
+    "names": {
+     "a": "ra",
+     "b": "rb"
+    },
+    "traces": [
+     {
+      "deviceId": "ra",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "rb",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         3,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         0.9,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "unknown",
+    "frames": 3,
+    "durationS": 2.0,
+    "rules": [
+     {
+      "id": "clear",
+      "verdict": "unknown",
+      "reason": "solidsNotGiven",
+      "values": {
+       "with": "building"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "noHit building: a hit a screen saw fails from its frame",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "clear",
+      "noHit": {
+       "robot": "b",
+       "with": [
+        "building"
+       ]
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "ra",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "rb",
+       "product": "physical-sandbox/scout:1"
+      }
+     ]
+    },
+    "names": {
+     "a": "ra",
+     "b": "rb"
+    },
+    "traces": [
+     {
+      "deviceId": "ra",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "rb",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         3,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         0.9,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "events": [
+    {
+     "t": 1.0,
+     "name": "b",
+     "event": "hit",
+     "with": "bldg-12",
+     "kind": "building"
+    },
+    {
+     "t": 1.5,
+     "name": "b",
+     "event": "clear",
+     "with": "bldg-12",
+     "kind": "building"
+    }
+   ],
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 3,
+    "durationS": 2.0,
+    "rules": [
+     {
+      "id": "clear",
+      "verdict": "fail",
+      "frame": 1,
+      "t": 1.0,
+      "reason": "hitSolid",
+      "values": {
+       "robot": "b",
+       "with": "bldg-12",
+       "kind": "building"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "noHit building: a screen that looked and saw nothing passes",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "clear",
+      "noHit": {
+       "robot": "b",
+       "with": [
+        "building"
+       ]
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "ra",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "rb",
+       "product": "physical-sandbox/scout:1"
+      }
+     ]
+    },
+    "names": {
+     "a": "ra",
+     "b": "rb"
+    },
+    "traces": [
+     {
+      "deviceId": "ra",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "rb",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         3,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         0.9,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "events": [],
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "pass",
+    "frames": 3,
+    "durationS": 2.0,
+    "rules": [
+     {
+      "id": "clear",
+      "verdict": "pass"
+     }
+    ]
+   }
+  },
+  {
+   "name": "noHit real: the real room is not checked here",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "clear",
+      "noHit": {
+       "robot": "b",
+       "with": [
+        "real"
+       ]
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "ra",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "rb",
+       "product": "physical-sandbox/scout:1"
+      }
+     ]
+    },
+    "names": {
+     "a": "ra",
+     "b": "rb"
+    },
+    "traces": [
+     {
+      "deviceId": "ra",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "rb",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         3,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         0.9,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "unknown",
+    "frames": 3,
+    "durationS": 2.0,
+    "rules": [
+     {
+      "id": "clear",
+      "verdict": "unknown",
+      "reason": "realNotChecked",
+      "values": {
+       "with": "real"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "never: entering the place fails at the first frame inside",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "school": {
+      "circle": {
+       "x": 8,
+       "y": 0,
+       "r": 0.5
+      }
+     }
+    },
+    "never": [
+     {
+      "id": "keep-out",
+      "inside": {
+       "robot": "lead",
+       "place": "school"
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "keep-out",
+      "verdict": "fail",
+      "frame": 2,
+      "t": 2.0,
+      "reason": "insidePlace",
+      "values": {
+       "robot": "lead",
+       "place": "school",
+       "position": [
+        8.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "never: staying out passes",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "school": {
+      "circle": {
+       "x": 8,
+       "y": 5,
+       "r": 0.5
+      }
+     }
+    },
+    "never": [
+     {
+      "id": "keep-out",
+      "inside": {
+       "robot": "lead",
+       "place": "school"
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "pass",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "keep-out",
+      "verdict": "pass"
+     }
+    ]
+   }
+  },
+  {
+   "name": "order: each becomes true after the one before",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "gate": {
+      "circle": {
+       "x": 6,
+       "y": 0,
+       "r": 0.5
+      }
+     },
+     "dock": {
+      "circle": {
+       "x": 9,
+       "y": 0,
+       "r": 0.5
+      }
+     }
+    },
+    "order": [
+     {
+      "id": "via-gate",
+      "reach": {
+       "robot": "lead",
+       "place": "gate"
+      }
+     },
+     {
+      "id": "to-dock",
+      "reach": {
+       "robot": "lead",
+       "place": "dock"
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "pass",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "via-gate",
+      "verdict": "pass",
+      "frame": 1,
+      "t": 1.0
+     },
+     {
+      "id": "to-dock",
+      "verdict": "pass",
+      "frame": 3,
+      "t": 3.0
+     }
+    ]
+   }
+  },
+  {
+   "name": "order: true only before the one before it is out of order",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "gate": {
+      "circle": {
+       "x": 6,
+       "y": 0,
+       "r": 0.5
+      }
+     },
+     "dock": {
+      "circle": {
+       "x": 9,
+       "y": 0,
+       "r": 0.5
+      }
+     }
+    },
+    "order": [
+     {
+      "id": "to-dock",
+      "reach": {
+       "robot": "lead",
+       "place": "dock"
+      }
+     },
+     {
+      "id": "via-gate",
+      "reach": {
+       "robot": "lead",
+       "place": "gate"
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "to-dock",
+      "verdict": "pass",
+      "frame": 3,
+      "t": 3.0
+     },
+     {
+      "id": "via-gate",
+      "verdict": "fail",
+      "frame": 1,
+      "t": 1.0,
+      "reason": "outOfOrder",
+      "values": {
+       "robot": "lead",
+       "place": "gate",
+       "position": [
+        6.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "all: the first part that fails says why",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "lane": {
+      "polygon": [
+       [
+        -1,
+        -2
+       ],
+       [
+        10,
+        -2
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        -1,
+        2
+       ]
+      ]
+     }
+    },
+    "always": [
+     {
+      "id": "both",
+      "all": [
+       {
+        "inside": {
+         "robot": "lead",
+         "place": "lane"
+        }
+       },
+       {
+        "distance": {
+         "a": "lead",
+         "b": "follow",
+         "minM": 3
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "both",
+      "verdict": "fail",
+      "frame": 2,
+      "t": 2.0,
+      "reason": "distanceBelow",
+      "values": {
+       "a": "lead",
+       "b": "follow",
+       "m": 2.0,
+       "minM": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "any: one part true is enough",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "lane": {
+      "polygon": [
+       [
+        -1,
+        -2
+       ],
+       [
+        7,
+        -2
+       ],
+       [
+        7,
+        2
+       ],
+       [
+        -1,
+        2
+       ]
+      ]
+     }
+    },
+    "always": [
+     {
+      "id": "either",
+      "any": [
+       {
+        "inside": {
+         "robot": "lead",
+         "place": "lane"
+        }
+       },
+       {
+        "distance": {
+         "a": "lead",
+         "b": "follow",
+         "maxM": 2
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "pass",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "either",
+      "verdict": "pass"
+     }
+    ]
+   }
+  },
+  {
+   "name": "not: always not inside is never inside",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "school": {
+      "circle": {
+       "x": 8,
+       "y": 0,
+       "r": 0.5
+      }
+     }
+    },
+    "always": [
+     {
+      "id": "keep-out",
+      "not": {
+       "inside": {
+        "robot": "lead",
+        "place": "school"
+       }
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "keep-out",
+      "verdict": "fail",
+      "frame": 2,
+      "t": 2.0,
+      "reason": "insidePlace",
+      "values": {
+       "robot": "lead",
+       "place": "school",
+       "position": [
+        8.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "a box place looks at the height too, and an item can be named",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "tray": {
+      "box": {
+       "min": [
+        0.5,
+        0,
+        0
+       ],
+       "max": [
+        0.7,
+        0.2,
+        0.1
+       ]
+      }
+     }
+    },
+    "goal": [
+     {
+      "id": "in-tray",
+      "reach": {
+       "robot": "cube",
+       "place": "tray"
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "c1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "cube": "c1"
+    },
+    "traces": [
+     {
+      "deviceId": "c1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0.4,
+         0,
+         0.02
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         0.6,
+         0.1,
+         0.05
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "pass",
+    "frames": 2,
+    "durationS": 1.0,
+    "rules": [
+     {
+      "id": "in-tray",
+      "verdict": "pass",
+      "frame": 1,
+      "t": 1.0
+     }
+    ]
+   }
+  },
+  {
+   "name": "a box place too low is not reached",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "tray": {
+      "box": {
+       "min": [
+        0.5,
+        0,
+        0
+       ],
+       "max": [
+        0.7,
+        0.2,
+        0.04
+       ]
+      }
+     }
+    },
+    "goal": [
+     {
+      "id": "in-tray",
+      "reach": {
+       "robot": "cube",
+       "place": "tray"
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "c1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "cube": "c1"
+    },
+    "traces": [
+     {
+      "deviceId": "c1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0.4,
+         0,
+         0.02
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         0.6,
+         0.1,
+         0.05
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 2,
+    "durationS": 1.0,
+    "rules": [
+     {
+      "id": "in-tray",
+      "verdict": "fail",
+      "frame": 1,
+      "t": 1.0,
+      "reason": "notReached",
+      "values": {
+       "robot": "cube",
+       "place": "tray",
+       "position": [
+        0.6,
+        0.1,
+        0.05
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "a geo circle is laid by the record's anchor (11.094 m north of it)",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "school": {
+      "geoCircle": {
+       "lat": 35.0001,
+       "lon": 139,
+       "r": 1
+      }
+     }
+    },
+    "never": [
+     {
+      "id": "keep-out",
+      "inside": {
+       "robot": "lead",
+       "place": "school"
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         11,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    ],
+    "anchor": {
+     "lat": 35,
+     "lon": 139,
+     "bearingDeg": 0
+    }
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 2,
+    "durationS": 1.0,
+    "rules": [
+     {
+      "id": "keep-out",
+      "verdict": "fail",
+      "frame": 1,
+      "t": 1.0,
+      "reason": "insidePlace",
+      "values": {
+       "robot": "lead",
+       "place": "school",
+       "position": [
+        11.0,
+        0.0,
+        0.0
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "fail wins over unknown, and unknown over pass",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "lane": {
+      "polygon": [
+       [
+        -1,
+        -2
+       ],
+       [
+        10,
+        -2
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        -1,
+        2
+       ]
+      ]
+     }
+    },
+    "always": [
+     {
+      "id": "lane",
+      "inside": {
+       "robot": "lead",
+       "place": "lane"
+      }
+     },
+     {
+      "id": "ghost",
+      "inside": {
+       "robot": "ghost",
+       "place": "lane"
+      }
+     },
+     {
+      "id": "gap",
+      "distance": {
+       "a": "lead",
+       "b": "follow",
+       "minM": 3
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "fail",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "lane",
+      "verdict": "pass"
+     },
+     {
+      "id": "ghost",
+      "verdict": "unknown",
+      "reason": "noSuchName",
+      "values": {
+       "robot": "ghost"
+      }
+     },
+     {
+      "id": "gap",
+      "verdict": "fail",
+      "frame": 2,
+      "t": 2.0,
+      "reason": "distanceBelow",
+      "values": {
+       "a": "lead",
+       "b": "follow",
+       "m": 2.0,
+       "minM": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "a record that drives by a route says the route was not checked",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "lane": {
+      "polygon": [
+       [
+        -1,
+        -2
+       ],
+       [
+        10,
+        -2
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        -1,
+        2
+       ]
+      ]
+     }
+    },
+    "always": [
+     {
+      "id": "lane",
+      "inside": {
+       "robot": "lead",
+       "place": "lane"
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ],
+    "routes": [
+     {
+      "routeId": "r",
+      "deviceId": "r1",
+      "waypoints": [
+       {
+        "order": 0,
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "result": {
+    "format": "physical-sandbox.task-result/1",
+    "verdict": "pass",
+    "frames": 4,
+    "durationS": 3.0,
+    "rules": [
+     {
+      "id": "lane",
+      "verdict": "pass"
+     }
+    ],
+    "notes": [
+     "routesNotChecked"
+    ]
+   }
+  },
+  {
+   "name": "refused: another format",
+   "task": {
+    "format": "physical-sandbox.task/2"
+   },
+   "refused": {
+    "pointer": "/format",
+    "reason": "wrongFormat"
+   }
+  },
+  {
+   "name": "refused: a key it does not know",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "goals": []
+   },
+   "refused": {
+    "pointer": "/goals",
+    "reason": "unknownKey"
+   }
+  },
+  {
+   "name": "refused: a place the rule names is not there",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "lane": {
+      "polygon": [
+       [
+        -1,
+        -2
+       ],
+       [
+        10,
+        -2
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        -1,
+        2
+       ]
+      ]
+     }
+    },
+    "always": [
+     {
+      "id": "x",
+      "inside": {
+       "robot": "lead",
+       "place": "lain"
+      }
+     }
+    ]
+   },
+   "refused": {
+    "pointer": "/always/0/inside/place",
+    "reason": "noSuchPlace"
+   }
+  },
+  {
+   "name": "refused: a polygon of two points",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "lane": {
+      "polygon": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        0
+       ]
+      ]
+     }
+    }
+   },
+   "refused": {
+    "pointer": "/places/lane/polygon",
+    "reason": "polygonTooFew"
+   }
+  },
+  {
+   "name": "refused: a polygon that crosses itself",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "lane": {
+      "polygon": [
+       [
+        0,
+        0
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        0,
+        2
+       ]
+      ]
+     }
+    }
+   },
+   "refused": {
+    "pointer": "/places/lane/polygon",
+    "reason": "polygonCrossing"
+   }
+  },
+  {
+   "name": "refused: a rule without an id",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "lane": {
+      "polygon": [
+       [
+        -1,
+        -2
+       ],
+       [
+        10,
+        -2
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        -1,
+        2
+       ]
+      ]
+     }
+    },
+    "goal": [
+     {
+      "inside": {
+       "robot": "lead",
+       "place": "lane"
+      }
+     }
+    ]
+   },
+   "refused": {
+    "pointer": "/goal/0/id",
+    "reason": "missingId"
+   }
+  },
+  {
+   "name": "refused: an id used twice",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "lane": {
+      "polygon": [
+       [
+        -1,
+        -2
+       ],
+       [
+        10,
+        -2
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        -1,
+        2
+       ]
+      ]
+     }
+    },
+    "always": [
+     {
+      "id": "x",
+      "inside": {
+       "robot": "lead",
+       "place": "lane"
+      }
+     }
+    ],
+    "never": [
+     {
+      "id": "x",
+      "inside": {
+       "robot": "lead",
+       "place": "lane"
+      }
+     }
+    ]
+   },
+   "refused": {
+    "pointer": "/never/0/id",
+    "reason": "duplicateId"
+   }
+  },
+  {
+   "name": "refused: a condition it does not know",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "x",
+      "near": {
+       "robot": "lead"
+      }
+     }
+    ]
+   },
+   "refused": {
+    "pointer": "/always/0/near",
+    "reason": "unknownCondition"
+   }
+  },
+  {
+   "name": "refused: a key of a condition it does not know",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "x",
+      "speed": {
+       "robot": "lead",
+       "maxMps": 2,
+       "minMps": 1
+      }
+     }
+    ]
+   },
+   "refused": {
+    "pointer": "/always/0/speed/minMps",
+    "reason": "unknownKey"
+   }
+  },
+  {
+   "name": "refused: a number that is not one",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "always": [
+     {
+      "id": "x",
+      "speed": {
+       "robot": "lead",
+       "maxMps": "2"
+      }
+     }
+    ]
+   },
+   "refused": {
+    "pointer": "/always/0/speed/maxMps",
+    "reason": "badNumber"
+   }
+  },
+  {
+   "name": "refused: a rule with an id and nothing else",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "goal": [
+     {
+      "id": "x"
+     }
+    ]
+   },
+   "refused": {
+    "pointer": "/goal/0",
+    "reason": "emptyCondition"
+   }
+  },
+  {
+   "name": "refused: * in an order",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "lane": {
+      "polygon": [
+       [
+        -1,
+        -2
+       ],
+       [
+        10,
+        -2
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        -1,
+        2
+       ]
+      ]
+     }
+    },
+    "order": [
+     {
+      "id": "x",
+      "reach": {
+       "robot": "*",
+       "place": "lane"
+      }
+     }
+    ]
+   },
+   "refused": {
+    "pointer": "/order/0/reach/robot",
+    "reason": "starNotAllowed"
+   }
+  },
+  {
+   "name": "refused: a geo place on a record without an anchor",
+   "task": {
+    "format": "physical-sandbox.task/1",
+    "places": {
+     "school": {
+      "geoCircle": {
+       "lat": 35.0001,
+       "lon": 139,
+       "r": 1
+      }
+     }
+    },
+    "never": [
+     {
+      "id": "x",
+      "inside": {
+       "robot": "lead",
+       "place": "school"
+      }
+     }
+    ]
+   },
+   "record": {
+    "schemaVersion": 3,
+    "equipment": {
+     "site": {
+      "id": "s"
+     },
+     "devices": [
+      {
+       "id": "r1",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "r2",
+       "product": "physical-sandbox/scout:1"
+      },
+      {
+       "id": "box-1",
+       "type": "item"
+      }
+     ]
+    },
+    "names": {
+     "lead": "r1",
+     "follow": "r2"
+    },
+    "traces": [
+     {
+      "deviceId": "r1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         5,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         8,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         9,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "r2",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         0,
+         0
+        ],
+        "yaw": 0
+       },
+       {
+        "t": 1,
+        "position": [
+         1,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 2,
+        "position": [
+         6,
+         0,
+         0
+        ]
+       },
+       {
+        "t": 3,
+        "position": [
+         7,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "deviceId": "box-1",
+      "samples": [
+       {
+        "t": 0,
+        "position": [
+         0,
+         5,
+         0
+        ]
+       },
+       {
+        "t": 1,
+        "position": [
+         20,
+         5,
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "refused": {
+    "pointer": "/places/school/geoCircle",
+    "reason": "geoNeedsAnchor"
+   }
+  }
+ ]
+}

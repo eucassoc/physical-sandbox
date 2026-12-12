@@ -566,6 +566,9 @@ def _cmd_sim_trial_run(args) -> int:
                          '\'{"box-1": {"dx": {"uniform": [-0.03, 0.03]}, "dy": [0, 0.02]}}\' (' + str(e) + ")") from None
 
     def said(line: dict) -> None:
+        if args.json:  # the line as episodes.jsonl has it, without the rules' own result (it is in the file)
+            print(json.dumps({k: v for k, v in line.items() if k != "task"}, ensure_ascii=False), flush=True)
+            return
         why = "" if line["reason"] is None else f"  {line['reason']}"
         print(f"episode {line['episode']}  {line['result']}{why}  {line['durationS']} s", flush=True)
 
@@ -582,9 +585,12 @@ def _cmd_sim_trial_run(args) -> int:
         if dataset is not None:
             dataset.close()
     n = summary["episodes"]
-    print(f"{n} episode{'' if n == 1 else 's'}: {summary['success']} success, {summary['fail']} fail, "
-          f"{summary['unknown']} unknown  ({summary['out']})")
-    if dataset is not None:
+    if args.json:
+        print(json.dumps({"summary": summary}, ensure_ascii=False), flush=True)
+    else:
+        print(f"{n} episode{'' if n == 1 else 's'}: {summary['success']} success, {summary['fail']} fail, "
+              f"{summary['unknown']} unknown  ({summary['out']})")
+    if dataset is not None and not args.json:
         print(f"dataset: {dataset.kept} episode{'' if dataset.kept == 1 else 's'} written to {args.dataset}")
     if args.fail_under is not None and summary["success"] / n < args.fail_under:
         return 1
@@ -794,6 +800,8 @@ def _parser() -> argparse.ArgumentParser:
                                        "items drawn on a picture of a real place")
     rn.add_argument("--fields", help="a folder of field files of your own")
     rn.add_argument("--device", default="auto", help="where a LeRobot policy runs (auto, cpu, cuda, mps)")
+    rn.add_argument("--json", action="store_true", help="print each episode's line as JSON as it ends, then "
+                                                        "{\"summary\": ...} (for a program that starts the trial)")
     rn.set_defaults(run=_cmd_sim_trial_run)
     ls = trs.add_parser("list", help="the episodes of a trial: number, result, reason, seconds, recording")
     ls.add_argument("folder")

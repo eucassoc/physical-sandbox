@@ -117,3 +117,12 @@ def test_sim_run_without_the_sim_extra_says_which_extra_to_install(capsys, monke
     assert main(["sim", "run", "--broker", "mqtt://localhost"]) == 1
     assert "physical-sandbox[sim]" in capsys.readouterr().err
     assert main(["sim", "run", "--broker", "localhost"]) == 2   # not an mqtt:// address
+
+
+@pytest.mark.sim_assets
+def test_trial_run_json_prints_each_episodes_line_then_the_summary(capsys, tmp_path):
+    cell_assets()
+    assert main(["sim", "trial", "run", "--episodes", "1", "--out", str(tmp_path / "t"), "--json"]) == 0
+    first, last = (json.loads(line) for line in capsys.readouterr().out.splitlines())
+    assert first["episode"] == 0 and first["result"] == "success" and first["record"] == "episodes/0000.record.json"
+    assert last == {"summary": {"episodes": 1, "success": 1, "fail": 0, "unknown": 0, "out": str(tmp_path / "t")}}

@@ -2,7 +2,12 @@
 
 Overlay robots on photos and videos of a real site, at real scale. Fix a site from a single picture (the
 floor's four corners), put a machine on it, play a robot motion over the picture, and compare two motions with
-numbers and a replay video. The command is `psbx`; `psbx stage` does all of it on one page.
+numbers and a replay video. The command is `psbx`.
+
+`psbx stage` opens the stage: the same screen as PS.com's and the Node-RED pane's, with a background (a picture,
+a video, a 3DGS, a USD, a place on the map), a floor, several robots and things, and records opened and played
+(see [Stage](#stage)). Comparing two motions and writing the replay video are on the earlier stage,
+`psbx stage --classic` (see [The earlier stage](#the-earlier-stage)), until they move over.
 
 Everything runs on your machine: photos, videos and cut-outs never leave it.
 
@@ -13,19 +18,19 @@ Five minutes, one photo of your own desk:
 1. Download a motion to play: `hf download lerobot/svla_so101_pickplace --repo-type dataset` (`hf` comes with
    psbx).
 2. Put an A4 sheet on a desk and take a photo of it, `desk.jpg`.
-3. `psbx stage desk.jpg`. Drag the four corners onto the sheet's corners, pick A4, press 決定 (Decide). The work
+3. `psbx stage --classic desk.jpg`. Drag the four corners onto the sheet's corners, pick A4, press 決定 (Decide). The work
    folder is `desk/`, next to the photo.
 4. In the robot step pick `physical-sandbox/so101` (it is pulled from the public catalog; the page offers it as
    that one line only while no machine is cached, otherwise type `so101` in the catalog search box and take it
    from the hits), drag it beside the sheet, press 決定 (Decide).
-   Without the catalog (offline, or a model of your own): `psbx stage desk.jpg --machine DIR`, where `DIR` holds
+   Without the catalog (offline, or a model of your own): `psbx stage --classic desk.jpg --machine DIR`, where `DIR` holds
    the robot's URDF folder, and the robot step lists it.
 5. In the motion step pick `svla_so101_pickplace` from the list, episode 0: choosing from the list loads the
    motion (読み込む (Load) is for a path you typed). Press 再生 (Play): the arm moves on your desk. 動画に書き出す (Export video) writes the replay.
 6. In the compare step pick the same dataset, episode 1, as the second motion and press 比べる (Compare): the
    table of gaps and two shells. 書き出す (Export) writes the report.
 
-The steps are described under [Stage](#stage).
+The steps are described under [The earlier stage](#the-earlier-stage).
 
 ## Install
 
@@ -52,7 +57,47 @@ with MuJoCo offscreen: on macOS that works as it is; on a Linux machine without 
 ## Stage
 
 ```sh
-psbx stage desk.jpg
+psbx stage                 # over the folder you are in
+psbx stage desk.jpg        # with a file as the background; the work folder is desk/, next to it
+psbx stage desk/           # a work folder again
+```
+
+opens the stage in your browser. It is the page of the Node-RED pane
+([node-red-contrib-physical-sandbox](https://github.com/eucassoc/node-red-contrib-physical-sandbox)), served by
+psbx itself, so the three screens (PS.com, the pane, psbx) are operated the same way, in Japanese or English by
+the browser's language.
+
+- **背景 (Background)**: a picture or a video, this computer's camera, a 3DGS (`.ply`, `.spz`), a USD (`.usd`,
+  `.usda`, `.usdc`, `.usdz`; one file, a USD that names other files is refused), or a place on the map by
+  address or latitude and longitude. The file given on the command line is the background to begin with.
+- **床を決定 (Decide the floor)**: click the floor's four corners and give two lengths. On a picture that also
+  gives the camera; on a 3DGS or a USD it says where the file stands.
+- **配置… (Place…)**: robots and things of the public catalog, of psbx's cache, and of `--machine DIR` (a folder
+  with a `bundle.json`, or a URDF folder: its drawing is made in the work folder). Place several, move and turn
+  them, put them on a table top, remove them. Click a robot, then the floor: it drives there the way its kind
+  moves.
+- **記録 (Record)**: 記録を開く… (Open a record…) takes a record file, with 位置 (Position) and 動き (Motion): with
+  its position the stage is stood as the record has it; with its motion alone what you placed stays where it is
+  and moves as the record's robots did. An episode of a trial (`trials/…/episodes/NNNN.record.json`, see
+  [docs/sim.md](docs/sim.md)) opens the same way. What you place and move is recorded; 記録を空にする (Clear),
+  エクスポート (Export: a record file under the work folder's `stage/exports/`), 新しい記録として保存 and 上書き保存
+  (save to PS.com, after `psbx login`). A save that cannot reach PS.com is kept on this computer
+  (`unsent/` in the work folder) and sent again with 再送信する (Send again).
+
+What the stage keeps is in the work folder: `stage/scene.json` (what stands where), `stage/backgrounds/` (the
+background's file and where a 3D one stands), `stage/exports/`, `unsent/`. The page is served on 127.0.0.1
+only, at an address with a random token. Pictures, videos, 3DGS and USD files never leave your machine; the
+network is used for the catalog (the list of robots and their drawings), for the map when you ask for a place,
+and for PS.com when you save.
+
+Not on this stage yet: comparing two motions, the replay video, LeRobot datasets as motions, the list of a
+trial's episodes, opening a record of PS.com by name, messages over MQTT, and hits between robots. A work
+folder of the earlier stage opens with its picture; its floor (`site.json`) is not carried over.
+
+## The earlier stage
+
+```sh
+psbx stage --classic desk.jpg
 ```
 
 opens one page in your browser with four steps, in this order. A step opens when the one before it is done:
@@ -103,7 +148,7 @@ in stays in the terminal (`psbx login`). A machine you place is written into the
 (`xyz: [x, y, 0]`, `rpy: [0, 0, yaw]`) in the site's own frame, which is the ROS frame PS.com reads.
 
 One folder is one site: a folder fixed on another picture is refused. `stage.json` in the folder keeps what the
-page had (the picture, the machine, motions A and B, the grasp threshold), so `psbx stage desk/` reopens where
+page had (the picture, the machine, motions A and B, the grasp threshold), so `psbx stage --classic desk/` reopens where
 you left off.
 
 The page is served on 127.0.0.1 only, at an address with a random token. The photo and the videos never leave

@@ -12,10 +12,11 @@ import os
 import sys
 from pathlib import Path
 
-from .. import catalog, push
+from .. import catalog, push, record_send
 from ..errors import InputError
 from . import backgrounds as bg
 from . import floor_solve, machines, site_checks
+from .saves import Saves
 from .core import Hub, finite, is_file_background, parse_anchor, refuse
 from .server import Answer, FileAnswer, HubServer, Request
 
@@ -42,6 +43,8 @@ WORDS = {
                    "en": "Give the camera as intr (fx, fy, cx, cy, width, height, dist) and extr (the 9 numbers of the rotation R and the 3 numbers of t)"},
     "camera-needs-picture": {"ja": "カメラを合わせるのは、背景が映像（画像・動画・カメラ）のときだけです", "en": "A camera is lined up only on a picture background (a still, a video or a camera)"},
     "bad-fixed-site": {"ja": "基準点の場所の情報が正しくありません（映像の画素は含められません）", "en": "The fixed points' place is not in the expected form (it cannot carry pixels of the picture)"},
+    "no-record": {"ja": "記録のファイルを指定してください", "en": "Give a record file"},
+    "nothing-sent": {"ja": "「位置」か「動き」を選んでください", "en": "Choose Position or Motion"},
     "no-background": {"ja": "背景は選択されていません", "en": "No background is chosen"},
     "collision-needs-splat": {"ja": "先に 3DGS の背景を開いてください", "en": "Open a 3DGS background first"},
     "not-collision-mesh": {"ja": ".collision.glb（glTF のバイナリ）を選んでください", "en": "Choose a .collision.glb (binary glTF)"},
@@ -70,6 +73,10 @@ class StageApp:
         self.server = HubServer(port)
         self.hub = Hub(work, publish=self.server.comms.publish, clock=clock, bundle_of=self._bundle_of,
                        login_status=lambda: push.login_status(self.base))
+        self.saves = Saves(self.hub, self.base)
+        self.hub.unsent_shown = self.saves.shown
+        self.hub.publish_status()
+        self._played = None  # the record played last: {record, file}
         self.limits = {"media": bg.BACKGROUND_LIMIT, "scene": bg.SCENE_FILE_LIMIT, "collision": bg.COLLISION_FILE_LIMIT}
         self._routes()
 
@@ -105,6 +112,13 @@ class StageApp:
         s.get("machines", self._machines)
         s.get("bundles/resolve", self._resolve)
         s.get_under("bundles/", self._bundle_file)
+        s.post("stream/play", self._play)
+        s.post("stream/stop", lambda req: (hub.stop(), {"status": hub.status()})[1])
+        s.post("stream/clear", lambda req: (hub.clear_stream(), {"status": hub.status()})[1])
+        s.post("record/export", lambda req: hub.export(req.json or {}))
+        s.post("record/save", lambda req: self.saves.save(req.json or {}))
+        s.post("unsent/send", lambda req: self.saves.send_pending())
+        s.post("unsent/remove", lambda req: self.saves.remove(req.json or {}))
         s.post("scene/floor", self._floor)
         s.post("scene/camera", self._camera)
         s.post("scene/fixed-site", self._fixed_site)
@@ -365,6 +379,53 @@ class StageApp:
             else:
                 raise Answer(400, "bad-camera", WORDS["bad-camera-background"])
             return {"background": self.hub.scene()["background"]}
+
+    # ---- records ----
+
+    def _play(self, req: Request) -> dict:
+        """「記録を開く」 and 「もう一度再生」: ``{record, file?, position?, motion?}``, or ``{replay: true, position?,
+        motion?}`` for the record played last. The two boxes are PS.com's (``record_send``): with its position the
+        stage is stood as the record; with its motion alone what stands stays, and each robot of the record moves
+        the one of the same product standing. ``{source, count, duration, unmatched, status}``."""
+        body = req.json or {}
+        position, motion = body.get("position", True) is not False, body.get("motion", True) is not False
+        hub = self.hub
+        with hub.lock:
+            if body.get("replay") is True:
+                played = self._played
+                if not played:
+                    opened = hub.opened_record()
+                    played = {"record": opened["record"], "file": opened.get("file") or f"{opened.get('ref')}:{opened.get('version')}"} if opened else None
+                if not played:
+                    raise Answer(400, "no-record", WORDS["no-record"])
+                opened = hub.opened_record()
+                same = bool(opened and opened.get("record") is played["record"])
+            elif isinstance(body.get("record"), dict):
+                played = {"record": body["record"], "file": body["file"] if isinstance(body.get("file"), str) and body["file"] else "record"}
+                same = False
+            else:
+                raise Answer(400, "no-record", WORDS["no-record"])
+            if not position and not motion:
+                raise Answer(400, "nothing", WORDS["nothing-sent"])
+            record, source = played["record"], played["file"]
+            steps = record_send.send_steps(position=position, motion=motion, same=same)
+            unmatched, result = [], {"count": 0, "duration": 0}
+            try:
+                if steps["stand"]:
+                    hub.open(record, {"file": source})
+                if steps["replay"] == "record":
+                    result = hub.play(record, loop=body.get("loop") is True, speed=body.get("speed"), source=source)
+                elif steps["replay"] == "standing":
+                    scene = hub.scene()
+                    placed = [{**d, "name": hub.name_of_device(d["id"]) or d["id"]} for d in scene["devices"] if d.get("type") != "item"]
+                    from .stream import as_version3
+                    plan = record_send.send_plan(as_version3(record), placed, position=False, motion=True)
+                    unmatched = plan["unmatched"]
+                    result = hub.play(plan["record"], loop=body.get("loop") is True, speed=body.get("speed"), source=source)
+            except (TypeError, KeyError, AttributeError, InputError) as e:
+                raise Answer(400, "no-record", WORDS["no-record"], {"detail": str(e)}) from e
+            self._played = played
+            return {"source": source, **result, "unmatched": unmatched, "status": hub.status()}
 
     # ---- the floor, the camera, the fixed points ----
 

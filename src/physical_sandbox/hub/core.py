@@ -244,7 +244,7 @@ class Hub:
         self.work = os.path.abspath(work)
         self.root = os.path.join(self.work, "stage")
         self.dirs = {"backgrounds": os.path.join(self.root, "backgrounds"), "exports": os.path.join(self.root, "exports"),
-                     "unsent": os.path.join(self.root, "unsent")}
+                     "unsent": os.path.join(self.work, "unsent")}
         self.default_site = default_site
         self.clock = clock or RealClock()
         self.lock = threading.RLock()
@@ -261,6 +261,7 @@ class Hub:
         self._opened = None         # where it came from: {file, record} or {ref, version, latest, own, record}
         self._opened_floor = None
         self._run = None            # the play under way: {player, source}
+        self.unsent_shown = None    # the kept copies as the page lists them (set by what saves)
         self._runs: dict = {}       # name -> a robot on its way by hand: {startedAt, plan | face}
         self._marks: dict = {}      # name -> what the page draws of its way
         self._hand_timer = None
@@ -371,7 +372,7 @@ class Hub:
             return self._opened_floor is not None and self._opened_floor == _corners_key(self._scene["floor"])
 
     def _unsent(self) -> list:
-        return []
+        return self.unsent_shown() if self.unsent_shown else []
 
     def set_site(self, site) -> dict:
         if site is not None and not is_topic_name(site):
@@ -460,6 +461,20 @@ class Hub:
     def opened_record(self):
         with self.lock:
             return self._opened
+
+    def rebase(self, source: dict, record: dict) -> None:
+        """The record just saved is the opened one from now on: the next save over goes on from it."""
+        with self.lock:
+            self._opened = {**source, "record": record}
+            self._base = record
+            self.publish_status()
+
+    def note_sent(self, sent: list) -> None:
+        """Kept copies that reached PS.com: one saved over the opened record makes its version the opened one."""
+        with self.lock:
+            for s in sent or []:
+                if self._opened and s.get("mode") == "over" and s.get("ref") == self._opened.get("ref"):
+                    self._opened = {**self._opened, "version": s["version"], "latest": s["version"]}
 
     def open(self, record: dict, source: dict) -> dict:
         """Stand the stage as ``record`` has it (its site, its robots and things, its floor, the place it says it

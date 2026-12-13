@@ -539,16 +539,18 @@ def _moved(handle, name, latest) -> str:
 
 
 def _push_record(base, token, handle, name, version, path: Path, url: str, *, machine_dir, work, log,
-                 companions_too: bool = True):
+                 companions_too: bool = True, joint_motion: bool = True):
     """(bytes, companions, their visibility, the version written, unchanged). Without ``companions_too`` the
     products the record names are sent as they are (a record made from a PS.com record: its bare names are
-    PS.com's own products, not local machines)."""
+    PS.com's own products, not local machines). Without ``joint_motion`` a record no device of which has a trace
+    of joint angles goes too (the stage's: robots placed, a robot that only drives)."""
     from .motion import load_record
 
-    try:
-        load_record(path)
-    except (OSError, ValueError, KeyError, TypeError) as e:
-        raise InputError(f"{path}: not a record psbx can read ({e})") from e
+    if joint_motion:
+        try:
+            load_record(path)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            raise InputError(f"{path}: not a record psbx can read ({e})") from e
     record = _read(path)
     if record.get("schemaVersion") != 3:
         raise InputError(f"{path}: schemaVersion must be 3, not {record.get('schemaVersion')!r}")
@@ -595,7 +597,7 @@ def _push_record(base, token, handle, name, version, path: Path, url: str, *, ma
 def push(ref: str, path: Path, *, private: bool = True, category: str | None = None, tags=(),
          machine_dir: Path | None = None, base: str | None = None, log=print,
          interactive: bool = True, over: bool = False, over_base: str | None = None,
-         companions: bool = True) -> PushResult:
+         companions: bool = True, joint_motion: bool = True) -> PushResult:
     """Upload a machine folder, an object (mesh + object.json) or a record to ``ref`` (handle/name[:version]).
 
     A machine or an object without a version is ``1``, or one more than the highest number already there.
@@ -605,7 +607,8 @@ def push(ref: str, path: Path, *, private: bool = True, category: str | None = N
     latest is another one nothing is written (PushError ``moved``, naming the latest). A record equal to the
     latest version writes nothing (``unchanged``). ``interactive=False`` (the MCP tool) never starts a login:
     without a usable kept token it raises PushError("signin"). ``companions=False`` sends a record's bare
-    product names as they are instead of uploading those machines along with it.
+    product names as they are instead of uploading those machines along with it. ``joint_motion=False`` (the
+    stage's saves) lets a record go whose devices have no trace of joint angles: robots placed, or one that drives.
     """
     base = (base or catalog._base()).rstrip("/")
     path = Path(path).expanduser()
@@ -638,7 +641,8 @@ def push(ref: str, path: Path, *, private: bool = True, category: str | None = N
         if kind == "record":
             size, companions, seen, written, unchanged = _push_record(
                 base, token, handle, name, version, path, url, work=work, log=log,
-                machine_dir=Path(machine_dir).expanduser() if machine_dir else None, companions_too=companions)
+                machine_dir=Path(machine_dir).expanduser() if machine_dir else None, companions_too=companions,
+                joint_motion=joint_motion)
             return PushResult(f"{handle}/{name}:{written}", size, companions, shown, seen, written, unchanged)
         build = _object_upload if kind == "object" else _machine_upload
         upload = build(path, handle, name, version, category=category, tags=tags, work=work, log=log,

@@ -41,6 +41,12 @@ def ask(app, path, body=None):
     return status, json.loads(raw)
 
 
+def page_post(app, path):
+    """A POST with nothing sent, as the page makes it: its own header alone."""
+    status, _, raw = call(app, path, b"", {"X-PS-Pane": "1"})
+    return status, json.loads(raw)
+
+
 def test_a_page_that_subscribes_is_told_the_scene_the_snapshot_the_drive_and_the_status_in_that_order(app):
     client = Client(app.server.port, f"/{app.server.token}/comms")
     client.send({"subscribe": "ps-pane/#"})
@@ -290,3 +296,80 @@ def test_the_fixed_points_site_is_kept_with_the_camera_and_never_carries_a_pixel
     assert "fixedSite" not in scene and scene["siteFrameId"] is None
     ask(app, "scene/fixed-site", {"site": site})
     assert ask(app, "scene/fixed-site", {"off": True}) == (200, {"fixedSite": None}) and "fixedSite" not in ask(app, "scene")[1]
+
+
+# ---- records over the calls: opening, playing, stopping, clearing, exporting, saving ----
+
+from test_record_send import RECORD  # noqa: E402
+
+
+def test_a_record_file_is_opened_and_played_with_its_position_and_its_motion(app):
+    status, body = ask(app, "stream/play", {"record": RECORD, "file": "walk.record.json"})
+    assert status == 200 and (body["source"], body["count"], body["duration"], body["unmatched"]) == ("walk.record.json", 5, 2.0, [])
+    assert body["status"]["opened"] == {"file": "walk.record.json"} and body["status"]["playing"]["source"] == "walk.record.json"
+    assert [d["id"] for d in ask(app, "scene")[1]["devices"]] == ["so101-1", "scout-1"]
+    assert page_post(app, "stream/stop")[1]["status"]["playing"] is None
+    # its position alone: stood, nothing plays
+    status, body = ask(app, "stream/play", {"record": RECORD, "file": "walk.record.json", "position": True, "motion": False})
+    assert (body["count"], body["status"]["playing"]) == (0, None)
+    # played again from the hub's copy
+    assert ask(app, "stream/play", {"replay": True})[1]["count"] == 5
+    for bad in ({}, {"record": "x"}, {"record": RECORD, "position": False, "motion": False}):
+        assert ask(app, "stream/play", bad)[0] == 400, bad
+    assert page_post(app, "stream/clear")[1]["status"]["recorded"] == 0
+
+
+def test_the_motion_alone_plays_on_what_stands_and_names_the_robots_with_no_partner(app, tmp_path):
+    put_bundle(tmp_path / "cache" / "catalog" / "physical-sandbox" / "scout" / "1", {"kind": "machine", "links": {}})
+    ask(app, "scene/place", {"id": "car", "product": "physical-sandbox/scout:1", "xyz": [10, 0], "yaw": 0})
+    status, body = ask(app, "stream/play", {"record": RECORD, "file": "walk.record.json", "position": False, "motion": True})
+    assert status == 200 and body["unmatched"] == ["left"] and body["count"] == 3 and body["status"]["opened"] is None
+    scene = ask(app, "scene")[1]
+    assert [d["id"] for d in scene["devices"]] == ["car"] and scene["devices"][0]["pose"]["xyz"] == [10, 0, 0]   # it stands where it was put
+    assert ask(app, "stream/play", {"replay": True, "position": False, "motion": True})[1]["count"] == 3
+    stood = ask(app, "stream/play", {"replay": True, "position": True, "motion": True})[1]                      # with its position it is stood
+    assert stood["status"]["opened"] == {"file": "walk.record.json"} and stood["count"] == 5
+
+
+def test_an_export_answers_the_file_it_wrote(app):
+    ask(app, "scene/place", {"product": "cart", "xyz": [1, 1]})
+    status, body = ask(app, "record/export", {})
+    assert status == 200 and body["name"] == "record.record.json" and json.loads(open(body["file"]).read())["schemaVersion"] == 3
+
+
+def test_a_save_signed_out_is_kept_on_this_computer_and_goes_once_signed_in(app, catalog_server, tmp_path, monkeypatch):
+    from physical_sandbox import push
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    put_bundle(tmp_path / "cache" / "catalog" / "physical-sandbox" / "scout" / "1", {"kind": "machine", "links": {}})
+    ask(app, "scene/place", {"id": "car", "product": "physical-sandbox/scout:1", "xyz": [1, 1]})
+    status, body = ask(app, "record/save", {"mode": "new", "name": "my-walk", "title": "a walk"})
+    assert status == 200 and body["saved"] is False and body["unsent"] == "my-walk" and body["skipped"] == []
+    assert body["reasonWords"]["en"] and body["reason"] == body["reasonWords"]["ja"]
+    assert ask(app, "pane/status")[1]["status"]["unsent"] == [{"name": "my-walk", "ref": "my-walk", "mode": "new", "title": "a walk"}]
+    assert page_post(app, "unsent/send")[1]["sent"] == []                         # signed out: none is tried
+    push._keep(f"http://127.0.0.1:{catalog_server.port}", "tok-1", 3600, handle="ada")
+    status, body = page_post(app, "unsent/send")
+    assert [(s["name"], s["ref"], s["version"], s["mode"]) for s in body["sent"]] == [("my-walk", "ada/my-walk", "1", "new")] and body["left"] == []
+    assert catalog_server.items[("ada", "my-walk")]["versions"]["1"]["record"]["name"] == "a walk"
+    assert ask(app, "pane/status")[1]["status"]["unsent"] == []
+    # signed in: saved at once; it is the opened record from then on, and a save over it makes its next version
+    status, body = ask(app, "record/save", {"mode": "new", "title": "second"})
+    assert status == 200 and body["saved"] is True and body["ref"].startswith("ada/rec-r-") and body["version"] == "1" and body["mode"] == "new"
+    opened = ask(app, "pane/status")[1]["status"]["opened"]
+    assert opened == {"ref": body["ref"], "version": "1", "own": True}
+    ask(app, "scene/place", {"id": "car", "product": "physical-sandbox/scout:1", "xyz": [2, 2]})
+    status, over = ask(app, "record/save", {"mode": "over"})
+    assert (over["saved"], over["ref"], over["version"]) == (True, body["ref"], "2")
+    assert ask(app, "record/save", {"mode": "new", "name": "my-walk"})[1]["reason"] == "taken"
+    for bad, reason in (({"mode": "new", "name": "Bad Name"}, "bad-name"), ({"mode": "other"}, "bad-mode")):
+        assert ask(app, "record/save", bad)[1]["reason"] == reason
+
+
+def test_a_save_over_needs_ones_own_opened_record_and_a_kept_copy_can_be_taken_away(app):
+    assert ask(app, "record/save", {"mode": "over"}) [1]["reason"] == "not-own"
+    ask(app, "scene/place", {"product": "cart", "xyz": [1, 1]})
+    kept = ask(app, "record/save", {"mode": "new", "name": "kept-one"})[1]
+    assert kept["saved"] is False
+    assert ask(app, "unsent/remove", {"name": "nothing"})[1]["reason"] == "no-unsent"
+    status, body = ask(app, "unsent/remove", {"name": "kept-one"})
+    assert status == 200 and body["removed"] == "kept-one" and body["status"]["unsent"] == []

@@ -50884,7 +50884,8 @@ var WORDS = {
   datasetVersion: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u5F62\u5F0F\u306B\u306F\u5BFE\u5FDC\u3057\u3066\u3044\u307E\u305B\u3093\uFF08LeRobot v2 \u3068 v3 \u306B\u5BFE\u5FDC\u3057\u3066\u3044\u307E\u3059\uFF09", en: "This dataset's format is not supported (LeRobot v2 and v3 are)" },
   datasetUnreadable: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u30D5\u30A1\u30A4\u30EB\u306F\u3001\u5BFE\u5FDC\u3057\u3066\u3044\u306A\u3044\u66F8\u304D\u65B9\uFF08\u5727\u7E2E\u306E\u5F62\u5F0F\u306A\u3069\uFF09\u306E\u305F\u3081\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F", en: "This dataset's files are written in a way that is not supported (their compression, for example)" },
   datasetUnits: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u5024\u306F\u3001{product} \u306E\u95A2\u7BC0\u306E\u52D5\u304F\u7BC4\u56F2\u3092\u5927\u304D\u304F\u5916\u308C\u3066\u3044\u307E\u3059\u3002\u5358\u4F4D\u304C\u9055\u3046\u53EF\u80FD\u6027\u304C\u3042\u308B\u305F\u3081\u3001\u8868\u793A\u3057\u307E\u305B\u3093", en: "The values of this dataset lie far outside the joint limits of {product}. Their units may differ, so it is not shown" },
-  datasetHeld: { ja: "\u30B0\u30EA\u30C3\u30D1\u30FC\uFF08{names}\uFF09\u306F\u3001\u5024\u306E\u610F\u5473\u3092\u78BA\u8A8D\u3067\u304D\u3066\u3044\u306A\u3044\u305F\u3081\u52D5\u304B\u3057\u3066\u3044\u307E\u305B\u3093", en: "The gripper ({names}) is not moved: what its values mean has not been confirmed" },
+  datasetHeld: { ja: "\u624B\u30FB\u30B0\u30EA\u30C3\u30D1\u30FC\uFF08{names}\uFF09\u306F\u3001\u5024\u306E\u610F\u5473\u3092\u78BA\u8A8D\u3067\u304D\u3066\u3044\u306A\u3044\u305F\u3081\u52D5\u304B\u3057\u3066\u3044\u307E\u305B\u3093", en: "The hand or gripper ({names}) is not moved: what its values mean has not been confirmed" },
+  datasetHeldMany: { ja: "{first} \u307B\u304B {n} \u500B", en: "{first} and {n} more" },
   datasetNoFeature: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306B\u306F\u3001\u95A2\u7BC0\u306E\u540D\u524D\u304C\u3064\u3044\u305F observation.state \u304C\u3042\u308A\u307E\u305B\u3093", en: "This dataset has no observation.state with joint names" },
   datasetNoEpisode: { ja: "\u30A8\u30D4\u30BD\u30FC\u30C9 {n} \u306F\u3001\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306B\u3042\u308A\u307E\u305B\u3093", en: "This dataset has no episode {n}" },
   datasetBadData: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u30D5\u30A1\u30A4\u30EB\u306F\u3001\u53D6\u5F97\u3067\u304D\u306A\u3044\u304B\u3001\u5F62\u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093\u3067\u3057\u305F", en: "This dataset's files could not be fetched or are not in the right shape" },
@@ -54332,6 +54333,14 @@ var openarm = (types, arm, gripper, gripperIsFingerAngle) => ({
   ])),
   held: gripperIsFingerAngle ? [] : SIDES.map(gripper)
 });
+var G1_ARM = { ShoulderPitch: "shoulder_pitch", ShoulderRoll: "shoulder_roll", ShoulderYaw: "shoulder_yaw", Elbow: "elbow", WristRoll: "wrist_roll", WristPitch: "wrist_pitch", WristYaw: "wrist_yaw" };
+var G1 = {
+  product: "physical-sandbox/g1",
+  type: /(^|[^a-z0-9])g1($|[^0-9])/i,
+  map: {},
+  direct: Object.fromEntries(["Left", "Right"].flatMap((side) => Object.entries(G1_ARM).map(([k5, joint]) => [`k${side}${k5}`, [`${side.toLowerCase()}_${joint}_joint`]]))),
+  heldLike: /^k(Left|Right)Hand[A-Za-z0-9]+$/
+};
 var OPENARMS = [
   openarm(["openarm_bimanual"], (side, n2) => `${side}_joint${n2}`, (side) => `${side}_gripper`, true),
   openarm(["openarm_umeow"], (side, n2) => `${side[0].toUpperCase()}J${n2}`, (side) => `${side[0].toUpperCase()}J8`, false),
@@ -54352,7 +54361,8 @@ var ROBOTS = [
       gripper: [0, 100, 1]
     }
   },
-  ...OPENARMS
+  ...OPENARMS,
+  G1
 ];
 var OVER = 0.1;
 function refuse(code, message2) {
@@ -54379,20 +54389,22 @@ function parseDatasetRef(text) {
   return { repo: rest, episode };
 }
 function jointNames(info, key) {
-  const names = info?.features?.[key]?.names;
+  let names = info?.features?.[key]?.names;
+  if (Array.isArray(names) && names.length === 1 && Array.isArray(names[0])) [names] = names;
   if (!Array.isArray(names) || !names.length || names.some((n2) => typeof n2 !== "string")) return null;
   return names.map((n2) => n2.replace(/\.pos$/, ""));
 }
 function robotFor(info, key = "observation.state") {
   const names = jointNames(info, key);
   if (!names) return null;
-  const robot = ROBOTS.find((r2) => r2.types.includes(info.robot_type));
+  const type = typeof info.robot_type === "string" ? info.robot_type : "";
+  const robot = ROBOTS.find((r2) => r2.types ? r2.types.includes(type) : r2.type.test(type));
   if (!robot) return null;
   const direct = robot.direct ?? {};
-  const held = robot.held ?? [];
-  if (names.some((n2) => !robot.map[n2] && !direct[n2] && !held.includes(n2))) return null;
+  const isHeld = (n2) => (robot.held ?? []).includes(n2) || robot.heldLike?.test(n2) === true;
+  if (names.some((n2) => !robot.map[n2] && !direct[n2] && !isHeld(n2)) || new Set(names).size !== names.length) return null;
   if ([...Object.keys(robot.map), ...Object.keys(direct)].some((n2) => !names.includes(n2))) return null;
-  return { product: robot.product, names, map: robot.map, direct, held: held.filter((n2) => names.includes(n2)) };
+  return { product: robot.product, names, map: robot.map, direct, held: names.filter(isHeld) };
 }
 var CATALOG_WORDS = [
   [/franka|panda/, "physical-sandbox/panda"],
@@ -54618,7 +54630,11 @@ function limitsOf(bundle) {
   }
   return out;
 }
-var heldText = (got) => got.held?.length ? say("datasetHeld", { names: got.held.join(", ") }) : "";
+function heldText(got) {
+  const held = got.held ?? [];
+  if (!held.length) return "";
+  return say("datasetHeld", { names: held.length > 3 ? say("datasetHeldMany", { first: held.slice(0, 2).join(", "), n: held.length - 2 }) : held.join(", ") });
+}
 function createDatasetReader(deps) {
   const now = deps.now ?? (() => (/* @__PURE__ */ new Date()).toISOString());
   return async (text, episodeText) => {

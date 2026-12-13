@@ -98,8 +98,8 @@ the browser's language.
 - **Hugging Face のデータセット**, in 記録を開く and in 比べる: paste a public LeRobot dataset (`org/name`,
   `org/name#3`, or its address) and press once. The browser reads that one episode straight from
   huggingface.co (nothing is downloaded by hand, nothing goes to PS.com) and opens it as a record or compares
-  it. LeRobot v2 and v3; the SO-100/SO-101 arm, the OpenArm (three makers' layouts), and a Panda, a UR5, a G1 or an
-  OpenArm whose joints the dataset names as the catalog's robot does. A dataset of
+  it. LeRobot v2 and v3; the SO-100/SO-101 arm, the OpenArm (three makers' layouts), the Unitree G1's two arms as Unitree's
+  recorder names them, and a Panda, a UR5, a G1 or an OpenArm whose joints the dataset names as the catalog's robot does. A dataset of
   a robot whose joints have no table, or whose values are in other units, is refused, not guessed; a gripper
   whose values are not known to be the finger's angle is left still and named.
 

@@ -46774,6 +46774,10 @@ var WORDS = {
   openedPlaying: { ja: "{file} \u3092\u958B\u304D\u307E\u3057\u305F", en: "Opened {file}" },
   openNotRecord: { ja: "{file} \u306F\u8A18\u9332\u3068\u3057\u3066\u958B\u3051\u307E\u305B\u3093\u3067\u3057\u305F", en: "{file} could not be opened as a record" },
   stopPlaying: { ja: "\u505C\u6B62", en: "Stop" },
+  // a record of PS.com by its name, and the signed-in person's own (a host that opens them itself: `status.can.pscom`)
+  openPscom: { ja: "PS.com \u306E\u8A18\u9332\u3092\u958B\u304F", en: "Open a PS.com record" },
+  ownRecords: { ja: "\u81EA\u5206\u306E PS.com \u306E\u8A18\u9332\u2026", en: "My PS.com records\u2026" },
+  ownRecordLine: { ja: "{title}\uFF08{ref}\uFF09", en: "{title} ({ref})" },
   // the episodes of the trials run into the work folder (psbx sim trial run): the words are the ps trial node's
   trialEpisodes: { ja: "\u8A66\u9A13\u306E\u56DE\u3092\u958B\u304F\u2026", en: "Open an episode of a trial\u2026" },
   trialSuccess: { ja: "\u3067\u304D\u305F", en: "succeeded" },
@@ -50249,6 +50253,8 @@ function saveButtons(status) {
 }
 var openOffered = (status) => status?.can?.open === true;
 var trialsOffered = (status) => openOffered(status) && status?.can?.trials === true;
+var pscomOffered = (status) => openOffered(status) && status?.can?.pscom === true;
+var ownRecordLine = (r2) => r2.title ? say("ownRecordLine", { title: r2.title, ref: r2.ref }) : r2.ref;
 var RESULT_WORDS = { success: "trialSuccess", fail: "trialFail", unknown: "trialUnknown" };
 function episodeLine(e) {
   const result = say(RESULT_WORDS[e.result] ?? "trialUnknown");
@@ -50346,6 +50352,7 @@ function mountRecordsUi(opts) {
   let episodes = [];
   let episodesAsked = -Infinity;
   const EPISODES_EVERY_MS = 5e3;
+  const OWN_EVERY_MS = 3e4;
   async function refreshEpisodes() {
     if (!openUi || !trialsOffered(status)) return;
     episodesAsked = Date.now();
@@ -50368,6 +50375,44 @@ function mountRecordsUi(opts) {
     }));
     select.selectedIndex = 0;
     select.hidden = episodes.length === 0;
+  }
+  let ownRows = [];
+  let ownAsked = -Infinity;
+  async function refreshOwn() {
+    if (!openUi || !pscomOffered(status)) return;
+    ownAsked = Date.now();
+    let rows = [];
+    try {
+      rows = (await api2.get("records/mine")).rows;
+    } catch {
+      rows = [];
+    }
+    ownRows = (Array.isArray(rows) ? rows : []).filter((r2) => typeof r2?.ref === "string" && typeof r2?.version === "string");
+    const select = openUi.own;
+    const title = document.createElement("option");
+    title.value = "";
+    title.textContent = say("ownRecords");
+    select.replaceChildren(title, ...ownRows.map((r2, i2) => {
+      const option = document.createElement("option");
+      option.value = String(i2);
+      option.textContent = ownRecordLine(r2);
+      return option;
+    }));
+    select.selectedIndex = 0;
+    select.hidden = ownRows.length === 0;
+  }
+  async function openRef(ref) {
+    const sent = boxesNow();
+    if (!sent.position && !sent.motion) {
+      say3(say("sendNothing"));
+      return;
+    }
+    try {
+      const answer = await api2.post("stream/play", { ref, ...sent });
+      sayOpened(typeof answer.source === "string" ? answer.source : ref, answer);
+    } catch (err) {
+      fail(err);
+    }
   }
   async function openEpisode(e) {
     const sent = boxesNow();
@@ -50421,6 +50466,33 @@ function mountRecordsUi(opts) {
       if (picked) await openEpisode(chosen);
     });
     openRow.append(openButton, episodeSelect, stopButton, againButton);
+    const pscomForm = el("form", "ps-row");
+    pscomForm.dataset.form = "pscom";
+    pscomForm.hidden = true;
+    const refInput = el("input");
+    refInput.name = "ref";
+    refInput.type = "text";
+    refInput.autocomplete = "off";
+    refInput.placeholder = "handle/name";
+    const pscomButton = buttonOf("openPscom");
+    pscomButton.type = "submit";
+    const ownSelect = el("select", "ps-select");
+    ownSelect.name = "own";
+    ownSelect.hidden = true;
+    pscomForm.append(refInput, pscomButton, ownSelect);
+    pscomForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const ref = refInput.value.trim();
+      if (!ref) return;
+      refInput.value = "";
+      await openRef(ref);
+    });
+    ownSelect.addEventListener("change", async () => {
+      const chosen = ownRows[Number(ownSelect.value)];
+      const picked = ownSelect.value !== "" && chosen;
+      ownSelect.selectedIndex = 0;
+      if (picked) await openRef(chosen.ref);
+    });
     const sendRow = el("div", "ps-row");
     const sendTitle = labelOf("sendTitle", "span");
     sendTitle.className = "ps-line";
@@ -50442,7 +50514,7 @@ function mountRecordsUi(opts) {
     fileInput.type = "file";
     fileInput.accept = ".json,application/json";
     fileInput.hidden = true;
-    openBlock.append(openRow, sendRow, sendHint, fileInput);
+    openBlock.append(openRow, pscomForm, sendRow, sendHint, fileInput);
     const boxes = () => ({ position: positionBox.input.checked, motion: motionBox.input.checked });
     openButton.addEventListener("click", () => {
       fileInput.click();
@@ -50467,7 +50539,7 @@ function mountRecordsUi(opts) {
         fail(e);
       }
     });
-    return { block: openBlock, stop: stopButton, again: againButton, episodes: episodeSelect, boxes };
+    return { block: openBlock, stop: stopButton, again: againButton, episodes: episodeSelect, pscom: pscomForm, own: ownSelect, boxes };
   }
   opts.saveRoot.append(openedText, recordingRow, fullText, saveRow, saveSignIn, newForm, unsentList, resendButton);
   clearButton.addEventListener("click", () => {
@@ -50557,12 +50629,14 @@ function mountRecordsUi(opts) {
       openUi.again.hidden = Boolean(status.playing) || !status.opened;
       if (!trialsOffered(status)) openUi.episodes.hidden = true;
       else if (Date.now() - episodesAsked > EPISODES_EVERY_MS) void refreshEpisodes();
+      openUi.pscom.hidden = !pscomOffered(status);
+      if (pscomOffered(status) && Date.now() - ownAsked > OWN_EVERY_MS) void refreshOwn();
     }
   }
   onLang(() => {
     if (status) setStatus(status);
   });
-  return { setStatus, openText, refreshEpisodes };
+  return { setStatus, openText, refreshEpisodes, refreshOwn };
 }
 
 // src/pane/stage.ts

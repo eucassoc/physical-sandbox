@@ -183,6 +183,8 @@ def _cmd_compare(args) -> int:
     t = result.tool_deviation_m
     print(f"tool gap: max {t['max'] * 1000:.1f} mm at {t['at_s']:.2f} s, mean {t['mean'] * 1000:.1f} mm; "
           f"path shape {result.shape_deviation_m * 1000:.1f} mm")
+    for name, c in result.chains.items():  # a machine with two or more arms: each arm's own tip
+        print(f"tool gap of {name}: max {c['max'] * 1000:.1f} mm at {c['at_s']:.2f} s, mean {c['mean'] * 1000:.1f} mm")
     longest = max(float(a.t[-1]), float(b.t[-1]))
     if cap_s is not None and longest > cap_s + 1e-6:
         longer = "B" if b.t[-1] >= a.t[-1] else "A"

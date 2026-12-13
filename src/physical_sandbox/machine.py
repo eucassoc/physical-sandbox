@@ -7,6 +7,7 @@ removed, because MuJoCo draws only some faces of OBJ files that keep ``mtllib``/
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 import os
 import shutil
@@ -217,6 +218,8 @@ class Machine:
     tool_link: str
     _data: mujoco.MjData = field(repr=False)
     _qadr: np.ndarray = field(repr=False)
+    # The machine's arms, when the files beside its URDF name them: [{"name", "tip_link"}] (see _chains)
+    chains: list = field(default_factory=list)
 
     def _pose(self, q) -> None:
         q = np.asarray(q, float).reshape(-1)
@@ -227,8 +230,15 @@ class Machine:
 
     def fk(self, q: np.ndarray) -> np.ndarray:
         """Tool link position (3,) in the machine's base frame for joint values ``q`` (J,)."""
+        return self.tip(q, self.tool_link)
+
+    def tip(self, q: np.ndarray, link: str) -> np.ndarray:
+        """Position (3,) of ``link``'s origin in the machine's base frame for joint values ``q`` (J,)."""
+        body = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_BODY, link)
+        if body < 0:
+            raise ValueError(f"{link!r} is not a link of the machine")
         self._pose(q)
-        return self._data.xpos[self.model.body(self.tool_link).id].copy()
+        return self._data.xpos[body].copy()
 
     def link_poses(self, q: np.ndarray) -> dict[str, np.ndarray]:
         """World transform (4, 4) of every body except the world, keyed by body name."""
@@ -255,6 +265,34 @@ def _default_tool(model: mujoco.MjModel, urdf_path: Path) -> str:
     return model.body(best).name
 
 
+def _chains(model: mujoco.MjModel, urdf_path: Path) -> list:
+    """The machine's kinematic chains (its arms) as the files beside its URDF name them: ``profile.json`` (a
+    machine folder a person keeps: ``chains[].tipLink``), else ``bundle.json`` (a machine pulled from the
+    catalog). ``[{"name", "tip_link"}]`` in the file's order, each with a name of its own and a tip link the
+    machine has; none for a URDF alone. A chain is never guessed from the URDF."""
+    for name in ("profile.json", "bundle.json"):
+        file = urdf_path.parent / name
+        if not file.is_file():
+            continue
+        try:
+            listed = json.loads(file.read_text(encoding="utf-8")).get("chains")
+        except (OSError, ValueError, AttributeError):
+            return []
+        out, seen = [], set()
+        for chain in listed if isinstance(listed, list) else []:
+            if not isinstance(chain, dict):
+                continue
+            label, tip = chain.get("name"), chain.get("tipLink")
+            if not isinstance(label, str) or not label or label in seen or not isinstance(tip, str):
+                continue
+            if mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, tip) < 0:
+                continue
+            seen.add(label)
+            out.append({"name": label, "tip_link": tip})
+        return out
+    return []
+
+
 def load_machine(urdf_path: str | Path, *, tool_link: str | None = None) -> Machine:
     urdf_path = Path(urdf_path).expanduser().resolve()
     model = mujoco.MjModel.from_xml_path(str(_prepare(urdf_path)))
@@ -272,4 +310,4 @@ def load_machine(urdf_path: str | Path, *, tool_link: str | None = None) -> Mach
         joint_names=names,
         limits=np.array([wanted[n] for n in names], float).reshape(-1, 2),
         model=model, tool_link=tool,
-        _data=mujoco.MjData(model), _qadr=np.array(qadr, int))
+        _data=mujoco.MjData(model), _qadr=np.array(qadr, int), chains=_chains(model, urdf_path))

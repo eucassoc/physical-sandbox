@@ -24,8 +24,8 @@ def _header(site: Site) -> dict:
 
 def _rows(d: dict, header: dict) -> list[tuple]:
     """(item, value, unit, at_s, note) for the site's quality, every scalar of ``Comparison.to_dict()`` (the
-    series left out) and each thing the comparison cannot tell yet (``unknown.<name>``: no value, the reason
-    in ``note``)."""
+    series left out), each thing the comparison cannot tell yet (``unknown.<name>``: no value, the reason
+    in ``note``) and, for a machine with two or more arms, each arm's tool-tip gap (``chains.<name>.…``)."""
     rows: list[tuple] = [("site", header["site"], "", None, "")]
     for cam, px in header["residualPx"].items():
         rows.append((f"residual.{cam}", px, "px", None, ""))
@@ -53,6 +53,11 @@ def _rows(d: dict, header: dict) -> list[tuple]:
         rows.append((f"grasps.{i}.b_s", g["b_s"], "s", None, ""))
     for name in d["unknown"]:
         rows.append((f"unknown.{name}", None, "", None, d["unknown_reasons"].get(name, "")))
+    # a machine with two or more arms: each arm's own tool-tip gap, after every row written before (the tip
+    # link in the note)
+    for name, c in (d.get("chains") or {}).items():
+        rows.append((f"chains.{name}.tool_deviation.max", c["max"], "m", c["at_s"], c["tip_link"]))
+        rows.append((f"chains.{name}.tool_deviation.mean", c["mean"], "m", None, ""))
     return rows
 
 

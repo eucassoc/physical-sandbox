@@ -47,6 +47,23 @@ def test_the_file_has_what_a_reader_needs():
     assert len(grasped) >= 3 and any("grasps" in c["expect"]["unknown"] for c in kept["cases"])
 
 
+def test_the_file_has_a_two_arm_robot_with_each_arms_gap_and_the_one_arm_cases_have_none():
+    kept = json.loads((ROOT / "tests" / "conformance" / "compare.json").read_text(encoding="utf-8"))
+    assert all("chains" not in case["expect"] for case in kept["cases"])
+    two = kept["two_arm"]
+    assert two["robot"] == "tests/fixtures/arm2x" and len(two["cases"]) >= 3
+    assert [(c["name"], c["tipLink"]) for c in two["bundle"]["chains"]] == [("left_arm", "left_tip_link"), ("right_arm", "right_tip_link")]
+    for case in two["cases"]:
+        expect = case["expect"]
+        assert list(expect)[-1] == "chains" and list(expect["chains"]) == ["left_arm", "right_arm"]
+        for chain in expect["chains"].values():
+            assert len(chain["tool_gap_m"]) == len(expect["series"]["t"]) and chain["max"] == max(chain["tool_gap_m"])
+        # where each arm's tip is at a few times of A: the forward kinematics to a link that is not the tool
+        assert set(case["tips"]) == {"left_arm", "right_arm"} and len(case["tips"]["left_arm"]["position"]) == 5
+    assert any(c["expect"]["chains"]["left_arm"]["max"] > 10 * c["expect"]["chains"]["right_arm"]["max"] for c in two["cases"])
+    assert any(c["placed"] != {"x": 0.0, "y": 0.0, "yaw": 0.0} for c in two["cases"])
+
+
 def test_the_lerobot_map_file_is_what_map_joints_gives_now():
     spec = importlib.util.spec_from_file_location("make_lerobot_conformance", ROOT / "tools" / "make_lerobot_conformance.py")
     module = importlib.util.module_from_spec(spec)

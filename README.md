@@ -98,7 +98,8 @@ the browser's language.
 - **Hugging Face のデータセット**, in 記録を開く and in 比べる: paste a public LeRobot dataset (`org/name`,
   `org/name#3`, or its address) and press once. The browser reads that one episode straight from
   huggingface.co (nothing is downloaded by hand, nothing goes to PS.com) and opens it as a record or compares
-  it. LeRobot v2 and v3; the SO-100/SO-101 arm and the OpenArm (three makers' layouts) for now. A dataset of
+  it. LeRobot v2 and v3; the SO-100/SO-101 arm, the OpenArm (three makers' layouts), and a Panda, a UR5, a G1 or an
+  OpenArm whose joints the dataset names as the catalog's robot does. A dataset of
   a robot whose joints have no table, or whose values are in other units, is refused, not guessed; a gripper
   whose values are not known to be the finger's angle is left still and named.
 
@@ -361,7 +362,9 @@ writes, into `out/`:
   smoothness (jerk) and the grasps (where the gripper closes through the middle of the range it went through;
   the threshold used is in the files, and `--grip-threshold` sets another; a gripper that hardly moved, under
   5 % of its joint's range, gets no grasps and a note instead, so its wobble is never counted). What the numbers
-  cannot tell yet is listed with the reason.
+  cannot tell yet is listed with the reason. A machine with two or more arms also gets the tool-tip gap of
+  each arm (`chains.<name>.…`, after the other rows), measured at the tip link of each chain that the
+  `profile.json` or `bundle.json` beside its URDF names; a URDF alone names none, and none is guessed.
 - `gaps.png`: the tool gap over time.
 - `replay.mp4`: both machines over the picture as see-through shells, A blue and B orange, with the tool tips'
   paths. (One machine alone, in the stage's robot and motion steps and in its exported video, is drawn solid and

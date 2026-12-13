@@ -1,0 +1,11 @@
+{
+  "vendor": "physical-sandbox tests",
+  "licenseId": "Apache-2.0",
+  "urdfSourceUrl": "",
+  "totalMassKg": 0.9,
+  "locomotion": "Static",
+  "chains": [
+    {"name": "left_arm", "baseLink": "body_link", "tipLink": "left_tip_link", "jointNames": ["left_shoulder", "left_elbow"]},
+    {"name": "right_arm", "baseLink": "body_link", "tipLink": "right_tip_link", "jointNames": ["right_shoulder", "right_elbow"]}
+  ]
+}

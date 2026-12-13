@@ -50842,6 +50842,11 @@ var WORDS = {
   compareChart: { ja: "\u624B\u5148\u306E\u305A\u308C\u306E\u79FB\u308A\u5909\u308F\u308A", en: "Tool-tip gap over time" },
   compareToolMax: { ja: "\u624B\u5148\u306E\u305A\u308C\uFF08\u6700\u5927\uFF09", en: "Tool-tip gap (max)" },
   compareToolMean: { ja: "\u624B\u5148\u306E\u305A\u308C\uFF08\u5E73\u5747\uFF09", en: "Tool-tip gap (mean)" },
+  // a robot with two or more arms: each arm's own gap ({arm}: 左腕, 右腕, or the chain's own name)
+  compareArmMax: { ja: "\u624B\u5148\u306E\u305A\u308C\u30FB{arm}\uFF08\u6700\u5927\uFF09", en: "Tool-tip gap, {arm} (max)" },
+  compareArmMean: { ja: "\u624B\u5148\u306E\u305A\u308C\u30FB{arm}\uFF08\u5E73\u5747\uFF09", en: "Tool-tip gap, {arm} (mean)" },
+  compareArmLeft: { ja: "\u5DE6\u8155", en: "Left arm" },
+  compareArmRight: { ja: "\u53F3\u8155", en: "Right arm" },
   compareShape: { ja: "\u9053\u306E\u5F62\u306E\u305A\u308C", en: "Path shape gap" },
   compareDuration: { ja: "\u9577\u3055", en: "Duration" },
   compareJerk: { ja: "\u306A\u3081\u3089\u304B\u3055\uFF08\u8E8D\u5EA6\uFF09", en: "Smoothness (jerk)" },
@@ -50883,7 +50888,7 @@ var WORDS = {
   datasetNoFeature: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306B\u306F\u3001\u95A2\u7BC0\u306E\u540D\u524D\u304C\u3064\u3044\u305F observation.state \u304C\u3042\u308A\u307E\u305B\u3093", en: "This dataset has no observation.state with joint names" },
   datasetNoEpisode: { ja: "\u30A8\u30D4\u30BD\u30FC\u30C9 {n} \u306F\u3001\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306B\u3042\u308A\u307E\u305B\u3093", en: "This dataset has no episode {n}" },
   datasetBadData: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u30D5\u30A1\u30A4\u30EB\u306F\u3001\u53D6\u5F97\u3067\u304D\u306A\u3044\u304B\u3001\u5F62\u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093\u3067\u3057\u305F", en: "This dataset's files could not be fetched or are not in the right shape" },
-  datasetNoRobot: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u30ED\u30DC\u30C3\u30C8\uFF08{type}\uFF09\u306F\u3001\u307E\u3060\u95A2\u7BC0\u306E\u5BFE\u5FDC\u304C\u3042\u308A\u307E\u305B\u3093", en: "The robot of this dataset ({type}) has no joint mapping yet" },
+  datasetNoRobot: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u30ED\u30DC\u30C3\u30C8\uFF08{type}\uFF09\u306F\u3001\u307E\u3060\u95A2\u7BC0\u306E\u5BFE\u5FDC\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u4ECA\u5BFE\u5FDC\u3057\u3066\u3044\u308B\u30ED\u30DC\u30C3\u30C8: {robots}", en: "The robot of this dataset ({type}) has no joint mapping yet. Robots supported now: {robots}" },
   datasetNoLimits: { ja: "{product} \u306E\u95A2\u7BC0\u306E\u52D5\u304F\u7BC4\u56F2\u304C\u5206\u304B\u3089\u306A\u3044\u305F\u3081\u3001\u89D2\u5EA6\u306B\u5909\u63DB\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F", en: "The joint limits of {product} are not known, so the values could not be turned into angles" },
   // the tabs: one per flow tab that has a scene (src/pane/flow-tabs.ts)
   flowTabs: { ja: "\u30D5\u30ED\u30FC\u306E\u30BF\u30D6", en: "Flow tabs" },
@@ -54389,6 +54394,26 @@ function robotFor(info, key = "observation.state") {
   if ([...Object.keys(robot.map), ...Object.keys(direct)].some((n2) => !names.includes(n2))) return null;
   return { product: robot.product, names, map: robot.map, direct, held: held.filter((n2) => names.includes(n2)) };
 }
+var CATALOG_WORDS = [
+  [/franka|panda/, "physical-sandbox/panda"],
+  [/(^|[^a-z0-9])ur5/, "physical-sandbox/ur5"],
+  [/(^|[^a-z0-9])g1($|[^0-9])/, "physical-sandbox/g1"],
+  [/openarm/, "physical-sandbox/openarm"]
+];
+function catalogProductFor(info) {
+  const type = typeof info?.robot_type === "string" ? info.robot_type.toLowerCase() : "";
+  return CATALOG_WORDS.find(([word]) => word.test(type))?.[1] ?? null;
+}
+var readableRobots = () => ["SO-100", "SO-101", "OpenArm", "Panda", "UR5", "G1"];
+var HAND = /gripper|finger|hand/i;
+function robotByNames(info, product, limits, key = "observation.state") {
+  const names = jointNames(info, key)?.map((n2) => n2.replace(/_rad$/, ""));
+  if (!names || !limits) return null;
+  const joints = names.filter((n2) => Object.hasOwn(limits, n2));
+  const held = names.filter((n2) => !Object.hasOwn(limits, n2));
+  if (joints.length < 3 || new Set(names).size !== names.length || held.some((n2) => !HAND.test(n2))) return null;
+  return { product, names, map: {}, direct: Object.fromEntries(joints.map((n2) => [n2, [n2]])), held };
+}
 function mapJoints(values, names, map, limits) {
   const plan = names.map((name) => {
     if (!map[name]) throw refuse("no-map", `no mapping for joint ${name}`);
@@ -54607,14 +54632,21 @@ function createDatasetReader(deps) {
       if (!Object.hasOwn(REFUSALS, code)) throw e;
       throw new DatasetRefusal(REFUSALS[code], code === "no-episode" ? { n: ref.episode } : {});
     }
-    const robot = robotFor(read.info);
-    if (!robot) throw new DatasetRefusal("datasetNoRobot", { type: typeof read.info?.robot_type === "string" && read.info.robot_type ? read.info.robot_type : "?" });
+    const noRobot = () => new DatasetRefusal("datasetNoRobot", {
+      type: typeof read.info?.robot_type === "string" && read.info.robot_type ? read.info.robot_type : "?",
+      robots: readableRobots().join(", ")
+    });
+    let robot = robotFor(read.info);
+    const product = robot?.product ?? catalogProductFor(read.info);
+    if (!product) throw noRobot();
     let bundle;
     try {
-      bundle = await deps.bundleOf(robot.product);
+      bundle = await deps.bundleOf(product);
     } catch {
-      throw new DatasetRefusal("notDrawn", { product: robot.product });
+      throw new DatasetRefusal("notDrawn", { product });
     }
+    robot ??= robotByNames(read.info, product, limitsOf(bundle));
+    if (!robot) throw noRobot();
     let motion;
     try {
       motion = motionOf(read, robot, limitsOf(bundle));
@@ -61506,14 +61538,18 @@ function shownNumber(value) {
   const text = String(Number(value.toPrecision(3)));
   return text.includes("e") ? Number(value.toPrecision(3)).toFixed(20).replace(/0+$/, "").replace(/\.$/, "") : text;
 }
-function chartPath(series, width, height) {
+function chartPath(series, width, height, scale2) {
   const { t, tool_gap_m: gap } = series;
   if (!Array.isArray(t) || t.length < 2) return "";
   const span = t[t.length - 1] - t[0] || 1;
-  const top = Math.max(...gap) || 1;
+  const top = (scale2 ?? Math.max(...gap)) || 1;
   const round2 = (v3) => Math.round(v3 * 100) / 100;
   return t.map((time, i2) => `${i2 ? "L" : "M"}${round2((time - t[0]) / span * width)},${round2(height - gap[i2] / top * height)}`).join(" ");
 }
+function armsOf(d) {
+  return Object.entries(d?.chains ?? {}).map(([name, c2]) => ({ name, ...c2 }));
+}
+var ARM_COLOURS = ["#e8eaee", "#ff7ab6", "#b6f07a", "#c9a7ff"];
 function csvRows(d) {
   const rows = [];
   const add = (item, value, unit, at3 = null, note = "") => {
@@ -61538,6 +61574,10 @@ function csvRows(d) {
     add(`grasps.${i2}.b_s`, g.b_s, "s");
   });
   for (const name of d.unknown) add(`unknown.${name}`, null, "", null, d.unknown_reasons[name] ?? "");
+  for (const arm of armsOf(d)) {
+    add(`chains.${arm.name}.tool_deviation.max`, arm.max, "m", arm.at_s, arm.tip_link);
+    add(`chains.${arm.name}.tool_deviation.mean`, arm.mean, "m");
+  }
   return rows;
 }
 function csvText(rows) {
@@ -63100,11 +63140,11 @@ function times(a, b3) {
   return out;
 }
 var turned = (m3, v3) => [m3[0] * v3[0] + m3[1] * v3[1] + m3[2] * v3[2], m3[3] * v3[0] + m3[4] * v3[1] + m3[5] * v3[2], m3[6] * v3[0] + m3[7] * v3[1] + m3[8] * v3[2]];
-function chainOf(bundle) {
+function chainOf(bundle, to2 = toolLinkOf(bundle)) {
   const { root, jointTo } = treeOf(bundle);
   const chain = [];
   const seen = /* @__PURE__ */ new Set();
-  for (let link = toolLinkOf(bundle); link !== root && jointTo.has(link) && !seen.has(link); link = jointTo.get(link).parent) {
+  for (let link = to2; link !== root && jointTo.has(link) && !seen.has(link); link = jointTo.get(link).parent) {
     seen.add(link);
     const joint = jointTo.get(link);
     const axis = Array.isArray(joint.axis) ? joint.axis : [0, 0, 1];
@@ -63141,6 +63181,19 @@ function placer(placed) {
   const [x, y, yaw] = [Number(placed?.x) || 0, Number(placed?.y) || 0, Number(placed?.yaw) || 0];
   const [c2, s] = [Math.cos(yaw), Math.sin(yaw)];
   return (p4) => [c2 * p4[0] - s * p4[1] + x, s * p4[0] + c2 * p4[1] + y, p4[2]];
+}
+function chainsOf(bundle) {
+  const { root, jointTo } = treeOf(bundle);
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const chain of Array.isArray(bundle?.chains) ? bundle.chains : []) {
+    const [name, tipLink] = [chain?.name, chain?.tipLink];
+    if (typeof name !== "string" || !name || seen.has(name) || typeof tipLink !== "string") continue;
+    if (tipLink !== root && !jointTo.has(tipLink)) continue;
+    seen.add(name);
+    out.push({ name, tipLink });
+  }
+  return out;
 }
 function motionOf4(given, which) {
   const bad = (why) => refuse2("bad-motion", `motion ${which}: ${why}`);
@@ -63350,6 +63403,15 @@ function compareMotions({ bundle, a, b: b3, placed, stepS = 1 / 30, gripThreshol
     unknown.push("grasps");
     reasons.grasps = found.note;
   }
+  const arms = chainsOf(bundle);
+  const chains = {};
+  for (const arm of arms.length >= 2 ? arms : []) {
+    const armChain = chainOf(bundle, arm.tipLink);
+    const tipAt = (pose) => place2(tipOf(armChain, (name) => index.has(name) ? pose[index.get(name)] : 0));
+    const armGap = t.map((_2, i2) => distance(tipAt(posesA[i2]), tipAt(posesB[i2])));
+    const ka2 = argmax(armGap);
+    chains[arm.name] = { tip_link: arm.tipLink, max: armGap[ka2], mean: mean(armGap), at_s: t[ka2], tool_gap_m: armGap };
+  }
   return {
     labels: { a: labels?.a ?? "", b: labels?.b ?? "" },
     step_s: stepS,
@@ -63363,7 +63425,8 @@ function compareMotions({ bundle, a, b: b3, placed, stepS = 1 / 30, gripThreshol
     grip_threshold: found.threshold,
     series: { t, tool_gap_m: gap },
     unknown,
-    unknown_reasons: reasons
+    unknown_reasons: reasons,
+    ...arms.length >= 2 ? { chains } : {}
   };
 }
 
@@ -63381,6 +63444,8 @@ function whyOf(d, name) {
   if (d.grip_threshold === null) return say("compareWhyGripStill");
   return say("compareWhyNoGrasp", { v: shownNumber(d.grip_threshold) });
 }
+var ARM_WORDS = { left_arm: "compareArmLeft", right_arm: "compareArmRight" };
+var armName = (name) => Object.hasOwn(ARM_WORDS, name) ? say(ARM_WORDS[name]) : name;
 function saveFile(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const link = document.createElement("a");
@@ -63758,14 +63823,36 @@ function mountCompareUi(opts) {
     chart.setAttribute("preserveAspectRatio", "none");
     chart.setAttribute("role", "img");
     chart.setAttribute("aria-label", say("compareChart"));
-    const line = document.createElementNS(SVG2, "path");
-    line.setAttribute("d", chartPath(d.series, CHART.width, CHART.height));
+    const arms = armsOf(d);
+    let legend = null;
+    if (arms.length) {
+      const top = Math.max(...arms.map((arm) => arm.max));
+      legend = el("div", "ps-compare-legend");
+      arms.forEach((arm, i2) => {
+        const colour = ARM_COLOURS[i2 % ARM_COLOURS.length];
+        const line = document.createElementNS(SVG2, "path");
+        line.setAttribute("d", chartPath({ t: d.series.t, tool_gap_m: arm.tool_gap_m }, CHART.width, CHART.height, top));
+        line.setAttribute("stroke", colour);
+        line.style.stroke = colour;
+        chart.append(line);
+        const entry = el("span");
+        const mark = el("i");
+        mark.dataset.colour = colour;
+        mark.style.background = colour;
+        entry.append(mark, armName(arm.name));
+        legend.append(entry);
+      });
+    } else {
+      const line = document.createElementNS(SVG2, "path");
+      line.setAttribute("d", chartPath(d.series, CHART.width, CHART.height));
+      chart.append(line);
+    }
     const marker = document.createElementNS(SVG2, "line");
     marker.setAttribute("class", "ps-compare-marker");
     marker.setAttribute("y1", "0");
     marker.setAttribute("y2", String(CHART.height));
-    chart.append(line, marker);
-    return { chart, marker };
+    chart.append(marker);
+    return { chart, marker, legend };
   }
   function tableOf(d) {
     const table = el("table", "ps-compare-table");
@@ -63787,23 +63874,34 @@ function mountCompareUi(opts) {
       return tr;
     };
     const seconds = (v3) => v3.toFixed(2);
-    const tool = d.tool_deviation_m;
-    const max = row("toolMax", say("compareToolMax"), say("compareMaxValue", { v: shownNumber(tool.max), t: seconds(tool.at_s) }));
-    max.classList.add("ps-compare-jump");
-    max.tabIndex = 0;
-    max.title = say("compareJump");
-    const jump = () => {
-      pause();
-      goTo(tool.at_s);
+    const maxRow = (name, head, gap) => {
+      const max = row(name, head, say("compareMaxValue", { v: shownNumber(gap.max), t: seconds(gap.at_s) }));
+      max.classList.add("ps-compare-jump");
+      max.tabIndex = 0;
+      max.title = say("compareJump");
+      const jump = () => {
+        pause();
+        goTo(gap.at_s);
+      };
+      max.addEventListener("click", jump);
+      max.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          jump();
+        }
+      });
     };
-    max.addEventListener("click", jump);
-    max.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        jump();
+    const arms = armsOf(d);
+    if (arms.length) {
+      for (const arm of arms) {
+        maxRow(`arm-${arm.name}-max`, say("compareArmMax", { arm: armName(arm.name) }), arm);
+        row(`arm-${arm.name}-mean`, say("compareArmMean", { arm: armName(arm.name) }), say("compareMetres", { v: shownNumber(arm.mean) }));
       }
-    });
-    row("toolMean", say("compareToolMean"), say("compareMetres", { v: shownNumber(tool.mean) }));
+    } else {
+      const tool = d.tool_deviation_m;
+      maxRow("toolMax", say("compareToolMax"), tool);
+      row("toolMean", say("compareToolMean"), say("compareMetres", { v: shownNumber(tool.mean) }));
+    }
     row("shape", say("compareShape"), say("compareMetres", { v: shownNumber(d.shape_deviation_m) }));
     row("duration", say("compareDuration"), say("compareDurationValue", { a: seconds(d.duration_s.a), b: seconds(d.duration_s.b), diff: seconds(d.duration_s.diff) }));
     row("jerk", say("compareJerk"), say("compareJerkValue", { a: shownNumber(d.jerk.a), b: shownNumber(d.jerk.b) }));
@@ -63838,7 +63936,7 @@ function mountCompareUi(opts) {
     seek2.addEventListener("input", () => goTo(Number(seek2.value)));
     const clock = el("span", "ps-compare-clock");
     clockRow.append(playButton2, seek2, clock);
-    const { chart, marker } = chartOf(d);
+    const { chart, marker, legend } = chartOf(d);
     const actions = el("div", "ps-row");
     const exportButton = buttonOf("compareExport");
     exportButton.addEventListener("click", () => {
@@ -63850,7 +63948,7 @@ function mountCompareUi(opts) {
     const stopButton = buttonOf("compareStop");
     stopButton.addEventListener("click", stop);
     actions.append(exportButton, stopButton);
-    panel.replaceChildren(head, clockRow, chart, tableOf(d), actions);
+    panel.replaceChildren(head, clockRow, chart, ...legend ? [legend] : [], tableOf(d), actions);
     panel.hidden = false;
     live = { play: playButton2, seek: seek2, clock, marker };
     showTime();

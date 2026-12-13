@@ -3,6 +3,9 @@
 Both motions are laid on a common clock (step ``step_s``, from 0 to the longer duration; the shorter
 motion holds its last pose) for the same-time gaps. The tool-tip path shape is compared without time by
 dynamic time warping (DTW) of the two paths, each sampled on its own clock.
+
+The tool is one link of the machine. A machine with two or more arms (``Machine.chains``) also gets the
+same-time gap of each arm's own tip (``Comparison.chains``); the single tool's figures stay as they are.
 """
 from __future__ import annotations
 
@@ -34,6 +37,10 @@ class Comparison:
     unknown_reasons: dict = field(default_factory=lambda: {k: _STAGE3 for k in _UNKNOWN})
     grip_threshold: float | None = None  # the gripper value a grasp closes through (None: no gripper joint, or
     # it hardly moved, so none was used; ``unknown_reasons["grasps"]`` says which)
+    # For a machine with two or more arms (``Machine.chains``), each arm's own tool-tip gap, by the chain's name:
+    # {name: {tip_link, max, mean, at_s, tool_gap_m}}, measured as ``tool_deviation_m`` is, at the chain's tip
+    # link, ``tool_gap_m`` on ``series["t"]``. Empty for a machine with fewer than two.
+    chains: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         """Plain JSON types only (a NaN jerk becomes null)."""
@@ -52,6 +59,9 @@ class Comparison:
                        "tool_gap_m": [float(x) for x in self.series["tool_gap_m"]]},
             "unknown": list(self.unknown),
             "unknown_reasons": dict(self.unknown_reasons),
+            **({"chains": {name: {"tip_link": c["tip_link"], "max": float(c["max"]), "mean": float(c["mean"]),
+                                  "at_s": float(c["at_s"]), "tool_gap_m": [float(x) for x in c["tool_gap_m"]]}
+                           for name, c in self.chains.items()}} if self.chains else {}),
         }
 
 
@@ -73,6 +83,28 @@ def _sampled(m: Motion, times: np.ndarray) -> Motion:
 def _tips(scene: Scene, m: Motion, times) -> np.ndarray:
     """Tool tips (N, 3) in site coordinates of ``m`` at ``times`` (same transform as ``Scene.tool_path``)."""
     return scene.tool_path(_sampled(m, np.asarray(times, float)))
+
+
+def _link_tips(scene: Scene, m: Motion, times, link: str) -> np.ndarray:
+    """The origin of ``link`` (N, 3) in site coordinates of ``m`` at ``times``, placed as the tool tip is."""
+    placed = scene._placed(m)
+    T = placed.base_transform()
+    tips = np.array([placed.machine.tip(m.at(t), link) for t in times]).reshape(-1, 3)
+    return tips @ T[:3, :3].T + T[:3, 3]
+
+
+def _chain_gaps(scene: Scene, a: Motion, b: Motion, t: np.ndarray) -> dict:
+    """Each arm's tool-tip gap on the common clock ``t``, for a machine with two or more chains (else {})."""
+    listed = getattr(scene._placed(a).machine, "chains", None) or []
+    if len(listed) < 2:
+        return {}
+    out = {}
+    for chain in listed:
+        gap = np.linalg.norm(_link_tips(scene, a, t, chain["tip_link"]) - _link_tips(scene, b, t, chain["tip_link"]), axis=1)
+        k = int(gap.argmax())
+        out[chain["name"]] = {"tip_link": chain["tip_link"], "max": float(gap[k]), "mean": float(gap.mean()),
+                              "at_s": float(t[k]), "tool_gap_m": [float(x) for x in gap]}
+    return out
 
 
 # DTW keeps an (N + 1) x (2 * band + 3) matrix of float64 costs and int32 lengths (12 bytes a cell).
@@ -261,4 +293,5 @@ def compare(scene: Scene, a: Motion, b: Motion, *, step_s: float = 1 / 30,
         duration_s={"a": dur_a, "b": dur_b, "diff": dur_b - dur_a},
         jerk=jerk, grasps=grasps, grasp_counts=counts,
         series={"t": [float(x) for x in t], "tool_gap_m": [float(x) for x in gap]},
-        unknown=unknown, unknown_reasons=reasons, grip_threshold=grip_threshold)
+        unknown=unknown, unknown_reasons=reasons, grip_threshold=grip_threshold,
+        chains=_chain_gaps(scene, a, b, t))

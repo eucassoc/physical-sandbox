@@ -6,7 +6,9 @@
 
 The file is what the JavaScript compare of the stage's page is checked against, so that the page and the
 ``psbx compare`` command give the same numbers. The robot is the small test arm (tests/fixtures/arm4); its
-bundle.json is made by ``make_bundle``, as for any machine folder.
+bundle.json is made by ``make_bundle``, as for any machine folder. ``two_arm`` holds the same for the small
+two-arm robot (tests/fixtures/arm2x, whose profile names its two chains): there the numbers have each arm's
+own tool-tip gap (``expect.chains``) too.
 """
 import json
 import math
@@ -85,9 +87,61 @@ def cases() -> list:
     return [{"bundle": bundle, "limits": {n: [float(lo), float(hi)] for n, (lo, hi) in zip(names, machine.limits)}, "cases": out}]
 
 
+TWO_ARM = ROOT / "tests" / "fixtures" / "arm2x" / "arm2x.urdf"
+
+
+def _two_arm_motion(names, seconds: float, fps: float, *, left=1.0, right=1.0, shift=0.0):
+    """Both arms reach out and back; ``left`` and ``right`` scale how far each one's shoulder swings."""
+    n = int(round(seconds * fps)) + 1
+    t = np.arange(n) / fps
+    columns = {
+        "left_shoulder": _wave(t, amp=0.7 * left, period=seconds, phase=shift),
+        "left_elbow": _wave(t, amp=0.5, period=seconds / 2, phase=0.3 + shift, mid=0.2),
+        "right_shoulder": _wave(t, amp=0.6 * right, period=seconds, phase=-0.2),
+        "right_elbow": _wave(t, amp=0.4, period=seconds / 1.5, phase=0.1, mid=-0.3),
+    }
+    return t, np.stack([columns[name] for name in names], axis=1)
+
+
+def two_arm_cases() -> dict:
+    machine = load_machine(TWO_ARM)
+    names = list(machine.joint_names)
+    profile = json.loads((TWO_ARM.parent / "profile.json").read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as tmp:
+        made = make_bundle(TWO_ARM, product={"displayName": {"en": "Test two-arm robot"}}, profile=profile, name="arm2x", out_dir=Path(tmp))
+        bundle = json.loads(made.bundle_path.read_text(encoding="utf-8"))
+        bundle["version"] = "conformance"
+    specs = [
+        ("only the left arm differs", dict(seconds=3.0, fps=30), dict(seconds=3.0, fps=30, left=1.4, shift=0.15), {}, (0.0, 0.0, 0.0)),
+        ("both arms differ, the second motion longer and sampled slower", dict(seconds=2.0, fps=30), dict(seconds=2.8, fps=10, left=0.8, right=1.3, shift=0.2), {}, (0.4, -0.2, 0.7)),
+        ("the same motion twice, a coarse step", dict(seconds=2.0, fps=30), dict(seconds=2.0, fps=30), dict(step_s=0.1), (1.0, 2.0, -1.2)),
+    ]
+    out = []
+    for name, a_spec, b_spec, options, (x, y, yaw) in specs:
+        placed = PlacedMachine(machine, str(TWO_ARM), x, y, yaw)
+        scene = Scene(Site(id="conformance", cameras={}), {"arm2x": placed})
+        ta, qa = _two_arm_motion(names, **a_spec)
+        tb, qb = _two_arm_motion(names, **b_spec)
+        a = motion_from_numpy(qa, t=ta, joint_names=names, machine="arm2x", label="a")
+        b = motion_from_numpy(qb, t=tb, joint_names=names, machine="arm2x", label="b")
+        probe = [float(v) for v in np.linspace(0, ta[-1], 5)]
+        at = lambda link: [[float(c) for c in (placed.base_transform() @ np.append(machine.tip(a.at(s), link), 1.0))[:3]] for s in probe]  # noqa: E731
+        out.append({
+            "name": name, "placed": {"x": x, "y": y, "yaw": yaw}, "options": options,
+            "a": {"t": [float(v) for v in ta], "joints": {n: [float(v) for v in qa[:, j]] for j, n in enumerate(names)}},
+            "b": {"t": [float(v) for v in tb], "joints": {n: [float(v) for v in qb[:, j]] for j, n in enumerate(names)}},
+            "tool": {"link": machine.tool_link, "at_s": probe, "position": at(machine.tool_link)},
+            "tips": {c["name"]: {"link": c["tip_link"], "at_s": probe, "position": at(c["tip_link"])} for c in machine.chains},
+            "expect": compare(scene, a, b, **options).to_dict(),
+        })
+    return {"robot": "tests/fixtures/arm2x", "bundle": bundle,
+            "limits": {n: [float(lo), float(hi)] for n, (lo, hi) in zip(names, machine.limits)}, "cases": out}
+
+
 def text() -> str:
     (robot,) = cases()
-    return json.dumps({"format": FORMAT, "robot": "tests/fixtures/arm4", **robot}, ensure_ascii=False, separators=(",", ":")) + "\n"
+    return json.dumps({"format": FORMAT, "robot": "tests/fixtures/arm4", **robot, "two_arm": two_arm_cases()},
+                      ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
 def main(argv) -> int:

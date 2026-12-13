@@ -22,12 +22,19 @@ TASK = "Pick up the cube."
 SITE = "site"  # the camera a backdrop adds
 
 
-def _create_dataset(**kw):
+def _require_lerobot():
+    """LeRobot's dataset class, or an InputError that says how to get it and why it did not load here."""
     try:
         from lerobot.datasets.lerobot_dataset import LeRobotDataset
-    except ImportError:
-        raise InputError("writing a dataset needs LeRobot: pip install 'physical-sandbox[lerobot]' (Python 3.12 or newer)") from None
-    return LeRobotDataset.create(streaming_encoding=True, **kw)
+    except ImportError as e:
+        import platform
+        raise InputError("writing a dataset needs LeRobot: pip install 'physical-sandbox[lerobot]' (Python 3.12 or newer; "
+                         f"this is Python {platform.python_version()}). It did not load: {e}") from None
+    return LeRobotDataset
+
+
+def _create_dataset(**kw):
+    return _require_lerobot().create(streaming_encoding=True, **kw)
 
 
 class SiteView:
@@ -69,6 +76,7 @@ class DatasetWriter:
         self.out = Path(out)
         if self.out.exists():
             raise InputError(f"{self.out} is already there: a dataset is written to a new folder")
+        _require_lerobot()  # said now, not after the first episode has run
         self.cameras = None if cameras is None else {name: (int(hw[0]), int(hw[1])) for name, hw in cameras.items()}
         self.backdrop, self.task = backdrop, task
         self.kept = 0

@@ -36,6 +36,7 @@ class FakeDataset:
 def fake(monkeypatch):
     FakeDataset.made = []
     monkeypatch.setattr(demos, "_create_dataset", lambda **kw: FakeDataset(**kw))
+    monkeypatch.setattr(demos, "_require_lerobot", lambda: None)
     # no way to draw here: a camera gives a grey picture of the asked size
     from physical_sandbox.sim.engines.mujoco import MujocoField
     monkeypatch.setattr(MujocoField, "render", lambda self, camera, hw: np.full((hw[0], hw[1], 3), 128, np.uint8))
@@ -87,6 +88,21 @@ def test_a_folder_that_is_there_is_not_written_over(tmp_path):
     (tmp_path / "data").mkdir()
     with pytest.raises(InputError, match="already there"):
         demos.DatasetWriter(tmp_path / "data", "cell")
+
+
+def test_lerobot_is_asked_for_before_any_episode_runs_and_the_reason_it_does_not_load_is_said(tmp_path, monkeypatch):
+    import builtins
+    real = builtins.__import__
+
+    def broken(name, *args, **kw):
+        if name.startswith("lerobot"):
+            raise ImportError("No module named 'torchcodec'")   # LeRobot is there, something it needs is not
+        return real(name, *args, **kw)
+    monkeypatch.setattr(builtins, "__import__", broken)
+    with pytest.raises(InputError) as e:
+        demos.DatasetWriter(tmp_path / "data", "cell")   # at once: not after the first episode
+    assert "physical-sandbox[lerobot]" in str(e.value) and "No module named 'torchcodec'" in str(e.value)
+    assert "Python " in str(e.value)   # which Python this is: LeRobot needs 3.12 or newer
 
 
 def test_without_lerobot_it_says_which_extra_to_install(tmp_path, monkeypatch):

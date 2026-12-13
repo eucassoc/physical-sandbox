@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Physical Sandbox</title>
+  <style>
+    /*
+      Laid out as PS.com's video screen (app/index.html #video-ui, 2026-12-03): the picture fills the
+      pane under one bar of buttons and menus; what is said stands on the picture (the bands at its
+      top left, the message at its foot); a picked robot's menu stands beside it; the address and
+      the floor's lengths are asked for over the picture. Nothing stands beside the picture, so a
+      narrow sidebar gives the picture its whole width: the bar wraps to more rows instead.
+    */
+    :root {
+      --ps-ink: #1f2933;
+      --ps-muted: #66788a;
+      --ps-line: #d5dde6;
+      --ps-paper: #ffffff;
+      --ps-panel: #f5f7fa;
+      --ps-accent: #1657a8;
+      --ps-error: #c62828;
+      --ps-corner: #ff9a3c;
+      /* PS.com's bar */
+      --ps-bar: rgba(17, 19, 24, 0.96);
+      --ps-bar-ink: #e8eaee;
+      --ps-bar-button: #2a2f3a;
+      --ps-bar-line: #4a5160;
+      --ps-bar-hover: #3a4150;
+      --ps-bar-on: #4b9fea;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+      color: var(--ps-ink);
+      background: #111419;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    [hidden] { display: none !important; }
+
+    /* ---- the bar (PS.com #video-bar): one row on a wide pane, more rows on a narrow one ---- */
+    #ps-bar { position: relative; z-index: 5; flex: none; display: flex; flex-wrap: wrap; align-items: center;
+      gap: 6px; row-gap: 6px; padding: 6px 8px; background: var(--ps-bar); color: var(--ps-bar-ink); font-size: 13px; }
+    #ps-bar > button, #ps-bar > span > button, #ps-bar > select, #ps-bar .ps-menu > summary {
+      flex: none; white-space: nowrap; font: inherit; padding: 5px 10px; border-radius: 8px;
+      border: 1px solid var(--ps-bar-line); background: var(--ps-bar-button); color: var(--ps-bar-ink); cursor: pointer; }
+    #ps-bar > select { max-width: 12em; }
+    /* 配置's filter box (PS.com #video-robot-filter): there only when the list is long */
+    #ps-bar > #ps-place-filter { flex: 0 1 12em; min-width: 6em; font: inherit; padding: 4px 8px; border-radius: 8px;
+      border: 1px solid var(--ps-bar-line); background: var(--ps-bar-button); color: var(--ps-bar-ink); }
+    #ps-bar > #ps-place-filter[hidden] { display: none; }
+    #ps-bar > button:disabled, #ps-bar > span > button:disabled, #ps-bar > select:disabled { opacity: 0.45; cursor: default; }
+    #ps-bar > button[aria-pressed="true"], #ps-bar > span > button[aria-pressed="true"] { background: var(--ps-bar-on); border-color: var(--ps-bar-on); color: #fff; opacity: 1; }
+    #ps-bar > button:hover:not(:disabled), #ps-bar > span > button:hover:not(:disabled), #ps-bar .ps-menu > summary:hover { background: var(--ps-bar-hover); }
+    /* この映像をフローに流す: red the whole time the picture is leaving this page (PS.com #video-feed-on), a dot before it */
+    #ps-bar > #ps-feed[aria-pressed="true"], #ps-bar > #ps-feed[aria-pressed="true"]:hover { background: #c62828; border-color: #ff4d4d; color: #fff; }
+    #ps-bar > #ps-feed[aria-pressed="true"]::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px;
+      border-radius: 50%; background: #fff; vertical-align: middle; }
+    .ps-menu { flex: none; }
+    .ps-menu > summary { list-style: none; user-select: none; }
+    .ps-menu > summary::-webkit-details-marker { display: none; }
+    .ps-menu > summary::after { content: " ▾"; font-size: 11px; }
+    .ps-menu[open] > summary { background: var(--ps-bar-hover); }
+    /* A menu's items drop under the bar, as wide as a narrow pane allows */
+    .ps-menu-items { position: absolute; left: 6px; top: calc(100% + 4px); z-index: 6;
+      width: min(380px, calc(100vw - 12px)); max-height: calc(100vh - 80px); overflow: auto;
+      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--ps-bar-line);
+      background: rgba(20, 24, 32, 0.97); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      /* the parts inside are drawn with these */
+      --ps-ink: #e8eaee; --ps-muted: #aab2c0; --ps-line: #4a5160; --ps-paper: #2b303b; --ps-accent: #4b9fea; --ps-error: #ff8a80;
+      color: var(--ps-ink); }
+    .ps-menu-end .ps-menu-items { left: auto; right: 6px; }
+    .ps-menu-items .ps-menu-item { display: block; width: 100%; text-align: left; margin: 2px 0; }
+    .ps-menu-items a { color: #9cc8ff; }
+
+    /* ---- the tabs under the bar: one per flow tab that has a scene (none with fewer than two) ---- */
+    #ps-flows { flex: none; display: flex; flex-wrap: wrap; gap: 2px; padding: 4px 8px 0; background: var(--ps-bar);
+      border-top: 1px solid var(--ps-bar-line); }
+    .ps-flow-tab { flex: none; max-width: 16em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit;
+      padding: 4px 12px; border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; background: transparent;
+      color: #aab2c0; cursor: pointer; }
+    .ps-flow-tab:hover { background: var(--ps-bar-hover); color: var(--ps-bar-ink); }
+    .ps-flow-tab[aria-selected="true"] { background: #e7eef7; color: var(--ps-ink); cursor: default; }
+
+    /* ---- the picture and what stands on it ---- */
+    #ps-stage { position: relative; flex: 1; min-height: 0; background: #e7eef7; overflow: hidden; }
+    #ps-stage > .ps-background, #ps-overlay { position: absolute; pointer-events: none; }
+    #ps-stage > .ps-background { object-fit: fill; }
+    #ps-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+    #ps-stage.ps-picking #ps-canvas, #ps-stage.ps-placing #ps-canvas { cursor: crosshair; }
+    #ps-overlay { overflow: visible; }
+    .ps-floor-corner { fill: var(--ps-corner); stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .ps-floor-edge { fill: none; stroke: var(--ps-corner); }
+    .ps-floor-number { fill: #fff; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    /* The bands (PS.com #video-bands): what plays, the hits, the copies PS.com does not have */
+    #ps-bands { position: absolute; left: 8px; top: 8px; z-index: 2; display: flex; flex-direction: column; align-items: flex-start;
+      gap: 4px; pointer-events: none; max-width: min(70%, 520px); }
+    #ps-bands span { padding: 4px 9px; border-radius: 8px; background: rgba(20, 24, 32, 0.82); color: #e8eaee; font-size: 12px; line-height: 1.35; }
+    #ps-bands span.ps-error { background: #b3261e; color: #fff; }
+    /* The message (PS.com #status): at the foot of the picture, gone after a while */
+    /* A town's background on its way: it takes 10 to 30 seconds, and nothing else says it is still coming */
+    #ps-geo-loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; display: flex;
+      align-items: center; gap: 10px; padding: 10px 16px; border-radius: 10px; background: rgba(20, 24, 32, 0.82); color: #fff;
+      pointer-events: none; white-space: nowrap; }
+    #ps-geo-loading[hidden] { display: none; }
+    #ps-geo-loading .ps-spin { width: 16px; height: 16px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff; animation: ps-spin 0.9s linear infinite; }
+    @keyframes ps-spin { to { transform: rotate(360deg); } }
+    #ps-message { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 3; margin: 0;
+      width: max-content; max-width: min(92%, 520px); padding: 8px 14px; border-radius: 14px; text-align: center;
+      background: rgba(17, 19, 24, 0.86); color: #e8eaee; font-size: 13px; line-height: 1.5; }
+    #ps-message:empty { display: none; }
+    /* The credit of a public background: on the stage for as long as the background is */
+    #ps-credit { position: absolute; right: 6px; bottom: 4px; z-index: 2; max-width: 80%; padding: 2px 6px; border-radius: 4px;
+      background: rgba(255, 255, 255, 0.88); color: #222; font-size: 11px; line-height: 1.5; }
+    #ps-credit a { color: #114a8c; }
+    /* A picked robot's menu (PS.com #video-pick-menu): beside it */
+    .ps-pick-menu { position: absolute; z-index: 4; display: flex; gap: 6px; padding: 6px; border-radius: 10px;
+      background: rgba(28, 32, 41, 0.94); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
+    .ps-pick-menu .ps-button { padding: 6px 11px; border-radius: 8px; border: 1px solid #4a5160; background: #2b303b; color: #fff; white-space: nowrap; }
+    .ps-pick-menu .ps-button:hover { background: #3a4150; }
+    .ps-pick-menu .ps-danger { color: #ffb4b4; }
+    /* Deciding the floor (PS.com #video-fixed-panel): over the picture's lower right */
+    #ps-floor-panel { position: absolute; right: 8px; bottom: 8px; z-index: 3; max-width: min(96%, 420px); padding: 8px 10px;
+      border-radius: 10px; background: rgba(20, 24, 32, 0.92); --ps-ink: #e8eaee; --ps-muted: #aab2c0; --ps-line: #4a5160;
+      --ps-paper: #2b303b; --ps-accent: #4b9fea; color: var(--ps-ink); }
+
+    /* ---- the parts (in the menus, the panel and the dialogs) ---- */
+    section { padding: 4px 0; }
+    h2, h3 { margin: 0 0 6px; font-size: 13px; }
+    h3 { font-size: 12px; color: var(--ps-muted); }
+    .ps-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
+    .ps-button { font: inherit; padding: 3px 10px; border: 1px solid var(--ps-line); border-radius: 6px;
+      background: var(--ps-paper); color: var(--ps-ink); cursor: pointer; }
+    .ps-button:hover:not(:disabled) { border-color: var(--ps-accent); }
+    .ps-button:disabled { opacity: 0.45; cursor: default; }
+    .ps-primary { background: var(--ps-accent); border-color: var(--ps-accent); color: #fff; }
+    .ps-small { padding: 1px 6px; font-size: 12px; }
+    .ps-file { display: inline-block; }
+    .ps-file input { display: none; }
+    .ps-field { display: flex; flex-direction: column; gap: 2px; margin: 4px 0; }
+    .ps-field input, input[type="text"], select:not(#ps-place):not(#ps-devices) { font: inherit; padding: 3px 6px; border: 1px solid var(--ps-line);
+      border-radius: 4px; background: var(--ps-paper); color: var(--ps-ink); min-width: 0; }
+    input[type="text"] { flex: 1; }
+    .ps-switch { display: flex; gap: 4px; align-items: center; cursor: pointer; }
+    .ps-prompt { margin: 4px 0; color: var(--ps-accent); }
+    .ps-hint, .ps-line { margin: 4px 0; }
+    .ps-line a { color: inherit; }
+    .ps-hint { color: var(--ps-muted); }
+    .ps-list { list-style: none; margin: 4px 0; padding: 0; }
+    .ps-list li { padding: 4px 6px; border: 1px solid var(--ps-line); border-radius: 4px; background: var(--ps-paper); margin: 3px 0; }
+    .ps-link { font: inherit; padding: 0; border: 0; background: none; color: var(--ps-accent); cursor: pointer; text-align: left; }
+    .ps-link:hover { text-decoration: underline; }
+    .ps-source, .ps-empty { color: var(--ps-muted); }
+    .ps-error, .ps-list li.ps-error { color: var(--ps-error); }
+
+    /* ---- the dialogs (PS.com #video-geo, #video-measure) ---- */
+    dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; border: 1px solid var(--ps-line);
+      border-radius: 14px; padding: 16px; background: #fff; color: var(--ps-ink); }
+    dialog::backdrop { background: rgba(15, 30, 51, 0.35); }
+    dialog h2 { margin-top: 0; font-size: 15px; }
+    .ps-geo-input { flex: 1 1 12em; min-width: 0; }
+    .ps-dialog-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div id="ps-bar"></div>
+  <div id="ps-flows" hidden></div>
+  <div id="ps-stage">
+    <canvas id="ps-canvas"></canvas>
+    <svg id="ps-overlay" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg>
+    <div id="ps-bands"></div>
+    <div id="ps-floor-panel" hidden></div>
+    <p id="ps-message" role="status"></p>
+    <div id="ps-geo-loading" role="status" hidden><span class="ps-spin" aria-hidden="true"></span><span id="ps-geo-loading-text"></span></div>
+    <div id="ps-credit" hidden></div>
+  </div>
+  <dialog id="ps-geo-dialog"></dialog>
+  <script type="module" src="pane/static/main.js"></script>
+</body>
+</html>

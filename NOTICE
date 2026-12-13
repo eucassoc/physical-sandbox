@@ -14,6 +14,11 @@ This product bundles third-party code in src/physical_sandbox/mcp/widgets/vendor
   content-type (MIT License, Copyright Douglas Christopher Wilson) and @standard-schema/spec (MIT License).
   Licences: widgets/vendor/LICENSE-ext-apps.txt.
 
+This product bundles, in src/physical_sandbox/stage_page/, the built page of the Physical Sandbox pane from
+node-red-contrib-physical-sandbox (Apache License 2.0, Copyright 2026 Atsushi Kojo), copied as it is: the stage
+`psbx stage` opens is that page. Its main.js bundles third-party code (three.js and others); their licences are
+in src/physical_sandbox/stage_page/THIRD_PARTY_LICENSES, and SOURCE.json there names the commit it was built from.
+
 Downloaded on first use by `psbx sim` (not bundled in this product):
 
 - The OpenArm cell's scene and meshes (MJCF, STL, OBJ; about 21 MB), fetched file by file and checked by sha256

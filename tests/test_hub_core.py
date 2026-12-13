@@ -57,7 +57,7 @@ def test_a_new_hub_tells_the_scene_then_an_empty_snapshot_no_drive_and_its_statu
     assert (topic, retain, len(said.all)) == ("ps-pane/status", True, 4)
     assert status == {"login": {"signedIn": False, "handle": None}, "unsent": [], "playing": None, "agentFrames": False, "recorded": 0,
                       "opened": None, "defaultSite": "local", "full": False, "host": "psbx",
-                      "can": {"open": True, "flows": False, "frames": False, "agent": False, "mqtt": False, "compare": False}}
+                      "can": {"open": True, "trials": True, "flows": False, "frames": False, "agent": False, "mqtt": False, "compare": False}}
     assert hub.scene() == EMPTY and hub.status() == status
 
 

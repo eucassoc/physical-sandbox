@@ -15,7 +15,7 @@ from pathlib import Path
 from .. import catalog, push, record_send
 from ..errors import InputError
 from . import backgrounds as bg
-from . import floor_solve, machines, site_checks
+from . import floor_solve, machines, site_checks, trials
 from .saves import Saves
 from .core import Hub, finite, is_file_background, parse_anchor, refuse
 from .server import Answer, FileAnswer, HubServer, Request
@@ -112,6 +112,7 @@ class StageApp:
         s.get("machines", self._machines)
         s.get("bundles/resolve", self._resolve)
         s.get_under("bundles/", self._bundle_file)
+        s.get("trials", lambda req: {"episodes": trials.list_episodes(hub.work)})
         s.post("stream/play", self._play)
         s.post("stream/stop", lambda req: (hub.stop(), {"status": hub.status()})[1])
         s.post("stream/clear", lambda req: (hub.clear_stream(), {"status": hub.status()})[1])
@@ -383,8 +384,8 @@ class StageApp:
     # ---- records ----
 
     def _play(self, req: Request) -> dict:
-        """「記録を開く」 and 「もう一度再生」: ``{record, file?, position?, motion?}``, or ``{replay: true, position?,
-        motion?}`` for the record played last. The two boxes are PS.com's (``record_send``): with its position the
+        """「記録を開く」 and 「もう一度再生」: ``{record, file?, position?, motion?}``, or ``{trial, episode, position?, motion?}`` for an
+        episode of a trial, or ``{replay: true, position?, motion?}`` for the record played last. The two boxes are PS.com's (``record_send``): with its position the
         stage is stood as the record; with its motion alone what stands stays, and each robot of the record moves
         the one of the same product standing. ``{source, count, duration, unmatched, status}``."""
         body = req.json or {}
@@ -400,6 +401,12 @@ class StageApp:
                     raise Answer(400, "no-record", WORDS["no-record"])
                 opened = hub.opened_record()
                 same = bool(opened and opened.get("record") is played["record"])
+            elif "trial" in body:  # an episode of a trial run into the work folder
+                try:
+                    played = {"record": trials.episode_record(hub.work, body.get("trial"), body.get("episode")), "file": f"{body['trial']} #{body['episode']}"}
+                except LookupError as e:
+                    raise Answer(400, "no-record", WORDS["no-record"], {"detail": str(e)}) from e
+                same = False
             elif isinstance(body.get("record"), dict):
                 played = {"record": body["record"], "file": body["file"] if isinstance(body.get("file"), str) and body["file"] else "record"}
                 same = False

@@ -290,7 +290,7 @@ class Hub:
                 "defaultSite": self.default_site,
                 "full": len(self._live) >= self._stream_max,
                 # What this stage is and can do: the page shows nothing of what it cannot
-                "host": "psbx", "can": {"open": True, "flows": False, "frames": False, "agent": False, "mqtt": False, "compare": False},
+                "host": "psbx", "can": {"open": True, "trials": True, "flows": False, "frames": False, "agent": False, "mqtt": False, "compare": False},
             }
 
     def publish_status(self) -> None:

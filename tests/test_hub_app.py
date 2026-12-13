@@ -373,3 +373,15 @@ def test_a_save_over_needs_ones_own_opened_record_and_a_kept_copy_can_be_taken_a
     assert ask(app, "unsent/remove", {"name": "nothing"})[1]["reason"] == "no-unsent"
     status, body = ask(app, "unsent/remove", {"name": "kept-one"})
     assert status == 200 and body["removed"] == "kept-one" and body["status"]["unsent"] == []
+
+
+def test_a_trials_episode_is_listed_and_opened_from_the_page(app, tmp_path):
+    from test_hub_trials import make_trial
+    assert ask(app, "trials") == (200, {"episodes": []})
+    make_trial(tmp_path / "work")
+    status, body = ask(app, "trials")
+    assert status == 200 and body["episodes"][1] == {"trial": "pick", "episode": 1, "result": "fail", "reason": "dropped"}
+    status, body = ask(app, "stream/play", {"trial": "pick", "episode": 0})
+    assert status == 200 and body["source"] == "pick #0" and body["count"] == 5 and body["status"]["opened"] == {"file": "pick #0"}
+    assert ask(app, "stream/play", {"trial": "pick", "episode": 7})[1]["reason"] == "no-record"
+    assert ask(app, "pane/status")[1]["status"]["can"]["trials"] is True

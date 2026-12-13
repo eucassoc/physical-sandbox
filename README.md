@@ -93,12 +93,14 @@ the browser's language.
   table gives the figures of [`psbx compare`](#compare-two-motions) that need no camera: the tool-tip gap (the
   largest and when, the mean), the gap of the path's shape, the lengths, the smoothness, the grasps, each
   joint. A click on the largest gap jumps there. 書き出す (Export) saves `compare.json` and `compare.csv`.
-  With no record open, choose two.
+  With no record open, choose two. The other record can also be an episode of a trial (試験の回) or a record
+  of PS.com by its name (PS.com の記録); neither is opened by being compared.
 - **Hugging Face のデータセット**, in 記録を開く and in 比べる: paste a public LeRobot dataset (`org/name`,
   `org/name#3`, or its address) and press once. The browser reads that one episode straight from
   huggingface.co (nothing is downloaded by hand, nothing goes to PS.com) and opens it as a record or compares
-  it. LeRobot v3.0, and the SO-101 for now; a dataset of a robot whose joints psbx has no table for is refused,
-  not guessed.
+  it. LeRobot v2 and v3; the SO-100/SO-101 arm and the OpenArm (three makers' layouts) for now. A dataset of
+  a robot whose joints have no table, or whose values are in other units, is refused, not guessed; a gripper
+  whose values are not known to be the finger's angle is left still and named.
 
 What the stage keeps is in the work folder: `stage/scene.json` (what stands where), `stage/backgrounds/` (the
 background's file and where a 3D one stands), `stage/exports/`, `unsent/`. The page is served on 127.0.0.1

@@ -50823,6 +50823,14 @@ var WORDS = {
   compareDifferentJoints: { ja: "2 \u3064\u306E\u8A18\u9332\u3067\u30ED\u30DC\u30C3\u30C8\u306E\u95A2\u7BC0\u306E\u540D\u524D\u304C\u9055\u3046\u305F\u3081\u3001\u6BD4\u3079\u3089\u308C\u307E\u305B\u3093", en: "The two records name different joints for the robot, so they cannot be compared" },
   compareTooLong: { ja: "\u8A18\u9332\u304C\u9577\u3059\u304E\u308B\u305F\u3081\u3001\u6BD4\u3079\u3089\u308C\u307E\u305B\u3093", en: "The records are too long to compare" },
   compareFailed: { ja: "\u6BD4\u3079\u3089\u308C\u307E\u305B\u3093\u3067\u3057\u305F", en: "The comparison could not be made" },
+  // the other ways to give a record, each unfolding its own input: an episode of a trial, a record of PS.com (read by the hub), a dataset
+  compareFromTrial: { ja: "\u8A66\u9A13\u306E\u56DE", en: "Trial episode" },
+  compareFromPscom: { ja: "PS.com \u306E\u8A18\u9332", en: "PS.com record" },
+  compareFromDataset: { ja: "Hugging Face", en: "Hugging Face" },
+  compareTrialEpisodes: { ja: "\u8A66\u9A13\u306E\u56DE\u3092\u9078\u3076\u2026", en: "Choose an episode of a trial\u2026" },
+  compareOwnRecords: { ja: "\u81EA\u5206\u306E PS.com \u306E\u8A18\u9332\u3092\u9078\u3076\u2026", en: "Choose one of my PS.com records\u2026" },
+  comparePscom: { ja: "\u3053\u306E\u8A18\u9332\u3068\u6BD4\u3079\u308B", en: "Compare with this record" },
+  compareReading: { ja: "{name} \u3092\u53D6\u5F97\u3057\u3066\u3044\u307E\u3059\u2026", en: "Fetching {name}\u2026" },
   compareStop: { ja: "\u6BD4\u3079\u308B\u306E\u3092\u3084\u3081\u308B", en: "Stop comparing" },
   compareExport: { ja: "\u6BD4\u8F03\u3092\u66F8\u304D\u51FA\u3059", en: "Export the comparison" },
   compareExported: { ja: "compare.json \u3068 compare.csv \u3092\u66F8\u304D\u51FA\u3057\u307E\u3057\u305F", en: "Exported compare.json and compare.csv" },
@@ -50867,7 +50875,10 @@ var WORDS = {
   datasetOffline: { ja: "Hugging Face \u306B\u63A5\u7D9A\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F", en: "Hugging Face could not be reached" },
   datasetNotFound: { ja: "\u3053\u306E\u540D\u524D\u306E LeRobot \u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306F\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3067\u3057\u305F", en: "No LeRobot dataset of this name was found" },
   datasetNotPublic: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306F\u898B\u3064\u304B\u3089\u306A\u3044\u304B\u3001\u516C\u958B\u3055\u308C\u3066\u3044\u307E\u305B\u3093", en: "This dataset is not there or is not public" },
-  datasetVersion: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u5F62\u5F0F\u306B\u306F\u3001\u307E\u3060\u5BFE\u5FDC\u3057\u3066\u3044\u307E\u305B\u3093\uFF08LeRobot v3.0 \u306B\u5BFE\u5FDC\u3057\u3066\u3044\u307E\u3059\uFF09", en: "This dataset's format is not supported yet (LeRobot v3.0 is)" },
+  datasetVersion: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u5F62\u5F0F\u306B\u306F\u5BFE\u5FDC\u3057\u3066\u3044\u307E\u305B\u3093\uFF08LeRobot v2 \u3068 v3 \u306B\u5BFE\u5FDC\u3057\u3066\u3044\u307E\u3059\uFF09", en: "This dataset's format is not supported (LeRobot v2 and v3 are)" },
+  datasetUnreadable: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u30D5\u30A1\u30A4\u30EB\u306F\u3001\u5BFE\u5FDC\u3057\u3066\u3044\u306A\u3044\u66F8\u304D\u65B9\uFF08\u5727\u7E2E\u306E\u5F62\u5F0F\u306A\u3069\uFF09\u306E\u305F\u3081\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F", en: "This dataset's files are written in a way that is not supported (their compression, for example)" },
+  datasetUnits: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u5024\u306F\u3001{product} \u306E\u95A2\u7BC0\u306E\u52D5\u304F\u7BC4\u56F2\u3092\u5927\u304D\u304F\u5916\u308C\u3066\u3044\u307E\u3059\u3002\u5358\u4F4D\u304C\u9055\u3046\u53EF\u80FD\u6027\u304C\u3042\u308B\u305F\u3081\u3001\u8868\u793A\u3057\u307E\u305B\u3093", en: "The values of this dataset lie far outside the joint limits of {product}. Their units may differ, so it is not shown" },
+  datasetHeld: { ja: "\u30B0\u30EA\u30C3\u30D1\u30FC\uFF08{names}\uFF09\u306F\u3001\u5024\u306E\u610F\u5473\u3092\u78BA\u8A8D\u3067\u304D\u3066\u3044\u306A\u3044\u305F\u3081\u52D5\u304B\u3057\u3066\u3044\u307E\u305B\u3093", en: "The gripper ({names}) is not moved: what its values mean has not been confirmed" },
   datasetNoFeature: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306B\u306F\u3001\u95A2\u7BC0\u306E\u540D\u524D\u304C\u3064\u3044\u305F observation.state \u304C\u3042\u308A\u307E\u305B\u3093", en: "This dataset has no observation.state with joint names" },
   datasetNoEpisode: { ja: "\u30A8\u30D4\u30BD\u30FC\u30C9 {n} \u306F\u3001\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306B\u3042\u308A\u307E\u305B\u3093", en: "This dataset has no episode {n}" },
   datasetBadData: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u30D5\u30A1\u30A4\u30EB\u306F\u3001\u53D6\u5F97\u3067\u304D\u306A\u3044\u304B\u3001\u5F62\u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093\u3067\u3057\u305F", en: "This dataset's files could not be fetched or are not in the right shape" },
@@ -54303,10 +54314,29 @@ function mountPlaceUi(opts) {
 var HF = "https://huggingface.co";
 var SEGMENT = "[A-Za-z0-9][A-Za-z0-9._-]*";
 var REPO = new RegExp(`^(${SEGMENT})/(${SEGMENT})$`);
+var SIDES = ["left", "right"];
+var ARM = [1, 2, 3, 4, 5, 6, 7];
+var openarm = (types, arm, gripper, gripperIsFingerAngle) => ({
+  product: "physical-sandbox/openarm",
+  types,
+  map: {},
+  direct: Object.fromEntries(SIDES.flatMap((side) => [
+    ...ARM.map((n2) => [arm(side, n2), [`openarm_${side}_joint${n2}`]]),
+    ...gripperIsFingerAngle ? [[gripper(side), [`openarm_${side}_finger_joint1`, `openarm_${side}_finger_joint2`]]] : []
+  ])),
+  held: gripperIsFingerAngle ? [] : SIDES.map(gripper)
+});
+var OPENARMS = [
+  openarm(["openarm_bimanual"], (side, n2) => `${side}_joint${n2}`, (side) => `${side}_gripper`, true),
+  openarm(["openarm_umeow"], (side, n2) => `${side[0].toUpperCase()}J${n2}`, (side) => `${side[0].toUpperCase()}J8`, false),
+  openarm(["openarmv1"], (side, n2) => `openarm_${side}_joint${n2}`, (side) => `${side}_gripper.width_m`, false)
+];
 var ROBOTS = [
   {
     product: "physical-sandbox/so101",
-    types: ["so100_follower", "so101_follower", "so100", "so101"],
+    // The follower types of LeRobot's current recorder: the arm's joints as -100..100, the gripper as
+    // 0..100. The older recordings (type so100, joints main_*) are in other units and are not listed.
+    types: ["so_follower", "so100_follower", "so101_follower"],
     map: {
       shoulder_pan: [-100, 100, 1],
       shoulder_lift: [-100, 100, 1],
@@ -54315,8 +54345,10 @@ var ROBOTS = [
       wrist_roll: [-100, 100, 1],
       gripper: [0, 100, 1]
     }
-  }
+  },
+  ...OPENARMS
 ];
+var OVER = 0.1;
 function refuse(code, message2) {
   const e = new Error(message2);
   e.code = code;
@@ -54349,8 +54381,12 @@ function robotFor(info, key = "observation.state") {
   const names = jointNames(info, key);
   if (!names) return null;
   const robot = ROBOTS.find((r2) => r2.types.includes(info.robot_type));
-  if (!robot || names.some((n2) => !robot.map[n2])) return null;
-  return { product: robot.product, names, map: robot.map };
+  if (!robot) return null;
+  const direct = robot.direct ?? {};
+  const held = robot.held ?? [];
+  if (names.some((n2) => !robot.map[n2] && !direct[n2] && !held.includes(n2))) return null;
+  if ([...Object.keys(robot.map), ...Object.keys(direct)].some((n2) => !names.includes(n2))) return null;
+  return { product: robot.product, names, map: robot.map, direct, held: held.filter((n2) => names.includes(n2)) };
 }
 function mapJoints(values, names, map, limits) {
   const plan = names.map((name) => {
@@ -54401,7 +54437,8 @@ async function readEpisode({ repo, episode, key = "observation.state", revision 
   } catch {
     throw refuse("not-found", "no such LeRobot dataset");
   }
-  if (!/^v3\./.test(String(info?.codebase_version ?? ""))) throw refuse("version", `LeRobot ${info?.codebase_version ?? "?"} is not read yet (v3.0 is)`);
+  const version = /^v([23])\./.exec(String(info?.codebase_version ?? ""))?.[1];
+  if (!version) throw refuse("version", `LeRobot ${info?.codebase_version ?? "?"} is not read (v2 and v3 are)`);
   const names = jointNames(info, key);
   if (!names) throw refuse("no-feature", `the dataset has no ${key} with joint names`);
   if (!Number.isInteger(episode) || episode < 0) throw refuse("no-episode", "no such episode");
@@ -54412,10 +54449,37 @@ async function readEpisode({ repo, episode, key = "observation.state", revision 
     } catch {
       throw refuse("bad-data", `the dataset's file ${path2} could not be read`);
     }
-    const metadata = await parquet.parquetMetadataAsync(file);
+    let metadata;
+    try {
+      metadata = await parquet.parquetMetadataAsync(file);
+    } catch (e) {
+      throw refuse("unreadable", `the dataset's file ${path2} is written in a way that is not read: ${e?.message ?? e}`);
+    }
     const rows2 = whole(metadata.num_rows);
-    return { rows: rows2, read: (from2 = rowStart ?? 0, to3 = rowEnd ?? rows2) => parquet.parquetReadObjects({ file, metadata, columns, rowStart: from2, rowEnd: to3 }) };
+    const read = async (from2 = rowStart ?? 0, to3 = rowEnd ?? rows2) => {
+      try {
+        return await parquet.parquetReadObjects({ file, metadata, columns, rowStart: from2, rowEnd: to3 });
+      } catch (e) {
+        throw refuse("unreadable", `the dataset's file ${path2} is written in a way that is not read: ${e?.message ?? e}`);
+      }
+    };
+    return { rows: rows2, read };
   };
+  const finish = (rows2) => {
+    if (!rows2.length || rows2.some((r2) => whole(r2.episode_index) !== episode)) throw refuse("bad-data", "the episode's rows are not where the dataset says");
+    const values = rows2.map((r2) => Array.from(r2[key] ?? [], Number));
+    if (values.some((v3) => v3.length !== names.length || !v3.every(Number.isFinite))) throw refuse("bad-data", "the episode's values are not numbers of the joints");
+    const t0 = Number(rows2[0].timestamp);
+    const t = rows2.map((r2) => Number(r2.timestamp) - t0);
+    if (!t.every(Number.isFinite)) throw refuse("bad-data", "the episode's times are not numbers");
+    return { info, names, t, values, fps: info.fps ?? null, episodes: info.total_episodes ?? null };
+  };
+  if (version === "2") {
+    if (Number.isInteger(info.total_episodes) && episode >= info.total_episodes) throw refuse("no-episode", "no such episode");
+    const size = Number.isInteger(info.chunks_size) && info.chunks_size > 0 ? info.chunks_size : 1e3;
+    const file = await table(filePath(info.data_path, { episode_chunk: Math.floor(episode / size), episode_index: episode }), [key, "timestamp", "episode_index"]);
+    return finish(await file.read());
+  }
   let found = null;
   for (let file = 0, seen = 0; !found && file < 1e3; file += 1) {
     let meta;
@@ -54444,17 +54508,33 @@ async function readEpisode({ repo, episode, key = "observation.state", revision 
   const start = from - whole(first?.index ?? -1);
   if (start < 0 || start + (to2 - from) > data.rows) throw refuse("bad-data", "the episode's rows are not where the dataset says");
   const rows = await data.read(start, start + (to2 - from));
-  if (rows.length !== to2 - from || rows.some((r2) => whole(r2.episode_index) !== episode)) throw refuse("bad-data", "the episode's rows are not where the dataset says");
-  const values = rows.map((r2) => Array.from(r2[key] ?? [], Number));
-  if (values.some((v3) => v3.length !== names.length || !v3.every(Number.isFinite))) throw refuse("bad-data", "the episode's values are not numbers of the joints");
-  const t0 = Number(rows[0].timestamp);
-  const t = rows.map((r2) => Number(r2.timestamp) - t0);
-  if (!t.every(Number.isFinite)) throw refuse("bad-data", "the episode's times are not numbers");
-  return { info, names, t, values, fps: info.fps ?? null, episodes: info.total_episodes ?? null };
+  if (rows.length !== to2 - from) throw refuse("bad-data", "the episode's rows are not where the dataset says");
+  return finish(rows);
 }
 function motionOf(read, robot, limits) {
-  const mapped = mapJoints(read.values, read.names, robot.map, limits);
-  return { t: [...read.t], joints: Object.fromEntries(read.names.map((n2, j5) => [n2, mapped.map((row) => row[j5])])) };
+  const direct = robot.direct ?? {};
+  const ranged = read.names.filter((n2) => robot.map[n2]);
+  const column = (name) => read.names.indexOf(name);
+  for (const name of ranged) {
+    const [lo, hi2] = robot.map[name];
+    for (const row of read.values) {
+      const u2 = (row[column(name)] - lo) / (hi2 - lo);
+      if (!(u2 >= -OVER && u2 <= 1 + OVER)) throw refuse("units", `the values of joint ${name} are not in the units this robot's table is for`);
+    }
+  }
+  const mapped = mapJoints(read.values.map((row) => ranged.map((n2) => row[column(n2)])), ranged, robot.map, limits);
+  const joints = Object.fromEntries(ranged.map((n2, j5) => [n2, mapped.map((row) => row[j5])]));
+  for (const name of read.names.filter((n2) => direct[n2])) {
+    const values = read.values.map((row) => row[column(name)]);
+    for (const joint of direct[name]) {
+      const limit = limits[joint];
+      if (!Array.isArray(limit) || limit.length !== 2 || !limit.every(Number.isFinite)) throw refuse("no-limits", `no limits for joint ${joint}`);
+      const over = OVER * (limit[1] - limit[0]);
+      if (!values.every((v3) => v3 >= limit[0] - over && v3 <= limit[1] + over)) throw refuse("units", `the values of joint ${name} are not radians of ${joint}`);
+      joints[joint] = [...values];
+    }
+  }
+  return { t: [...read.t], joints, held: [...robot.held ?? []] };
 }
 function recordOf({ motion, product, repo, episode, createdAt = null }) {
   const id = `${product.split("/").pop().split(":")[0]}-1`;
@@ -54492,7 +54572,8 @@ var REFUSALS = {
   version: "datasetVersion",
   "no-feature": "datasetNoFeature",
   "no-episode": "datasetNoEpisode",
-  "bad-data": "datasetBadData"
+  "bad-data": "datasetBadData",
+  unreadable: "datasetUnreadable"
 };
 function datasetRefOf(text, episodeText) {
   const ref = parseDatasetRef(text);
@@ -54511,6 +54592,7 @@ function limitsOf(bundle) {
   }
   return out;
 }
+var heldText = (got) => got.held?.length ? say("datasetHeld", { names: got.held.join(", ") }) : "";
 function createDatasetReader(deps) {
   const now = deps.now ?? (() => (/* @__PURE__ */ new Date()).toISOString());
   return async (text, episodeText) => {
@@ -54535,10 +54617,11 @@ function createDatasetReader(deps) {
     let motion;
     try {
       motion = motionOf(read, robot, limitsOf(bundle));
-    } catch {
-      throw new DatasetRefusal("datasetNoLimits", { product: robot.product });
+    } catch (e) {
+      throw new DatasetRefusal(e?.code === "units" ? "datasetUnits" : "datasetNoLimits", { product: robot.product });
     }
-    return { record: recordOf({ motion, product: robot.product, repo: ref.repo, episode: ref.episode, createdAt: now() }), label: `${ref.repo}#${ref.episode}` };
+    const held = Array.isArray(motion.held) ? motion.held : [];
+    return { record: recordOf({ motion, product: robot.product, repo: ref.repo, episode: ref.episode, createdAt: now() }), label: `${ref.repo}#${ref.episode}`, held };
   };
 }
 function datasetField(o) {
@@ -54575,6 +54658,53 @@ function datasetField(o) {
   return { block, text, episode };
 }
 
+// src/pane/record-lists.ts
+var ownRecordLine = (r2) => r2.title ? say("ownRecordLine", { title: r2.title, ref: r2.ref }) : r2.ref;
+var RESULT_WORDS = { success: "trialSuccess", fail: "trialFail", unknown: "trialUnknown" };
+function episodeLine(e) {
+  const result = say(RESULT_WORDS[e.result] ?? "trialUnknown");
+  return say("episodeLine", { trial: e.trial, n: e.episode, result: e.reason ? say("episodeWhy", { result, reason: e.reason }) : result });
+}
+async function listEpisodes(api2) {
+  let rows = [];
+  try {
+    rows = (await api2.get("trials")).episodes;
+  } catch {
+    rows = [];
+  }
+  return (Array.isArray(rows) ? rows : []).filter((e) => typeof e?.trial === "string" && Number.isInteger(e?.episode) && typeof e?.result === "string");
+}
+async function listOwn(api2) {
+  let rows = [];
+  try {
+    rows = (await api2.get("records/mine")).rows;
+  } catch {
+    rows = [];
+  }
+  return (Array.isArray(rows) ? rows : []).filter((r2) => typeof r2?.ref === "string" && typeof r2?.version === "string");
+}
+function fillList(select, title, rows, line) {
+  const head = document.createElement("option");
+  head.value = "";
+  head.textContent = say(title);
+  select.replaceChildren(head, ...rows.map((row, i2) => {
+    const option = document.createElement("option");
+    option.value = String(i2);
+    option.textContent = line(row);
+    return option;
+  }));
+  select.selectedIndex = 0;
+  select.hidden = rows.length === 0;
+}
+function onChosen(select, rows, pick) {
+  select.addEventListener("change", async () => {
+    const chosen = rows()[Number(select.value)];
+    const picked = select.value !== "" && chosen;
+    select.selectedIndex = 0;
+    if (picked) await pick(chosen);
+  });
+}
+
 // src/pane/records-ui.ts
 function collisionLines(status) {
   const collision = status?.collision;
@@ -54605,12 +54735,6 @@ function saveButtons(status) {
 var openOffered = (status) => status?.can?.open === true;
 var trialsOffered = (status) => openOffered(status) && status?.can?.trials === true;
 var pscomOffered = (status) => openOffered(status) && status?.can?.pscom === true;
-var ownRecordLine = (r2) => r2.title ? say("ownRecordLine", { title: r2.title, ref: r2.ref }) : r2.ref;
-var RESULT_WORDS = { success: "trialSuccess", fail: "trialFail", unknown: "trialUnknown" };
-function episodeLine(e) {
-  const result = say(RESULT_WORDS[e.result] ?? "trialUnknown");
-  return say("episodeLine", { trial: e.trial, n: e.episode, result: e.reason ? say("episodeWhy", { result, reason: e.reason }) : result });
-}
 var cameraHintKey = (status) => status?.host ? "cameraHintAlone" : "cameraHint";
 function openBody(record, file, boxes) {
   return { record, file, position: boxes.position, motion: boxes.motion };
@@ -54642,7 +54766,12 @@ function playingLine(status) {
 }
 var unsentLines = (status) => (status?.unsent ?? []).map((u2) => ({ name: u2.name, text: u2.title ? say("unsentTitled", { title: u2.title, name: u2.name }) : say("unsent", { name: u2.name }) }));
 function mountRecordsUi(opts) {
-  const { api: api2, say: say3 } = opts;
+  const { api: api2 } = opts;
+  let lastSaid = "";
+  const say3 = (text, title) => {
+    lastSaid = text;
+    opts.say(text, title);
+  };
   let status = null;
   const fail = (e) => say3(e instanceof PaneError ? e.message : say("failed"));
   const el = (tag, className = "") => {
@@ -54707,50 +54836,16 @@ function mountRecordsUi(opts) {
   async function refreshEpisodes() {
     if (!openUi || !trialsOffered(status)) return;
     episodesAsked = Date.now();
-    let rows = [];
-    try {
-      rows = (await api2.get("trials")).episodes;
-    } catch {
-      rows = [];
-    }
-    episodes = (Array.isArray(rows) ? rows : []).filter((e) => typeof e?.trial === "string" && Number.isInteger(e?.episode) && typeof e?.result === "string");
-    const select = openUi.episodes;
-    const title = document.createElement("option");
-    title.value = "";
-    title.textContent = say("trialEpisodes");
-    select.replaceChildren(title, ...episodes.map((e, i2) => {
-      const option = document.createElement("option");
-      option.value = String(i2);
-      option.textContent = episodeLine(e);
-      return option;
-    }));
-    select.selectedIndex = 0;
-    select.hidden = episodes.length === 0;
+    episodes = await listEpisodes(api2);
+    fillList(openUi.episodes, "trialEpisodes", episodes, episodeLine);
   }
   let ownRows = [];
   let ownAsked = -Infinity;
   async function refreshOwn() {
     if (!openUi || !pscomOffered(status)) return;
     ownAsked = Date.now();
-    let rows = [];
-    try {
-      rows = (await api2.get("records/mine")).rows;
-    } catch {
-      rows = [];
-    }
-    ownRows = (Array.isArray(rows) ? rows : []).filter((r2) => typeof r2?.ref === "string" && typeof r2?.version === "string");
-    const select = openUi.own;
-    const title = document.createElement("option");
-    title.value = "";
-    title.textContent = say("ownRecords");
-    select.replaceChildren(title, ...ownRows.map((r2, i2) => {
-      const option = document.createElement("option");
-      option.value = String(i2);
-      option.textContent = ownRecordLine(r2);
-      return option;
-    }));
-    select.selectedIndex = 0;
-    select.hidden = ownRows.length === 0;
+    ownRows = await listOwn(api2);
+    fillList(openUi.own, "ownRecords", ownRows, ownRecordLine);
   }
   async function openRef(ref) {
     const sent = boxesNow();
@@ -54816,6 +54911,8 @@ function mountRecordsUi(opts) {
     }
     try {
       sayOpened(got.label, await api2.post("stream/play", openBody(got.record, got.label, sent)));
+      const note = heldText(got);
+      if (note && lastSaid) say3(`${lastSaid} ${note}`);
     } catch (e) {
       fail(e);
     }
@@ -54831,12 +54928,7 @@ function mountRecordsUi(opts) {
     const episodeSelect = el("select", "ps-select");
     episodeSelect.name = "episode";
     episodeSelect.hidden = true;
-    episodeSelect.addEventListener("change", async () => {
-      const chosen = episodes[Number(episodeSelect.value)];
-      const picked = episodeSelect.value !== "" && chosen;
-      episodeSelect.selectedIndex = 0;
-      if (picked) await openEpisode(chosen);
-    });
+    onChosen(episodeSelect, () => episodes, openEpisode);
     openRow.append(openButton, episodeSelect, stopButton, againButton);
     const pscomForm = el("form", "ps-row");
     pscomForm.dataset.form = "pscom";
@@ -54859,12 +54951,7 @@ function mountRecordsUi(opts) {
       refInput.value = "";
       await openRef(ref);
     });
-    ownSelect.addEventListener("change", async () => {
-      const chosen = ownRows[Number(ownSelect.value)];
-      const picked = ownSelect.value !== "" && chosen;
-      ownSelect.selectedIndex = 0;
-      if (picked) await openRef(chosen.ref);
-    });
+    onChosen(ownSelect, () => ownRows, (chosen) => openRef(chosen.ref));
     const sendRow = el("div", "ps-row");
     const sendTitle = labelOf("sendTitle", "span");
     sendTitle.className = "ps-line";
@@ -63300,7 +63387,12 @@ function saveFile(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1e4);
 }
 function mountCompareUi(opts) {
-  const { api: api2, stage: stage2, panel, say: say3 } = opts;
+  const { api: api2, stage: stage2, panel } = opts;
+  let lastSaid = "";
+  const say3 = (text, title) => {
+    lastSaid = text;
+    opts.say(text, title);
+  };
   const frame = opts.frame ?? ((fn2) => requestAnimationFrame(fn2));
   const cancelFrame = opts.cancelFrame ?? ((handle) => cancelAnimationFrame(handle));
   const save = opts.save ?? saveFile;
@@ -63314,6 +63406,31 @@ function mountCompareUi(opts) {
   let asking = "b";
   const colours = { ...DEFAULT_COLOURS };
   let startUi = null;
+  function unfold(which) {
+    for (const f2 of startUi?.folds ?? []) {
+      const open = f2 === which;
+      f2.fold.hidden = !open;
+      f2.button.setAttribute("aria-expanded", String(open));
+    }
+    void which?.opened?.();
+  }
+  async function fromHub(path, name, labelOf_) {
+    begin2();
+    say3(say("compareReading", { name }));
+    let answer;
+    try {
+      answer = await api2.get(path);
+    } catch (e) {
+      say3(e instanceof PaneError ? e.message : say("failed"));
+      return;
+    }
+    const label = labelOf_(answer);
+    if (!isRecord(answer.record)) {
+      say3(say("compareNotRecord", { file: label }));
+      return;
+    }
+    await take({ record: answer.record, label }, false);
+  }
   function showAsk(side) {
     if (side) asking = side;
     if (!startUi) return;
@@ -63336,9 +63453,63 @@ function mountCompareUi(opts) {
       begin2();
       input.click();
     });
+    const folds = [];
+    const way = (key, content, offered, opened) => {
+      const toggle = buttonOf(key, "ps-button ps-small");
+      toggle.setAttribute("aria-expanded", "false");
+      const fold = el("div", "ps-compare-fold");
+      fold.hidden = true;
+      fold.append(content);
+      const made = { button: toggle, fold, offered, opened };
+      toggle.addEventListener("click", () => unfold(fold.hidden ? made : null));
+      row.append(toggle);
+      block.append(fold);
+      folds.push(made);
+    };
+    let episodes = [];
+    const episodeSelect = el("select", "ps-select");
+    episodeSelect.name = "episode";
+    episodeSelect.hidden = true;
+    onChosen(episodeSelect, () => episodes, (e) => fromHub(
+      `trials/record?trial=${encodeURIComponent(e.trial)}&episode=${e.episode}`,
+      `${e.trial} #${e.episode}`,
+      () => `${e.trial} #${e.episode}`
+    ));
+    way("compareFromTrial", episodeSelect, () => status?.can?.trials === true, async () => {
+      episodes = await listEpisodes(api2);
+      fillList(episodeSelect, "compareTrialEpisodes", episodes, episodeLine);
+    });
+    let ownRows = [];
+    const pscomForm = el("form", "ps-row");
+    pscomForm.dataset.form = "pscom";
+    const refInput = el("input");
+    Object.assign(refInput, { name: "ref", type: "text", autocomplete: "off", placeholder: "handle/name" });
+    const pscomButton = buttonOf("comparePscom");
+    pscomButton.type = "submit";
+    const ownSelect = el("select", "ps-select");
+    ownSelect.name = "own";
+    ownSelect.hidden = true;
+    pscomForm.append(refInput, pscomButton, ownSelect);
+    const readRef = (ref) => fromHub(
+      `records/get?ref=${encodeURIComponent(ref)}`,
+      ref,
+      (answer) => typeof answer.ref === "string" && answer.version !== void 0 && answer.version !== null ? `${answer.ref}:${answer.version}` : ref
+    );
+    pscomForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const ref = refInput.value.trim();
+      if (!ref) return;
+      refInput.value = "";
+      await readRef(ref);
+    });
+    onChosen(ownSelect, () => ownRows, (r2) => readRef(r2.ref));
+    way("compareFromPscom", pscomForm, () => status?.can?.pscom === true, async () => {
+      ownRows = await listOwn(api2);
+      fillList(ownSelect, "compareOwnRecords", ownRows, ownRecordLine);
+    });
     const reader2 = opts.dataset;
     if (reader2) {
-      block.append(datasetField({
+      way("compareFromDataset", datasetField({
         button: "datasetCompare",
         hint: "datasetHintCompare",
         go: async (text, episodeText) => {
@@ -63353,15 +63524,17 @@ function mountCompareUi(opts) {
             return;
           }
           await take(got, false);
+          const note = heldText(got);
+          if (note && lastSaid) say3(`${lastSaid} ${note}`);
         }
-      }).block);
+      }).block, () => true);
     }
     input.addEventListener("change", async () => {
       const file = input.files?.[0];
       input.value = "";
       if (file) await chosen(await file.text(), file.name);
     });
-    return { block, ask, input };
+    return { block, ask, input, folds };
   }
   function begin2() {
     if (status?.opened) pendingA = null;
@@ -63687,7 +63860,13 @@ function mountCompareUi(opts) {
       if (open) open.after(startUi.block);
       else opts.menuRoot.prepend(startUi.block);
     }
-    if (startUi) startUi.block.hidden = !offered;
+    if (startUi) {
+      startUi.block.hidden = !offered;
+      for (const f2 of startUi.folds) {
+        f2.button.hidden = !f2.offered();
+        if (f2.button.hidden && !f2.fold.hidden) unfold(null);
+      }
+    }
   }
   onLang(() => {
     if (startUi && !startUi.ask.hidden) showAsk(asking);

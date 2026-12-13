@@ -74,8 +74,10 @@ the browser's language.
   gives the camera; on a 3DGS or a USD it says where the file stands.
 - **配置… (Place…)**: robots and things of the public catalog, of psbx's cache, and of `--machine DIR` (a folder
   with a `bundle.json`, or a URDF folder: its drawing is made in the work folder). Place several, move and turn
-  them, put them on a table top, remove them. Click a robot, then the floor: it drives there the way its kind
-  moves.
+  them, put them on a table top, remove them. Click a robot to pick it (置き直す Re-place, 移動 Move, 削除 Delete
+  come up beside it; ← → turn it). 移動, for a robot that drives, starts a move mode: each click on the floor
+  sends it there the way its kind moves, until Esc, a right-click or a click on it again. A click away from
+  the robots lets go.
 - **記録 (Record)**: 記録を開く… (Open a record…) takes a record file, with 位置 (Position) and 動き (Motion): with
   its position the stage is stood as the record has it; with its motion alone what you placed stays where it is
   and moves as the record's robots did. 試験の回を開く… (Open an episode of a trial…) lists the episodes of the

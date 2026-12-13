@@ -46608,6 +46608,8 @@ var WORDS = {
   // this computer's camera as the background (PS.com 「カメラを使う」, 2026-12-12)
   openCamera: { ja: "\u30AB\u30E1\u30E9\u3092\u4F7F\u3046", en: "Use a camera" },
   cameraHint: { ja: "\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306B\u3064\u306A\u3044\u3060\u30AB\u30E1\u30E9\u306E\u6620\u50CF\u3092\u80CC\u666F\u306B\u3057\u307E\u3059\u3002\u6620\u50CF\u306F PS.com \u306B\u306F\u9001\u3089\u308C\u307E\u305B\u3093\u3002\u3053\u306E Node-RED \u306B\u9001\u3089\u308C\u308B\u306E\u3082\u3001\u300C\u3053\u306E\u6620\u50CF\u3092\u30D5\u30ED\u30FC\u306B\u6D41\u3059\u300D\u3092\u62BC\u3057\u3066\u3044\u308B\u9593\u3060\u3051\u3067\u3059", en: 'A camera connected to this computer as the background. The picture is never sent to PS.com, and goes to this Node-RED only while "Send this picture to the flow" is pressed' },
+  // the same, where the pane is not Node-RED's (psbx's stage): there is no flow to send the picture to
+  cameraHintAlone: { ja: "\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306B\u3064\u306A\u3044\u3060\u30AB\u30E1\u30E9\u306E\u6620\u50CF\u3092\u80CC\u666F\u306B\u3057\u307E\u3059\u3002\u6620\u50CF\u306F\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306E\u4E2D\u3060\u3051\u3067\u4F7F\u308F\u308C\u3001PS.com \u306B\u306F\u9001\u3089\u308C\u307E\u305B\u3093", en: "A camera connected to this computer as the background. The picture is used on this computer only and is never sent to PS.com" },
   camera: { ja: "\u30AB\u30E1\u30E9", en: "Camera" },
   cameraN: { ja: "\u30AB\u30E1\u30E9 {n}", en: "Camera {n}" },
   cameraShown: { ja: "\u30AB\u30E1\u30E9\u306E\u6620\u50CF\u3092\u80CC\u666F\u306B\u3057\u307E\u3057\u305F", en: "The camera is now the background" },
@@ -46772,6 +46774,13 @@ var WORDS = {
   openedPlaying: { ja: "{file} \u3092\u958B\u304D\u307E\u3057\u305F", en: "Opened {file}" },
   openNotRecord: { ja: "{file} \u306F\u8A18\u9332\u3068\u3057\u3066\u958B\u3051\u307E\u305B\u3093\u3067\u3057\u305F", en: "{file} could not be opened as a record" },
   stopPlaying: { ja: "\u505C\u6B62", en: "Stop" },
+  // the episodes of the trials run into the work folder (psbx sim trial run): the words are the ps trial node's
+  trialEpisodes: { ja: "\u8A66\u9A13\u306E\u56DE\u3092\u958B\u304F\u2026", en: "Open an episode of a trial\u2026" },
+  trialSuccess: { ja: "\u3067\u304D\u305F", en: "succeeded" },
+  trialFail: { ja: "\u3067\u304D\u306A\u304B\u3063\u305F", en: "failed" },
+  trialUnknown: { ja: "\u5206\u304B\u3089\u306A\u3044", en: "unknown" },
+  episodeLine: { ja: "{trial} #{n}\uFF08{result}\uFF09", en: "{trial} #{n} ({result})" },
+  episodeWhy: { ja: "{result}: {reason}", en: "{result}: {reason}" },
   playAgain: { ja: "\u3082\u3046\u4E00\u5EA6\u518D\u751F", en: "Play again" },
   // what is playing, when it is not a record of PS.com or a file (src/plugin/hub.ts)
   sourceAgent: { ja: "\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u306E\u30E1\u30C3\u30BB\u30FC\u30B8", en: "the agent's messages" },
@@ -50239,6 +50248,13 @@ function saveButtons(status) {
   return { over: Boolean(opened && "ref" in opened && opened.own === true && status?.login?.signedIn), asNew: true };
 }
 var openOffered = (status) => status?.can?.open === true;
+var trialsOffered = (status) => openOffered(status) && status?.can?.trials === true;
+var RESULT_WORDS = { success: "trialSuccess", fail: "trialFail", unknown: "trialUnknown" };
+function episodeLine(e) {
+  const result = say(RESULT_WORDS[e.result] ?? "trialUnknown");
+  return say("episodeLine", { trial: e.trial, n: e.episode, result: e.reason ? say("episodeWhy", { result, reason: e.reason }) : result });
+}
+var cameraHintKey = (status) => status?.host ? "cameraHintAlone" : "cameraHint";
 function openBody(record, file, boxes) {
   return { record, file, position: boxes.position, motion: boxes.motion };
 }
@@ -50322,6 +50338,49 @@ function mountRecordsUi(opts) {
   let openUi = null;
   const boxesNow = () => openUi?.boxes() ?? { position: true, motion: true };
   const unmatchedOf = (answer) => Array.isArray(answer.unmatched) ? answer.unmatched.filter((n2) => typeof n2 === "string") : [];
+  function sayOpened(file, answer) {
+    const unmatched = unmatchedOf(answer);
+    const opened = say("openedPlaying", { file });
+    say3(unmatched.length ? `${opened} ${say("sendUnmatched", { names: unmatched.join(say("nameSeparator")) })}` : opened);
+  }
+  let episodes = [];
+  let episodesAsked = -Infinity;
+  const EPISODES_EVERY_MS = 5e3;
+  async function refreshEpisodes() {
+    if (!openUi || !trialsOffered(status)) return;
+    episodesAsked = Date.now();
+    let rows = [];
+    try {
+      rows = (await api2.get("trials")).episodes;
+    } catch {
+      rows = [];
+    }
+    episodes = (Array.isArray(rows) ? rows : []).filter((e) => typeof e?.trial === "string" && Number.isInteger(e?.episode) && typeof e?.result === "string");
+    const select = openUi.episodes;
+    const title = document.createElement("option");
+    title.value = "";
+    title.textContent = say("trialEpisodes");
+    select.replaceChildren(title, ...episodes.map((e, i2) => {
+      const option = document.createElement("option");
+      option.value = String(i2);
+      option.textContent = episodeLine(e);
+      return option;
+    }));
+    select.selectedIndex = 0;
+    select.hidden = episodes.length === 0;
+  }
+  async function openEpisode(e) {
+    const sent = boxesNow();
+    if (!sent.position && !sent.motion) {
+      say3(say("sendNothing"));
+      return;
+    }
+    try {
+      sayOpened(`${e.trial} #${e.episode}`, await api2.post("stream/play", { trial: e.trial, episode: e.episode, ...sent }));
+    } catch (err) {
+      fail(err);
+    }
+  }
   async function openText(text, file) {
     const sent = boxesNow();
     if (!sent.position && !sent.motion) {
@@ -50339,10 +50398,7 @@ function mountRecordsUi(opts) {
       return;
     }
     try {
-      const answer = await api2.post("stream/play", openBody(record, file, sent));
-      const unmatched = unmatchedOf(answer);
-      const opened = say("openedPlaying", { file });
-      say3(unmatched.length ? `${opened} ${say("sendUnmatched", { names: unmatched.join(say("nameSeparator")) })}` : opened);
+      sayOpened(file, await api2.post("stream/play", openBody(record, file, sent)));
     } catch (e) {
       fail(e);
     }
@@ -50355,7 +50411,16 @@ function mountRecordsUi(opts) {
     const againButton = buttonOf("playAgain");
     stopButton.hidden = true;
     againButton.hidden = true;
-    openRow.append(openButton, stopButton, againButton);
+    const episodeSelect = el("select", "ps-select");
+    episodeSelect.name = "episode";
+    episodeSelect.hidden = true;
+    episodeSelect.addEventListener("change", async () => {
+      const chosen = episodes[Number(episodeSelect.value)];
+      const picked = episodeSelect.value !== "" && chosen;
+      episodeSelect.selectedIndex = 0;
+      if (picked) await openEpisode(chosen);
+    });
+    openRow.append(openButton, episodeSelect, stopButton, againButton);
     const sendRow = el("div", "ps-row");
     const sendTitle = labelOf("sendTitle", "span");
     sendTitle.className = "ps-line";
@@ -50402,7 +50467,7 @@ function mountRecordsUi(opts) {
         fail(e);
       }
     });
-    return { block: openBlock, stop: stopButton, again: againButton, boxes };
+    return { block: openBlock, stop: stopButton, again: againButton, episodes: episodeSelect, boxes };
   }
   opts.saveRoot.append(openedText, recordingRow, fullText, saveRow, saveSignIn, newForm, unsentList, resendButton);
   clearButton.addEventListener("click", () => {
@@ -50490,12 +50555,14 @@ function mountRecordsUi(opts) {
       openUi.block.hidden = !openOffered(status);
       openUi.stop.hidden = !status.playing;
       openUi.again.hidden = Boolean(status.playing) || !status.opened;
+      if (!trialsOffered(status)) openUi.episodes.hidden = true;
+      else if (Date.now() - episodesAsked > EPISODES_EVERY_MS) void refreshEpisodes();
     }
   }
   onLang(() => {
     if (status) setStatus(status);
   });
-  return { setStatus, openText };
+  return { setStatus, openText, refreshEpisodes };
 }
 
 // src/pane/stage.ts
@@ -58555,6 +58622,17 @@ backgroundHint.className = "ps-hint";
 var cameraButton = buttonOf("openCamera", "ps-button ps-menu-item");
 var cameraHint = labelOf("cameraHint", "p");
 cameraHint.className = "ps-hint";
+var cameraHintAlone = null;
+function setCameraHint(status) {
+  const alone = cameraHintKey(status) === "cameraHintAlone";
+  if (alone && !cameraHintAlone) {
+    cameraHintAlone = labelOf("cameraHintAlone", "p");
+    cameraHintAlone.className = "ps-hint";
+    cameraHint.after(cameraHintAlone);
+  }
+  cameraHint.hidden = alone;
+  if (cameraHintAlone) cameraHintAlone.hidden = !alone;
+}
 cameraButton.addEventListener("click", () => {
   closeMenus();
   showFound(null);
@@ -58897,6 +58975,7 @@ var handlers = {
     sharesFrames = status.agentFrames === true;
     feed.setFeed(status.feed);
     records.setStatus(status);
+    setCameraHint(status);
     flowTabs.setStatus(status);
     drawBands(status);
     playingNow = Boolean(status.playing);

@@ -63852,6 +63852,7 @@ function mountCompareUi(opts) {
     showPlaying();
   }
   function setStatus(next) {
+    if (shown2 && JSON.stringify(next.opened ?? null) !== JSON.stringify(status?.opened ?? null)) stop();
     status = next;
     const offered = compareOffered(status);
     if (offered && !startUi) {

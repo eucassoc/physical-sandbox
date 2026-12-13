@@ -87,6 +87,8 @@
     .ps-flow-tab[aria-selected="true"] { background: #e7eef7; color: var(--ps-ink); cursor: default; }
 
     /* ---- the picture and what stands on it ---- */
+    /* The picture with 「比べる」's panel: over its right side, under it on a narrow page */
+    #ps-main { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
     #ps-stage { position: relative; flex: 1; min-height: 0; background: #e7eef7; overflow: hidden; }
     #ps-stage > .ps-background, #ps-overlay { position: absolute; pointer-events: none; }
     #ps-stage > .ps-background { object-fit: fill; }
@@ -128,6 +130,30 @@
     #ps-floor-panel { position: absolute; right: 8px; bottom: 8px; z-index: 3; max-width: min(96%, 420px); padding: 8px 10px;
       border-radius: 10px; background: rgba(20, 24, 32, 0.92); --ps-ink: #e8eaee; --ps-muted: #aab2c0; --ps-line: #4a5160;
       --ps-paper: #2b303b; --ps-accent: #4b9fea; color: var(--ps-ink); }
+
+    /* 「比べる」 (compare-ui.ts): the two colours, the clock, the chart and the numbers */
+    #ps-compare { position: absolute; right: 8px; top: 8px; z-index: 3; width: min(320px, calc(100% - 16px)); max-height: calc(100% - 16px);
+      overflow: auto; padding: 8px 10px; border-radius: 10px; background: rgba(20, 24, 32, 0.92); font-size: 12px;
+      --ps-ink: #e8eaee; --ps-muted: #aab2c0; --ps-line: #4a5160; --ps-paper: #2b303b; --ps-accent: #4b9fea; color: var(--ps-ink); }
+    @media (max-width: 640px) {
+      #ps-compare { position: static; flex: none; width: auto; max-height: 45%; border-radius: 0; }
+    }
+    .ps-compare-start { border-bottom: 1px solid var(--ps-line); margin-bottom: 6px; padding-bottom: 4px; }
+    .ps-compare-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ps-compare-swatch { flex: none; width: 18px; height: 18px; padding: 0; border: 1px solid #fff; border-radius: 4px; cursor: pointer; }
+    .ps-compare-palette { gap: 4px; }
+    .ps-compare-palette input[type="color"] { width: 26px; height: 20px; padding: 0; border: 1px solid var(--ps-line); border-radius: 4px; background: none; cursor: pointer; }
+    .ps-compare-seek { flex: 1; min-width: 60px; }
+    .ps-compare-clock { flex: none; font-variant-numeric: tabular-nums; color: var(--ps-muted); }
+    .ps-compare-chart { display: block; width: 100%; height: 56px; margin: 4px 0; border: 1px solid var(--ps-line); border-radius: 4px; background: var(--ps-paper); }
+    .ps-compare-chart path { fill: none; stroke: #e8eaee; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+    .ps-compare-marker { stroke: var(--ps-corner); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+    .ps-compare-table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+    .ps-compare-table th, .ps-compare-table td { padding: 2px 4px; text-align: left; vertical-align: top; font-weight: 400; border-top: 1px solid var(--ps-line); }
+    .ps-compare-table th { color: var(--ps-muted); width: 42%; overflow-wrap: anywhere; }
+    .ps-compare-table .ps-compare-heading th { color: var(--ps-ink); font-weight: 700; padding-top: 6px; }
+    .ps-compare-jump { cursor: pointer; }
+    .ps-compare-jump td { color: #9cc8ff; text-decoration: underline; }
 
     /* ---- the parts (in the menus, the panel and the dialogs) ---- */
     section { padding: 4px 0; }
@@ -173,6 +199,7 @@
 <body>
   <div id="ps-bar"></div>
   <div id="ps-flows" hidden></div>
+  <div id="ps-main">
   <div id="ps-stage">
     <canvas id="ps-canvas"></canvas>
     <svg id="ps-overlay" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg>
@@ -181,6 +208,8 @@
     <p id="ps-message" role="status"></p>
     <div id="ps-geo-loading" role="status" hidden><span class="ps-spin" aria-hidden="true"></span><span id="ps-geo-loading-text"></span></div>
     <div id="ps-credit" hidden></div>
+  </div>
+  <div id="ps-compare" hidden></div>
   </div>
   <dialog id="ps-geo-dialog"></dialog>
   <script type="module" src="pane/static/main.js"></script>

@@ -406,10 +406,10 @@ function checkIntersection$1(object, material, raycaster, ray, pA2, pB2, pC2, po
   if (intersect2 === null) return null;
   _intersectionPointWorld.copy(point);
   _intersectionPointWorld.applyMatrix4(object.matrixWorld);
-  const distance = raycaster.ray.origin.distanceTo(_intersectionPointWorld);
-  if (distance < raycaster.near || distance > raycaster.far) return null;
+  const distance2 = raycaster.ray.origin.distanceTo(_intersectionPointWorld);
+  if (distance2 < raycaster.near || distance2 > raycaster.far) return null;
   return {
-    distance,
+    distance: distance2,
     point: _intersectionPointWorld.clone(),
     object
   };
@@ -454,10 +454,10 @@ function checkIntersection(object, raycaster, ray, thresholdSq, a, b3, i2) {
   const distSq = ray.distanceSqToSegment(_vStart, _vEnd, _intersectPointOnRay, _intersectPointOnSegment);
   if (distSq > thresholdSq) return;
   _intersectPointOnRay.applyMatrix4(object.matrixWorld);
-  const distance = raycaster.ray.origin.distanceTo(_intersectPointOnRay);
-  if (distance < raycaster.near || distance > raycaster.far) return;
+  const distance2 = raycaster.ray.origin.distanceTo(_intersectPointOnRay);
+  if (distance2 < raycaster.near || distance2 > raycaster.far) return;
   return {
-    distance,
+    distance: distance2,
     // What do we want? intersection point on the ray or on the segment??
     // point: raycaster.ray.at( distance ),
     point: _intersectPointOnSegment.clone().applyMatrix4(object.matrixWorld),
@@ -474,10 +474,10 @@ function testPoint(point, index, localThresholdSq, matrixWorld, raycaster, inter
     const intersectPoint = new Vector3();
     _ray.closestPointToPoint(point, intersectPoint);
     intersectPoint.applyMatrix4(matrixWorld);
-    const distance = raycaster.ray.origin.distanceTo(intersectPoint);
-    if (distance < raycaster.near || distance > raycaster.far) return;
+    const distance2 = raycaster.ray.origin.distanceTo(intersectPoint);
+    if (distance2 < raycaster.near || distance2 > raycaster.far) return;
     intersects2.push({
-      distance,
+      distance: distance2,
       distanceToRay: Math.sqrt(rayPointDistanceSq),
       point: intersectPoint,
       index,
@@ -989,11 +989,11 @@ function convertArray(array, type) {
 function hasTangents(settings) {
   return settings !== void 0 && settings.inTangents !== void 0 && settings.outTangents !== void 0;
 }
-function getKeyframeOrder(times) {
+function getKeyframeOrder(times2) {
   function compareTime(i2, j5) {
-    return times[i2] - times[j5];
+    return times2[i2] - times2[j5];
   }
-  const n2 = times.length;
+  const n2 = times2.length;
   const result = new Array(n2);
   for (let i2 = 0; i2 !== n2; ++i2) result[i2] = i2;
   result.sort(compareTime);
@@ -1010,7 +1010,7 @@ function sortedArray(values, stride, order) {
   }
   return result;
 }
-function flattenJSON(jsonKeys, times, values, valuePropertyName) {
+function flattenJSON(jsonKeys, times2, values, valuePropertyName) {
   let i2 = 1, key = jsonKeys[0];
   while (key !== void 0 && key[valuePropertyName] === void 0) {
     key = jsonKeys[i2++];
@@ -1022,7 +1022,7 @@ function flattenJSON(jsonKeys, times, values, valuePropertyName) {
     do {
       value = key[valuePropertyName];
       if (value !== void 0) {
-        times.push(key.time);
+        times2.push(key.time);
         values.push(...value);
       }
       key = jsonKeys[i2++];
@@ -1031,7 +1031,7 @@ function flattenJSON(jsonKeys, times, values, valuePropertyName) {
     do {
       value = key[valuePropertyName];
       if (value !== void 0) {
-        times.push(key.time);
+        times2.push(key.time);
         value.toArray(values, values.length);
       }
       key = jsonKeys[i2++];
@@ -1040,7 +1040,7 @@ function flattenJSON(jsonKeys, times, values, valuePropertyName) {
     do {
       value = key[valuePropertyName];
       if (value !== void 0) {
-        times.push(key.time);
+        times2.push(key.time);
         values.push(value);
       }
       key = jsonKeys[i2++];
@@ -1107,9 +1107,9 @@ function parseKeyframeTrack(json) {
   }
   const trackType = getTrackTypeForValueTypeName(json.type);
   if (json.times === void 0) {
-    const times = [], values = [];
-    flattenJSON(json.keys, times, values, "value");
-    json.times = times;
+    const times2 = [], values = [];
+    flattenJSON(json.keys, times2, values, "value");
+    json.times = times2;
     json.values = values;
   }
   let track;
@@ -7784,9 +7784,9 @@ var init_three_core = __esm({
        * @param {number} distance - The distance in world units.
        * @return {Object3D} A reference to this instance.
        */
-      translateOnAxis(axis, distance) {
+      translateOnAxis(axis, distance2) {
         _v1$6.copy(axis).applyQuaternion(this.quaternion);
-        this.position.add(_v1$6.multiplyScalar(distance));
+        this.position.add(_v1$6.multiplyScalar(distance2));
         return this;
       }
       /**
@@ -7795,8 +7795,8 @@ var init_three_core = __esm({
        * @param {number} distance - The distance in world units.
        * @return {Object3D} A reference to this instance.
        */
-      translateX(distance) {
-        return this.translateOnAxis(_xAxis, distance);
+      translateX(distance2) {
+        return this.translateOnAxis(_xAxis, distance2);
       }
       /**
        * Translate the 3D object by a distance along its Y-axis in local space.
@@ -7804,8 +7804,8 @@ var init_three_core = __esm({
        * @param {number} distance - The distance in world units.
        * @return {Object3D} A reference to this instance.
        */
-      translateY(distance) {
-        return this.translateOnAxis(_yAxis, distance);
+      translateY(distance2) {
+        return this.translateOnAxis(_yAxis, distance2);
       }
       /**
        * Translate the 3D object by a distance along its Z-axis in local space.
@@ -7813,8 +7813,8 @@ var init_three_core = __esm({
        * @param {number} distance - The distance in world units.
        * @return {Object3D} A reference to this instance.
        */
-      translateZ(distance) {
-        return this.translateOnAxis(_zAxis, distance);
+      translateZ(distance2) {
+        return this.translateOnAxis(_zAxis, distance2);
       }
       /**
        * Converts the given vector from this 3D object's local space to world space.
@@ -8619,17 +8619,17 @@ var init_three_core = __esm({
             }
             const indexTip = hand.joints["index-finger-tip"];
             const thumbTip = hand.joints["thumb-tip"];
-            const distance = indexTip.position.distanceTo(thumbTip.position);
+            const distance2 = indexTip.position.distanceTo(thumbTip.position);
             const distanceToPinch = 0.02;
             const threshold = 5e-3;
-            if (hand.inputState.pinching && distance > distanceToPinch + threshold) {
+            if (hand.inputState.pinching && distance2 > distanceToPinch + threshold) {
               hand.inputState.pinching = false;
               this.dispatchEvent({
                 type: "pinchend",
                 handedness: inputSource.handedness,
                 target: this
               });
-            } else if (!hand.inputState.pinching && distance <= distanceToPinch - threshold) {
+            } else if (!hand.inputState.pinching && distance2 <= distanceToPinch - threshold) {
               hand.inputState.pinching = true;
               this.dispatchEvent({
                 type: "pinchstart",
@@ -14848,8 +14848,8 @@ var init_three_core = __esm({
         const center = sphere.center;
         const negRadius = -sphere.radius;
         for (let i2 = 0; i2 < 6; i2++) {
-          const distance = planes[i2].distanceToPoint(center);
-          if (distance < negRadius) {
+          const distance2 = planes[i2].distanceToPoint(center);
+          if (distance2 < negRadius) {
             return false;
           }
         }
@@ -16209,7 +16209,7 @@ var init_three_core = __esm({
         heightSegments = Math.max(2, Math.floor(heightSegments));
         const thetaEnd = Math.min(thetaStart + thetaLength, Math.PI);
         let index = 0;
-        const grid = [];
+        const grid2 = [];
         const vertex2 = new Vector3();
         const normal = new Vector3();
         const indices = [];
@@ -16240,14 +16240,14 @@ var init_three_core = __esm({
             uvs.push(u2 + uOffset, 1 - v3);
             verticesRow.push(index++);
           }
-          grid.push(verticesRow);
+          grid2.push(verticesRow);
         }
         for (let iy = 0; iy < heightSegments; iy++) {
           for (let ix = 0; ix < widthSegments; ix++) {
-            const a = grid[iy][ix + 1];
-            const b3 = grid[iy][ix];
-            const c2 = grid[iy + 1][ix];
-            const d = grid[iy + 1][ix + 1];
+            const a = grid2[iy][ix + 1];
+            const b3 = grid2[iy][ix];
+            const c2 = grid2[iy + 1][ix];
+            const d = grid2[iy + 1][ix + 1];
             if (iy !== 0 || thetaStart > 0) indices.push(a, b3, d);
             if (iy !== heightSegments - 1 || thetaEnd < Math.PI) indices.push(b3, c2, d);
           }
@@ -17256,11 +17256,11 @@ var init_three_core = __esm({
        * @param {Array<number|string|boolean>} values - A list of keyframe values.
        * @param {(InterpolateLinear|InterpolateDiscrete|InterpolateSmooth|InterpolateBezier)} [interpolation] - The interpolation type.
        */
-      constructor(name, times, values, interpolation) {
+      constructor(name, times2, values, interpolation) {
         if (name === void 0) throw new Error("THREE.KeyframeTrack: track name is undefined");
-        if (times === void 0 || times.length === 0) throw new Error("THREE.KeyframeTrack: no keyframes in track named " + name);
+        if (times2 === void 0 || times2.length === 0) throw new Error("THREE.KeyframeTrack: no keyframes in track named " + name);
         this.name = name;
-        this.times = convertArray(times, this.TimeBufferType);
+        this.times = convertArray(times2, this.TimeBufferType);
         this.values = convertArray(values, this.ValueBufferType);
         this.setInterpolation(interpolation || this.DefaultInterpolation);
       }
@@ -17416,9 +17416,9 @@ var init_three_core = __esm({
        */
       shift(timeOffset) {
         if (timeOffset !== 0) {
-          const times = this.times;
-          for (let i2 = 0, n2 = times.length; i2 !== n2; ++i2) {
-            times[i2] += timeOffset;
+          const times2 = this.times;
+          for (let i2 = 0, n2 = times2.length; i2 !== n2; ++i2) {
+            times2[i2] += timeOffset;
           }
           if (hasTangents(this.settings)) {
             shiftTangentTimes(this.settings.inTangents, timeOffset);
@@ -17435,9 +17435,9 @@ var init_three_core = __esm({
        */
       scale(timeScale) {
         if (timeScale !== 1) {
-          const times = this.times;
-          for (let i2 = 0, n2 = times.length; i2 !== n2; ++i2) {
-            times[i2] *= timeScale;
+          const times2 = this.times;
+          for (let i2 = 0, n2 = times2.length; i2 !== n2; ++i2) {
+            times2[i2] *= timeScale;
           }
           if (hasTangents(this.settings)) {
             scaleTangentTimes(this.settings.inTangents, timeScale);
@@ -17457,12 +17457,12 @@ var init_three_core = __esm({
        * @return {KeyframeTrack} A reference to this keyframe track.
        */
       trim(startTime, endTime) {
-        const times = this.times, nKeys = times.length;
+        const times2 = this.times, nKeys = times2.length;
         let from = 0, to2 = nKeys - 1;
-        while (from !== nKeys && times[from] < startTime) {
+        while (from !== nKeys && times2[from] < startTime) {
           ++from;
         }
-        while (to2 !== -1 && times[to2] > endTime) {
+        while (to2 !== -1 && times2[to2] > endTime) {
           --to2;
         }
         ++to2;
@@ -17472,7 +17472,7 @@ var init_three_core = __esm({
             from = to2 - 1;
           }
           const stride = this.getValueSize();
-          this.times = times.slice(from, to2);
+          this.times = times2.slice(from, to2);
           this.values = this.values.slice(from * stride, to2 * stride);
         }
         return this;
@@ -17490,14 +17490,14 @@ var init_three_core = __esm({
           error("KeyframeTrack: Invalid value size in track.", this);
           valid = false;
         }
-        const times = this.times, values = this.values, nKeys = times.length;
+        const times2 = this.times, values = this.values, nKeys = times2.length;
         if (nKeys === 0) {
           error("KeyframeTrack: Track is empty.", this);
           valid = false;
         }
         let prevTime = null;
         for (let i2 = 0; i2 !== nKeys; i2++) {
-          const currTime = times[i2];
+          const currTime = times2[i2];
           if (typeof currTime === "number" && isNaN(currTime)) {
             error("KeyframeTrack: Time is not a valid number.", this, i2, currTime);
             valid = false;
@@ -17531,13 +17531,13 @@ var init_three_core = __esm({
        * @return {KeyframeTrack} A reference to this keyframe track.
        */
       optimize() {
-        const times = this.times.slice(), values = this.values.slice(), stride = this.getValueSize(), smoothInterpolation = this.getInterpolation() === InterpolateSmooth, lastIndex = times.length - 1;
+        const times2 = this.times.slice(), values = this.values.slice(), stride = this.getValueSize(), smoothInterpolation = this.getInterpolation() === InterpolateSmooth, lastIndex = times2.length - 1;
         let writeIndex = 1;
         for (let i2 = 1; i2 < lastIndex; ++i2) {
           let keep = false;
-          const time = times[i2];
-          const timeNext = times[i2 + 1];
-          if (time !== timeNext && (i2 !== 1 || time !== times[0])) {
+          const time = times2[i2];
+          const timeNext = times2[i2 + 1];
+          if (time !== timeNext && (i2 !== 1 || time !== times2[0])) {
             if (!smoothInterpolation) {
               const offset = i2 * stride, offsetP = offset - stride, offsetN = offset + stride;
               for (let j5 = 0; j5 !== stride; ++j5) {
@@ -17553,7 +17553,7 @@ var init_three_core = __esm({
           }
           if (keep) {
             if (i2 !== writeIndex) {
-              times[writeIndex] = times[i2];
+              times2[writeIndex] = times2[i2];
               const readOffset = i2 * stride, writeOffset = writeIndex * stride;
               for (let j5 = 0; j5 !== stride; ++j5) {
                 values[writeOffset + j5] = values[readOffset + j5];
@@ -17563,17 +17563,17 @@ var init_three_core = __esm({
           }
         }
         if (lastIndex > 0) {
-          times[writeIndex] = times[lastIndex];
+          times2[writeIndex] = times2[lastIndex];
           for (let readOffset = lastIndex * stride, writeOffset = writeIndex * stride, j5 = 0; j5 !== stride; ++j5) {
             values[writeOffset + j5] = values[readOffset + j5];
           }
           ++writeIndex;
         }
-        if (writeIndex !== times.length) {
-          this.times = times.slice(0, writeIndex);
+        if (writeIndex !== times2.length) {
+          this.times = times2.slice(0, writeIndex);
           this.values = values.slice(0, writeIndex * stride);
         } else {
-          this.times = times;
+          this.times = times2;
           this.values = values;
         }
         return this;
@@ -17584,10 +17584,10 @@ var init_three_core = __esm({
        * @return {KeyframeTrack} A clone of this instance.
        */
       clone() {
-        const times = this.times.slice();
+        const times2 = this.times.slice();
         const values = this.values.slice();
         const TypedKeyframeTrack = this.constructor;
-        const track = new TypedKeyframeTrack(this.name, times, values);
+        const track = new TypedKeyframeTrack(this.name, times2, values);
         track.createInterpolant = this.createInterpolant;
         if (hasTangents(this.settings)) {
           track.settings = {
@@ -17613,8 +17613,8 @@ var init_three_core = __esm({
        * @param {Array<number>} times - A list of keyframe times.
        * @param {Array<boolean>} values - A list of keyframe values.
        */
-      constructor(name, times, values) {
-        super(name, times, values);
+      constructor(name, times2, values) {
+        super(name, times2, values);
       }
     };
     BooleanKeyframeTrack.prototype.ValueTypeName = "bool";
@@ -17631,8 +17631,8 @@ var init_three_core = __esm({
        * @param {Array<number>} values - A list of keyframe values.
        * @param {(InterpolateLinear|InterpolateDiscrete|InterpolateSmooth)} [interpolation] - The interpolation type.
        */
-      constructor(name, times, values, interpolation) {
-        super(name, times, values, interpolation);
+      constructor(name, times2, values, interpolation) {
+        super(name, times2, values, interpolation);
       }
     };
     ColorKeyframeTrack.prototype.ValueTypeName = "color";
@@ -17645,8 +17645,8 @@ var init_three_core = __esm({
        * @param {Array<number>} values - A list of keyframe values.
        * @param {(InterpolateLinear|InterpolateDiscrete|InterpolateSmooth)} [interpolation] - The interpolation type.
        */
-      constructor(name, times, values, interpolation) {
-        super(name, times, values, interpolation);
+      constructor(name, times2, values, interpolation) {
+        super(name, times2, values, interpolation);
       }
     };
     NumberKeyframeTrack.prototype.ValueTypeName = "number";
@@ -17680,8 +17680,8 @@ var init_three_core = __esm({
        * @param {Array<number>} values - A list of keyframe values.
        * @param {(InterpolateLinear|InterpolateDiscrete|InterpolateSmooth)} [interpolation] - The interpolation type.
        */
-      constructor(name, times, values, interpolation) {
-        super(name, times, values, interpolation);
+      constructor(name, times2, values, interpolation) {
+        super(name, times2, values, interpolation);
       }
       /**
        * Overwritten so the method returns Quaternion based interpolant.
@@ -17707,8 +17707,8 @@ var init_three_core = __esm({
        * @param {Array<number>} times - A list of keyframe times.
        * @param {Array<string>} values - A list of keyframe values.
        */
-      constructor(name, times, values) {
-        super(name, times, values);
+      constructor(name, times2, values) {
+        super(name, times2, values);
       }
     };
     StringKeyframeTrack.prototype.ValueTypeName = "string";
@@ -17725,8 +17725,8 @@ var init_three_core = __esm({
        * @param {Array<number>} values - A list of keyframe values.
        * @param {(InterpolateLinear|InterpolateDiscrete|InterpolateSmooth)} [interpolation] - The interpolation type.
        */
-      constructor(name, times, values, interpolation) {
-        super(name, times, values, interpolation);
+      constructor(name, times2, values, interpolation) {
+        super(name, times2, values, interpolation);
       }
     };
     VectorKeyframeTrack.prototype.ValueTypeName = "vector";
@@ -17813,25 +17813,25 @@ var init_three_core = __esm({
         const numMorphTargets = morphTargetSequence.length;
         const tracks = [];
         for (let i2 = 0; i2 < numMorphTargets; i2++) {
-          let times = [];
+          let times2 = [];
           let values = [];
-          times.push(
+          times2.push(
             (i2 + numMorphTargets - 1) % numMorphTargets,
             i2,
             (i2 + 1) % numMorphTargets
           );
           values.push(0, 1, 0);
-          const order = getKeyframeOrder(times);
-          times = sortedArray(times, 1, order);
+          const order = getKeyframeOrder(times2);
+          times2 = sortedArray(times2, 1, order);
           values = sortedArray(values, 1, order);
-          if (!noLoop && times[0] === 0) {
-            times.push(numMorphTargets);
+          if (!noLoop && times2[0] === 0) {
+            times2.push(numMorphTargets);
             values.push(values[0]);
           }
           tracks.push(
             new NumberKeyframeTrack(
               ".morphTargetInfluences[" + morphTargetSequence[i2].name + "]",
-              times,
+              times2,
               values
             ).scale(1 / fps)
           );
@@ -19014,11 +19014,11 @@ var init_three_core = __esm({
        * @param {Vector2} minTarget - The lower-left corner of the view rectangle is written into this vector.
        * @param {Vector2} maxTarget - The upper-right corner of the view rectangle is written into this vector.
        */
-      getViewBounds(distance, minTarget, maxTarget) {
+      getViewBounds(distance2, minTarget, maxTarget) {
         _v3$1.set(-1, -1, 0.5).applyMatrix4(this.projectionMatrixInverse);
-        minTarget.set(_v3$1.x, _v3$1.y).multiplyScalar(-distance / _v3$1.z);
+        minTarget.set(_v3$1.x, _v3$1.y).multiplyScalar(-distance2 / _v3$1.z);
         _v3$1.set(1, 1, 0.5).applyMatrix4(this.projectionMatrixInverse);
-        maxTarget.set(_v3$1.x, _v3$1.y).multiplyScalar(-distance / _v3$1.z);
+        maxTarget.set(_v3$1.x, _v3$1.y).multiplyScalar(-distance2 / _v3$1.z);
       }
       /**
        * Computes the width and height of the camera's viewable rectangle at a given distance along the viewing direction.
@@ -19027,8 +19027,8 @@ var init_three_core = __esm({
        * @param {Vector2} target - The target vector that is used to store result where x is width and y is height.
        * @returns {Vector2} The view size.
        */
-      getViewSize(distance, target) {
-        this.getViewBounds(distance, _minTarget, _maxTarget);
+      getViewSize(distance2, target) {
+        this.getViewBounds(distance2, _minTarget, _maxTarget);
         return target.subVectors(_maxTarget, _minTarget);
       }
       /**
@@ -19195,14 +19195,14 @@ var init_three_core = __esm({
        * @param {number} [penumbra=0] - Percent of the spotlight cone that is attenuated due to penumbra. Value range is `[0,1]`.
        * @param {number} [decay=2] - The amount the light dims along the distance of the light.
        */
-      constructor(color, intensity, distance = 0, angle = Math.PI / 3, penumbra = 0, decay = 2) {
+      constructor(color, intensity, distance2 = 0, angle = Math.PI / 3, penumbra = 0, decay = 2) {
         super(color, intensity);
         this.isSpotLight = true;
         this.type = "SpotLight";
         this.position.copy(Object3D.DEFAULT_UP);
         this.updateMatrix();
         this.target = new Object3D();
-        this.distance = distance;
+        this.distance = distance2;
         this.angle = angle;
         this.penumbra = penumbra;
         this.decay = decay;
@@ -19266,11 +19266,11 @@ var init_three_core = __esm({
        * @param {number} [distance=0] - Maximum range of the light. `0` means no limit.
        * @param {number} [decay=2] - The amount the light dims along the distance of the light.
        */
-      constructor(color, intensity, distance = 0, decay = 2) {
+      constructor(color, intensity, distance2 = 0, decay = 2) {
         super(color, intensity);
         this.isPointLight = true;
         this.type = "PointLight";
-        this.distance = distance;
+        this.distance = distance2;
         this.decay = decay;
         this.shadow = new PointLightShadow();
       }
@@ -24439,7 +24439,7 @@ function WebGLPrograms(renderer, environments, extensions, capabilities, binding
       numSpotLightShadows: lights.spotShadowMap.length,
       numSpotLightShadowsWithMaps: lights.numSpotLightShadowsWithMaps,
       numLightProbes: lights.numLightProbes,
-      numLightProbeGrids: lightProbeGrids.filter((grid) => grid.texture !== null).length,
+      numLightProbeGrids: lightProbeGrids.filter((grid2) => grid2.texture !== null).length,
       numClippingPlanes: clipping.numPlanes,
       numClipIntersection: clipping.numIntersection,
       dithering: material.dithering,
@@ -25050,7 +25050,7 @@ function WebGLLights(extensions) {
       const light = lights[i2];
       const color = light.color;
       const intensity = light.intensity;
-      const distance = light.distance;
+      const distance2 = light.distance;
       let shadowMap = null;
       if (light.shadow && light.shadow.map) {
         if (light.shadow.map.texture.format === RGFormat) {
@@ -25113,7 +25113,7 @@ function WebGLLights(extensions) {
         const uniforms = cache.get(light);
         uniforms.position.setFromMatrixPosition(light.matrixWorld);
         uniforms.color.copy(color).multiplyScalar(intensity);
-        uniforms.distance = distance;
+        uniforms.distance = distance2;
         uniforms.coneCos = Math.cos(light.angle);
         uniforms.penumbraCos = Math.cos(light.angle * (1 - light.penumbra));
         uniforms.decay = light.decay;
@@ -31830,7 +31830,7 @@ void main() {
         }
         function countLightProbeGrids(grids) {
           let count = 0;
-          for (const grid of grids) if (grid.texture !== null) count++;
+          for (const grid2 of grids) if (grid2.texture !== null) count++;
           return count;
         }
         function getProgram(material, scene2, object) {
@@ -32136,12 +32136,12 @@ void main() {
             if (materialProperties.needsLights && materialProperties.numLightProbeGrids > 0) {
               const grids = lightProbeGridUniforms;
               let count = 0;
-              for (const grid of currentRenderState.state.lightProbeGridArray) {
-                if (grid.texture === null) continue;
-                grids.textures[count] = grid.texture;
-                grids.min[count] = grid.boundingBox.min;
-                grids.max[count] = grid.boundingBox.max;
-                grids.resolution[count] = grid.resolution;
+              for (const grid2 of currentRenderState.state.lightProbeGridArray) {
+                if (grid2.texture === null) continue;
+                grids.textures[count] = grid2.texture;
+                grids.min[count] = grid2.boundingBox.min;
+                grids.max[count] = grid2.boundingBox.max;
+                grids.resolution[count] = grid2.resolution;
                 count++;
               }
               for (const key in grids) grids[key].length = count;
@@ -46824,6 +46824,49 @@ var WORDS = {
   resent: { ja: "{n} \u4EF6\u3092\u9001\u4FE1\u3057\u307E\u3057\u305F", en: "{n} sent" },
   removeUnsentAsk: { ja: "{name} \u3092\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u304B\u3089\u53D6\u308A\u9664\u304D\u307E\u3059\u3002PS.com \u306B\u306F\u4FDD\u5B58\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002\u3088\u308D\u3057\u3044\u3067\u3059\u304B", en: "Remove {name} from this computer? It is not on PS.com" },
   removedUnsent: { ja: "{name} \u3092\u53D6\u308A\u9664\u304D\u307E\u3057\u305F", en: "{name} was removed" },
+  // 「比べる」: two records' motions of one robot, drawn twice on the stage (src/pane/compare-ui.ts; a hub that says `can.compare`)
+  compare: { ja: "\u6BD4\u3079\u308B\u2026", en: "Compare\u2026" },
+  compareChooseA: { ja: "\u6BD4\u3079\u308B\u5143\u306E\u8A18\u9332\uFF08A\uFF09\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044", en: "Choose the record to compare from (A)" },
+  compareChooseB: { ja: "\u6BD4\u3079\u308B\u76F8\u624B\u306E\u8A18\u9332\uFF08B\uFF09\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044", en: "Choose the record to compare with (B)" },
+  compareNotRecord: { ja: "{file} \u306F\u8A18\u9332\uFF08\u30B9\u30AD\u30FC\u30DE\u306E\u30D0\u30FC\u30B8\u30E7\u30F3 3\uFF09\u3068\u3057\u3066\u958B\u3051\u307E\u305B\u3093\u3067\u3057\u305F", en: "{file} could not be opened as a record (schema version 3)" },
+  compareNoRobot: { ja: "2 \u3064\u306E\u8A18\u9332\u306E\u4E21\u65B9\u306B\u95A2\u7BC0\u306E\u52D5\u304D\u304C\u3042\u308B\u3001\u540C\u3058\u7A2E\u985E\u306E\u30ED\u30DC\u30C3\u30C8\u304C\u3042\u308A\u307E\u305B\u3093", en: "No robot of the same product moves its joints in both records" },
+  compareUsing: { ja: "{name} \u3092\u6BD4\u3079\u3066\u3044\u307E\u3059\u3002\u307B\u304B\u306E\u30ED\u30DC\u30C3\u30C8\u3092\u6BD4\u3079\u308B\u306B\u306F\u3001\u30B9\u30C6\u30FC\u30B8\u3067\u9078\u3093\u3067\u304B\u3089\u300C\u6BD4\u3079\u308B\u2026\u300D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044", en: "Comparing {name}. To compare another robot, pick it on the stage, then press Compare\u2026" },
+  compareStarted: { ja: "{a} \u3068 {b} \u3092\u6BD4\u3079\u3066\u3044\u307E\u3059", en: "Comparing {a} and {b}" },
+  compareDifferentJoints: { ja: "2 \u3064\u306E\u8A18\u9332\u3067\u30ED\u30DC\u30C3\u30C8\u306E\u95A2\u7BC0\u306E\u540D\u524D\u304C\u9055\u3046\u305F\u3081\u3001\u6BD4\u3079\u3089\u308C\u307E\u305B\u3093", en: "The two records name different joints for the robot, so they cannot be compared" },
+  compareTooLong: { ja: "\u8A18\u9332\u304C\u9577\u3059\u304E\u308B\u305F\u3081\u3001\u6BD4\u3079\u3089\u308C\u307E\u305B\u3093", en: "The records are too long to compare" },
+  compareFailed: { ja: "\u6BD4\u3079\u3089\u308C\u307E\u305B\u3093\u3067\u3057\u305F", en: "The comparison could not be made" },
+  compareStop: { ja: "\u6BD4\u3079\u308B\u306E\u3092\u3084\u3081\u308B", en: "Stop comparing" },
+  compareExport: { ja: "\u6BD4\u8F03\u3092\u66F8\u304D\u51FA\u3059", en: "Export the comparison" },
+  compareExported: { ja: "compare.json \u3068 compare.csv \u3092\u66F8\u304D\u51FA\u3057\u307E\u3057\u305F", en: "Exported compare.json and compare.csv" },
+  compareColour: { ja: "{label} \u306E\u8272", en: "Colour of {label}" },
+  compareFreeColour: { ja: "\u597D\u304D\u306A\u8272", en: "Any colour" },
+  compareTime: { ja: "\u6642\u9593", en: "Time" },
+  compareClock: { ja: "{t} / {d} \u79D2", en: "{t} / {d} s" },
+  compareChart: { ja: "\u624B\u5148\u306E\u305A\u308C\u306E\u79FB\u308A\u5909\u308F\u308A", en: "Tool-tip gap over time" },
+  compareToolMax: { ja: "\u624B\u5148\u306E\u305A\u308C\uFF08\u6700\u5927\uFF09", en: "Tool-tip gap (max)" },
+  compareToolMean: { ja: "\u624B\u5148\u306E\u305A\u308C\uFF08\u5E73\u5747\uFF09", en: "Tool-tip gap (mean)" },
+  compareShape: { ja: "\u9053\u306E\u5F62\u306E\u305A\u308C", en: "Path shape gap" },
+  compareDuration: { ja: "\u9577\u3055", en: "Duration" },
+  compareJerk: { ja: "\u306A\u3081\u3089\u304B\u3055\uFF08\u8E8D\u5EA6\uFF09", en: "Smoothness (jerk)" },
+  compareGrasps: { ja: "\u3064\u304B\u3080\u77AC\u9593", en: "Grasps" },
+  compareGraspN: { ja: "\u3064\u304B\u3080\u77AC\u9593 {n} \u306E\u305A\u308C", en: "Gap at grasp {n}" },
+  compareJoints: { ja: "\u95A2\u7BC0", en: "Joints" },
+  compareUnknown: { ja: "\u307E\u3060\u5206\u304B\u3089\u306A\u3044\u7269", en: "Not known yet" },
+  compareMetres: { ja: "{v} m", en: "{v} m" },
+  compareMaxValue: { ja: "{v} m\uFF08{t} \u79D2\u306E\u6642\u70B9\uFF09", en: "{v} m (at {t} s)" },
+  compareJump: { ja: "\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u3001\u3053\u306E\u6642\u70B9\u306B\u79FB\u3063\u3066\u6B62\u307E\u308A\u307E\u3059", en: "Click to go to this time and pause" },
+  compareDurationValue: { ja: "A {a} \u79D2\u3001B {b} \u79D2\uFF08\u5DEE {diff} \u79D2\uFF09", en: "A {a} s, B {b} s (difference {diff} s)" },
+  compareJerkValue: { ja: "A {a}\u3001B {b}\uFF08m/s\xB3\uFF09", en: "A {a}, B {b} (m/s\xB3)" },
+  compareGraspCounts: { ja: "A {a} \u56DE\u3001B {b} \u56DE", en: "A {a}, B {b}" },
+  compareGraspValue: { ja: "{v} m\uFF08A {a} \u79D2\u3001B {b} \u79D2\uFF09", en: "{v} m (A at {a} s, B at {b} s)" },
+  compareJointValue: { ja: "\u6700\u5927 {max} rad\uFF08{t} \u79D2\u306E\u6642\u70B9\uFF09\u3001\u5E73\u5747 {mean} rad", en: "max {max} rad (at {t} s), mean {mean} rad" },
+  compareUnknownClearance: { ja: "\u5468\u308A\u306E\u7269\u3068\u306E\u3059\u304D\u307E", en: "Clearance from things around" },
+  compareUnknownReach: { ja: "\u5C4A\u304F\u7BC4\u56F2", en: "Reach" },
+  compareUnknownWorld: { ja: "\u5BFE\u8C61\u7269\u3068\u5468\u308A\u306E\u69D8\u5B50", en: "The objects and the surroundings" },
+  compareWhyDepth: { ja: "\u5965\u884C\u304D\u3068\u5BFE\u8C61\u7269\u306E\u60C5\u5831\u304C\u8981\u308A\u307E\u3059\uFF08\u307E\u3060\u5BFE\u5FDC\u3057\u3066\u3044\u307E\u305B\u3093\uFF09", en: "Needs depth and the objects (not supported yet)" },
+  compareWhyNoGripper: { ja: "\u30B0\u30EA\u30C3\u30D1\u30FC\u306E\u95A2\u7BC0\uFF08gripper\uFF09\u304C\u3042\u308A\u307E\u305B\u3093", en: "There is no gripper joint (one named gripper)" },
+  compareWhyGripStill: { ja: "\u30B0\u30EA\u30C3\u30D1\u30FC\u304C\u307B\u3068\u3093\u3069\u52D5\u3044\u3066\u3044\u307E\u305B\u3093", en: "The gripper hardly moved" },
+  compareWhyNoGrasp: { ja: "\u3064\u304B\u3080\u77AC\u9593\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3067\u3057\u305F\uFF08\u3057\u304D\u3044\u5024 {v}\uFF09", en: "No grasp was found (threshold {v})" },
   // the tabs: one per flow tab that has a scene (src/pane/flow-tabs.ts)
   flowTabs: { ja: "\u30D5\u30ED\u30FC\u306E\u30BF\u30D6", en: "Flow tabs" },
   flowTabShow: { ja: "\u30D5\u30ED\u30FC\u300C{label}\u300D\u306E\u30ED\u30DC\u30C3\u30C8\u3092\u8868\u793A", en: "Show the robots of flow \u201C{label}\u201D" },
@@ -47607,8 +47650,8 @@ function pushOut(point, from, gapPx, half = { w: 0, h: 0 }) {
   const dy = point.y - from.y;
   const length = Math.hypot(dx, dy);
   const u2 = length > 1e-6 ? { x: dx / length, y: dy / length } : { x: 0, y: -1 };
-  const distance = gapPx + Math.abs(u2.x) * half.w + Math.abs(u2.y) * half.h;
-  return { x: point.x + u2.x * distance, y: point.y + u2.y * distance };
+  const distance2 = gapPx + Math.abs(u2.x) * half.w + Math.abs(u2.y) * half.h;
+  return { x: point.x + u2.x * distance2, y: point.y + u2.y * distance2 };
 }
 function roomInside(quad, point) {
   if (!insideQuad(point, quad)) return 0;
@@ -47858,8 +47901,8 @@ function mountEyeLineUp(o) {
       if (part.length) {
         q4 = part;
         if (centre.behind || !insideQuad(centre, part)) {
-          const mean = frameCenter(part.map((p4) => ({ x: p4.x, z: p4.y })));
-          centre = { x: mean.x, y: mean.z };
+          const mean2 = frameCenter(part.map((p4) => ({ x: p4.x, z: p4.y })));
+          centre = { x: mean2.x, y: mean2.z };
         }
       }
     }
@@ -48615,10 +48658,10 @@ function takePatch(gray, width, height, u2, v3, size = PATCH_PX) {
     }
   }
   const n2 = size * size;
-  const mean = sum / n2;
-  const std = Math.sqrt(Math.max(0, sumSq / n2 - mean * mean));
+  const mean2 = sum / n2;
+  const std = Math.sqrt(Math.max(0, sumSq / n2 - mean2 * mean2));
   if (std < FLAT_STD) return null;
-  return { size, data, mean, std };
+  return { size, data, mean: mean2, std };
 }
 function nccAt(gray, width, patch, cu, cv) {
   const { size, data, mean: pm, std: ps2 } = patch;
@@ -49863,15 +49906,15 @@ function mountPlaceUi(opts) {
   function drawDevices() {
     if (!devicesSelect2) return;
     const option = (value, text, disabled = false) => Object.assign(document.createElement("option"), { value, textContent: text, disabled });
-    const labelOf2 = (row) => {
-      const bare = (ref) => ref.replace(/:\d+$/, "");
-      const listed = machines.find((m3) => m3.ref === row.product || bare(m3.ref) === bare(row.product));
+    const labelOf3 = (row) => {
+      const bare2 = (ref) => ref.replace(/:\d+$/, "");
+      const listed = machines.find((m3) => m3.ref === row.product || bare2(m3.ref) === bare2(row.product));
       const name = listed ? nameIn(listed, lang()) : void 0;
       return name && name !== row.id ? `${name}\uFF08${row.id}\uFF09` : row.id;
     };
     devicesSelect2.replaceChildren(
       option("", say("devicesPrompt")),
-      ...rows.length ? rows.map((row) => option(row.id, labelOf2(row))) : [option("", say("devicesNone"), true)]
+      ...rows.length ? rows.map((row) => option(row.id, labelOf3(row))) : [option("", say("devicesNone"), true)]
     );
     devicesSelect2.value = "";
     devicesSelect2.setAttribute("aria-label", say("devices"));
@@ -51037,10 +51080,10 @@ function nearestHit(ray, standing) {
   let best = null;
   let bestDistance = Infinity;
   for (const s of standing) {
-    const distance = cylinderDistance(ray, s);
-    if (distance !== null && distance < bestDistance) {
+    const distance2 = cylinderDistance(ray, s);
+    if (distance2 !== null && distance2 < bestDistance) {
       best = s.id;
-      bestDistance = distance;
+      bestDistance = distance2;
     }
   }
   return best;
@@ -51247,10 +51290,10 @@ var Gait = class {
    */
   update(robot, forward, turn, dt4) {
     if (!this.supported) return;
-    const distance = forward + Math.abs(turn) * 0.3;
+    const distance2 = forward + Math.abs(turn) * 0.3;
     const stride = STRIDE[this.id];
-    this.phase = (this.phase + distance / stride * Math.PI * 2) % (Math.PI * 2);
-    const moving = distance > 1e-5;
+    this.phase = (this.phase + distance2 / stride * Math.PI * 2) % (Math.PI * 2);
+    const moving = distance2 > 1e-5;
     const target = moving ? 1 : 0;
     this.amplitude += (target - this.amplitude) * Math.min(1, dt4 * 8);
     if (this.amplitude < 1e-3) {
@@ -51382,11 +51425,11 @@ var clamp3 = (value, { min, max }) => Math.min(max, Math.max(min, value));
 function defaultOrbit() {
   return { target: { x: 0, y: 0.6, z: 0 }, azimuth: 0.6, elevation: 0.5, distance: 6 };
 }
-function orbitEye({ target, azimuth, elevation, distance }) {
-  const flat = Math.cos(elevation) * distance;
+function orbitEye({ target, azimuth, elevation, distance: distance2 }) {
+  const flat = Math.cos(elevation) * distance2;
   return {
     x: target.x + Math.sin(azimuth) * flat,
-    y: target.y + Math.sin(elevation) * distance,
+    y: target.y + Math.sin(elevation) * distance2,
     z: target.z + Math.cos(azimuth) * flat
   };
 }
@@ -56353,7 +56396,7 @@ function fromMemory(kept) {
   };
 }
 async function lookupBackground({ lat, lon }, fetchImpl = globalThis.fetch, waiting = {}) {
-  const bare = (problem) => ({ photo: GSI_PHOTO, buildings: null, furniture: null, roads: null, others: [], town: null, year: null, credits: [GSI_CREDIT], problem });
+  const bare2 = (problem) => ({ photo: GSI_PHOTO, buildings: null, furniture: null, roads: null, others: [], town: null, year: null, credits: [GSI_CREDIT], problem });
   const key = `${Number(lat).toFixed(4)},${Number(lon).toFixed(4)}`;
   const down = () => {
     let kept = null;
@@ -56362,7 +56405,7 @@ async function lookupBackground({ lat, lon }, fetchImpl = globalThis.fetch, wait
     } catch {
       kept = null;
     }
-    return kept ?? bare("lookup-failed");
+    return kept ?? bare2("lookup-failed");
   };
   const gsi = askJson(fetchImpl, `${GEOCODER}?lat=${lat}&lon=${lon}`, void 0, { ...waiting, waitMs: waiting.townWaitMs ?? Math.min(TOWN_WAIT_MS, waiting.waitMs ?? TOWN_WAIT_MS) }).then((a) => a.ok ? { answered: true, code: a.body?.results?.muniCd } : { answered: false }, () => ({ answered: false }));
   const box = [lon - NEAR_DEG, lat - NEAR_DEG, lon + NEAR_DEG, lat + NEAR_DEG].map((n2) => n2.toFixed(5)).join(",");
@@ -56375,8 +56418,8 @@ async function lookupBackground({ lat, lon }, fetchImpl = globalThis.fetch, wait
     const many = await near;
     const cities = many.cities.filter((c2) => isCode(c2?.cityCode)).slice(0, MAX_TOWNS);
     if (!cities.length) {
-      if (one.answered) return bare("no-town");
-      return many.answered ? bare("no-plateau") : down();
+      if (one.answered) return bare2("no-town");
+      return many.answered ? bare2("no-plateau") : down();
     }
     codes = cities.map((c2) => c2.cityCode);
     names = new Map(cities.map((c2) => [c2.cityCode, typeof c2.cityName === "string" ? c2.cityName : ""]));
@@ -56395,7 +56438,7 @@ async function lookupBackground({ lat, lon }, fetchImpl = globalThis.fetch, wait
   }
   const sets = Array.isArray(data?.datasets) ? data.datasets : [];
   const towns = names ? codes.map((code) => ({ code, ...chooseDatasets(sets.filter((d) => (d?.wardCode ?? d?.cityCode) === code)) })).filter((t) => t.buildings || t.roads || t.furniture) : [{ code: codes[0], ...chooseDatasets(sets) }].filter((t) => t.buildings || t.roads || t.furniture);
-  if (!towns.length) return bare("no-plateau");
+  if (!towns.length) return bare2("no-plateau");
   const [first, ...rest] = towns;
   const town = names ? towns.map((t) => names.get(t.code)).filter(Boolean).join("\u30FB") : typeof data?.area?.name === "string" ? data.area.name : "";
   const found = {
@@ -56959,6 +57002,156 @@ function sizeOf(bundle) {
 
 // src/pane/stage.ts
 init_solids();
+
+// src/pane/compare-rules.ts
+var isNumber = (v3) => typeof v3 === "number" && Number.isFinite(v3);
+var isObject = (v3) => typeof v3 === "object" && v3 !== null && !Array.isArray(v3);
+var bare = (product) => String(product ?? "").replace(/:[^/:]*$/, "");
+function isRecord(record) {
+  return isObject(record) && record.schemaVersion === 3 && Array.isArray(record.equipment?.devices) && Array.isArray(record.traces);
+}
+var devicesOf = (record) => Array.isArray(record?.equipment?.devices) ? record.equipment.devices.filter((d) => isObject(d) && typeof d.id === "string") : [];
+function motionOf2(record, deviceId) {
+  const samples = [];
+  for (const trace of Array.isArray(record?.traces) ? record.traces : []) {
+    if (trace?.deviceId !== deviceId || !Array.isArray(trace.samples)) continue;
+    for (const sample of trace.samples) {
+      if (!isNumber(sample?.t) || !isObject(sample.joints)) continue;
+      const joints2 = Object.fromEntries(Object.entries(sample.joints).filter(([, v3]) => isNumber(v3)));
+      if (Object.keys(joints2).length) samples.push({ t: sample.t, joints: joints2 });
+    }
+  }
+  samples.sort((p4, q4) => p4.t - q4.t);
+  const kept = samples.filter((sample, i2) => i2 === 0 || sample.t > samples[i2 - 1].t);
+  if (!kept.length) return null;
+  const names = [...new Set(kept.flatMap((sample) => Object.keys(sample.joints)))];
+  const joints = {};
+  for (const name of names) {
+    let last = kept.find((sample) => name in sample.joints).joints[name];
+    joints[name] = kept.map((sample) => {
+      if (name in sample.joints) last = sample.joints[name];
+      return last;
+    });
+  }
+  return { t: kept.map((sample) => sample.t - kept[0].t), joints };
+}
+var durationOf = (motion) => motion.t[motion.t.length - 1] - motion.t[0];
+function jointsAt(motion, t) {
+  const times2 = motion.t;
+  const last = times2.length - 1;
+  let lo = 0;
+  while (lo < last && times2[lo + 1] <= t) lo += 1;
+  const share = t <= times2[0] || lo === last ? 0 : (t - times2[lo]) / (times2[lo + 1] - times2[lo]);
+  const out = {};
+  for (const [name, values] of Object.entries(motion.joints)) {
+    out[name] = share > 0 ? values[lo] + (values[lo + 1] - values[lo]) * share : values[lo];
+  }
+  return out;
+}
+function namesOf(record) {
+  const nameOf = new Map(devicesOf(record).map((device) => [device.id, device.id]));
+  for (const [name, id] of Object.entries(record?.names ?? {})) if (typeof id === "string" && nameOf.has(id)) nameOf.set(id, name);
+  return nameOf;
+}
+function candidates(a, b3) {
+  const moving = (record) => devicesOf(record).filter((device) => typeof device.product === "string" && motionOf2(record, device.id) !== null);
+  const [movers, others] = [moving(a), moving(b3)];
+  const [nameA, nameB] = [namesOf(a), namesOf(b3)];
+  const taken = /* @__PURE__ */ new Set();
+  const partnerOf = /* @__PURE__ */ new Map();
+  const same = (p4, q4) => bare(p4.product) === bare(q4.product);
+  for (const device of movers) {
+    const named = others.find((o) => !taken.has(o.id) && same(o, device) && (nameB.get(o.id) === nameA.get(device.id) || o.id === device.id));
+    if (named) {
+      partnerOf.set(device.id, named);
+      taken.add(named.id);
+    }
+  }
+  for (const device of movers) {
+    if (partnerOf.has(device.id)) continue;
+    const next = others.find((o) => !taken.has(o.id) && same(o, device));
+    if (next) {
+      partnerOf.set(device.id, next);
+      taken.add(next.id);
+    }
+  }
+  return movers.filter((device) => partnerOf.has(device.id)).map((device) => ({ a: device.id, b: partnerOf.get(device.id).id, name: nameA.get(device.id), product: device.product }));
+}
+function standingOf(scene2, candidate) {
+  const robots = (scene2?.devices ?? []).filter((d) => d && d.type !== "item" && typeof d.id === "string" && bare(d.product) === bare(candidate.product));
+  const names = scene2?.names ?? {};
+  const named = Object.hasOwn(names, candidate.name) ? names[candidate.name] : void 0;
+  return (robots.find((d) => d.id === candidate.a) ?? robots.find((d) => d.id === named) ?? robots[0])?.id ?? null;
+}
+function chooseCandidate(list, standing, picked) {
+  if (!list.length) return null;
+  const at3 = picked === null ? -1 : standing.indexOf(picked);
+  if (at3 >= 0 && at3 < list.length) return { candidate: list[at3], said: false };
+  return { candidate: list[0], said: list.length > 1 };
+}
+var xyzOf = (v3) => Array.isArray(v3) && v3.length === 3 && v3.every(isNumber) ? [v3[0], v3[1], v3[2]] : [0, 0, 0];
+function poseOfDevice(record, deviceId) {
+  const pose = devicesOf(record).find((device) => device.id === deviceId)?.pose;
+  return { xyz: xyzOf(pose?.xyz), rpy: xyzOf(pose?.rpy) };
+}
+var placedOf = (pose) => ({ x: pose.xyz[0], y: pose.xyz[1], yaw: pose.rpy[2] });
+function labelOfSource(source) {
+  if (typeof source?.file === "string") return source.file;
+  if (typeof source?.ref === "string") return source.version === void 0 || source.version === null ? source.ref : `${source.ref}:${source.version}`;
+  return "";
+}
+var PALETTE = ["#ff8a3d", "#3d8bff", "#2fbf71", "#e5484d", "#a25ddc", "#f2c037", "#17b8be", "#8a8f98"];
+var DEFAULT_COLOURS = { a: "#ff8a3d", b: "#3d8bff" };
+var isColour = (v3) => typeof v3 === "string" && /^#[0-9a-f]{6}$/i.test(v3);
+function shownNumber(value) {
+  if (!isNumber(value)) return "\u2014";
+  const text = String(Number(value.toPrecision(3)));
+  return text.includes("e") ? Number(value.toPrecision(3)).toFixed(20).replace(/0+$/, "").replace(/\.$/, "") : text;
+}
+function chartPath(series, width, height) {
+  const { t, tool_gap_m: gap } = series;
+  if (!Array.isArray(t) || t.length < 2) return "";
+  const span = t[t.length - 1] - t[0] || 1;
+  const top = Math.max(...gap) || 1;
+  const round = (v3) => Math.round(v3 * 100) / 100;
+  return t.map((time, i2) => `${i2 ? "L" : "M"}${round((time - t[0]) / span * width)},${round(height - gap[i2] / top * height)}`).join(" ");
+}
+function csvRows(d) {
+  const rows = [];
+  const add = (item, value, unit, at3 = null, note = "") => {
+    rows.push({ item, value, unit, at_s: at3, note });
+  };
+  const tool = d.tool_deviation_m;
+  add("step", d.step_s, "s");
+  add("tool_deviation.max", tool.max, "m", tool.at_s);
+  add("tool_deviation.mean", tool.mean, "m");
+  add("shape_deviation", d.shape_deviation_m, "m");
+  for (const [name, j5] of Object.entries(d.joints)) {
+    add(`joints.${name}.max`, j5.max_rad, "rad", j5.at_s);
+    add(`joints.${name}.mean`, j5.mean_rad, "rad");
+  }
+  for (const [k5, v3] of Object.entries(d.duration_s)) add(`duration.${k5}`, v3, "s");
+  for (const [k5, v3] of Object.entries(d.jerk)) add(`jerk.${k5}`, v3, "m/s^3");
+  if (d.grip_threshold !== null && d.grip_threshold !== void 0) add("grip_threshold", d.grip_threshold, "rad", null, "\u30B0\u30EA\u30C3\u30D1\u30FC\u304C\u3053\u306E\u5024\u3092\u4E0B\u56DE\u3063\u305F\u3068\u304D\u3092\u3001\u3064\u304B\u3080\u77AC\u9593\u3068\u3059\u308B");
+  const foundNone = d.unknown.includes("grasps");
+  for (const [k5, v3] of Object.entries(d.grasp_counts)) add(`grasp_count.${k5}`, v3, "count", null, foundNone ? d.unknown_reasons.grasps ?? "" : "");
+  d.grasps.forEach((g, i2) => {
+    add(`grasps.${i2}.tool_gap`, g.tool_gap_m, "m", g.a_s);
+    add(`grasps.${i2}.b_s`, g.b_s, "s");
+  });
+  for (const name of d.unknown) add(`unknown.${name}`, null, "", null, d.unknown_reasons[name] ?? "");
+  return rows;
+}
+function csvText(rows) {
+  const field = (v3) => {
+    const text = typeof v3 === "number" ? Number.isFinite(v3) ? String(v3) : "" : v3 === null || v3 === void 0 ? "" : String(v3);
+    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  };
+  const lines = [["item", "value", "unit", "at_s", "note"], ...rows.map((r2) => [r2.item, r2.value, r2.unit, r2.at_s, r2.note])];
+  return lines.map((line) => line.map(field).join(",")).join("\r\n") + "\r\n";
+}
+
+// src/pane/stage.ts
 var COLOURS = { sky: 15199991, gridMajor: 10135739, grid: 12832476, floor: 16751164 };
 var ABOVE_GRID = 4e-3;
 var HAND_COLOUR = 16751164;
@@ -56970,8 +57163,9 @@ var MARK_RADIUS = 0.4;
 var DEFAULT_BOX = [0.2, 0.2, 0.2];
 var DEFAULT_BOX_COLOUR = "#8a8a8a";
 var FREE_ELEVATION = 1.45;
-var isNumber = (v3) => typeof v3 === "number" && Number.isFinite(v3);
-var isXyz = (v3) => Array.isArray(v3) && v3.length === 3 && v3.every(isNumber);
+var GHOST_OPACITY = 0.55;
+var isNumber2 = (v3) => typeof v3 === "number" && Number.isFinite(v3);
+var isXyz = (v3) => Array.isArray(v3) && v3.length === 3 && v3.every(isNumber2);
 var own = (table, key) => table && Object.hasOwn(table, key) ? table[key] : void 0;
 var siteToRos = ({ x, y, z: z3 }) => [x, 0 - z3, y];
 var defaultRenderer = (canvas2) => {
@@ -57026,8 +57220,8 @@ function createPaneStage(canvas2, opts) {
   const sun = new DirectionalLight(16777215, 1.6);
   sun.position.set(3, 6, 4);
   scene2.add(sun);
-  const grid = new GridHelper(20, 20, COLOURS.gridMajor, COLOURS.grid);
-  scene2.add(grid);
+  const grid2 = new GridHelper(20, 20, COLOURS.gridMajor, COLOURS.grid);
+  scene2.add(grid2);
   const site = new Group();
   site.name = "site";
   site.quaternion.setFromAxisAngle(new Vector3(0, 1, 0), -Math.PI / 2).multiply(build.rosToThree());
@@ -57087,10 +57281,10 @@ function createPaneStage(canvas2, opts) {
       return;
     }
     if (isXyz(state.position)) h.holder.position.set(state.position[0], state.position[1], state.position[2]);
-    if (isNumber(state.yaw)) h.holder.rotation.set(h.holder.rotation.x, h.holder.rotation.y, state.yaw, "ZYX");
+    if (isNumber2(state.yaw)) h.holder.rotation.set(h.holder.rotation.x, h.holder.rotation.y, state.yaw, "ZYX");
     if (h.robot) {
       for (const [name, value] of Object.entries(state.joints ?? {})) {
-        if (isNumber(value) && h.robot.jointNodes.has(name)) h.robot.setJoint(name, value);
+        if (isNumber2(value) && h.robot.jointNodes.has(name)) h.robot.setJoint(name, value);
       }
     }
   }
@@ -57213,6 +57407,7 @@ function createPaneStage(canvas2, opts) {
         holder.name = `device:${device.id}`;
         holder.rotation.order = "ZYX";
         const isItem = device.type === "item";
+        holder.visible = device.id !== hiddenId;
         h = { device, look: lookOf(device), pose: "", holder, robot: null, isItem, mark: null, legs: null, size: null };
         held.set(device.id, h);
         if (isItem) {
@@ -57265,13 +57460,13 @@ function createPaneStage(canvas2, opts) {
     const was = store.get(h.device.id);
     const position = isXyz(payload.position) ? payload.position : isXyz(was?.position) ? was.position : null;
     if (!position) return false;
-    const yaw = isNumber(payload.yaw) ? payload.yaw : isNumber(was?.yaw) ? was.yaw : 0;
+    const yaw = isNumber2(payload.yaw) ? payload.yaw : isNumber2(was?.yaw) ? was.yaw : 0;
     site.updateMatrixWorld(true);
     const kind = shapes.solidOf(sizeOf(h.robot?.data), poseOf({ position, yaw }, toWorld));
     if ((inSolid.get(name) ?? null) !== kind) {
       if (kind) inSolid.set(name, kind);
       else inSolid.delete(name);
-      opts.onSolid?.(name, kind, isNumber(payload.at) ? payload.at : now());
+      opts.onSolid?.(name, kind, isNumber2(payload.at) ? payload.at : now());
     }
     return Boolean(kind) && solidStops.has(name);
   }
@@ -57402,6 +57597,69 @@ function createPaneStage(canvas2, opts) {
       showRings();
     }
   }
+  const ghosts = /* @__PURE__ */ new Map();
+  const ghostBuilds = /* @__PURE__ */ new Map();
+  let hiddenId = null;
+  function removeGhost(key) {
+    ghostBuilds.delete(key);
+    const ghost = ghosts.get(key);
+    if (!ghost) return;
+    ghost.holder.parent?.remove(ghost.holder);
+    disposeObject(ghost.holder);
+    ghost.material.dispose();
+    ghosts.delete(key);
+  }
+  async function addGhost(key, o) {
+    removeGhost(key);
+    const mine = ++generation;
+    ghostBuilds.set(key, mine);
+    const own2 = [...held.values()].find((h) => h.robot && bare(h.device.product) === bare(o.product));
+    const product = own2 ? String(own2.device.product) : o.product;
+    const { bundleUrl, meshUrl } = await opts.resolveBundle(product);
+    let bundle = own2?.robot.data;
+    if (!bundle) {
+      const response = await fetchImpl(bundleUrl);
+      if (!response.ok) throw new Error(`${bundleUrl}: ${response.status}`);
+      bundle = await response.json();
+    }
+    const robot = await build.buildRobot(bundle, { meshUrlOf: meshUrl, fetchImpl, label: product });
+    if (ghostBuilds.get(key) !== mine) {
+      disposeObject(robot.object);
+      return bundle;
+    }
+    const material = new MeshStandardMaterial({ color: isColour(o.colour) ? o.colour : "#888888", transparent: true, opacity: GHOST_OPACITY, depthWrite: false, metalness: 0.1, roughness: 0.6 });
+    robot.rosRoot.traverse((node) => {
+      if (!node.isMesh || !node.material) return;
+      for (const was of [node.material].flat()) was.dispose?.();
+      node.material = material;
+    });
+    const holder = new Group();
+    holder.name = `ghost:${key}`;
+    holder.position.set(o.pose.xyz[0], o.pose.xyz[1], o.pose.xyz[2]);
+    holder.rotation.set(o.pose.rpy[0], o.pose.rpy[1], o.pose.rpy[2], "ZYX");
+    const lift = new Group();
+    lift.name = "lift";
+    lift.position.z = robot.object.position.y;
+    lift.add(robot.rosRoot);
+    holder.add(lift);
+    site.add(holder);
+    ghosts.set(key, { holder, robot, material });
+    return bundle;
+  }
+  function setGhostColour(key, colour) {
+    if (isColour(colour)) ghosts.get(key)?.material.color.set(colour);
+  }
+  function setGhostJoints(key, joints) {
+    const robot = ghosts.get(key)?.robot;
+    if (!robot) return;
+    for (const [name, value] of Object.entries(joints ?? {})) {
+      if (isNumber2(value) && robot.jointNodes.has(name)) robot.setJoint(name, value);
+    }
+  }
+  function setHidden(id) {
+    hiddenId = id;
+    for (const h of held.values()) h.holder.visible = h.device.id !== hiddenId;
+  }
   function setHovered(id) {
     if (id !== hoveredId) {
       hoveredId = id;
@@ -57530,7 +57788,7 @@ function createPaneStage(canvas2, opts) {
     scene2.updateMatrixWorld(true);
     const standing = [];
     for (const h of held.values()) {
-      if (!h.size) continue;
+      if (!h.size || !h.holder.visible) continue;
       const at3 = h.holder.getWorldPosition(new Vector3());
       standing.push({ id: h.device.id, at: [at3.x, at3.y, at3.z], radius: h.size.radius, height: h.size.height });
     }
@@ -57602,7 +57860,7 @@ function createPaneStage(canvas2, opts) {
     mediaSize = next && size && size.width > 0 && size.height > 0 ? size : null;
     if (media) dropBackground3D();
     if (!geo) scene2.background = media ? null : new Color(COLOURS.sky);
-    grid.visible = !media && !geo && !bg3d;
+    grid2.visible = !media && !geo && !bg3d;
     showFloorLine();
     layout();
   }
@@ -57612,7 +57870,7 @@ function createPaneStage(canvas2, opts) {
     bg3d.made.dispose();
     bg3d.holder.removeFromParent();
     bg3d = null;
-    grid.visible = !media && !geo;
+    grid2.visible = !media && !geo;
   }
   async function setBackground3D(kind, bytes, fileName = "") {
     dropBackground3D();
@@ -57625,7 +57883,7 @@ function createPaneStage(canvas2, opts) {
     media = null;
     mediaSize = null;
     scene2.background = new Color(COLOURS.sky);
-    grid.visible = false;
+    grid2.visible = false;
     const holder = new Group();
     holder.name = "background-3d";
     holder.matrixAutoUpdate = false;
@@ -57655,7 +57913,7 @@ function createPaneStage(canvas2, opts) {
   }
   function setBackgroundFrame(matrix) {
     if (!bg3d) return;
-    bg3d.framed = Boolean(matrix && matrix.length === 16 && matrix.every(isNumber));
+    bg3d.framed = Boolean(matrix && matrix.length === 16 && matrix.every(isNumber2));
     if (bg3d.framed) bg3d.holder.matrix.fromArray(matrix);
     else bg3d.holder.matrix.identity();
     if (bg3d.framed) orbit = { ...orbit, elevation: orbit.elevation < defaultOrbit().elevation ? defaultOrbit().elevation : Math.min(ELEVATION_LIMITS.max, orbit.elevation) };
@@ -57727,7 +57985,7 @@ function createPaneStage(canvas2, opts) {
     geo.made.dispose();
     geo = null;
     scene2.background = media ? null : new Color(COLOURS.sky);
-    grid.visible = !media;
+    grid2.visible = !media;
   }
   async function setGeo(place2) {
     const same = geo && place2 && geo.place.lat === place2.lat && geo.place.lon === place2.lon && geo.place.bearingDeg === place2.bearingDeg;
@@ -57752,7 +58010,7 @@ function createPaneStage(canvas2, opts) {
     });
     geo = { place: place2, made };
     scene2.add(made.group);
-    grid.visible = false;
+    grid2.visible = false;
     orbit = { ...defaultOrbit(), distance: 60, elevation: 0.6 };
     layout();
     const found = await made.ready;
@@ -57777,10 +58035,10 @@ function createPaneStage(canvas2, opts) {
     const sphere = box.getBoundingSphere(new Sphere());
     const fov2 = MathUtils.degToRad(50);
     const across = Math.min(fov2, 2 * Math.atan(Math.tan(fov2 / 2) * (rect.w / rect.h)));
-    const distance = Math.max(1, Math.max(sphere.radius, 0.4) / Math.sin(across / 2) * 1.1);
+    const distance2 = Math.max(1, Math.max(sphere.radius, 0.4) / Math.sin(across / 2) * 1.1);
     const { min, max } = limits();
     const inside = bg3d?.kind === "splat" && own2 && !own2.isEmpty() ? own2.getSize(new Vector3()).length() / 7 : null;
-    orbit = { ...orbit, target: { x: sphere.center.x, y: sphere.center.y, z: sphere.center.z }, distance: Math.min(max, Math.max(min, inside ?? distance)) };
+    orbit = { ...orbit, target: { x: sphere.center.x, y: sphere.center.y, z: sphere.center.z }, distance: Math.min(max, Math.max(min, inside ?? distance2)) };
     applyCamera();
   }
   function canvasPoint(clientX, clientY) {
@@ -57834,7 +58092,7 @@ function createPaneStage(canvas2, opts) {
   }
   function picture(o = {}) {
     const size = pictureSize() ?? { width: Math.round(rect.w), height: Math.round(rect.h) };
-    const scale2 = isNumber(o.maxSide) && o.maxSide > 0 ? Math.min(1, o.maxSide / Math.max(size.width, size.height)) : 1;
+    const scale2 = isNumber2(o.maxSide) && o.maxSide > 0 ? Math.min(1, o.maxSide / Math.max(size.width, size.height)) : 1;
     const width = Math.max(1, Math.round(size.width * scale2));
     const height = Math.max(1, Math.round(size.height * scale2));
     const out = opts.makeCanvas ? opts.makeCanvas() : document.createElement("canvas");
@@ -57936,6 +58194,13 @@ function createPaneStage(canvas2, opts) {
     setAim,
     robotAt,
     setPicked,
+    picked: () => pickedId,
+    addGhost,
+    setGhostColour,
+    setGhostJoints,
+    removeGhost,
+    ghostJointOf: (key, name) => ghosts.get(key)?.robot.jointNodes.get(name)?.value,
+    setHidden,
     setHovered,
     carry,
     footprintOf,
@@ -57958,6 +58223,7 @@ function createPaneStage(canvas2, opts) {
       for (const [type, fn2] of handlers2) canvas2.removeEventListener?.(type, fn2);
       observer?.disconnect();
       for (const h of held.values()) unmark(h);
+      for (const ghost of ghosts.values()) ghost.material.dispose();
       disposeObject(scene2);
       markMaterials.hit.dispose();
       markMaterials.stopped.dispose();
@@ -58013,7 +58279,7 @@ function getJson(url, fetchImpl) {
   }
   return got;
 }
-async function csvRows(url, range, fetchImpl) {
+async function csvRows2(url, range, fetchImpl) {
   const end = range.start + range.length - 1;
   const answer = await fetchImpl(url, { headers: { Range: `bytes=${range.start}-${end}` } });
   if (!answer.ok) throw new Error(String(answer.status));
@@ -58097,13 +58363,13 @@ async function findInData(typed, fetchImpl) {
   const at3 = (row) => pointOf(row[3], row[4]);
   try {
     if (ranges["\u4F4F\u5C45\u8868\u793A"]) {
-      const rows = (await csvRows(fileOf("\u4F4F\u5C45\u8868\u793A"), ranges["\u4F4F\u5C45\u8868\u793A"], fetchImpl)).filter((r2) => Number(r2[0]) === n1 && at3(r2));
+      const rows = (await csvRows2(fileOf("\u4F4F\u5C45\u8868\u793A"), ranges["\u4F4F\u5C45\u8868\u793A"], fetchImpl)).filter((r2) => Number(r2[0]) === n1 && at3(r2));
       const exact = n2 === null ? void 0 : rows.find((r2) => Number(r2[1]) === n2);
       if (exact) return { ...at3(exact), title: `${townTitle}${n1}\u756A${n2}\u53F7`, level: "go", source: "abr", numbersTyped: true };
       if (rows[0]) return { ...at3(rows[0]), title: `${townTitle}${n1}\u756A`, level: "ban", source: "abr", numbersTyped: true };
     }
     if (ranges["\u5730\u756A"]) {
-      const rows = (await csvRows(fileOf("\u5730\u756A"), ranges["\u5730\u756A"], fetchImpl)).filter((r2) => Number(r2[0]) === n1 && at3(r2));
+      const rows = (await csvRows2(fileOf("\u5730\u756A"), ranges["\u5730\u756A"], fetchImpl)).filter((r2) => Number(r2[0]) === n1 && at3(r2));
       const exact = n2 === null ? void 0 : rows.find((r2) => Number(r2[1]) === n2);
       if (exact) return { ...at3(exact), title: `${townTitle}${n1}\u756A\u5730${n2}`, level: "chiban", source: "abr", numbersTyped: true };
       const lot = rows.find((r2) => !r2[1]) ?? rows[0];
@@ -58351,6 +58617,750 @@ function createFeed(source, timers = realTimers) {
       }
     }
   };
+}
+
+// src/pscom/compare.js
+var MOVABLE = ["revolute", "continuous", "prismatic"];
+var UNKNOWN = ["clearance", "reach", "world"];
+var STAGE3 = "\u5965\u884C\u304D\u3068\u5BFE\u8C61\u7269\u306F\u6BB5 3";
+var MAX_DTW_CELLS = 3e7;
+var MIN_GRIP_FRACTION = 0.05;
+var GRIP_BAND_FRACTION = 0.1;
+function refuse(code, message2) {
+  const error2 = new Error(message2);
+  error2.code = code;
+  return error2;
+}
+function treeOf(bundle) {
+  const joints = Array.isArray(bundle?.joints) ? bundle.joints : [];
+  const below = /* @__PURE__ */ new Map();
+  const jointTo = /* @__PURE__ */ new Map();
+  for (const joint of joints) {
+    if (jointTo.has(joint.child)) continue;
+    jointTo.set(joint.child, joint);
+    if (!below.has(joint.parent)) below.set(joint.parent, []);
+    below.get(joint.parent).push(joint.child);
+  }
+  const root = bundle?.rootLink ?? joints.find((joint) => !jointTo.has(joint.parent))?.parent ?? Object.keys(bundle?.links ?? {})[0];
+  return { root, below, jointTo };
+}
+function toolLinkOf(bundle) {
+  const framed = (bundle?.joints ?? []).find((joint) => joint.name === "gripper_frame_joint" && joint.type === "fixed" && joint.child);
+  if (framed) return framed.child;
+  const { root, below } = treeOf(bundle);
+  let best = root;
+  let bestDepth = 0;
+  const seen = /* @__PURE__ */ new Set([root]);
+  const walk = [[root, 0]];
+  while (walk.length) {
+    const [link, depth] = walk.pop();
+    if (link !== root && depth >= bestDepth) [best, bestDepth] = [link, depth];
+    const children = (below.get(link) ?? []).filter((child) => !seen.has(child));
+    for (let i2 = children.length - 1; i2 >= 0; i2 -= 1) {
+      seen.add(children[i2]);
+      walk.push([children[i2], depth + 1]);
+    }
+  }
+  return best;
+}
+function rotationOfRpy(rpy) {
+  const [roll, pitch, yaw] = [rpy?.[0] ?? 0, rpy?.[1] ?? 0, rpy?.[2] ?? 0];
+  const [cr3, sr, cp, sp, cy, sy] = [Math.cos(roll), Math.sin(roll), Math.cos(pitch), Math.sin(pitch), Math.cos(yaw), Math.sin(yaw)];
+  return [
+    cy * cp,
+    cy * sp * sr - sy * cr3,
+    cy * sp * cr3 + sy * sr,
+    sy * cp,
+    sy * sp * sr + cy * cr3,
+    sy * sp * cr3 - cy * sr,
+    -sp,
+    cp * sr,
+    cp * cr3
+  ];
+}
+function rotationAbout(axis, angle) {
+  const [x, y, z3] = axis;
+  const [c2, s] = [Math.cos(angle), Math.sin(angle)];
+  const k5 = 1 - c2;
+  return [
+    c2 + x * x * k5,
+    x * y * k5 - z3 * s,
+    x * z3 * k5 + y * s,
+    y * x * k5 + z3 * s,
+    c2 + y * y * k5,
+    y * z3 * k5 - x * s,
+    z3 * x * k5 - y * s,
+    z3 * y * k5 + x * s,
+    c2 + z3 * z3 * k5
+  ];
+}
+function times(a, b3) {
+  const out = new Array(9);
+  for (let r2 = 0; r2 < 3; r2 += 1) {
+    for (let c2 = 0; c2 < 3; c2 += 1) out[r2 * 3 + c2] = a[r2 * 3] * b3[c2] + a[r2 * 3 + 1] * b3[3 + c2] + a[r2 * 3 + 2] * b3[6 + c2];
+  }
+  return out;
+}
+var turned = (m3, v3) => [m3[0] * v3[0] + m3[1] * v3[1] + m3[2] * v3[2], m3[3] * v3[0] + m3[4] * v3[1] + m3[5] * v3[2], m3[6] * v3[0] + m3[7] * v3[1] + m3[8] * v3[2]];
+function chainOf(bundle) {
+  const { root, jointTo } = treeOf(bundle);
+  const chain = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (let link = toolLinkOf(bundle); link !== root && jointTo.has(link) && !seen.has(link); link = jointTo.get(link).parent) {
+    seen.add(link);
+    const joint = jointTo.get(link);
+    const axis = Array.isArray(joint.axis) ? joint.axis : [0, 0, 1];
+    const length = Math.hypot(axis[0], axis[1], axis[2]);
+    chain.unshift({
+      name: joint.name,
+      type: joint.type,
+      xyz: joint.origin?.xyz ?? [0, 0, 0],
+      rotation: rotationOfRpy(joint.origin?.rpy),
+      axis: length > 0 ? axis.map((v3) => v3 / length) : null
+    });
+  }
+  return chain;
+}
+function tipOf(chain, valueOf) {
+  let rotation = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  let position = [0, 0, 0];
+  for (const joint of chain) {
+    const at3 = turned(rotation, joint.xyz);
+    position = [position[0] + at3[0], position[1] + at3[1], position[2] + at3[2]];
+    rotation = times(rotation, joint.rotation);
+    if (!joint.axis || !MOVABLE.includes(joint.type)) continue;
+    const value = valueOf(joint.name);
+    if (joint.type === "prismatic") {
+      const slid = turned(rotation, joint.axis);
+      position = [position[0] + slid[0] * value, position[1] + slid[1] * value, position[2] + slid[2] * value];
+    } else {
+      rotation = times(rotation, rotationAbout(joint.axis, value));
+    }
+  }
+  return position;
+}
+function placer(placed) {
+  const [x, y, yaw] = [Number(placed?.x) || 0, Number(placed?.y) || 0, Number(placed?.yaw) || 0];
+  const [c2, s] = [Math.cos(yaw), Math.sin(yaw)];
+  return (p4) => [c2 * p4[0] - s * p4[1] + x, s * p4[0] + c2 * p4[1] + y, p4[2]];
+}
+function motionOf3(given, which) {
+  const bad = (why) => refuse("bad-motion", `motion ${which}: ${why}`);
+  if (!Array.isArray(given?.t) || given.t.length < 1) throw bad("t must be a list of at least one time");
+  if (!given.joints || typeof given.joints !== "object") throw bad("joints must be an object of lists");
+  const names = Object.keys(given.joints);
+  if (!given.t.every(Number.isFinite)) throw bad("t must be finite");
+  if (given.t.some((v3, i2) => i2 > 0 && !(v3 > given.t[i2 - 1]))) throw bad("t must be rising");
+  for (const name of names) {
+    const values = given.joints[name];
+    if (!Array.isArray(values) || values.length !== given.t.length) throw bad(`joint ${name} must have one value per time (${given.t.length})`);
+    if (!values.every(Number.isFinite)) throw bad(`joint ${name} must be finite`);
+  }
+  return { names, t: given.t.map((v3) => v3 - given.t[0]), q: names.map((name) => given.joints[name]) };
+}
+function interp(x, xp, fp) {
+  const last = xp.length - 1;
+  if (last === 0) return fp[0];
+  if (x > xp[last]) return fp[last];
+  if (x < xp[0]) return fp[0];
+  let [lo, hi2] = [0, last];
+  while (lo < hi2) {
+    const mid = lo + hi2 + 1 >> 1;
+    if (xp[mid] <= x) lo = mid;
+    else hi2 = mid - 1;
+  }
+  if (lo === last || xp[lo] === x) return fp[lo];
+  const slope = (fp[lo + 1] - fp[lo]) / (xp[lo + 1] - xp[lo]);
+  return slope * (x - xp[lo]) + fp[lo];
+}
+function grid(duration, stepS, cover2) {
+  const n2 = Math.max((cover2 ? Math.ceil(duration / stepS - 1e-9) : Math.floor(duration / stepS + 1e-9)) + 1, 1);
+  return Array.from({ length: n2 }, (_2, i2) => i2 * stepS);
+}
+var distance = (p4, q4) => Math.sqrt((p4[0] - q4[0]) ** 2 + (p4[1] - q4[1]) ** 2 + (p4[2] - q4[2]) ** 2);
+var mean = (values) => values.reduce((sum, v3) => sum + v3, 0) / values.length;
+function argmax(values) {
+  let best = 0;
+  for (let i2 = 1; i2 < values.length; i2 += 1) if (values[i2] > values[best]) best = i2;
+  return best;
+}
+function dtwMean(pa2, pb) {
+  const [n2, m3] = [pa2.length, pb.length];
+  const w = Math.max(Math.abs(n2 - m3), Math.ceil(0.1 * Math.max(n2, m3)), 10);
+  const width = 2 * w + 3;
+  const cells = (n2 + 1) * width;
+  if (cells > MAX_DTW_CELLS) {
+    throw refuse("too-long", `DTW of ${n2} x ${m3} samples with a band of ${w} needs ${cells} cells, over the limit ${MAX_DTW_CELLS}; compare with a larger step`);
+  }
+  let [acc, length] = [new Float64Array(width).fill(Infinity), new Int32Array(width)];
+  let [accNext, lengthNext] = [new Float64Array(width), new Int32Array(width)];
+  acc[w + 1] = 0;
+  for (let i2 = 1; i2 <= n2; i2 += 1) {
+    accNext.fill(Infinity);
+    lengthNext.fill(0);
+    const until = Math.min(m3, i2 + w);
+    for (let j5 = Math.max(1, i2 - w); j5 <= until; j5 += 1) {
+      const c2 = j5 - i2 + w + 1;
+      let [from, steps] = [acc[c2], length[c2]];
+      if (acc[c2 + 1] < from) [from, steps] = [acc[c2 + 1], length[c2 + 1]];
+      if (accNext[c2 - 1] < from) [from, steps] = [accNext[c2 - 1], lengthNext[c2 - 1]];
+      accNext[c2] = distance(pa2[i2 - 1], pb[j5 - 1]) + from;
+      lengthNext[c2] = steps + 1;
+    }
+    [acc, accNext] = [accNext, acc];
+    [length, lengthNext] = [lengthNext, length];
+  }
+  const end = m3 - n2 + w + 1;
+  return acc[end] / length[end];
+}
+function jerkOf(tips, stepS) {
+  if (tips.length < 4) return NaN;
+  const cube = stepS ** 3;
+  let sum = 0;
+  for (let i2 = 0; i2 + 3 < tips.length; i2 += 1) {
+    let square = 0;
+    for (let axis = 0; axis < 3; axis += 1) {
+      const [d0, d1, d2] = [tips[i2 + 1][axis] - tips[i2][axis], tips[i2 + 2][axis] - tips[i2 + 1][axis], tips[i2 + 3][axis] - tips[i2 + 2][axis]];
+      const d3 = (d2 - d1 - (d1 - d0)) / cube;
+      square += d3 * d3;
+    }
+    sum += square;
+  }
+  return Math.sqrt(sum / (tips.length - 3));
+}
+function closingsOf(t, v3, threshold, band) {
+  const out = [];
+  let [open, crossed] = [false, null];
+  for (let i2 = 0; i2 < v3.length; i2 += 1) {
+    if (v3[i2] > threshold + band) {
+      [open, crossed] = [true, null];
+      continue;
+    }
+    if (!open) continue;
+    if (crossed === null && v3[i2] <= threshold && threshold < v3[i2 - 1]) {
+      crossed = t[i2 - 1] + (t[i2] - t[i2 - 1]) * (v3[i2 - 1] - threshold) / (v3[i2 - 1] - v3[i2]);
+    }
+    if (v3[i2] < threshold - band) {
+      out.push(crossed === null ? t[i2] : crossed);
+      [open, crossed] = [false, null];
+    }
+  }
+  return out;
+}
+function gripperSpan(bundle) {
+  const joint = (bundle?.joints ?? []).find((j5) => j5.name === "gripper");
+  if (!joint || !MOVABLE.includes(joint.type)) return null;
+  const span = Number(joint.upper) - Number(joint.lower);
+  return Number.isFinite(span) && span > 0 ? span : null;
+}
+function significant(value, digits) {
+  const [mantissa, power] = Math.abs(value).toExponential(40).split("e");
+  const all = mantissa.replace(".", "");
+  let kept = BigInt(all.slice(0, digits));
+  const rest = all.slice(digits);
+  const half = `5${"0".repeat(rest.length - 1)}`;
+  if (rest > half || rest === half && kept % 2n === 1n) kept += 1n;
+  let text = String(kept).padStart(digits, "0");
+  let exponent = Number(power);
+  if (text.length > digits) {
+    text = text.slice(0, digits);
+    exponent += 1;
+  }
+  return { text, exponent };
+}
+function general(value, digits = 3) {
+  if (!Number.isFinite(value)) return Number.isNaN(value) ? "nan" : value < 0 ? "-inf" : "inf";
+  const sign2 = value < 0 || Object.is(value, -0) ? "-" : "";
+  if (value === 0) return `${sign2}0`;
+  const { text, exponent } = significant(value, digits);
+  const trimmed = (s) => s.includes(".") ? s.replace(/0+$/, "").replace(/\.$/, "") : s;
+  if (exponent < -4 || exponent >= digits) {
+    const power = `${exponent < 0 ? "-" : "+"}${String(Math.abs(exponent)).padStart(2, "0")}`;
+    return `${sign2}${trimmed(`${text[0]}.${text.slice(1)}`)}e${power}`;
+  }
+  if (exponent < 0) return `${sign2}${trimmed(`0.${"0".repeat(-exponent - 1)}${text}`)}`;
+  return `${sign2}${trimmed(`${text.slice(0, exponent + 1)}.${text.slice(exponent + 1)}`)}`;
+}
+function whole(value) {
+  const below = Math.floor(value);
+  const rest = value - below;
+  return String(rest > 0.5 || rest === 0.5 && below % 2 === 1 ? below + 1 : below);
+}
+function findGrasps(bundle, motions, gripThreshold) {
+  const none = motions.map(() => []);
+  const gj = motions[0].names.indexOf("gripper");
+  if (gj < 0) return { threshold: gripThreshold, closings: none, note: "\u30B0\u30EA\u30C3\u30D1\u30FC\u306E\u95A2\u7BC0\uFF08gripper\uFF09\u304C\u3042\u308A\u307E\u305B\u3093" };
+  let [lo, hi2] = [Infinity, -Infinity];
+  for (const motion of motions) {
+    for (const v3 of motion.q[gj]) {
+      if (v3 < lo) lo = v3;
+      if (v3 > hi2) hi2 = v3;
+    }
+  }
+  const span = gripperSpan(bundle);
+  if (gripThreshold === null && span !== null && hi2 - lo < MIN_GRIP_FRACTION * span) {
+    const note2 = `\u30B0\u30EA\u30C3\u30D1\u30FC\u304C\u307B\u3068\u3093\u3069\u52D5\u3044\u3066\u3044\u307E\u305B\u3093\uFF08\u958B\u9589\u306E\u5E45 ${general(hi2 - lo)} rad\u3001\u95A2\u7BC0\u306E\u7BC4\u56F2 ${general(span)} rad \u306E ${whole(100 * (hi2 - lo) / span)}%\uFF09`;
+    return { threshold: null, closings: none, note: note2 };
+  }
+  let threshold = gripThreshold;
+  if (threshold === null) threshold = (lo + hi2) / 2;
+  else if (!Number.isFinite(threshold)) throw refuse("bad-grip-threshold", `the grip threshold must be a finite number, got ${threshold}`);
+  const band = Math.max(0, Math.min(GRIP_BAND_FRACTION * (hi2 - lo), threshold - lo, hi2 - threshold));
+  const closings = motions.map((motion) => closingsOf(motion.t, motion.q[gj], threshold, band));
+  const note = closings.some((times_) => times_.length) ? null : `\u3064\u304B\u3080\u77AC\u9593\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3067\u3057\u305F\uFF08\u3057\u304D\u3044\u5024 ${general(threshold)}\uFF09`;
+  return { threshold, closings, note };
+}
+function compareMotions({ bundle, a, b: b3, placed, stepS = 1 / 30, gripThreshold = null, labels } = {}) {
+  if (!(stepS > 0)) throw refuse("bad-step", `the step must be positive, got ${stepS}`);
+  const ma2 = motionOf3(a, "a");
+  const given = motionOf3(b3, "b");
+  const names = ma2.names;
+  if (names.length !== given.names.length || !names.every((name) => given.names.includes(name))) {
+    throw refuse("different-joints", `the motions have different joints: ${JSON.stringify(names)} and ${JSON.stringify(given.names)}`);
+  }
+  const mb = { names, t: given.t, q: names.map((name) => given.q[given.names.indexOf(name)]) };
+  const durA = ma2.t[ma2.t.length - 1];
+  const durB = mb.t[mb.t.length - 1];
+  const chain = chainOf(bundle);
+  const place2 = placer(placed);
+  const index = new Map(names.map((name, j5) => [name, j5]));
+  const at3 = (motion, time) => motion.q.map((values) => interp(time, motion.t, values));
+  const tipOfPose = (pose) => place2(tipOf(chain, (name) => index.has(name) ? pose[index.get(name)] : 0));
+  const tips = (motion, clock) => clock.map((time) => tipOfPose(at3(motion, time)));
+  const t = grid(Math.max(durA, durB), stepS, true);
+  const posesA = t.map((time) => at3(ma2, time));
+  const posesB = t.map((time) => at3(mb, time));
+  const gap = t.map((_2, i2) => distance(tipOfPose(posesA[i2]), tipOfPose(posesB[i2])));
+  const k5 = argmax(gap);
+  const joints = {};
+  names.forEach((name, j5) => {
+    const dq = t.map((_2, i2) => Math.abs(posesA[i2][j5] - posesB[i2][j5]));
+    const kj = argmax(dq);
+    joints[name] = { mean_rad: mean(dq), max_rad: dq[kj], at_s: t[kj] };
+  });
+  const shape = dtwMean(tips(ma2, grid(durA, stepS, true)), tips(mb, grid(durB, stepS, true)));
+  const jerk = [jerkOf(tips(ma2, grid(durA, stepS, false)), stepS), jerkOf(tips(mb, grid(durB, stepS, false)), stepS)];
+  const found = findGrasps(bundle, [ma2, mb], gripThreshold ?? null);
+  const [ca2, cb] = found.closings;
+  const grasps = [];
+  for (let i2 = 0; i2 < Math.min(ca2.length, cb.length); i2 += 1) {
+    grasps.push({ a_s: ca2[i2], b_s: cb[i2], tool_gap_m: distance(tipOfPose(at3(ma2, ca2[i2])), tipOfPose(at3(mb, cb[i2]))) });
+  }
+  const unknown = [...UNKNOWN];
+  const reasons = Object.fromEntries(UNKNOWN.map((key) => [key, STAGE3]));
+  if (found.note !== null) {
+    unknown.push("grasps");
+    reasons.grasps = found.note;
+  }
+  return {
+    labels: { a: labels?.a ?? "", b: labels?.b ?? "" },
+    step_s: stepS,
+    tool_deviation_m: { max: gap[k5], mean: mean(gap), at_s: t[k5] },
+    shape_deviation_m: shape,
+    joints,
+    duration_s: { a: durA, b: durB, diff: durB - durA },
+    jerk: { a: Number.isFinite(jerk[0]) ? jerk[0] : null, b: Number.isFinite(jerk[1]) ? jerk[1] : null },
+    grasps,
+    grasp_counts: { a: ca2.length, b: cb.length },
+    grip_threshold: found.threshold,
+    series: { t, tool_gap_m: gap },
+    unknown,
+    unknown_reasons: reasons
+  };
+}
+
+// src/pane/compare-ui.ts
+var compareOffered = (status) => status?.can?.compare === true;
+var KEYS = { a: "compare-a", b: "compare-b" };
+var CHART = { width: 240, height: 56 };
+var SVG2 = "http://www.w3.org/2000/svg";
+var UNKNOWN_WORDS = { clearance: "compareUnknownClearance", reach: "compareUnknownReach", world: "compareUnknownWorld", grasps: "compareGrasps" };
+var REFUSED_WORDS = { "different-joints": "compareDifferentJoints", "too-long": "compareTooLong" };
+function whyOf(d, name) {
+  if (!Object.hasOwn(UNKNOWN_WORDS, name)) return String(d.unknown_reasons?.[name] ?? "");
+  if (name !== "grasps") return say("compareWhyDepth");
+  if (!Object.hasOwn(d.joints, "gripper")) return say("compareWhyNoGripper");
+  if (d.grip_threshold === null) return say("compareWhyGripStill");
+  return say("compareWhyNoGrasp", { v: shownNumber(d.grip_threshold) });
+}
+function saveFile(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1e4);
+}
+function mountCompareUi(opts) {
+  const { api: api2, stage: stage2, panel, say: say3 } = opts;
+  const frame = opts.frame ?? ((fn2) => requestAnimationFrame(fn2));
+  const cancelFrame = opts.cancelFrame ?? ((handle) => cancelAnimationFrame(handle));
+  const save = opts.save ?? saveFile;
+  const el = (tag, className = "") => {
+    const made = document.createElement(tag);
+    if (className) made.className = className;
+    return made;
+  };
+  let status = null;
+  let pendingA = null;
+  let asking = "b";
+  const colours = { ...DEFAULT_COLOURS };
+  let startUi = null;
+  function showAsk(side) {
+    if (side) asking = side;
+    if (!startUi) return;
+    startUi.ask.hidden = side === null;
+    startUi.ask.textContent = side === null ? "" : say(side === "a" ? "compareChooseA" : "compareChooseB");
+  }
+  function makeStartUi() {
+    const block = el("div", "ps-compare-start");
+    const row = el("div", "ps-row");
+    const button = buttonOf("compare");
+    const ask = el("p", "ps-hint ps-compare-ask");
+    ask.hidden = true;
+    const input = el("input");
+    input.type = "file";
+    input.accept = ".json,application/json";
+    input.hidden = true;
+    row.append(button);
+    block.append(row, ask, input);
+    button.addEventListener("click", () => {
+      if (status?.opened) pendingA = null;
+      showAsk(status?.opened || pendingA ? "b" : "a");
+      input.click();
+    });
+    input.addEventListener("change", async () => {
+      const file = input.files?.[0];
+      input.value = "";
+      if (file) await chosen(await file.text(), file.name);
+    });
+    return { block, ask, input };
+  }
+  async function chosen(text, file) {
+    let record;
+    try {
+      record = JSON.parse(text);
+    } catch {
+      record = null;
+    }
+    if (!isRecord(record)) {
+      say3(say("compareNotRecord", { file }));
+      return;
+    }
+    const given = { record, label: file };
+    let a = asking === "a" ? null : pendingA;
+    if (asking !== "a" && !a) {
+      let answer = {};
+      try {
+        answer = await api2.get("record/opened");
+      } catch {
+        answer = {};
+      }
+      if (answer.record !== void 0 && answer.record !== null) {
+        const label = labelOfSource(answer.source) || "A";
+        if (!isRecord(answer.record)) {
+          say3(say("compareNotRecord", { file: label }));
+          return;
+        }
+        a = { record: answer.record, label };
+      }
+    }
+    if (!a) {
+      pendingA = given;
+      showAsk("b");
+      say3(say("compareChooseB"));
+      startUi?.input.click();
+      return;
+    }
+    pendingA = null;
+    showAsk(null);
+    asking = "b";
+    await start(a, given);
+  }
+  let shown2 = null;
+  let runs = 0;
+  let live = null;
+  function removeGhosts() {
+    stage2.removeGhost(KEYS.a);
+    stage2.removeGhost(KEYS.b);
+  }
+  function stop() {
+    runs += 1;
+    if (shown2?.handle != null) cancelFrame(shown2.handle);
+    shown2 = null;
+    live = null;
+    removeGhosts();
+    stage2.setHidden(null);
+    panel.replaceChildren();
+    panel.hidden = true;
+  }
+  async function start(a, b3) {
+    const list = candidates(a.record, b3.record);
+    const scene2 = opts.scene();
+    const standing = list.map((candidate2) => standingOf(scene2, candidate2));
+    const chose = chooseCandidate(list, standing, stage2.picked());
+    if (!chose) {
+      say3(say("compareNoRobot"));
+      return;
+    }
+    const { candidate } = chose;
+    const motions = { a: motionOf2(a.record, candidate.a), b: motionOf2(b3.record, candidate.b) };
+    const pose = poseOfDevice(a.record, candidate.a);
+    stop();
+    const run = runs;
+    let bundle;
+    try {
+      [bundle] = await Promise.all(["a", "b"].map((side) => stage2.addGhost(KEYS[side], { product: candidate.product, pose, colour: colours[side] })));
+    } catch {
+      if (run === runs) {
+        removeGhosts();
+        say3(say("notDrawn", { product: candidate.product }));
+      }
+      return;
+    }
+    if (run !== runs) return;
+    let result;
+    try {
+      result = compareMotions({ bundle, a: motions.a, b: motions.b, placed: placedOf(pose), labels: { a: a.label, b: b3.label } });
+    } catch (e) {
+      removeGhosts();
+      const code = String(e?.code ?? "");
+      say3(say(Object.hasOwn(REFUSED_WORDS, code) ? REFUSED_WORDS[code] : "compareFailed"));
+      return;
+    }
+    stage2.setHidden(standing[list.indexOf(candidate)]);
+    shown2 = {
+      result,
+      motions,
+      labels: { a: a.label, b: b3.label },
+      duration: Math.max(durationOf(motions.a), durationOf(motions.b)),
+      t: 0,
+      playing: false,
+      last: null,
+      handle: null
+    };
+    opts.onStart?.();
+    drawPanel();
+    play();
+    say3(chose.said ? say("compareUsing", { name: candidate.name }) : say("compareStarted", { a: a.label, b: b3.label }));
+  }
+  function showTime() {
+    if (!shown2) return;
+    stage2.setGhostJoints(KEYS.a, jointsAt(shown2.motions.a, shown2.t));
+    stage2.setGhostJoints(KEYS.b, jointsAt(shown2.motions.b, shown2.t));
+    if (!live) return;
+    live.seek.value = String(shown2.t);
+    live.clock.textContent = say("compareClock", { t: shown2.t.toFixed(2), d: shown2.duration.toFixed(2) });
+    const x = String(Math.round((shown2.duration > 0 ? shown2.t / shown2.duration : 0) * CHART.width * 100) / 100);
+    live.marker.setAttribute("x1", x);
+    live.marker.setAttribute("x2", x);
+  }
+  function showPlaying() {
+    if (!shown2 || !live) return;
+    const key = shown2.playing ? "pause" : "play";
+    live.play.dataset.word = key;
+    live.play.textContent = say(key);
+  }
+  function tick(ms2) {
+    if (!shown2 || !shown2.playing) return;
+    shown2.handle = null;
+    if (shown2.last !== null) shown2.t = Math.min(shown2.duration, shown2.t + Math.max(0, ms2 - shown2.last) / 1e3);
+    shown2.last = ms2;
+    if (shown2.t >= shown2.duration) shown2.playing = false;
+    else shown2.handle = frame(tick);
+    showTime();
+    showPlaying();
+  }
+  function play() {
+    if (!shown2 || shown2.playing) return;
+    if (shown2.t >= shown2.duration) shown2.t = 0;
+    shown2.playing = true;
+    shown2.last = null;
+    shown2.handle = frame(tick);
+    showTime();
+    showPlaying();
+  }
+  function pause() {
+    if (!shown2) return;
+    if (shown2.handle != null) cancelFrame(shown2.handle);
+    shown2.handle = null;
+    shown2.playing = false;
+    showPlaying();
+  }
+  function goTo(t) {
+    if (!shown2 || !Number.isFinite(t)) return;
+    shown2.t = Math.min(shown2.duration, Math.max(0, t));
+    shown2.last = null;
+    showTime();
+  }
+  function sideOf(side, label) {
+    const box = el("div", "ps-compare-side");
+    box.dataset.side = side;
+    const line = el("div", "ps-row");
+    const swatch = el("button", "ps-compare-swatch");
+    swatch.type = "button";
+    const name = el("span", "ps-compare-label");
+    name.textContent = label;
+    const palette = el("div", "ps-row ps-compare-palette");
+    palette.hidden = true;
+    const free = el("input");
+    free.type = "color";
+    const paint = (colour) => {
+      if (!isColour(colour)) return;
+      colours[side] = colour;
+      swatch.dataset.colour = colour;
+      swatch.style.background = colour;
+      free.value = colour;
+      stage2.setGhostColour(KEYS[side], colour);
+    };
+    swatch.dataset.colour = colours[side];
+    swatch.style.background = colours[side];
+    swatch.setAttribute("aria-label", say("compareColour", { label }));
+    swatch.title = say("compareColour", { label });
+    swatch.addEventListener("click", () => {
+      palette.hidden = !palette.hidden;
+    });
+    for (const colour of PALETTE) {
+      const choice = el("button", "ps-compare-swatch");
+      choice.type = "button";
+      choice.dataset.colour = colour;
+      choice.style.background = colour;
+      choice.setAttribute("aria-label", colour);
+      choice.addEventListener("click", () => paint(colour));
+      palette.append(choice);
+    }
+    free.value = colours[side];
+    free.setAttribute("aria-label", say("compareFreeColour"));
+    free.title = say("compareFreeColour");
+    free.addEventListener("input", () => paint(free.value));
+    palette.append(free);
+    line.append(swatch, name);
+    box.append(line, palette);
+    return box;
+  }
+  function chartOf(d) {
+    const chart = document.createElementNS(SVG2, "svg");
+    chart.setAttribute("class", "ps-compare-chart");
+    chart.setAttribute("viewBox", `0 0 ${CHART.width} ${CHART.height}`);
+    chart.setAttribute("preserveAspectRatio", "none");
+    chart.setAttribute("role", "img");
+    chart.setAttribute("aria-label", say("compareChart"));
+    const line = document.createElementNS(SVG2, "path");
+    line.setAttribute("d", chartPath(d.series, CHART.width, CHART.height));
+    const marker = document.createElementNS(SVG2, "line");
+    marker.setAttribute("class", "ps-compare-marker");
+    marker.setAttribute("y1", "0");
+    marker.setAttribute("y2", String(CHART.height));
+    chart.append(line, marker);
+    return { chart, marker };
+  }
+  function tableOf(d) {
+    const table = el("table", "ps-compare-table");
+    const row = (name, head, value) => {
+      const tr = el("tr");
+      tr.dataset.row = name;
+      const th2 = el("th");
+      th2.textContent = head;
+      tr.append(th2);
+      if (value === void 0) {
+        th2.colSpan = 2;
+        tr.className = "ps-compare-heading";
+      } else {
+        const td = el("td");
+        td.textContent = value;
+        tr.append(td);
+      }
+      table.append(tr);
+      return tr;
+    };
+    const seconds = (v3) => v3.toFixed(2);
+    const tool = d.tool_deviation_m;
+    const max = row("toolMax", say("compareToolMax"), say("compareMaxValue", { v: shownNumber(tool.max), t: seconds(tool.at_s) }));
+    max.classList.add("ps-compare-jump");
+    max.tabIndex = 0;
+    max.title = say("compareJump");
+    const jump = () => {
+      pause();
+      goTo(tool.at_s);
+    };
+    max.addEventListener("click", jump);
+    max.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        jump();
+      }
+    });
+    row("toolMean", say("compareToolMean"), say("compareMetres", { v: shownNumber(tool.mean) }));
+    row("shape", say("compareShape"), say("compareMetres", { v: shownNumber(d.shape_deviation_m) }));
+    row("duration", say("compareDuration"), say("compareDurationValue", { a: seconds(d.duration_s.a), b: seconds(d.duration_s.b), diff: seconds(d.duration_s.diff) }));
+    row("jerk", say("compareJerk"), say("compareJerkValue", { a: shownNumber(d.jerk.a), b: shownNumber(d.jerk.b) }));
+    row("grasps", say("compareGrasps"), say("compareGraspCounts", { a: d.grasp_counts.a, b: d.grasp_counts.b }));
+    d.grasps.forEach((g, i2) => {
+      row(`grasp-${i2}`, say("compareGraspN", { n: i2 + 1 }), say("compareGraspValue", { v: shownNumber(g.tool_gap_m), a: seconds(g.a_s), b: seconds(g.b_s) }));
+    });
+    row("joints", say("compareJoints"));
+    for (const [name, j5] of Object.entries(d.joints)) {
+      row(`joint-${name}`, name, say("compareJointValue", { max: shownNumber(j5.max_rad), t: seconds(j5.at_s), mean: shownNumber(j5.mean_rad) }));
+    }
+    row("unknown", say("compareUnknown"));
+    for (const name of d.unknown) {
+      row(`unknown-${name}`, Object.hasOwn(UNKNOWN_WORDS, name) ? say(UNKNOWN_WORDS[name]) : name, whyOf(d, name));
+    }
+    return table;
+  }
+  function drawPanel() {
+    if (!shown2) return;
+    const d = shown2.result;
+    const head = el("div", "ps-compare-head");
+    head.append(sideOf("a", shown2.labels.a), sideOf("b", shown2.labels.b));
+    const clockRow = el("div", "ps-row");
+    const playButton2 = buttonOf("play");
+    playButton2.addEventListener("click", () => {
+      if (shown2?.playing) pause();
+      else play();
+    });
+    const seek2 = el("input", "ps-compare-seek");
+    Object.assign(seek2, { type: "range", min: "0", max: String(shown2.duration), step: "any" });
+    seek2.setAttribute("aria-label", say("compareTime"));
+    seek2.addEventListener("input", () => goTo(Number(seek2.value)));
+    const clock = el("span", "ps-compare-clock");
+    clockRow.append(playButton2, seek2, clock);
+    const { chart, marker } = chartOf(d);
+    const actions = el("div", "ps-row");
+    const exportButton = buttonOf("compareExport");
+    exportButton.addEventListener("click", () => {
+      save("compare.json", `${JSON.stringify(d, null, 1)}
+`, "application/json");
+      save("compare.csv", csvText(csvRows(d)), "text/csv");
+      say3(say("compareExported"));
+    });
+    const stopButton = buttonOf("compareStop");
+    stopButton.addEventListener("click", stop);
+    actions.append(exportButton, stopButton);
+    panel.replaceChildren(head, clockRow, chart, tableOf(d), actions);
+    panel.hidden = false;
+    live = { play: playButton2, seek: seek2, clock, marker };
+    showTime();
+    showPlaying();
+  }
+  function setStatus(next) {
+    status = next;
+    const offered = compareOffered(status);
+    if (offered && !startUi) {
+      startUi = makeStartUi();
+      const open = opts.menuRoot.querySelector(".ps-open");
+      if (open) open.after(startUi.block);
+      else opts.menuRoot.prepend(startUi.block);
+    }
+    if (startUi) startUi.block.hidden = !offered;
+  }
+  onLang(() => {
+    if (startUi && !startUi.ask.hidden) showAsk(asking);
+    drawPanel();
+  });
+  return { setStatus, chosen, comparing: () => shown2 !== null, result: () => shown2?.result ?? null, stop };
 }
 
 // src/pane/main.ts
@@ -58970,6 +59980,15 @@ var place = mountPlaceUi({
 holdingRobot = () => place.holding();
 var saveMenu = barMenu("records");
 var records = mountRecordsUi({ saveRoot: saveMenu.items, api, say: say2 });
+var compare = mountCompareUi({
+  menuRoot: saveMenu.items,
+  panel: byId("ps-compare"),
+  api,
+  stage,
+  scene: () => scene,
+  say: say2,
+  onStart: closeMenus
+});
 var feedButton = buttonOf("feed", "ps-feed");
 feedButton.id = "ps-feed";
 feedButton.setAttribute("aria-pressed", "false");
@@ -59082,6 +60101,7 @@ var handlers = {
     sharesFrames = status.agentFrames === true;
     feed.setFeed(status.feed);
     records.setStatus(status);
+    compare.setStatus(status);
     setCameraHint(status);
     flowTabs.setStatus(status);
     drawBands(status);

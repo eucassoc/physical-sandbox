@@ -115,6 +115,7 @@ class StageApp:
         s.get_under("bundles/", self._bundle_file)
         s.get("trials", lambda req: {"episodes": trials.list_episodes(hub.work)})
         s.get("records/mine", lambda req: pscom.own_records(self.base))
+        s.get("record/opened", self._opened)
         s.post("stream/play", self._play)
         s.post("stream/stop", lambda req: (hub.stop(), {"status": hub.status()})[1])
         s.post("stream/clear", lambda req: (hub.clear_stream(), {"status": hub.status()})[1])
@@ -384,6 +385,14 @@ class StageApp:
             return {"background": self.hub.scene()["background"]}
 
     # ---- records ----
+
+    def _opened(self, req: Request):
+        """The opened record itself, for the page to compare another with (its numbers are worked out in the
+        page): ``{record, source}``; nothing (204) when none is opened."""
+        opened = self.hub.opened_record()
+        if not opened:
+            return 204, None, b"", {"Cache-Control": "no-store"}
+        return {"record": opened["record"], "source": {k: v for k, v in opened.items() if k in ("file", "ref", "version", "own")}}
 
     def _play(self, req: Request) -> dict:
         """「記録を開く」 and 「もう一度再生」: ``{record, file?, position?, motion?}``, or ``{trial, episode, …}`` for an episode of a

@@ -423,3 +423,14 @@ def test_with_ps_com_away_a_record_not_pulled_before_is_said_to_be_out_of_reach(
         assert ask(a, "records/mine") == (200, {"signedIn": False, "rows": []})
     finally:
         a.shutdown()
+
+
+# ---- compare: the page reads the opened record itself ----
+
+def test_the_opened_record_is_given_to_the_page_for_comparing(app):
+    status, kind, raw = call(app, "record/opened")
+    assert (status, raw) == (204, b"")                                       # none opened: nothing, and no fault
+    ask(app, "stream/play", {"record": RECORD, "file": "walk.record.json", "motion": False})
+    status, body = ask(app, "record/opened")
+    assert status == 200 and body == {"record": RECORD, "source": {"file": "walk.record.json"}}
+    assert ask(app, "pane/status")[1]["status"]["can"]["compare"] is True

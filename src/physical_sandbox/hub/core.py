@@ -148,7 +148,7 @@ def parse_anchor(raw) -> dict | None:
     lat, lon, bearing = raw.get("lat"), raw.get("lon"), raw.get("bearingDeg", 0)
     if not finite(lat) or not finite(lon) or not finite(bearing) or abs(lat) > 90 or abs(lon) > 180:
         return None
-    return {"lat": lat, "lon": lon, "bearingDeg": bearing % 360}
+    return {"lat": lat, "lon": lon, "bearingDeg": math.fmod(math.fmod(bearing, 360) + 360, 360)}  # as JavaScript's %
 
 
 def is_file_background(bg) -> bool:

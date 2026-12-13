@@ -45,7 +45,7 @@ sam = ["ultralytics"]
 mcp = ["mcp>=2.3"]
 dev = ["pytest", "pillow", "jsonschema", "pandas"]
 sim = ["paho-mqtt>=2"]
-lerobot = ["physical-sandbox[sim]", "lerobot==0.6.1; python_version >= '3.12'"]
+lerobot = ["physical-sandbox[sim]", "lerobot[dataset]==0.6.1; python_version >= '3.12'"]
 
 [project.scripts]
 psbx = "physical_sandbox.cli:main"

@@ -57,7 +57,7 @@ def test_a_new_hub_tells_the_scene_then_an_empty_snapshot_no_drive_and_its_statu
     assert (topic, retain, len(said.all)) == ("ps-pane/status", True, 4)
     assert status == {"login": {"signedIn": False, "handle": None}, "unsent": [], "playing": None, "agentFrames": False, "recorded": 0,
                       "opened": None, "defaultSite": "local", "full": False, "host": "psbx",
-                      "can": {"flows": False, "frames": False, "agent": False, "mqtt": False, "compare": False}}
+                      "can": {"open": True, "flows": False, "frames": False, "agent": False, "mqtt": False, "compare": False}}
     assert hub.scene() == EMPTY and hub.status() == status
 
 
@@ -167,12 +167,12 @@ def test_a_state_goes_to_the_page_at_once_and_into_the_snapshot_every_100_ms(tmp
     hub, said = make_hub(tmp_path, clock)
     hub.place({"product": "t/mini:1", "xyz": [0, 0]})
     said.clear()
-    assert hub.push({"topic": "ps/local/mini-1/state", "payload": {"at": 10_000, "joints": {"a": 1}}}, "record") is True
+    assert hub.push({"topic": "ps/local/mini-1/state", "payload": {"at": 10_000, "joints": {"a": 1}}}, "mqtt") is True
     assert said.topics() == ["state", "snapshot", "status"] and said.of("status")[-1]["recorded"] == 1
     assert said.of("snapshot")[-1] == [{"topic": "ps/local/mini-1/state", "payload": {"at": 10_000, "joints": {"a": 1}}, "at": 10_000}]
     clock.go(30)
-    hub.push({"topic": "ps/local/mini-1/state", "payload": {"at": 10_030, "joints": {"a": 2}}}, "record")
-    hub.push({"topic": "ps/local/mini-1/state", "payload": {"at": 10_031, "position": [1, 0, 0]}}, "record")
+    hub.push({"topic": "ps/local/mini-1/state", "payload": {"at": 10_030, "joints": {"a": 2}}}, "mqtt")
+    hub.push({"topic": "ps/local/mini-1/state", "payload": {"at": 10_031, "position": [1, 0, 0]}}, "mqtt")
     assert said.topics().count("snapshot") == 1 and len(said.of("state")) == 3      # the snapshot waits
     clock.go(70)
     assert said.of("snapshot")[-1][0]["payload"] == {"at": 10_031, "position": [1, 0, 0], "joints": {"a": 2}}
@@ -185,17 +185,17 @@ def test_what_is_not_a_state_of_this_site_is_not_taken(tmp_path):
     for raw in ({"topic": "ps/other/arm/state", "payload": {"at": 1, "joints": {"a": 1}}}, {"topic": "ps/local/arm", "payload": {"at": 1}},
                 {"topic": "ps/local/arm/state", "payload": {"joints": {"a": 1}}}, {"topic": "ps/local/arm/state", "payload": {"at": 1}},
                 {"topic": "ps/local/arm/state", "payload": "x"}, "x", {"topic": 3}):
-        assert hub.push(raw, "record") is False, raw
+        assert hub.push(raw, "mqtt") is False, raw
     assert said.all == [] and hub.status()["recorded"] == 0
     assert hub.push({"topic": "ps/local/arm/event", "payload": {"at": 1, "event": "arrived"}}, "hand") is True
     assert said.topics() == ["state"] and hub.status()["recorded"] == 0             # an event is told, not kept
-    assert hub.push({"topic": "ps/local/box/state", "payload": {"at": 2, "type": "item", "parent": "site", "xyz": [0, 0, 0]}}, "record") is True
+    assert hub.push({"topic": "ps/local/box/state", "payload": {"at": 2, "type": "item", "parent": "site", "xyz": [0, 0, 0]}}, "mqtt") is True
     assert said.of("snapshot")[-1] == [{"topic": "ps/local/box/state", "payload": {"at": 2, "parent": "site", "xyz": [0, 0, 0], "type": "item"}, "at": 2}]
 
 
 def test_another_site_empties_what_was_recorded(tmp_path):
     hub, said = make_hub(tmp_path)
-    hub.push({"topic": "ps/local/arm/state", "payload": {"at": 1, "joints": {"a": 1}}}, "record")
+    hub.push({"topic": "ps/local/arm/state", "payload": {"at": 1, "joints": {"a": 1}}}, "mqtt")
     said.clear()
     assert hub.set_site("tokyo")["site"] == "tokyo"
     assert said.topics() == ["scene", "snapshot", "status"] and said.of("snapshot") == [[]] and said.of("status")[-1]["recorded"] == 0
@@ -254,7 +254,7 @@ def test_one_that_does_not_drive_turns_to_face_the_point(tmp_path):
 
 def test_it_sets_out_from_where_its_last_state_says_it_is(tmp_path):
     hub, said, clock = _hub_with_cart(tmp_path)
-    hub.push({"topic": "ps/local/cart/state", "payload": {"at": 50_000, "position": [5, 5, 0]}}, "record")
+    hub.push({"topic": "ps/local/cart/state", "payload": {"at": 50_000, "position": [5, 5, 0]}}, "mqtt")
     said.clear()
     hub.goto({"id": "cart", "to": [7, 5]})
     assert said.of("drive")[-1]["cart"]["path"][0] == [5, 5] and said.of("state")[0]["payload"]["position"] == [5, 5, 0]
@@ -274,7 +274,7 @@ def test_what_cannot_be_sent_is_refused(tmp_path, body, status, reason):
 
 def test_a_robot_on_its_way_stops_when_something_else_moves_it(tmp_path):
     for move in (lambda hub: hub.place({"id": "cart", "product": "cart", "xyz": [9, 9]}), lambda hub: hub.remove({"id": "cart"}),
-                 lambda hub: hub.push({"topic": "ps/local/cart/state", "payload": {"at": 60_000, "position": [4, 4, 0]}}, "record"),
+                 lambda hub: hub.push({"topic": "ps/local/cart/state", "payload": {"at": 60_000, "position": [4, 4, 0]}}, "mqtt"),
                  lambda hub: hub.set_site("tokyo")):
         hub, said, clock = _hub_with_cart(tmp_path / str(id(move)))
         hub.goto({"id": "cart", "to": [2, 0]})
@@ -286,7 +286,7 @@ def test_a_robot_on_its_way_stops_when_something_else_moves_it(tmp_path):
         assert said.of("state") == [] and said.of("drive") == []          # no more states, and no `arrived`
     hub, said, clock = _hub_with_cart(tmp_path / "joints")
     hub.goto({"id": "cart", "to": [2, 0]})
-    hub.push({"topic": "ps/local/cart/state", "payload": {"at": 50_001, "joints": {"wheel": 1}}}, "record")   # its joints alone do not take it over
+    hub.push({"topic": "ps/local/cart/state", "payload": {"at": 50_001, "joints": {"wheel": 1}}}, "mqtt")   # its joints alone do not take it over
     assert said.of("drive")[-1] != {}
     hub.goto({"id": "cart", "to": [0, 2]})                                # sent again: the new way replaces the old
     assert said.of("drive")[-1]["cart"]["target"] == [0, 2]

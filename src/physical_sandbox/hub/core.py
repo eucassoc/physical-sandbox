@@ -21,6 +21,7 @@ from .. import catalog
 from .._atomic import write_text_atomic
 from ..errors import InputError
 from . import drive, site_checks
+from .player import Player
 from .server import Answer
 
 SCENE_TOPIC, STATE_TOPIC, SNAPSHOT_TOPIC, STATUS_TOPIC, DRIVE_TOPIC = (f"ps-pane/{t}" for t in ("scene", "state", "snapshot", "status", "drive"))
@@ -255,8 +256,11 @@ class Hub:
         self._store: dict = {}      # topic -> the latest state held
         self._live: list = []       # the states kept, as they came
         self._loaded: list = []     # the opened record's states, on the record's time
-        self._opened = None
-        self._playing = None
+        self._loaded_keys: set = set()  # the devices the opened record's states are of
+        self._base = None           # the record a save goes over: the opened one, with no traces after a clear
+        self._opened = None         # where it came from: {file, record} or {ref, version, latest, own, record}
+        self._opened_floor = None
+        self._run = None            # the play under way: {player, source}
         self._runs: dict = {}       # name -> a robot on its way by hand: {startedAt, plan | face}
         self._marks: dict = {}      # name -> what the page draws of its way
         self._hand_timer = None
@@ -278,11 +282,14 @@ class Hub:
     def status(self) -> dict:
         with self.lock:
             return {
-                "login": self._login_status(), "unsent": [], "playing": copy.deepcopy(self._playing), "agentFrames": False,
-                "recorded": len(self._loaded) + len(self._live), "opened": copy.deepcopy(self._opened), "defaultSite": self.default_site,
+                "login": self._login_status(), "unsent": self._unsent(),
+                "playing": {"source": self._run["source"], "t": self._run["player"].t(), "duration": self._run["player"].duration} if self._run else None,
+                "agentFrames": False, "recorded": len(self._loaded) + len(self._live),
+                "opened": {k: v for k, v in self._opened.items() if k in ("file", "ref", "version", "own")} if self._opened else None,
+                "defaultSite": self.default_site,
                 "full": len(self._live) >= self._stream_max,
                 # What this stage is and can do: the page shows nothing of what it cannot
-                "host": "psbx", "can": {"flows": False, "frames": False, "agent": False, "mqtt": False, "compare": False},
+                "host": "psbx", "can": {"open": True, "flows": False, "frames": False, "agent": False, "mqtt": False, "compare": False},
             }
 
     def publish_status(self) -> None:
@@ -360,7 +367,11 @@ class Hub:
 
     def floor_is_known(self) -> bool:
         """Whether the floor is an opened record's (its corners are then kept, in their order)."""
-        return False
+        with self.lock:
+            return self._opened_floor is not None and self._opened_floor == _corners_key(self._scene["floor"])
+
+    def _unsent(self) -> list:
+        return []
 
     def set_site(self, site) -> dict:
         if site is not None and not is_topic_name(site):
@@ -369,7 +380,7 @@ class Hub:
             new = site or self.default_site
             if new == self._scene["site"]:
                 return self.scene()
-            self.hand_stop_all()
+            self._stop_run()
             self._empty_stream()
             shown = self.replace_scene({**self._scene, "site": new})
             self._publish(SNAPSHOT_TOPIC, [], True)
@@ -380,7 +391,10 @@ class Hub:
     # ---- the states ----
 
     def _empty_stream(self) -> None:
-        self._store, self._live, self._loaded = {}, [], []
+        """An empty buffer and no latest states; the opened record's traces go too."""
+        if self._base is not None:
+            self._base = {**stream.as_version3(self._base), "traces": []}
+        self._store, self._live, self._loaded, self._loaded_keys = {}, [], [], set()
         if self._tick_timer is not None:
             self.clock.clear_timeout(self._tick_timer)
             self._tick_timer = None
@@ -418,12 +432,146 @@ class Hub:
                     self.hand_stop(topic["id"])
                 if not apply_state(self._store, message["topic"], kind, message["payload"]):
                     return False
-                if len(self._live) < self._stream_max:
-                    self._live.append(message)
+                if source != "record":  # a record's own states are not recorded again
+                    self._keep(message)
             self._publish(STATE_TOPIC, {**message, "from": source}, False)
             if topic["kind"] == "state":
                 self._schedule_tick()
             return True
+
+    def _device_key(self, topic: str) -> str:
+        """Which device a state message is of: the device its outside name stands for, else the topic itself."""
+        parsed = parse_topic(topic)
+        device_id = self.device_id_of(parsed["id"]) if parsed else None
+        return f"device:{device_id}" if device_id is not None else f"topic:{topic}"
+
+    def _keep(self, message: dict) -> None:
+        """A live state into the buffer: the first one of a device drops that device's states of the opened record."""
+        if self._loaded_keys:
+            key = self._device_key(message["topic"])
+            if key in self._loaded_keys:
+                self._loaded_keys.discard(key)
+                self._loaded = [m for m in self._loaded if self._device_key(m["topic"]) != key]
+        if len(self._live) < self._stream_max:
+            self._live.append(message)
+
+    # ---- records: opened, played, and what flowed written as one ----
+
+    def opened_record(self):
+        with self.lock:
+            return self._opened
+
+    def open(self, record: dict, source: dict) -> dict:
+        """Stand the stage as ``record`` has it (its site, its robots and things, its floor, the place it says it
+        is at); its states, on its own time, are the stream now. ``source``: ``{file}`` or ``{ref, version,
+        latest, own}``."""
+        with self.lock:
+            self._stop_run()
+            scene = self._scene
+            new = stream.record_to_messages(record)["scene"]
+            same_floor = new["floor"] is not None and _corners_key(new["floor"]) == _corners_key(scene["floor"])
+            # What the last record brought is not the person's: a record without its own leaves it
+            brought = set(scene.get("fromRecord", []))
+            kept_background = None if "background" in brought else scene["background"]
+            kept_floor = None if "floor" in brought else scene["floor"]
+            # A camera (and the fixed points decided on it) fitted to another floor or background no longer fits
+            moved = bool(new["background"] or (new["floor"] and not same_floor) or kept_background != scene["background"] or kept_floor != scene["floor"])
+            from_record = (["background"] if new["background"] else []) + (["floor"] if new["floor"] else [])
+            shown = {
+                "site": new["site"],
+                "siteFrameId": new["siteFrameId"] or (None if new["floor"] or kept_floor != scene["floor"] else scene["siteFrameId"]),
+                "background": new["background"] or kept_background,
+                "camera": None if moved else scene["camera"],
+                "floor": new["floor"] or kept_floor,
+                **({"fixedSite": scene["fixedSite"]} if scene.get("fixedSite") and not moved else {}),
+                "devices": new["devices"], "names": new["names"],
+                **({"streamNames": new["streamNames"]} if new.get("streamNames") else {}),
+                **({"fromRecord": from_record} if from_record else {}),
+            }
+            self._opened = {**source, "record": record}
+            self._opened_floor = _corners_key(new["floor"])
+            self._empty_stream()
+            self._base = record
+            out = self.replace_scene(shown)
+            # The record's states, on its own time, are the stream now: a save over it changes nothing until
+            # something live comes in
+            self._loaded = stream.record_to_messages(record, {"site": self._scene["site"]})["messages"]
+            self._loaded_keys = {self._device_key(m["topic"]) for m in self._loaded}
+            self._publish(SNAPSHOT_TOPIC, self._snapshot(), True)
+            self._last_tick = self.clock.now()
+            self.publish_status()
+            return out
+
+    def play(self, record, loop: bool = False, speed=None, source: str = "record") -> dict:
+        """Play a record's states on what stands, on the hub's clock: ``{count, duration}``."""
+        with self.lock:
+            self._stop_run()
+            messages = stream.record_to_messages(record if _is_object(record) else {}, {"site": self._scene["site"]})["messages"]
+            box = {}
+
+            def ended() -> None:
+                if self._run and self._run["player"] is box["player"]:
+                    self._run = None
+                    self.publish_status()
+
+            player = box["player"] = Player(messages, _Locked(self.clock, self.lock), on_message=lambda m, n: self.push(m, "record"),
+                                            speed=speed, loop=loop, on_round=self.publish_status, on_end=ended)
+            if messages:
+                self._run = {"player": player, "source": source}
+            self.publish_status()
+            player.start()
+            return {"count": player.count, "duration": player.duration}
+
+    def _stop_run(self) -> bool:
+        # A play, another record or another site: the robots on their way by hand stop where they are
+        self.hand_stop_all()
+        if not self._run:
+            return False
+        self._run["player"].stop()
+        self._run = None
+        return True
+
+    def stop(self) -> None:
+        with self.lock:
+            if self._stop_run():
+                self.publish_status()
+
+    def clear_stream(self) -> None:
+        """「記録を空にする」: an empty buffer (an empty snapshot goes to the page); what stands stays."""
+        with self.lock:
+            self._empty_stream()
+            self._publish(SNAPSHOT_TOPIC, [], True)
+            self._last_tick = self.clock.now()
+            self.publish_status()
+
+    def record_now(self, title=None, based_on: bool = False) -> dict:
+        """What the stage holds as a record (schema version 3): ``{record, skipped}`` (``skipped``: the names no
+        robot answers to, left out). With a record opened, that record with what came since over it."""
+        with self.lock:
+            if not self._opened or self._base is None:
+                return stream.messages_to_record(self._scene, self._loaded + self._live, {"title": title} if title else None)
+            record = stream.merge_stream_into(self._base, self._scene, self._live)
+            if title:
+                record["name"] = title
+            if based_on and "ref" in self._opened:
+                record["basedOn"] = f"{self._opened['ref']}:{self._opened['version']}"
+            return {"record": record, "skipped": stream.messages_to_record(self._scene, self._live)["skipped"]}
+
+    def export(self, body: dict) -> dict:
+        """「エクスポート」: the record a save would write, as a file in the work folder (``stage/exports/``), never
+        over another: ``{file, name, skipped}``."""
+        with self.lock:
+            made = self.record_now(title=body.get("title") if isinstance(body.get("title"), str) and body["title"].strip() else None)
+            name = body.get("name")
+            stem = name if isinstance(name, str) and re.fullmatch(catalog._NAME, name) else "record"
+            folder = self.dirs["exports"]
+            os.makedirs(folder, exist_ok=True)
+            file, k = f"{stem}.record.json", 1
+            while os.path.exists(os.path.join(folder, file)):
+                k += 1
+                file = f"{stem}-{k}.record.json"
+            write_text_atomic(os.path.join(folder, file), json.dumps(made["record"], ensure_ascii=False, indent=1) + "\n")
+            return {"file": os.path.join(folder, file), "name": file, "skipped": made["skipped"]}
 
     # ---- placing ----
 
@@ -522,7 +670,7 @@ class Hub:
     # ---- sent by hand: a click on the floor drives the robot there ----
 
     def playing(self) -> bool:
-        return self._playing is not None
+        return self._run is not None
 
     def _place_of(self, name: str, device: dict) -> dict | None:
         """Where a robot is: its latest state's position (a state with no yaw keeps the yaw it was placed with),
@@ -620,6 +768,33 @@ class Hub:
             return {"removed": device_id}
 
 
+def _corners_key(floor) -> str | None:
+    """A floor's corners to the millimetre: a record keeps them so, the floor decided on the stage has them as
+    solved, and both are the same floor."""
+    if not floor:
+        return None
+    return json.dumps([[math.floor(c[k] * 1000 + 0.5) / 1000 + 0 for k in "xyz"] for c in floor["corners"]])
+
+
+class _Locked:
+    """A clock whose later calls run holding a lock: what a timer does never crosses what a call does."""
+
+    def __init__(self, clock, lock):
+        self._clock, self._lock = clock, lock
+
+    def now(self):
+        return self._clock.now()
+
+    def set_timeout(self, fn, ms):
+        def held():
+            with self._lock:
+                fn()
+        return self._clock.set_timeout(held, ms)
+
+    def clear_timeout(self, timer) -> None:
+        self._clock.clear_timeout(timer)
+
+
 def _placed_yaw(device: dict) -> float:
     """The yaw a robot was placed with (0 when it has none)."""
     pose = device.get("pose") if _is_object(device.get("pose")) else {}
@@ -633,3 +808,6 @@ def _is_ref(product: str) -> bool:
         return True
     except InputError:
         return False
+
+
+from . import stream  # noqa: E402 - it takes the names, topics and states above

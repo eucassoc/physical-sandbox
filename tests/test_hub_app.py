@@ -212,3 +212,81 @@ def test_a_place_on_the_map_or_this_computers_camera_as_the_background(app):
     assert ask(app, "scene/background-geo", {"off": True})[1]["background"] == {"kind": "camera"}
     assert ask(app, "scene/background-camera", {})[1]["reason"] == "bad-camera"
     assert ask(app, "scene/background-camera", {"off": True}) == (200, {"background": None})
+
+
+# ---- the floor, the camera, the fixed points ----
+
+DESK = {"pixels": [{"u": 227, "v": 212}, {"u": 405, "v": 207}, {"u": 435, "v": 275}, {"u": 210, "v": 283}], "width": 640, "height": 480}
+
+
+def test_the_floor_decided_on_a_picture_gives_the_camera_and_the_floor(app):
+    status, body = ask(app, "scene/floor", {**DESK, "edgesM": [1, 0.6]})
+    assert status == 200 and body["edgesM"] == [1, 0.6] and body["derived"] is False and body["mirrored"] is False
+    assert body["camera"]["intr"]["fx"] == pytest.approx(417.12374125911475) and len(body["camera"]["extr"]["R"]) == 9 and body["residualPx"] < 3
+    assert body["floor"] == {"corners": [{"x": 0, "y": 0, "z": 0}, {"x": 1, "y": 0, "z": 0}, {"x": 1, "y": 0, "z": 0.6}, {"x": 0, "y": 0, "z": 0.6}], "edgesM": [1, 0.6]}
+    scene = ask(app, "scene")[1]
+    assert scene["camera"] == body["camera"] and scene["floor"] == body["floor"] and scene["siteFrameId"] is None
+
+
+@pytest.mark.parametrize("body, status, reason", [
+    ({"pixels": DESK["pixels"][:3], "width": 640, "height": 480, "edgesM": [1, 0.6]}, 400, "bad-floor"), ({**DESK, "width": 0, "edgesM": [1, 0.6]}, 400, "bad-floor"),
+    ({**DESK, "edgesM": [1]}, 400, "bad-floor"), ({**DESK, "edgesM": [1, -1]}, 400, "bad-floor"), ({**DESK}, 400, "bad-floor"),
+    ({**DESK, "pixels": list(reversed(DESK["pixels"])), "edgesM": [1, 0.6]}, 422, "mirrored"),
+    ({"pixels": [{"u": 100, "v": 100}, {"u": 300, "v": 100}, {"u": 300, "v": 250}, {"u": 100, "v": 250}], "width": 640, "height": 480, "edgesM": [2, None]}, 400, "bad-floor"),
+    ({"points": [{"x": 0, "y": 0, "z": 0}] * 4, "edgesM": [1, 1], "eye": {"x": 0, "y": 2, "z": 0}}, 400, "bad-floor"),
+])
+def test_a_floor_that_cannot_be_decided_is_refused_with_its_reason(app, body, status, reason):
+    got, answer = ask(app, "scene/floor", body)
+    assert (got, answer["reason"]) == (status, reason) and answer["message"]["en"] and ask(app, "scene")[1]["floor"] is None
+
+
+def test_the_floor_decided_on_a_3dgs_writes_where_the_file_stands(app):
+    import hashlib
+    splat = ply(SPLAT_FIELDS) + bytes(64)
+    upload(app, splat, "room.ply", want="splat")
+    points = [{"x": 0.3, "y": -1.1, "z": 4}, {"x": 4.3, "y": -1.1, "z": 4}, {"x": 4.3, "y": -1.1000000000000008, "z": -2}, {"x": 0.3, "y": -1.1000000000000008, "z": -2}]
+    assert ask(app, "scene/floor", {"points": points, "edgesM": [2, 3], "eye": {"x": 2.3, "y": -4.300000000000002, "z": -6}}) == (200, {"edgesM": [2, 3], "derived": True})
+    scene = ask(app, "scene")[1]
+    assert scene["floor"] == {"corners": [{"x": 0, "y": 0, "z": 0}, {"x": 2, "y": 0, "z": 0}, {"x": 2, "y": 0, "z": 3}, {"x": 0, "y": 0, "z": 3}], "edgesM": [2, 3]} and scene["camera"] is None
+    frame = ask(app, "scene/background-frame")[1]
+    assert frame["v"] == 1 and frame["matrix"][0] == 0.5 and frame["points"] == points and frame["edgesM"] == [2, 3]
+    assert (frame["sha256"], frame["bytes"]) == (hashlib.sha256(splat).hexdigest(), len(splat))
+    status, body = ask(app, "scene/floor", {"points": list(reversed(points)), "edgesM": [2, 3], "eye": {"x": 2.3, "y": -4.3, "z": -6}})
+    assert (status, body["reason"]) == (422, "mirrored")
+    off = [*points[:3], {"x": 0.3, "y": 1.5, "z": -2}]
+    assert ask(app, "scene/floor", {"points": off, "edgesM": [2, 3], "eye": {"x": 2.3, "y": -4.3, "z": -6}})[1]["reason"] == "not-plane"
+
+
+def test_a_camera_lined_up_by_eye_is_taken_as_it_is_on_a_picture_only(app):
+    from test_hub_core import CAMERA, FLOOR
+    camera = {"intr": {**CAMERA["intr"]}, "extr": CAMERA["extr"]}
+    assert ask(app, "scene/camera", {"camera": camera})[1]["reason"] == "not-picture"
+    upload(app, JPEG)
+    status, body = ask(app, "scene/camera", {"camera": camera, "floor": FLOOR})
+    assert status == 200 and body == {"camera": {"intr": {**CAMERA["intr"], "dist": [0, 0, 0, 0, 0]}, "extr": CAMERA["extr"]}, "floor": FLOOR}
+    for bad in ({}, {"camera": {"intr": {**CAMERA["intr"], "fx": 0}, "extr": CAMERA["extr"]}}, {"camera": {"intr": CAMERA["intr"], "extr": {"R": [2, 0, 0, 0, 1, 0, 0, 0, 1], "t": [0, 0, 0]}}},
+                {"camera": {"intr": CAMERA["intr"], "extr": {"R": [-1, 0, 0, 0, 1, 0, 0, 0, 1], "t": [0, 0, 0]}}}, {"camera": camera, "floor": {"corners": [], "edgesM": [1, 1]}}):
+        assert ask(app, "scene/camera", bad)[1]["reason"] == "bad-camera", bad
+
+
+def test_the_fixed_points_site_is_kept_with_the_camera_and_never_carries_a_pixel(app):
+    from test_hub_core import CAMERA
+    site = {"id": "s-1765000000000", "createdAt": 1, "updatedAt": 2, "floor": None, "camera": {"width": 640, "height": 480, "more": 1},
+            "fixedPoints": [{"id": "p1", "kind": "floor", "site": {"x": 1, "y": 0, "z": 2}, "note": "door", "extra": 1}],
+            "lineups": [{"at": 5, "method": "eye", "residualPx": 1.5}]}
+    assert ask(app, "scene/fixed-site", {"site": site})[1]["reason"] == "not-picture"
+    upload(app, JPEG)
+    ask(app, "scene/camera", {"camera": CAMERA})
+    status, body = ask(app, "scene/fixed-site", {"site": site})
+    kept = {"id": "s-1765000000000", "createdAt": 1, "updatedAt": 2, "floor": None, "camera": {"width": 640, "height": 480},
+            "fixedPoints": [{"id": "p1", "kind": "floor", "site": {"x": 1, "y": 0, "z": 2}, "note": "door"}],
+            "lineups": [{"at": 5, "method": "eye", "residualPx": 1.5, "residualM": None, "device": None}]}
+    assert (status, body) == (200, {"fixedSite": kept}) and ask(app, "scene")[1]["siteFrameId"] == "s-1765000000000"
+    for bad in ({**site, "id": "x"}, {**site, "fixedPoints": [{**site["fixedPoints"][0], "pixel": {"u": 1, "v": 2}}]}, {**site, "fixedPoints": [{**site["fixedPoints"][0], "kind": "other"}]},
+                {**site, "lineups": [{"at": 5, "method": "guess"}]}, {**site, "createdAt": "1"}, {**site, "floor": {"source": "other", "corners": []}}, "x"):
+        assert ask(app, "scene/fixed-site", {"site": bad})[1]["reason"] == "bad-site", bad
+    ask(app, "scene/camera", {"camera": CAMERA})                         # a camera lined up again: the points were not decided on it
+    scene = ask(app, "scene")[1]
+    assert "fixedSite" not in scene and scene["siteFrameId"] is None
+    ask(app, "scene/fixed-site", {"site": site})
+    assert ask(app, "scene/fixed-site", {"off": True}) == (200, {"fixedSite": None}) and "fixedSite" not in ask(app, "scene")[1]

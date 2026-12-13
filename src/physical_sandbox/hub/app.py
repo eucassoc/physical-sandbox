@@ -11,7 +11,7 @@ import os
 
 from .. import catalog, push
 from . import backgrounds as bg
-from . import machines
+from . import floor_solve, machines, site_checks
 from .core import Hub, finite, is_file_background, parse_anchor, refuse
 from .server import Answer, FileAnswer, HubServer, Request
 
@@ -25,6 +25,19 @@ WORDS = {
     "scene-file-too-large": {"ja": "3DGS と USD のファイルは 1 GB までです", "en": "A 3DGS or a USD file can be 1 GB at most"},
     "usd-refs": {"ja": "この USD は、ほかのファイル（{files}）を参照しているので開けません。1 つのファイルにまとめて書き出してください",
                  "en": "This USD refers to other files ({files}), so it cannot be opened. Export it as one file"},
+    "bad-floor": {"ja": "床の角 4 つ（映像の上の位置と映像の大きさ）と、角 1→2・角 2→3 の長さ（m）を指定してください",
+                  "en": "Give the 4 corners of the floor (positions on the picture, and the size of the picture) and the lengths of edges 1→2 and 2→3 (m)"},
+    "reversed": {"ja": "角の順番が逆です。角 1 から、同じ回り方でもう一度指定してください", "en": "The corners are in the wrong order. Start from corner 1 and give them again in the same direction"},
+    "new-reversed": {"ja": "床の角の順番が逆回りです。映像の上で、角 1 から時計回りにもう一度指定してください",
+                     "en": "The floor corners go the wrong way round. Click them again on the picture, clockwise from corner 1"},
+    "flat": {"ja": "床の遠近が足りず画角を求められません。カメラをもっと見下ろす位置に置いて、角をもう一度指定してください",
+             "en": "The floor has too little perspective to work out the view. Place the camera higher, looking down, and give the corners again"},
+    "not-plane": {"ja": "床の角 4 つが同じ面に乗っていません。床の上の角を、角 1 から時計回りにもう一度指定してください",
+                  "en": "The 4 floor corners are not on one plane. Click corners on the floor again, clockwise from corner 1"},
+    "bad-camera": {"ja": "カメラは intr（fx・fy・cx・cy・width・height・dist）と extr（回転 R の 9 つの数と t の 3 つの数）で指定してください",
+                   "en": "Give the camera as intr (fx, fy, cx, cy, width, height, dist) and extr (the 9 numbers of the rotation R and the 3 numbers of t)"},
+    "camera-needs-picture": {"ja": "カメラを合わせるのは、背景が映像（画像・動画・カメラ）のときだけです", "en": "A camera is lined up only on a picture background (a still, a video or a camera)"},
+    "bad-fixed-site": {"ja": "基準点の場所の情報が正しくありません（映像の画素は含められません）", "en": "The fixed points' place is not in the expected form (it cannot carry pixels of the picture)"},
     "no-background": {"ja": "背景は選択されていません", "en": "No background is chosen"},
     "collision-needs-splat": {"ja": "先に 3DGS の背景を開いてください", "en": "Open a 3DGS background first"},
     "not-collision-mesh": {"ja": ".collision.glb（glTF のバイナリ）を選んでください", "en": "Choose a .collision.glb (binary glTF)"},
@@ -88,6 +101,9 @@ class StageApp:
         s.get("machines", self._machines)
         s.get("bundles/resolve", self._resolve)
         s.get_under("bundles/", self._bundle_file)
+        s.post("scene/floor", self._floor)
+        s.post("scene/camera", self._camera)
+        s.post("scene/fixed-site", self._fixed_site)
         s.post_raw("scene/background", self._background_in)
         s.get("scene/background", self._background_out)
         s.get("scene/background-frame", self._background_frame)
@@ -310,3 +326,120 @@ class StageApp:
             else:
                 raise Answer(400, "bad-camera", WORDS["bad-camera-background"])
             return {"background": self.hub.scene()["background"]}
+
+    # ---- the floor, the camera, the fixed points ----
+
+    def _drop_fixed_site(self) -> dict:
+        """The fixed points decided on the camera before are not this camera's: they go, and the site they named."""
+        scene = self.hub.scene()
+        if not scene.get("fixedSite"):
+            return {}
+        return {"fixedSite": None, **({"siteFrameId": None} if scene["siteFrameId"] == scene["fixedSite"]["id"] else {})}
+
+    def _on_picture(self) -> bool:
+        return (self.hub.scene()["background"] or {}).get("kind") in ("still", "video", "camera")
+
+    def _floor(self, req: Request) -> dict:
+        """「床を決定」 on a picture: ``{pixels: [{u, v}×4], edgesM: [a, b], width, height}``, the 4 corners clicked
+        and the 2 lengths; the lens and the depth come from the clicks, then the camera. On a 3DGS or a USD:
+        ``{points, edgesM, eye}`` (see ``_floor_on_points``)."""
+        body = req.json or {}
+        if "points" in body:
+            return self._floor_on_points(body)
+        pixels, edges, width, height = (body.get(k) for k in ("pixels", "edgesM", "width", "height"))
+        if not (isinstance(pixels, list) and len(pixels) == 4 and all(isinstance(p, dict) and finite(p.get("u")) and finite(p.get("v")) for p in pixels)) \
+                or not (finite(width) and width > 0 and finite(height) and height > 0):
+            raise Answer(400, "bad-floor", WORDS["bad-floor"])
+        clicks = [{"u": p["u"], "v": p["v"]} for p in pixels]
+        size = {"width": width, "height": height}
+
+        def refused(reason, mirrored="reversed"):
+            return Answer(422, "mirrored", WORDS[mirrored]) if reason == "mirrored" else Answer(422, "flat", WORDS["flat"])
+
+        with self.hub.lock:
+            scene = self.hub.scene()
+            # An opened record's floor: its corners, in its order (clicked the other way round is refused)
+            if self.hub.floor_is_known() and scene["floor"]:
+                solved = floor_solve.pose_from_floor_quad(clicks, scene["floor"]["corners"], {**size, "allowMirror": False})
+                if not solved or not solved.get("extr"):
+                    raise refused((solved or {}).get("reason"))
+                camera = {"intr": solved["intr"], "extr": solved["extr"]}
+                self.hub.set_scene({"camera": camera, **self._drop_fixed_site()})
+                return {"residualPx": solved["residualPx"], "residualM": solved.get("residualM"), "mirrored": False, "edgesM": scene["floor"]["edgesM"],
+                        "derived": False, "camera": camera, "floor": self.hub.scene()["floor"]}
+            # A new floor. Clicked the other way round (anticlockwise on the picture: the camera would be under
+            # the floor) it is refused, so corner 1→2 always runs along +x with the floor on its +y side
+            if not (isinstance(edges, list) and len(edges) == 2 and all(finite(e) and e > 0 for e in edges)):
+                raise Answer(400, "bad-floor", WORDS["bad-floor"])
+            edge12, typed23 = edges
+            found = floor_solve.floor_from_clicks(clicks, edge12, {**size, "edge23M": typed23})
+            if not found or not found.get("intr"):
+                raise refused(None)
+            solved = floor_solve.pose_from_floor_quad(clicks, floor_solve.floor_scale_from_edge(clicks, edge12, found["edge23M"]),
+                                                      {**size, "intr": found["intr"], "allowMirror": False})
+            if not solved or not solved.get("extr"):
+                raise refused((solved or {}).get("reason"), "new-reversed")
+            edge23 = floor_solve.mm(found["edge23M"])
+            camera = {"intr": solved["intr"], "extr": solved["extr"]}
+            self.hub.set_scene({"camera": camera, "floor": {"corners": [{k: c[k] for k in "xyz"} for c in solved["siteCorners"]], "edgesM": [edge12, edge23]},
+                                "siteFrameId": None, "fixedSite": None})
+            return {"residualPx": solved["residualPx"], "residualM": solved.get("residualM"), "mirrored": solved["mirrored"], "edgesM": [edge12, edge23],
+                    "derived": found["derived"], "camera": camera, "floor": self.hub.scene()["floor"]}
+
+    def _floor_on_points(self, body: dict) -> dict:
+        """「床を決定」 on a 3DGS or a USD: the 4 corners clicked as points of the file and the eye they were clicked
+        from. The frame (where the file stands on the site) is written beside the file."""
+        with self.hub.lock:
+            scene = self.hub.scene()
+            background = scene["background"]
+            if not background or background.get("kind") not in ("splat", "usd") or not background.get("sha256") or not finite(background.get("bytes")):
+                raise Answer(400, "bad-floor", WORDS["bad-floor"])
+            known = {"corners": scene["floor"]["corners"], "edgesM": scene["floor"]["edgesM"]} if self.hub.floor_is_known() and scene["floor"] else None
+            found = floor_solve.floor_from_points(body.get("points"), body.get("edgesM"), {"eye": body.get("eye"), **({"known": known} if known else {})})
+            if "refused" in found:
+                if found["refused"] == "bad":
+                    raise Answer(400, "bad-floor", WORDS["bad-floor"])
+                if found["refused"] == "notPlane":
+                    raise Answer(422, "not-plane", WORDS["not-plane"])
+                raise Answer(422, "mirrored", WORDS["reversed" if found["refused"] == "reversed" or known else "new-reversed"])
+            bg.write_frame(self.hub.dirs["backgrounds"], background["name"],
+                           {"v": 1, "matrix": found["matrix"], "points": [{k: p[k] for k in "xyz"} for p in body["points"]], "edgesM": found["edgesM"],
+                            "sha256": background["sha256"], "bytes": background["bytes"]})
+            self.hub.set_scene({"camera": None} if known else {"camera": None, "floor": {"corners": found["corners"], "edgesM": found["edgesM"]}, "siteFrameId": None})
+            return {"edgesM": found["edgesM"], "derived": not known}
+
+    def _camera(self, req: Request) -> dict:
+        """A camera solved in the page (lined up by eye), taken as it is: ``{camera: {intr, extr}, floor?}``, on a
+        picture background only. The fixed points decided on the camera before go with it."""
+        body = req.json or {}
+        camera = site_checks.check_camera(body.get("camera"))
+        if not camera:
+            raise Answer(400, "bad-camera", WORDS["bad-camera"])
+        floor = None
+        if body.get("floor") is not None:
+            f = body["floor"]
+            if not (isinstance(f, dict) and isinstance(f.get("corners"), list) and len(f["corners"]) == 4
+                    and all(isinstance(c, dict) and all(finite(c.get(k)) for k in "xyz") for c in f["corners"])
+                    and isinstance(f.get("edgesM"), list) and len(f["edgesM"]) == 2 and all(finite(e) and e > 0 for e in f["edgesM"])):
+                raise Answer(400, "bad-camera", WORDS["bad-camera"])
+            floor = {"corners": [{k: c[k] for k in "xyz"} for c in f["corners"]], "edgesM": list(f["edgesM"])}
+        with self.hub.lock:
+            if not self._on_picture():
+                raise Answer(409, "not-picture", WORDS["camera-needs-picture"])
+            scene = self.hub.set_scene({"camera": camera, **({"floor": floor, "siteFrameId": None, "fixedSite": None} if floor else self._drop_fixed_site())})
+            return {"camera": scene["camera"], "floor": scene["floor"]}
+
+    def _fixed_site(self, req: Request) -> dict:
+        """The fixed points (基準点) decided in the page on the scene's camera: ``{site}``, refused when it carries a
+        pixel; the scene's siteFrameId names it from then on. ``{off: true}`` takes it away."""
+        body = req.json or {}
+        with self.hub.lock:
+            if body.get("off") is True:
+                self.hub.set_scene(self._drop_fixed_site())
+                return {"fixedSite": None}
+            site = site_checks.check_fixed_site(body.get("site"))
+            if not site:
+                raise Answer(400, "bad-site", WORDS["bad-fixed-site"])
+            if not self._on_picture() or not self.hub.scene()["camera"]:
+                raise Answer(409, "not-picture", WORDS["camera-needs-picture"])
+            return {"fixedSite": self.hub.set_scene({"fixedSite": site, "siteFrameId": site["id"]}).get("fixedSite")}

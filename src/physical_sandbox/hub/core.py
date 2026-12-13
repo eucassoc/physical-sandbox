@@ -20,7 +20,7 @@ import time
 from .. import catalog
 from .._atomic import write_text_atomic
 from ..errors import InputError
-from . import drive
+from . import drive, site_checks
 from .server import Answer
 
 SCENE_TOPIC, STATE_TOPIC, SNAPSHOT_TOPIC, STATUS_TOPIC, DRIVE_TOPIC = (f"ps-pane/{t}" for t in ("scene", "state", "snapshot", "status", "drive"))
@@ -195,7 +195,7 @@ def normalize_scene(raw, site: str, check_fixed_site=None) -> dict:
     if from_record:
         out["fromRecord"] = from_record
     # The fixed points' site, only with the camera it was decided on
-    fixed = (check_fixed_site or (lambda v: v if _is_object(v) else None))(s.get("fixedSite")) if camera else None
+    fixed = (check_fixed_site or site_checks.check_fixed_site)(s.get("fixedSite")) if camera else None
     if fixed:
         out["fixedSite"] = fixed
     return copy.deepcopy(out)

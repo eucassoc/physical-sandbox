@@ -10,6 +10,7 @@ from physical_sandbox.hub.server import Answer
 EMPTY = {"site": "local", "siteFrameId": None, "background": None, "camera": None, "floor": None, "devices": [], "names": {}}
 FLOOR = {"corners": [{"x": 0, "y": 0, "z": 0}, {"x": 2, "y": 0, "z": 0}, {"x": 2, "y": 0, "z": 3}, {"x": 0, "y": 0, "z": 3}], "edgesM": [2, 3]}
 CAMERA = {"intr": {"fx": 800, "fy": 800, "cx": 320, "cy": 240, "width": 640, "height": 480}, "extr": {"R": [1, 0, 0, 0, 1, 0, 0, 0, 1], "t": [0, 0, 0]}}
+SITE = {"id": "s-1765000000000", "createdAt": 1, "updatedAt": 2, "floor": None, "fixedPoints": [], "lineups": [], "camera": None}
 
 
 @pytest.mark.parametrize("name, ok", [("arm", True), ("腕-1", True), ("a" * 80, True), ("a" * 81, False), ("", False), ("a/b", False),
@@ -26,13 +27,13 @@ def test_a_scene_from_anything_keeps_what_is_right_and_empties_the_rest():
     assert normalize_scene(raw, "local") == {**EMPTY, "devices": [{"id": "arm"}], "names": {"left": "arm"}, "fromRecord": ["floor"]}
     kept = {"site": "tokyo", "siteFrameId": "f1", "background": {"kind": "splat", "name": "room.ply", "sha256": "a" * 64, "bytes": 10},
             "camera": CAMERA, "floor": {**FLOOR, "more": 1}, "devices": [{"id": "arm", "product": "t/mini:1", "extra": {"k": 1}}],
-            "names": {"left": "arm"}, "streamNames": {"s": "arm"}, "fromRecord": ["background", "floor"], "fixedSite": {"id": "f1"}}
+            "names": {"left": "arm"}, "streamNames": {"s": "arm"}, "fromRecord": ["background", "floor"], "fixedSite": SITE}
     assert normalize_scene(kept, "local") == {**kept, "floor": FLOOR}
     assert normalize_scene({"background": {"kind": "usd", "name": "a.usdz", "sha256": "zz", "bytes": 1}}, "l")["background"] == {"kind": "usd", "name": "a.usdz"}
     assert normalize_scene({"background": {"kind": "geo", "lat": 35.6, "lon": 139.7, "bearingDeg": -90}}, "l")["background"] == {"kind": "geo", "lat": 35.6, "lon": 139.7, "bearingDeg": 270}
     assert normalize_scene({"background": {"kind": "geo", "lat": 95, "lon": 139.7}}, "l")["background"] is None
     assert normalize_scene({"background": {"kind": "camera", "more": 1}}, "l")["background"] == {"kind": "camera"}
-    assert "fixedSite" not in normalize_scene({"fixedSite": {"id": "f1"}}, "l")   # only with the camera it was decided on
+    assert "fixedSite" not in normalize_scene({"fixedSite": SITE}, "l")   # only with the camera it was decided on
 
 
 def test_a_state_says_where_a_robot_is_or_how_its_joints_stand_and_an_older_one_never_wins():
@@ -82,7 +83,7 @@ def test_a_file_background_whose_file_is_gone_is_dropped_when_read_again(tmp_pat
 
 def test_a_patch_of_the_scene_merges_and_what_was_the_records_becomes_the_persons(tmp_path):
     hub, _ = make_hub(tmp_path)
-    hub.replace_scene({"floor": FLOOR, "camera": CAMERA, "fixedSite": {"id": "f"}, "fromRecord": ["background", "floor"], "streamNames": {"s": "x"}})
+    hub.replace_scene({"floor": FLOOR, "camera": CAMERA, "fixedSite": SITE, "fromRecord": ["background", "floor"], "streamNames": {"s": "x"}})
     assert hub.set_scene({"floor": FLOOR})["fromRecord"] == ["background"]
     after = hub.set_scene({"streamNames": None, "camera": None})
     assert "streamNames" not in after and "fixedSite" not in after and after["fromRecord"] == ["background"]

@@ -16,7 +16,7 @@ def server():
     s.get("hello", lambda req: {"hello": req.query.get("name", "")})
     s.post("echo", lambda req: {"got": req.json})
     s.post("upload", lambda req: {"bytes": len(req.body), "name": req.headers.get("X-PS-Name")})
-    s.get("refuse", lambda req: (_ for _ in ()).throw(Answer(409, "busy", "今は使えません", extra={"who": "a"})))
+    s.get("refuse", lambda req: (_ for _ in ()).throw(Answer(409, "busy", {"ja": "今は使えません", "en": "Busy now"}, extra={"who": "a"})))
     s.get("broken", lambda req: 1 / 0)
     s.get_under("files/", lambda req, rest: (200, "text/plain; charset=utf-8", rest.encode()))
     threading.Thread(target=s.serve_forever, daemon=True).start()
@@ -75,13 +75,15 @@ def test_a_post_is_taken_as_json_or_from_the_page_only(server):
     assert json.loads(call(server, "physical-sandbox/echo", "POST", b'{"a": 1}', as_json)[2]) == {"got": {"a": 1}}
     # a form another site's page could send without asking: refused
     status, _, body = call(server, "physical-sandbox/echo", "POST", b"a=1", {"Content-Type": "application/x-www-form-urlencoded"})
-    assert status == 403 and json.loads(body)["reason"] == "not-from-pane"
+    assert status == 403 and json.loads(body)["reason"] == "not-pane" and json.loads(body)["message"]["en"]
     assert call(server, "physical-sandbox/echo", "POST", b"{}", {"Content-Type": "text/plain"})[0] == 403
     # bytes (a background's file) come with the page's own header
     status, _, body = call(server, "physical-sandbox/upload", "POST", b"\x00" * 3000, {"Content-Type": "application/octet-stream", "X-PS-Pane": "1", "X-PS-Name": "a.jpg"})
     assert status == 200 and json.loads(body) == {"bytes": 3000, "name": "a.jpg"}
     status, _, body = call(server, "physical-sandbox/echo", "POST", b"{not json", as_json)
-    assert status == 400 and json.loads(body)["reason"] == "bad-json"
+    assert status == 400 and json.loads(body)["reason"] == "not-json"
+    assert call(server, "physical-sandbox/echo", "POST", b"[1]", as_json)[0] == 400   # every call takes an object
+    assert json.loads(call(server, "physical-sandbox/echo", "POST", b"", as_json)[2]) == {"got": {}}
 
 
 def test_another_sites_page_is_refused_by_its_origin(server):
@@ -93,7 +95,7 @@ def test_another_sites_page_is_refused_by_its_origin(server):
 
 def test_what_a_call_refuses_is_told_with_its_reason_and_words(server):
     status, _, body = call(server, "physical-sandbox/refuse")
-    assert status == 409 and json.loads(body) == {"error": "busy", "message": "今は使えません", "reason": "busy", "who": "a"}
+    assert status == 409 and json.loads(body) == {"error": "今は使えません", "message": {"ja": "今は使えません", "en": "Busy now"}, "reason": "busy", "who": "a"}
     status, _, body = call(server, "physical-sandbox/broken")
     assert status == 500 and json.loads(body)["reason"] == "failed"
     status, _, body = call(server, "physical-sandbox/nothing-here")

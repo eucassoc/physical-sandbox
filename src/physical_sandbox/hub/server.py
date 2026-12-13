@@ -30,11 +30,22 @@ _PAGE_HEADERS = {"Cache-Control": "no-cache", "Referrer-Policy": "no-referrer", 
 
 
 class Answer(Exception):
-    """What a call refuses with: the HTTP status, a reason (a short key the page knows) and words to show."""
+    """What a call refuses with: the HTTP status, a reason (a short key the page knows) and the words to show,
+    ``{"ja": ..., "en": ...}`` (the page shows the ones of its language)."""
 
-    def __init__(self, status: int, reason: str, words: str = "", extra: dict | None = None):
+    def __init__(self, status: int, reason: str, words: dict | None = None, extra: dict | None = None):
         super().__init__(reason)
-        self.status, self.reason, self.words, self.extra = status, reason, words, extra or {}
+        self.status, self.reason, self.words, self.extra = status, reason, words or WORDS.get(reason) or {}, extra or {}
+
+
+# What the server itself refuses with; what a call refuses with stands beside the call.
+WORDS = {
+    "not-pane": {"ja": "この操作はステージの画面からだけ受け付けます。", "en": "This is taken from the stage's page only."},
+    "not-json": {"ja": "送られた内容が JSON として読めません。", "en": "What was sent is not JSON."},
+    "too-large": {"ja": "ファイルが大きすぎます。", "en": "The file is too large."},
+    "not-found": {"ja": "見つかりません。", "en": "Not found."},
+    "failed": {"ja": "できませんでした。", "en": "That did not work."},
+}
 
 
 class Request:
@@ -149,9 +160,12 @@ def _handler_for(server: HubServer):
             self._send(status, "application/json; charset=utf-8", json.dumps(value, ensure_ascii=False).encode(),
                        {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
-        def _refuse(self, status: int, reason: str, words: str = "", extra: dict | None = None) -> None:
+        def _refuse(self, status: int, reason: str, words: dict | None = None, extra: dict | None = None) -> None:
+            """As the Node-RED pane's server answers: ``error`` (the words in Japanese), ``message`` (by language)
+            and ``reason``."""
+            words = words or WORDS.get(reason) or {}
             self.close_connection = True  # a body not read yet is not read
-            self._json(status, {"error": reason, "message": words, "reason": reason, **(extra or {})})
+            self._json(status, {"error": words.get("ja") or reason, "message": words, "reason": reason, **(extra or {})})
 
         def _file(self, file: str, headers: dict) -> None:
             with open(file, "rb") as f:
@@ -176,7 +190,7 @@ def _handler_for(server: HubServer):
                 return
             except Exception as e:  # noqa: BLE001 - whatever a call trips on is told, and the server goes on
                 print(f"psbx stage: {self.command} {self.path.split('?')[0].rsplit('/', 1)[-1]}: {traceback.format_exc()}", file=sys.stderr)
-                self._refuse(500, "failed", extra={"error": str(e)})
+                self._refuse(500, "failed", extra={"detail": str(e)})
                 return
             if isinstance(out, tuple) and len(out) in (3, 4) and isinstance(out[2], (bytes, bytearray)):
                 self._send(out[0], out[1], bytes(out[2]), {"X-Content-Type-Options": "nosniff", **(out[3] if len(out) == 4 else {})})
@@ -217,7 +231,7 @@ def _handler_for(server: HubServer):
             origin = self.headers.get("Origin")
             kind = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
             if (origin and origin != server.origin) or not (kind == "application/json" or self.headers.get("X-PS-Pane") == "1"):
-                self._refuse(403, "not-from-pane")
+                self._refuse(403, "not-pane")
                 return
             try:
                 length = int(self.headers.get("Content-Length") or 0)
@@ -227,12 +241,14 @@ def _handler_for(server: HubServer):
                 self._refuse(413, "too-large")
                 return
             body = self.rfile.read(length) if length else b""
-            parsed = None
+            parsed = None if body else {}  # a call with nothing sent is given an empty object
             if kind == "application/json":
                 try:
                     parsed = json.loads(body) if body.strip() else {}
                 except ValueError:
-                    self._refuse(400, "bad-json")
+                    parsed = None
+                if not isinstance(parsed, dict):  # every call takes an object
+                    self._refuse(400, "not-json")
                     return
             self._run(call, None, Request(query, self.headers, body, parsed))
 

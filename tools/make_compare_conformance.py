@@ -54,6 +54,7 @@ def cases() -> list:
     with tempfile.TemporaryDirectory() as tmp:
         made = make_bundle(URDF, product={"displayName": {"en": "Test arm"}}, profile=None, name="arm4", out_dir=Path(tmp))
         bundle = json.loads(made.bundle_path.read_text(encoding="utf-8"))
+        bundle["version"] = "conformance"  # make_bundle stamps the time it ran: not something to compare
     out = []
     specs = [
         ("the same reach, the second a little later and wider", dict(seconds=4.0, fps=30), dict(seconds=4.0, fps=30, shift=0.15, scale=1.1), {}, (0.0, 0.0, 0.0)),

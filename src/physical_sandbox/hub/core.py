@@ -20,7 +20,7 @@ import time
 from .. import catalog
 from .._atomic import write_text_atomic
 from ..errors import InputError
-from . import drive, site_checks
+from . import drive, hits, site_checks
 from .player import Player
 from .server import Answer
 
@@ -240,7 +240,7 @@ class Hub:
     product's bundle.json (None when it is not to be had). ``login_status()`` gives ``{signedIn, handle}``."""
 
     def __init__(self, work: str, publish, clock=None, bundle_of=None, default_site: str = "local", login_status=None,
-                 stream_max: int = STREAM_MAX):
+                 stream_max: int = STREAM_MAX, threaded: bool = False):
         self.work = os.path.abspath(work)
         self.root = os.path.join(self.work, "stage")
         self.dirs = {"backgrounds": os.path.join(self.root, "backgrounds"), "exports": os.path.join(self.root, "exports"),
@@ -261,6 +261,10 @@ class Hub:
         self._opened = None         # where it came from: {file, record} or {ref, version, latest, own, record}
         self._opened_floor = None
         self._run = None            # the play under way: {player, source}
+        self._threaded = threaded   # bundles are read for their sizes off the caller's thread (the catalog may be slow)
+        self._sizes: dict = {}      # product -> its size, or None when its bundle has none
+        self._pairs: list = []      # the pairs of robots hitting now, by outside names
+        self._solid: dict = {}      # name -> the shape of the background the page says it is in
         self.unsent_shown = None    # the kept copies as the page lists them (set by what saves)
         self._runs: dict = {}       # name -> a robot on its way by hand: {startedAt, plan | face}
         self._marks: dict = {}      # name -> what the page draws of its way
@@ -274,6 +278,7 @@ class Hub:
         self._publish(SNAPSHOT_TOPIC, [], True)
         self._publish(DRIVE_TOPIC, {}, True)
         self.publish_status()
+        self._sync_hits()
 
     # ---- telling the page ----
 
@@ -288,6 +293,9 @@ class Hub:
                 "agentFrames": False, "recorded": len(self._loaded) + len(self._live),
                 "opened": {k: v for k, v in self._opened.items() if k in ("file", "ref", "version", "own")} if self._opened else None,
                 "defaultSite": self.default_site,
+                # Hits are told (the robots red on the stage); nothing is stopped on a hit here
+                "collision": {"mode": "notify", "pairs": copy.deepcopy(self._pairs), "stopped": [], "paused": False,
+                              "solid": [{"name": n, "kind": k} for n, k in self._solid.items()], "stops": []},
                 "full": len(self._live) >= self._stream_max,
                 # What this stage is and can do: the page shows nothing of what it cannot
                 "host": "psbx", "can": {"open": True, "trials": True, "flows": False, "frames": False, "agent": False, "mqtt": False, "compare": False},
@@ -354,6 +362,7 @@ class Hub:
             for name in [n for n in self._runs if self.device_id_of(n) is None]:
                 self.hand_stop(name)
             self._publish(SCENE_TOPIC, self._scene, True)
+            self._sync_hits()  # other robots, or robots elsewhere: the sizes are read and the pairs counted again
             return copy.deepcopy(self._scene)
 
     def set_scene(self, patch: dict) -> dict:
@@ -435,6 +444,8 @@ class Hub:
                     return False
                 if source != "record":  # a record's own states are not recorded again
                     self._keep(message)
+                if kind != "item" and ("position" in message["payload"] or "yaw" in message["payload"]):
+                    self._check_hits(message["at"])
             self._publish(STATE_TOPIC, {**message, "from": source}, False)
             if topic["kind"] == "state":
                 self._schedule_tick()
@@ -587,6 +598,94 @@ class Hub:
                 file = f"{stem}-{k}.record.json"
             write_text_atomic(os.path.join(folder, file), json.dumps(made["record"], ensure_ascii=False, indent=1) + "\n")
             return {"file": os.path.join(folder, file), "name": file, "skipped": made["skipped"]}
+
+    # ---- hits: robots in each other, and the hits the page finds in a background's shapes ----
+
+    def _hitters(self) -> dict:
+        """The robots that are checked, by outside name: those with a product (a thing is not one)."""
+        out = {}
+        for device in self._scene["devices"]:
+            if device.get("type") != "item" and isinstance(device.get("product"), str):
+                name = self.name_of_device(device["id"])
+                if name is not None:
+                    out[name] = device
+        return out
+
+    def _sync_hits(self) -> None:
+        """Read the size of each product not read yet (from its bundle.json), then count the pairs again."""
+        with self.lock:
+            unread = sorted({d["product"] for d in self._hitters().values()} - set(self._sizes))
+        if not unread:
+            self._check_hits(self.clock.now())
+            return
+
+        def read() -> None:
+            found = {}
+            for product in unread:
+                try:
+                    found[product] = hits.size_of(self._bundle_of(product))
+                except LookupError:
+                    continue  # not to be had now: asked for again at the next change
+                except Exception:  # noqa: BLE001 - a bundle that cannot be read has no size
+                    found[product] = None
+            with self.lock:
+                self._sizes.update(found)
+                self._check_hits(self.clock.now())
+
+        if self._threaded:
+            threading.Thread(target=read, daemon=True).start()
+        else:
+            read()
+
+    def _related(self, a: dict, b: dict) -> bool:
+        """A pair that never hits: one device, or one riding the other."""
+        return a["id"] == b["id"] or a.get("parent") == b["id"] or b.get("parent") == a["id"]
+
+    def _check_hits(self, at) -> None:
+        with self.lock:
+            hitters = self._hitters()
+            boxes = {}
+            for name, device in hitters.items():
+                size, place = self._sizes.get(device["product"]), self._place_of(name, device)
+                if size and place and _three(place["position"]):
+                    boxes[name] = hits.box_of(size, place)
+            pairs = hits.overlapping_pairs(boxes, lambda a, b: self._related(hitters[a], hitters[b]))
+            was, self._pairs = self._pairs, pairs
+            site, events = self._scene["site"], []
+            for event, changed in (("clear", [p for p in was if p not in pairs]), ("hit", [p for p in pairs if p not in was])):
+                for a, b in changed:
+                    events += [(a, event, b, "robot"), (b, event, a, "robot")]
+            gone = [name for name in self._solid if name not in boxes]
+            for name in gone:
+                del self._solid[name]
+            for name, event, other, kind in events:
+                if name in hitters:  # a robot that is gone is told nothing
+                    self.push({"topic": f"ps/{site}/{name}/event", "payload": {"at": at, "event": event, "with": other, "kind": kind}}, "hub")
+            if pairs != was or gone:
+                self.publish_status()
+
+    def solid_hit(self, body: dict) -> dict:
+        """The page found a robot in a shape of the background (a building, street furniture, a thing of a USD), or
+        out of it again: ``{name, kind | None, at}``. ``{accepted, held}`` (nothing is held on a hit here)."""
+        name, kind, at = body.get("name"), body.get("kind"), body.get("at")
+        with self.lock:
+            hitters = self._hitters()
+            sized = isinstance(name, str) and name in hitters and self._sizes.get(hitters[name]["product"])
+            if not sized or (kind is not None and kind not in hits.SOLID_KINDS):
+                return {"accepted": False, "held": False}
+            was = self._solid.get(name)
+            if was != kind:
+                when = at if finite(at) else self.clock.now()
+                topic = f"ps/{self._scene['site']}/{name}/event"
+                if was:
+                    self.push({"topic": topic, "payload": {"at": when, "event": "clear", "with": was, "kind": was}}, "hub")
+                if kind:
+                    self._solid[name] = kind
+                    self.push({"topic": topic, "payload": {"at": when, "event": "hit", "with": kind, "kind": kind}}, "hub")
+                else:
+                    self._solid.pop(name, None)
+                self.publish_status()
+            return {"accepted": True, "held": False}
 
     # ---- placing ----
 

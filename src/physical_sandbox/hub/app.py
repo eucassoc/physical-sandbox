@@ -72,7 +72,7 @@ class StageApp:
         self.files = machines.CatalogFiles(self.base)
         self.server = HubServer(port)
         self.hub = Hub(work, publish=self.server.comms.publish, clock=clock, bundle_of=self._bundle_of,
-                       login_status=lambda: push.login_status(self.base))
+                       login_status=lambda: push.login_status(self.base), threaded=True)
         self.saves = Saves(self.hub, self.base)
         self.hub.unsent_shown = self.saves.shown
         self.hub.publish_status()
@@ -109,6 +109,7 @@ class StageApp:
         s.post("scene/place", lambda req: hub.place(req.json or {}))
         s.post("scene/remove", lambda req: hub.remove(req.json or {}))
         s.post("scene/goto", lambda req: hub.goto(req.json or {}))
+        s.post("scene/solid-hit", lambda req: hub.solid_hit(req.json or {}))
         s.get("machines", self._machines)
         s.get("bundles/resolve", self._resolve)
         s.get_under("bundles/", self._bundle_file)

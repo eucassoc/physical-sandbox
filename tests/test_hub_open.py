@@ -1,0 +1,98 @@
+"""Opening the stage from the command: over a work folder, with a file as its background, with machine folders."""
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from physical_sandbox.errors import InputError
+from physical_sandbox.hub.app import open_stage
+from test_hub_app import JPEG, call
+from test_hub_backgrounds import SPLAT_FIELDS, ply
+
+MINI = Path(__file__).parent / "fixtures" / "mini-robot"
+
+
+@pytest.fixture(autouse=True)
+def offline(monkeypatch, tmp_path):
+    monkeypatch.setenv("PS_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setenv("PS_CATALOG_URL", "http://127.0.0.1:9")
+
+
+def test_with_nothing_given_the_folder_one_is_in_is_the_work_folder(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    app = open_stage()
+    try:
+        assert Path(app.hub.work) == tmp_path and app.hub.scene()["background"] is None
+        app.hub.set_scene({"background": {"kind": "camera"}})
+        assert (tmp_path / "stage" / "scene.json").is_file()
+    finally:
+        app.close()
+
+
+def test_a_file_given_becomes_the_background_in_a_work_folder_named_after_it(tmp_path):
+    (tmp_path / "desk.jpg").write_bytes(JPEG)
+    app = open_stage(tmp_path / "desk.jpg")
+    try:
+        assert Path(app.hub.work) == tmp_path / "desk" and app.hub.scene()["background"] == {"kind": "still", "name": "desk.jpg"}
+        assert (tmp_path / "desk" / "stage" / "backgrounds" / "desk.jpg").read_bytes() == JPEG and (tmp_path / "desk.jpg").is_file()
+        app.hub.set_scene({"floor": {"corners": [{"x": 0, "y": 0, "z": 0}, {"x": 1, "y": 0, "z": 0}, {"x": 1, "y": 0, "z": 1}, {"x": 0, "y": 0, "z": 1}], "edgesM": [1, 1]}})
+    finally:
+        app.close()
+    again = open_stage(tmp_path / "desk.jpg")           # the same file again: what was decided on it stays
+    try:
+        assert again.hub.scene()["floor"] is not None
+    finally:
+        again.close()
+    folder = open_stage(tmp_path / "desk")              # or the work folder alone
+    try:
+        assert folder.hub.scene()["background"] == {"kind": "still", "name": "desk.jpg"}
+    finally:
+        folder.close()
+    (tmp_path / "room.ply").write_bytes(ply(SPLAT_FIELDS))
+    other = open_stage(tmp_path / "room.ply", work=tmp_path / "desk")
+    try:
+        assert other.hub.scene()["background"]["kind"] == "splat" and other.hub.scene()["floor"] is None
+    finally:
+        other.close()
+
+
+def test_what_is_no_background_or_is_not_there_is_said(tmp_path):
+    (tmp_path / "notes.txt").write_text("hello")
+    for target, words in ((tmp_path / "notes.txt", "not a picture"), (tmp_path / "nothing.jpg", "no such file")):
+        with pytest.raises(InputError, match=words):
+            open_stage(target)
+    assert not (tmp_path / "notes").exists()
+
+
+def test_a_work_folder_of_the_earlier_stage_opens_with_its_picture(tmp_path):
+    work = tmp_path / "old"
+    work.mkdir()
+    (tmp_path / "photo.jpg").write_bytes(JPEG)
+    (work / "stage.json").write_text(json.dumps({"picture": "../photo.jpg"}))
+    (work / "scene.json").write_text(json.dumps({"machines": []}))
+    app = open_stage(work)
+    try:
+        assert app.hub.scene()["background"] == {"kind": "still", "name": "photo.jpg"}
+        assert json.loads((work / "scene.json").read_text()) == {"machines": []}       # the earlier stage's files are left as they are
+    finally:
+        app.close()
+
+
+def test_a_machine_folder_with_a_urdf_is_offered_its_drawing_made_in_the_work_folder(tmp_path):
+    import threading
+    shutil.copytree(MINI, tmp_path / "robots" / "mini-robot")
+    app = open_stage(work=tmp_path / "work", machine_dirs=[tmp_path / "robots" / "mini-robot"])
+    threading.Thread(target=app.serve_forever, daemon=True).start()
+    try:
+        rows = json.loads(call(app, "machines")[2])["machines"]
+        assert [(r["source"], r["ref"], r["kind"]) for r in rows] == [("local", "mini-robot", "machine")]
+        status, _, raw = call(app, rows[0]["bundle"]["bundleUrl"][len("/physical-sandbox/"):])
+        bundle = json.loads(raw)
+        assert status == 200 and bundle["links"]
+        mesh = next(v["mesh"] for link in bundle["links"].values() for v in link.get("visuals", []) if v.get("mesh"))
+        assert call(app, rows[0]["bundle"]["meshBase"][len("/physical-sandbox/"):] + mesh)[0] == 200
+        assert app.hub.place({"product": "mini-robot", "xyz": [0, 0]})["device"]["id"] == "mini-robot-1"
+        assert not (tmp_path / "robots" / "mini-robot" / "bundle.json").exists()         # nothing is written into the person's folder
+    finally:
+        app.shutdown()

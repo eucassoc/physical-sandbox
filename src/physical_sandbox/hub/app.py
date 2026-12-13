@@ -7,9 +7,13 @@ from __future__ import annotations
 
 import hashlib
 import itertools
+import json
 import os
+import sys
+from pathlib import Path
 
 from .. import catalog, push
+from ..errors import InputError
 from . import backgrounds as bg
 from . import floor_solve, machines, site_checks
 from .core import Hub, finite, is_file_background, parse_anchor, refuse
@@ -61,7 +65,7 @@ def parse_lat_lon(text) -> dict | None:
 class StageApp:
     def __init__(self, work: str, machine_dirs: list | None = None, port: int = 0, clock=None):
         self.base = catalog._base()
-        self.roots = machines.Roots(str(catalog.cache_root()), [str(d) for d in machine_dirs or []])
+        self.roots = machines.Roots(str(catalog.cache_root()), local_dirs(machine_dirs or [], os.path.join(str(work), "stage", "bundles")))
         self.files = machines.CatalogFiles(self.base)
         self.server = HubServer(port)
         self.hub = Hub(work, publish=self.server.comms.publish, clock=clock, bundle_of=self._bundle_of,
@@ -144,6 +148,38 @@ class StageApp:
 
     # ---- backgrounds: the files stay on this computer, in the work folder ----
 
+    def use_background(self, path) -> None:
+        """A file of this computer as the background (the command's own). The same file as the one shown is left
+        as it is, with what was decided on it."""
+        path = Path(path)
+        try:
+            with open(path, "rb") as f:
+                kind = bg.background_kind(f.read(bg.KIND_HEAD_BYTES))
+                if not kind:
+                    raise InputError(f"{str(path)!r} is not a picture, a video, a 3DGS (.ply .spz) or a USD")
+                folder = self.hub.dirs["backgrounds"]
+                os.makedirs(folder, exist_ok=True)
+                tmp = os.path.join(folder, f".{os.getpid()}-{next(_uploads)}.upload")
+                digest, size = hashlib.sha256(), 0
+                f.seek(0)
+                with open(tmp, "wb") as out:
+                    while chunk := f.read(1 << 20):
+                        digest.update(chunk)
+                        size += len(chunk)
+                        out.write(chunk)
+        except OSError as e:
+            raise InputError(f"{str(path)!r}: no such file" if not path.is_file() else f"{str(path)!r}: {e}") from e
+        name = bg.safe_name(path.name)
+        shown = self.hub.scene()["background"]
+        kept = os.path.join(folder, name)
+        if is_file_background(shown) and shown["name"] == name and os.path.isfile(kept) and os.path.getsize(kept) == size and _sha256_of(kept) == digest.hexdigest():
+            os.remove(tmp)
+            return
+        try:
+            self._adopt_background({"kind": kind, "tmp": tmp, "bytes": size, "sha256": digest.hexdigest()}, name)
+        except Answer as refused:
+            raise InputError(f"{str(path)!r}: {refused.words.get('en') or refused.reason}") from refused
+
     def _receive(self, req: Request, classify) -> dict:
         """A file as it comes, written to a temporary file in backgrounds/ (never held whole). Its first bytes say
         what it is, and that decides its limit. ``{ok, kind, tmp, bytes, sha256}``, or ``{ok: False, status, kind}``
@@ -213,6 +249,11 @@ class StageApp:
             if got["status"] == 415:
                 raise Answer(415, "not-picture", not_it)
             raise Answer(413, "too-large", too_large(got["kind"]["kind"] in ("still", "video")))
+        from urllib.parse import unquote
+        return {"background": self._adopt_background(got, bg.safe_name(unquote(req.headers.get("X-PS-Name") or "")))}
+
+    def _adopt_background(self, got: dict, name: str):
+        """A file received (``_receive``) becomes the background, kept under ``name``: the scene's new background."""
         kind = got["kind"]["kind"]
         folder = self.hub.dirs["backgrounds"]
         # A USD must be one file: one naming files outside it is refused, naming them, and goes
@@ -227,8 +268,6 @@ class StageApp:
                 ja = "、".join(shown) + (f" ほか {more} つ" if more > 0 else "")
                 en = ", ".join(shown) + (f" and {more} more" if more > 0 else "")
                 raise Answer(422, "usd-refs", {"ja": WORDS["usd-refs"]["ja"].replace("{files}", ja), "en": WORDS["usd-refs"]["en"].replace("{files}", en)}, {"files": files})
-        from urllib.parse import unquote
-        name = bg.safe_name(unquote(req.headers.get("X-PS-Name") or ""))
         os.replace(got["tmp"], os.path.join(folder, name))
         with self.hub.lock:
             if kind in ("splat", "usd"):
@@ -250,7 +289,7 @@ class StageApp:
                         os.remove(os.path.join(folder, other))
                     except OSError:
                         pass
-        return {"background": scene["background"]}
+        return scene["background"]
 
     def _background_out(self, req: Request):
         background = self.hub.scene()["background"]
@@ -443,3 +482,87 @@ class StageApp:
             if not self._on_picture() or not self.hub.scene()["camera"]:
                 raise Answer(409, "not-picture", WORDS["camera-needs-picture"])
             return {"fixedSite": self.hub.set_scene({"fixedSite": site, "siteFrameId": site["id"]}).get("fixedSite")}
+
+
+def _sha256_of(file: str) -> str:
+    digest = hashlib.sha256()
+    with open(file, "rb") as f:
+        while chunk := f.read(1 << 20):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _read_json(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def local_dirs(machine_dirs: list, made_in: str) -> list:
+    """The folders the stage lists local robots from: each ``--machine`` folder (one that holds ``bundle.json``,
+    or folders that do), and, for a machine folder that holds a URDF instead, its drawing made from it in the work
+    folder (``made_in``): nothing is written into the person's own folder."""
+    out, made = [], False
+    for given in machine_dirs:
+        folder = Path(given).expanduser()
+        out.append(str(folder))
+        for candidate in [folder, *sorted(p for p in folder.iterdir() if p.is_dir() and not p.name.startswith("."))] if folder.is_dir() else []:
+            urdfs = sorted(candidate.glob("*.urdf"))
+            if (candidate / "bundle.json").is_file() or not urdfs:
+                continue
+            name = candidate.name
+            target = Path(made_in) / name
+            try:
+                from ..bundle import make_bundle
+                profile = _read_json(candidate / "profile.json")
+                make_bundle(urdfs[0], product=_read_json(candidate / "product.json") or {}, profile=profile if isinstance(profile, dict) else None,
+                            name=name, out_dir=target)
+                made = True
+            except Exception as e:  # noqa: BLE001 - a folder that cannot be drawn is said and left out; the stage opens
+                print(f"psbx stage: {candidate}: its drawing could not be made ({e})", file=sys.stderr)
+    return out + ([made_in] if made else [])
+
+
+def _earlier_picture(work: Path) -> Path | None:
+    """The picture a work folder of the earlier stage names (``stage.json``, else ``scene.json``: ``"picture"``)."""
+    for name in ("stage.json", "scene.json"):
+        d = _read_json(work / name)
+        given = d.get("picture") if isinstance(d, dict) else None
+        if isinstance(given, str) and given:
+            p = Path(given)
+            return (p if p.is_absolute() else work / p).resolve()
+    return None
+
+
+def open_stage(target=None, work=None, machine_dirs=(), port: int = 0) -> StageApp:
+    """The stage of the ``psbx stage`` command. ``target``: a file to show as the background (a picture, a video, a
+    3DGS, a USD; its work folder is next to it, named after it, unless ``work`` says), a work folder, or nothing
+    (the folder one is in). What the stage keeps is under ``stage/`` in the work folder."""
+    target = Path(target).expanduser() if target is not None else None
+    background = None
+    if target is None:
+        folder = Path(work) if work is not None else Path.cwd()
+    elif target.is_dir():
+        if work is not None:
+            raise InputError("give a file with --dir, or a work folder alone, not both")
+        folder = target
+    else:
+        if not target.is_file():
+            raise InputError(f"{str(target)!r}: no such file")
+        with open(target, "rb") as f:
+            if not bg.background_kind(f.read(bg.KIND_HEAD_BYTES)):
+                raise InputError(f"{str(target)!r} is not a picture, a video, a 3DGS (.ply .spz) or a USD")
+        folder = Path(work) if work is not None else target.parent / target.stem
+        background = target
+    app = StageApp(str(folder), machine_dirs=[str(d) for d in machine_dirs], port=port)
+    try:
+        if background is None and app.hub.scene()["background"] is None and not os.path.isfile(app.hub._scene_file):
+            earlier = _earlier_picture(folder)  # a work folder of the earlier stage: its picture, to begin with
+            background = earlier if earlier and earlier.is_file() else None
+        if background is not None:
+            app.use_background(background)
+    except BaseException:
+        app.close()
+        raise
+    return app

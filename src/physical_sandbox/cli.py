@@ -320,8 +320,34 @@ def _fit_in_browser(args) -> int:
 def _cmd_stage(args) -> int:
     """The stage in the person's own browser, over a work folder; the command runs until Ctrl-C."""
     import webbrowser
+
+    if args.classic:
+        return _cmd_stage_classic(args)
+    if args.camera or args.lerobot:
+        raise InputError("--camera and --lerobot belong to the earlier stage: add --classic")
+    from .hub.app import open_stage
+
+    app = open_stage(args.target, work=Path(args.dir) if args.dir else None, machine_dirs=args.machine, port=args.port)
+    print(f"Stage at {app.url}: choose a background, decide the floor, place robots and send them by a click. "
+          f"Work folder {app.hub.work}. Ctrl-C here when done.", flush=True)  # flushed: the command then waits
+    if not args.no_browser:
+        webbrowser.open(app.url)
+    try:
+        app.serve_forever()
+    except KeyboardInterrupt:
+        print()
+    finally:
+        app.close()
+    return 0
+
+
+def _cmd_stage_classic(args) -> int:
+    """The earlier stage: one picture, one machine, a motion over it and two motions compared."""
+    import webbrowser
     from . import stage
 
+    if not args.target:
+        raise InputError("the earlier stage needs a picture or a work folder")
     target = Path(args.target).expanduser()
     if target.is_dir():
         if args.dir:
@@ -690,16 +716,21 @@ def _parser() -> argparse.ArgumentParser:
     f.add_argument("--no-browser", action="store_true", help="print the screen's address instead of opening it")
     f.set_defaults(run=_cmd_site_fit)
 
-    st = sub.add_parser("stage", help="the stage in the browser: fix the floor on a picture, place a machine, play "
-                                      "a motion over it and compare two motions")
-    st.add_argument("target", help="a picture (.jpg .jpeg .png) or a work folder made by an earlier stage")
-    st.add_argument("--dir", help="the work folder (default: next to the picture, named after it)")
-    st.add_argument("--camera", default=None, help="the camera's name in the site (default: the one the work "
-                                                   "folder's floor was decided with, else camera)")
+    st = sub.add_parser("stage", help="the stage in the browser, the same one as PS.com's and the Node-RED pane's: a "
+                                      "background (a picture, a video, a 3DGS, a USD, a place on the map), the "
+                                      "floor, robots placed and sent by a click")
+    st.add_argument("target", nargs="?", default=None,
+                    help="a file to show as the background (a picture, a video, .ply .spz, .usd .usda .usdc .usdz), or a "
+                         "work folder (default: the folder you are in)")
+    st.add_argument("--dir", help="the work folder (default: next to the file, named after it)")
+    st.add_argument("--classic", action="store_true",
+                    help="the earlier stage: one picture and one machine, a motion over it, two motions compared")
+    st.add_argument("--camera", default=None, help="with --classic: the camera's name in the site (default: the one "
+                                                   "the work folder's floor was decided with, else camera)")
     st.add_argument("--machine", action="append", default=[], metavar="DIR",
                     help="a machine folder to offer on the stage (repeatable)")
     st.add_argument("--lerobot", action="append", default=[], metavar="DIR",
-                    help="a LeRobot dataset folder to offer as a motion (repeatable)")
+                    help="with --classic: a LeRobot dataset folder to offer as a motion (repeatable)")
     st.add_argument("--port", type=int, default=0, help="the stage's port on 127.0.0.1 (default: any free)")
     st.add_argument("--no-browser", action="store_true", help="print the stage's address instead of opening it")
     st.set_defaults(run=_cmd_stage)

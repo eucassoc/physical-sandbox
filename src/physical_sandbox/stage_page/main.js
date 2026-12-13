@@ -46760,6 +46760,19 @@ var WORDS = {
   // playback
   saveSignIn: { ja: "PS.com \u306B\u4FDD\u5B58\u3059\u308B\u306B\u306F\u3001ps play\u30FBps in \u30CE\u30FC\u30C9\u306E\u8A2D\u5B9A\u306E\u300CPS.com \u30A2\u30AB\u30A6\u30F3\u30C8\u300D\u3067\u30ED\u30B0\u30A4\u30F3\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u30ED\u30B0\u30A4\u30F3\u3059\u308B\u307E\u3067\u306F\u3001\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306B\u300CPS.com \u672A\u4FDD\u5B58\u300D\u3068\u3057\u3066\u6B8B\u308A\u307E\u3059", en: 'To save to PS.com, sign in with "PS.com account" in the settings of a ps play or ps in node. Until then a save is kept on this computer as not saved to PS.com' },
   playing: { ja: "\u518D\u751F\u4E2D: {source}\uFF08{d} \u79D2\uFF09", en: "Playing {source} ({d} s)" },
+  // a host that opens records itself (psbx's stage: the hub's status says `can.open`); the words of the two boxes are PS.com's
+  saveSignInPsbx: { ja: "PS.com \u306B\u4FDD\u5B58\u3059\u308B\u306B\u306F\u3001\u30BF\u30FC\u30DF\u30CA\u30EB\u3067 psbx login \u3092\u5B9F\u884C\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u30ED\u30B0\u30A4\u30F3\u3059\u308B\u307E\u3067\u306F\u3001\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306B\u300CPS.com \u672A\u4FDD\u5B58\u300D\u3068\u3057\u3066\u6B8B\u308A\u307E\u3059", en: "To save to PS.com, run psbx login in a terminal. Until then a save is kept on this computer as not saved to PS.com" },
+  openRecord: { ja: "\u8A18\u9332\u3092\u958B\u304F\u2026", en: "Open a record\u2026" },
+  sendTitle: { ja: "\u30B9\u30C6\u30FC\u30B8\u306B\u9001\u4FE1", en: "Send to the stage" },
+  sendPosition: { ja: "\u4F4D\u7F6E", en: "Position" },
+  sendMotion: { ja: "\u52D5\u304D", en: "Motion" },
+  sendHint: { ja: "\u300C\u4F4D\u7F6E\u300D\u3092\u5916\u3059\u3068\u3001\u7F6E\u3044\u3066\u3042\u308B\u30ED\u30DC\u30C3\u30C8\u306F\u7F6E\u3044\u305F\u5834\u6240\u306E\u307E\u307E\u3001\u8A18\u9332\u306E\u52D5\u304D\u3092\u3057\u307E\u3059\u3002", en: "With Position off, the robots standing keep their places and move as the recording's did." },
+  sendNothing: { ja: "\u300C\u4F4D\u7F6E\u300D\u304B\u300C\u52D5\u304D\u300D\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044", en: "Choose Position or Motion" },
+  sendUnmatched: { ja: "\u7F6E\u304B\u308C\u3066\u3044\u306A\u3044\u30ED\u30DC\u30C3\u30C8\u306E\u52D5\u304D\u306F\u9001\u3063\u3066\u3044\u307E\u305B\u3093\uFF08{names}\uFF09", en: "The motion of robots that are not placed was not sent ({names})" },
+  openedPlaying: { ja: "{file} \u3092\u958B\u304D\u307E\u3057\u305F", en: "Opened {file}" },
+  openNotRecord: { ja: "{file} \u306F\u8A18\u9332\u3068\u3057\u3066\u958B\u3051\u307E\u305B\u3093\u3067\u3057\u305F", en: "{file} could not be opened as a record" },
+  stopPlaying: { ja: "\u505C\u6B62", en: "Stop" },
+  playAgain: { ja: "\u3082\u3046\u4E00\u5EA6\u518D\u751F", en: "Play again" },
   // what is playing, when it is not a record of PS.com or a file (src/plugin/hub.ts)
   sourceAgent: { ja: "\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u306E\u30E1\u30C3\u30BB\u30FC\u30B8", en: "the agent's messages" },
   sourceRecord: { ja: "\u9001\u3089\u308C\u305F\u8A18\u9332", en: "a record sent to the pane" },
@@ -50225,6 +50238,10 @@ function saveButtons(status) {
   const opened = status?.opened;
   return { over: Boolean(opened && "ref" in opened && opened.own === true && status?.login?.signedIn), asNew: true };
 }
+var openOffered = (status) => status?.can?.open === true;
+function openBody(record, file, boxes) {
+  return { record, file, position: boxes.position, motion: boxes.motion };
+}
 var recordingLine = (status) => say("recording", { n: Number(status?.recorded ?? 0) });
 var fullLine = (status) => status?.full ? say("recordingFull", { n: STREAM_MAX }) : null;
 function withSkipped(said, answer) {
@@ -50300,6 +50317,93 @@ function mountRecordsUi(opts) {
   });
   const saveSignIn = labelOf("saveSignIn", "p");
   saveSignIn.className = "ps-hint";
+  saveSignIn.dataset.word = "saveSignIn";
+  let saveSignInPsbx = null;
+  let openUi = null;
+  const boxesNow = () => openUi?.boxes() ?? { position: true, motion: true };
+  const unmatchedOf = (answer) => Array.isArray(answer.unmatched) ? answer.unmatched.filter((n2) => typeof n2 === "string") : [];
+  async function openText(text, file) {
+    const sent = boxesNow();
+    if (!sent.position && !sent.motion) {
+      say3(say("sendNothing"));
+      return;
+    }
+    let record;
+    try {
+      record = JSON.parse(text);
+    } catch {
+      record = null;
+    }
+    if (typeof record !== "object" || record === null || Array.isArray(record)) {
+      say3(say("openNotRecord", { file }));
+      return;
+    }
+    try {
+      const answer = await api2.post("stream/play", openBody(record, file, sent));
+      const unmatched = unmatchedOf(answer);
+      const opened = say("openedPlaying", { file });
+      say3(unmatched.length ? `${opened} ${say("sendUnmatched", { names: unmatched.join(say("nameSeparator")) })}` : opened);
+    } catch (e) {
+      fail(e);
+    }
+  }
+  function makeOpenUi() {
+    const openBlock = el("div", "ps-open");
+    const openRow = el("div", "ps-row");
+    const openButton = buttonOf("openRecord");
+    const stopButton = buttonOf("stopPlaying");
+    const againButton = buttonOf("playAgain");
+    stopButton.hidden = true;
+    againButton.hidden = true;
+    openRow.append(openButton, stopButton, againButton);
+    const sendRow = el("div", "ps-row");
+    const sendTitle = labelOf("sendTitle", "span");
+    sendTitle.className = "ps-line";
+    const box = (name, key) => {
+      const label = el("label", "ps-check");
+      const input = el("input");
+      input.type = "checkbox";
+      input.name = name;
+      input.checked = true;
+      label.append(input, " ", labelOf(key, "span"));
+      return { label, input };
+    };
+    const positionBox = box("position", "sendPosition");
+    const motionBox = box("motion", "sendMotion");
+    sendRow.append(sendTitle, positionBox.label, motionBox.label);
+    const sendHint = labelOf("sendHint", "p");
+    sendHint.className = "ps-hint";
+    const fileInput = el("input");
+    fileInput.type = "file";
+    fileInput.accept = ".json,application/json";
+    fileInput.hidden = true;
+    openBlock.append(openRow, sendRow, sendHint, fileInput);
+    const boxes = () => ({ position: positionBox.input.checked, motion: motionBox.input.checked });
+    openButton.addEventListener("click", () => {
+      fileInput.click();
+    });
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files?.[0];
+      fileInput.value = "";
+      if (file) await openText(await file.text(), file.name);
+    });
+    stopButton.addEventListener("click", () => {
+      api2.post("stream/stop").catch(fail);
+    });
+    againButton.addEventListener("click", async () => {
+      const sent = boxes();
+      if (!sent.position && !sent.motion) {
+        say3(say("sendNothing"));
+        return;
+      }
+      try {
+        await api2.post("stream/play", { replay: true, ...sent });
+      } catch (e) {
+        fail(e);
+      }
+    });
+    return { block: openBlock, stop: stopButton, again: againButton, boxes };
+  }
   opts.saveRoot.append(openedText, recordingRow, fullText, saveRow, saveSignIn, newForm, unsentList, resendButton);
   clearButton.addEventListener("click", () => {
     api2.post("stream/clear").catch(fail);
@@ -50369,12 +50473,29 @@ function mountRecordsUi(opts) {
       unsentList.append(item);
     }
     resendButton.hidden = unsent.length === 0;
-    saveSignIn.hidden = Boolean(status.login?.signedIn);
+    const signedIn = Boolean(status.login?.signedIn);
+    saveSignIn.hidden = signedIn || status.host === "psbx";
+    if (status.host === "psbx" && !saveSignInPsbx) {
+      saveSignInPsbx = labelOf("saveSignInPsbx", "p");
+      saveSignInPsbx.className = "ps-hint";
+      saveSignInPsbx.dataset.word = "saveSignInPsbx";
+      saveSignIn.after(saveSignInPsbx);
+    }
+    if (saveSignInPsbx) saveSignInPsbx.hidden = signedIn || status.host !== "psbx";
+    if (openOffered(status) && !openUi) {
+      openUi = makeOpenUi();
+      opts.saveRoot.prepend(openUi.block);
+    }
+    if (openUi) {
+      openUi.block.hidden = !openOffered(status);
+      openUi.stop.hidden = !status.playing;
+      openUi.again.hidden = Boolean(status.playing) || !status.opened;
+    }
   }
   onLang(() => {
     if (status) setStatus(status);
   });
-  return { setStatus };
+  return { setStatus, openText };
 }
 
 // src/pane/stage.ts

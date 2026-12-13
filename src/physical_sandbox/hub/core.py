@@ -1,0 +1,521 @@
+"""The stage's hub: the scene (the site, what is placed, the floor, the background, the camera), the states that
+flow in, and what the page is told of them.
+
+It follows the Node-RED pane's hub (its ``plugin/hub.ts`` and ``plugin/actions.ts``) rule for rule, since the page
+is the same one: the scene is normalised the same way, a state is taken by the same rules (PS.com's ``state.js``:
+an older ``at`` never wins, what a message leaves out stays), and the page is told on the same topics
+(``ps-pane/scene``, ``snapshot``, ``drive`` and ``status`` kept for whoever comes later; ``state`` as it comes).
+The scene is kept in the work folder, under ``stage/``.
+"""
+from __future__ import annotations
+
+import copy
+import json
+import math
+import os
+import re
+import threading
+import time
+
+from .. import catalog
+from .._atomic import write_text_atomic
+from ..errors import InputError
+from .server import Answer
+
+SCENE_TOPIC, STATE_TOPIC, SNAPSHOT_TOPIC, STATUS_TOPIC, DRIVE_TOPIC = (f"ps-pane/{t}" for t in ("scene", "state", "snapshot", "status", "drive"))
+SNAPSHOT_MS = 100
+STREAM_MAX = 200_000  # states kept; then the record is full
+
+# What the person is told, in both languages (the Node-RED pane's words, so the same page says the same)
+WORDS = {
+    "bad-place": {"ja": "ロボットと置く位置（x, y）を指定してください", "en": "Give a robot and where to place it (x, y)"},
+    "id-taken": {"ja": "その名前はもう使われています。別の名前を指定してください", "en": "That name is already in use. Give another name"},
+    "no-device": {"ja": "その名前のロボットはありません", "en": "There is no robot of that name"},
+    "no-product": {"ja": "そのロボットは見つかりませんでした", "en": "That robot was not found"},
+    "bad-site": {"ja": "現地の名前が正しくありません（英数字など 1〜80 文字で、/ + # は使えません）",
+                 "en": "The site name is not valid (1–80 characters such as letters and digits; / + # are not allowed)"},
+}
+
+
+def refuse(status: int, reason: str, extra: dict | None = None, words: dict | None = None) -> Answer:
+    return Answer(status, reason, words or WORDS[reason], extra)
+
+
+# ---- names, topics, states (PS.com's devices/state.js) ----
+
+_NOT_IN_A_NAME = re.compile(r"[/+#\x00-\x1f\x7f]")
+_KINDS = ("state", "command", "event")
+
+
+def is_topic_name(value) -> bool:
+    """A name a device can answer to: one topic segment (no ``/ + #``, no control character, not ``$`` first),
+    1 to 80 characters."""
+    return (isinstance(value, str) and 1 <= len(value) <= 80 and not _NOT_IN_A_NAME.search(value) and not value.startswith("$")
+            and value not in ("__proto__", "constructor", "prototype"))
+
+
+def parse_topic(topic) -> dict | None:
+    parts = str(topic).split("/")
+    if len(parts) != 4 or parts[0] != "ps" or not parts[1] or not parts[2] or parts[3] not in _KINDS:
+        return None
+    return {"site": parts[1], "id": parts[2], "kind": parts[3]}
+
+
+def finite(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def _is_object(v) -> bool:
+    return isinstance(v, dict)
+
+
+def _three(p) -> bool:
+    return isinstance(p, list) and len(p) == 3 and all(finite(v) for v in p)
+
+
+def apply_state(store: dict, key: str, kind: str, msg: dict) -> bool:
+    """Take a state into ``store[key]``; False when it is not one, or older than the one held."""
+    held = store.get(key)
+    if held and msg["at"] < held["at"]:
+        return False
+    if kind == "item":
+        if not isinstance(msg.get("parent"), str) or not msg["parent"] or not _three(msg.get("xyz")):
+            return False
+        store[key] = {"at": msg["at"], "parent": msg["parent"], "xyz": list(msg["xyz"])}
+        return True
+    has_position, has_yaw = "position" in msg, "yaw" in msg
+    if (has_position and not _three(msg["position"])) or (has_yaw and not finite(msg["yaw"])):
+        return False
+    given = msg.get("joints")
+    joints = {n: v for n, v in given.items() if is_topic_name(n) and finite(v)} if _is_object(given) else {}
+    if not has_position and not joints:
+        return False
+    new = {"at": msg["at"]}
+    if has_position:
+        new["position"] = list(msg["position"])
+    elif held and "position" in held:
+        new["position"] = held["position"]
+    if has_yaw:
+        new["yaw"] = msg["yaw"]
+    elif held and "yaw" in held:
+        new["yaw"] = held["yaw"]
+    new["joints"] = {**(held.get("joints", {}) if held else {}), **joints}
+    store[key] = new
+    return True
+
+
+def valid_message(raw) -> dict | None:
+    """One message as the hub takes it: ``ps/<site>/<id>/<kind>`` with a payload that has a finite ``at``."""
+    if not _is_object(raw) or not isinstance(raw.get("topic"), str):
+        return None
+    topic = parse_topic(raw["topic"])
+    if not topic or not is_topic_name(topic["site"]) or not is_topic_name(topic["id"]):
+        return None
+    payload = raw.get("payload")
+    if isinstance(payload, (str, bytes)):
+        try:
+            payload = json.loads(payload)
+        except ValueError:
+            return None
+    if not _is_object(payload) or not finite(payload.get("at")):
+        return None
+    return {"topic": raw["topic"], "payload": copy.deepcopy(payload), "at": payload["at"]}
+
+
+# ---- the scene ----
+
+def _is_file_name(v) -> bool:
+    return isinstance(v, str) and v != "" and not re.search(r"[\\/\x00]", v) and ".." not in v
+
+
+def _is_point(c) -> bool:
+    return _is_object(c) and all(finite(c.get(k)) for k in "xyz")
+
+
+def _name_table(v) -> dict:
+    return {k: i for k, i in v.items() if is_topic_name(k) and isinstance(i, str)} if _is_object(v) else {}
+
+
+def parse_anchor(raw) -> dict | None:
+    """``{lat, lon, bearingDeg}`` read strictly, the bearing in 0..360."""
+    if not _is_object(raw):
+        return None
+    lat, lon, bearing = raw.get("lat"), raw.get("lon"), raw.get("bearingDeg", 0)
+    if not finite(lat) or not finite(lon) or not finite(bearing) or abs(lat) > 90 or abs(lon) > 180:
+        return None
+    return {"lat": lat, "lon": lon, "bearingDeg": bearing % 360}
+
+
+def is_file_background(bg) -> bool:
+    return _is_object(bg) and bg.get("kind") in ("still", "video", "splat", "usd")
+
+
+def _background(bg):
+    if not _is_object(bg):
+        return None
+    kind = bg.get("kind")
+    if kind in ("still", "video", "splat", "usd") and _is_file_name(bg.get("name")):
+        out = {"kind": kind, "name": bg["name"]}
+        # A 3D background's fingerprint (its .frame.json is matched to it)
+        if kind in ("splat", "usd") and isinstance(bg.get("sha256"), str) and re.fullmatch(r"[0-9a-f]{64}", bg["sha256"]) \
+                and finite(bg.get("bytes")) and bg["bytes"] >= 0:
+            out.update(sha256=bg["sha256"], bytes=bg["bytes"])
+        return out
+    if kind == "geo":
+        anchor = parse_anchor(bg)
+        return {"kind": "geo", **anchor} if anchor else None
+    return {"kind": "camera"} if kind == "camera" else None
+
+
+def normalize_scene(raw, site: str, check_fixed_site=None) -> dict:
+    """A scene from anything (scene.json, a patch): what is not right is left out or set to its empty value."""
+    s = raw if _is_object(raw) else {}
+    cam, floor = s.get("camera"), s.get("floor")
+    camera = {"intr": cam["intr"], "extr": cam["extr"]} if _is_object(cam) and _is_object(cam.get("intr")) and _is_object(cam.get("extr")) else None
+    floor_ok = (_is_object(floor) and isinstance(floor.get("corners"), list) and len(floor["corners"]) == 4 and all(_is_point(c) for c in floor["corners"])
+                and isinstance(floor.get("edgesM"), list) and len(floor["edgesM"]) == 2 and all(finite(e) and e > 0 for e in floor["edgesM"]))
+    out = {
+        "site": s["site"] if is_topic_name(s.get("site")) else site,
+        "siteFrameId": s["siteFrameId"] if isinstance(s.get("siteFrameId"), str) and s["siteFrameId"] else None,
+        "background": _background(s.get("background")),
+        "camera": camera,
+        "floor": {"corners": [{k: c[k] for k in "xyz"} for c in floor["corners"]], "edgesM": list(floor["edgesM"])} if floor_ok else None,
+        "devices": [d for d in s["devices"] if _is_object(d) and is_topic_name(d.get("id"))] if isinstance(s.get("devices"), list) else [],
+        "names": _name_table(s.get("names")),
+    }
+    stream_names = _name_table(s.get("streamNames"))
+    if stream_names:
+        out["streamNames"] = stream_names
+    from_record = [k for k in ("background", "floor") if k in s["fromRecord"]] if isinstance(s.get("fromRecord"), list) else []
+    if from_record:
+        out["fromRecord"] = from_record
+    # The fixed points' site, only with the camera it was decided on
+    fixed = (check_fixed_site or (lambda v: v if _is_object(v) else None))(s.get("fixedSite")) if camera else None
+    if fixed:
+        out["fixedSite"] = fixed
+    return copy.deepcopy(out)
+
+
+def dimensions_of(bundle) -> list | None:
+    """[length, width, height] from a bundle's ``dimensions`` (an array, or {length,width,height} / {x,y,z})."""
+    own = bundle.get("dimensions") if _is_object(bundle) else None
+    if _is_object(own):
+        own = [own.get("length", own.get("x")), own.get("width", own.get("y")), own.get("height", own.get("z"))]
+    return list(own) if isinstance(own, list) and len(own) == 3 and all(finite(n) and n > 0 for n in own) else None
+
+
+def _wrap(angle: float) -> float:
+    a = angle % (2 * math.pi)
+    return a - 2 * math.pi if a > math.pi else a
+
+
+def _r6(v: float) -> float:
+    return round(v * 1e6) / 1e6 + 0.0
+
+
+class RealClock:
+    """The hub's clock: now in milliseconds, and something done later."""
+
+    def now(self) -> int:
+        return int(time.time() * 1000)
+
+    def set_timeout(self, fn, ms):
+        timer = threading.Timer(max(0.0, ms / 1000), fn)
+        timer.daemon = True
+        timer.start()
+        return timer
+
+    def clear_timeout(self, timer) -> None:
+        timer.cancel()
+
+
+class Hub:
+    """``publish(topic, data, retain)`` is what tells the page (a ``Comms.publish``). ``bundle_of(product)`` gives a
+    product's bundle.json (None when it is not to be had). ``login_status()`` gives ``{signedIn, handle}``."""
+
+    def __init__(self, work: str, publish, clock=None, bundle_of=None, default_site: str = "local", login_status=None,
+                 stream_max: int = STREAM_MAX):
+        self.work = os.path.abspath(work)
+        self.root = os.path.join(self.work, "stage")
+        self.dirs = {"backgrounds": os.path.join(self.root, "backgrounds"), "exports": os.path.join(self.root, "exports"),
+                     "unsent": os.path.join(self.root, "unsent")}
+        self.default_site = default_site
+        self.clock = clock or RealClock()
+        self.lock = threading.RLock()
+        self._publish_out = publish
+        self._bundle_of = bundle_of or (lambda product: None)
+        self._login_status = login_status or (lambda: {"signedIn": False, "handle": None})
+        self._stream_max = stream_max
+        self._listed_kinds: dict = {}
+        self._store: dict = {}      # topic -> the latest state held
+        self._live: list = []       # the states kept, as they came
+        self._loaded: list = []     # the opened record's states, on the record's time
+        self._opened = None
+        self._playing = None
+        self._tick_timer = None
+        self._last_tick = -math.inf
+        self._recorded_shown = 0
+        self._scene_file = os.path.join(self.root, "scene.json")
+        self._scene = self._restore_scene()
+        self._publish(SCENE_TOPIC, self._scene, True)
+        self._publish(SNAPSHOT_TOPIC, [], True)
+        self._publish(DRIVE_TOPIC, {}, True)
+        self.publish_status()
+
+    # ---- telling the page ----
+
+    def _publish(self, topic: str, data, retain: bool) -> None:
+        self._publish_out(topic, copy.deepcopy(data), retain)
+
+    def status(self) -> dict:
+        with self.lock:
+            return {
+                "login": self._login_status(), "unsent": [], "playing": copy.deepcopy(self._playing), "agentFrames": False,
+                "recorded": len(self._loaded) + len(self._live), "opened": copy.deepcopy(self._opened), "defaultSite": self.default_site,
+                "full": len(self._live) >= self._stream_max,
+                # What this stage is and can do: the page shows nothing of what it cannot
+                "host": "psbx", "can": {"flows": False, "frames": False, "agent": False, "mqtt": False, "compare": False},
+            }
+
+    def publish_status(self) -> None:
+        with self.lock:
+            status = self.status()
+            self._recorded_shown = status["recorded"]
+            self._publish(STATUS_TOPIC, status, True)
+
+    def _snapshot(self) -> list:
+        out = []
+        for topic, held in self._store.items():
+            out.append({"topic": topic, "payload": {**held, "type": "item"} if "xyz" in held else dict(held), "at": held["at"]})
+        return out
+
+    def _tick(self) -> None:
+        with self.lock:
+            self._tick_timer = None
+            self._last_tick = self.clock.now()
+            self._publish(SNAPSHOT_TOPIC, self._snapshot(), True)
+            if self._recorded_shown != len(self._loaded) + len(self._live):
+                self.publish_status()
+
+    def _schedule_tick(self) -> None:
+        """The snapshot at once when the last one is 100 ms old, else once when it is."""
+        if self._tick_timer is not None:
+            return
+        wait = self._last_tick + SNAPSHOT_MS - self.clock.now()
+        if wait <= 0:
+            self._tick()
+        else:
+            self._tick_timer = self.clock.set_timeout(self._tick, wait)
+
+    # ---- the scene ----
+
+    def _restore_scene(self) -> dict:
+        try:
+            with open(self._scene_file, encoding="utf-8") as f:
+                raw = json.load(f)
+        except (OSError, ValueError):
+            raw = None
+        restored = normalize_scene(raw, self.default_site)
+        # The picture is the person's file: when it is gone, so is the background
+        bg = restored["background"]
+        if is_file_background(bg) and not os.path.isfile(os.path.join(self.dirs["backgrounds"], bg["name"])):
+            restored["background"] = None
+        return restored
+
+    def scene(self) -> dict:
+        with self.lock:
+            return copy.deepcopy(self._scene)
+
+    def replace_scene(self, new) -> dict:
+        with self.lock:
+            self._scene = normalize_scene(new, self.default_site)
+            os.makedirs(self.root, exist_ok=True)
+            try:
+                write_text_atomic(self._scene_file, json.dumps(self._scene, ensure_ascii=False, indent=1) + "\n")
+            except OSError:
+                pass  # the stage goes on with what it holds
+            self._publish(SCENE_TOPIC, self._scene, True)
+            return copy.deepcopy(self._scene)
+
+    def set_scene(self, patch: dict) -> dict:
+        """The scene with ``patch`` over it (a key given as None where the scene has no empty value for it, as
+        ``streamNames`` and ``fixedSite``, is taken out)."""
+        with self.lock:
+            new = {**self._scene, **patch}
+            # A background or a floor set here is the person's, no longer the record's
+            if "fromRecord" not in patch and self._scene.get("fromRecord"):
+                new["fromRecord"] = [k for k in self._scene["fromRecord"] if k not in patch]
+            return self.replace_scene(new)
+
+    def set_site(self, site) -> dict:
+        if site is not None and not is_topic_name(site):
+            raise refuse(400, "bad-site")
+        with self.lock:
+            new = site or self.default_site
+            if new == self._scene["site"]:
+                return self.scene()
+            self._empty_stream()
+            shown = self.replace_scene({**self._scene, "site": new})
+            self._publish(SNAPSHOT_TOPIC, [], True)
+            self._last_tick = self.clock.now()
+            self.publish_status()
+            return shown
+
+    # ---- the states ----
+
+    def _empty_stream(self) -> None:
+        self._store, self._live, self._loaded = {}, [], []
+        if self._tick_timer is not None:
+            self.clock.clear_timeout(self._tick_timer)
+            self._tick_timer = None
+
+    def device_id_of(self, name: str):
+        return self._scene["names"].get(name) or self._scene.get("streamNames", {}).get(name)
+
+    def name_of_device(self, device_id: str):
+        for table in (self._scene["names"], self._scene.get("streamNames", {})):
+            for name, to in table.items():
+                if to == device_id:
+                    return name
+        return None
+
+    def _is_item_topic(self, name: str, payload: dict) -> bool:
+        device_id = self.device_id_of(name)
+        device = next((d for d in self._scene["devices"] if d["id"] == device_id), None) if device_id is not None else None
+        return device.get("type") == "item" if device else payload.get("type") == "item"
+
+    def push(self, raw, source: str) -> bool:
+        """One message into the stream, from ``source`` (``record``: a play; ``hand``: moved on the stage;
+        ``mqtt``; ``agent``). A state is kept, told to the page at once, and in the next snapshot; an event is
+        told only."""
+        with self.lock:
+            message = valid_message(raw)
+            if not message:
+                return False
+            topic = parse_topic(message["topic"])
+            if topic["site"] != self._scene["site"]:
+                return False
+            if topic["kind"] == "state":
+                kind = "item" if self._is_item_topic(topic["id"], message["payload"]) else "mover"
+                if not apply_state(self._store, message["topic"], kind, message["payload"]):
+                    return False
+                if len(self._live) < self._stream_max:
+                    self._live.append(message)
+            self._publish(STATE_TOPIC, {**message, "from": source}, False)
+            if topic["kind"] == "state":
+                self._schedule_tick()
+            return True
+
+    # ---- placing ----
+
+    def note_listed(self, rows: list) -> None:
+        """The kind of each robot of the last listing (a robot or a thing), for placing it."""
+        with self.lock:
+            self._listed_kinds = {row["ref"]: row.get("kind") for row in rows if isinstance(row.get("ref"), str)}
+
+    def place(self, body: dict) -> dict:
+        """``{id?, product, xyz: [x, y] or [x, y, height], yaw?}``: a new robot or thing on the stage, or one that
+        stands (``id``) moved and turned."""
+        device_id, product, xyz, yaw = body.get("id"), body.get("product"), body.get("xyz"), body.get("yaw")
+        product_ok = isinstance(product, str) and (_is_ref(product) or (is_topic_name(product) and ":" not in product))
+        if not product_ok or not (isinstance(xyz, list) and len(xyz) >= 2 and finite(xyz[0]) and finite(xyz[1])) or (yaw is not None and not finite(yaw)):
+            raise refuse(400, "bad-place")
+        if device_id is not None and not is_topic_name(device_id):
+            raise refuse(400, "bad-place")
+        # A third value is the height its feet stand at (a table top)
+        given = len(xyz) >= 3 and xyz[2] is not None
+        if given and not finite(xyz[2]):
+            raise refuse(400, "bad-place")
+        height = xyz[2] if given else None
+        turn = yaw if yaw is not None else 0
+
+        with self.lock:
+            moving = device_id is not None and any(d["id"] == device_id for d in self._scene["devices"])
+            kind = self._listed_kinds.get(product)
+        bundle = None
+        if not moving and kind != "machine":  # asked before the scene is read again: nothing may wait in between
+            try:
+                bundle = self._bundle_of(product)
+            except LookupError:
+                bundle = None
+            if not bundle and kind is None:
+                raise refuse(404, "no-product")  # found nowhere: it could never be drawn
+            kind = kind or ("object" if bundle.get("kind") == "object" else "machine")
+
+        with self.lock:
+            devices = copy.deepcopy(self._scene["devices"])
+            names = dict(self._scene["names"])
+            at = next((i for i, d in enumerate(devices) if d["id"] == device_id), -1) if device_id is not None else -1
+            if at >= 0:
+                # Placed again: moved and turned, keeping its height (unless one is given), roll and pitch
+                held = devices[at]
+                pose = held.get("pose") if _is_object(held.get("pose")) else {}
+                size = (held.get("shape") or {}).get("sizeM") if _is_object(held.get("shape")) else None
+                box = size[2] / 2 if held.get("type") == "item" and isinstance(size, list) and len(size) == 3 and finite(size[2]) else 0
+                kept = pose.get("xyz")[2] if isinstance(pose.get("xyz"), list) and len(pose["xyz"]) > 2 and finite(pose["xyz"][2]) else 0
+                rpy = pose.get("rpy") if isinstance(pose.get("rpy"), list) and len(pose["rpy"]) == 3 else [0, 0, 0]
+                devices[at] = {**held, "pose": {"xyz": [xyz[0], xyz[1], height + box if height is not None else kept], "rpy": [rpy[0], rpy[1], turn]}}
+                self.set_scene({"devices": devices})
+                self.hand_moved(device_id)  # moved by hand: it says where it now stands
+                return {"device": copy.deepcopy(devices[at])}
+
+            def taken(name: str) -> bool:
+                return any(d["id"] == name for d in devices) or name in names
+
+            if device_id is not None:
+                if taken(device_id):
+                    raise refuse(409, "id-taken")
+                new_id = device_id
+            else:
+                stem = catalog.parse_ref(product)[1] if _is_ref(product) else product
+                n = 1
+                while taken(f"{stem}-{n}"):
+                    n += 1
+                new_id = f"{stem}-{n}"
+            # A box is drawn centred on its pose: half its height up, it stands on the floor
+            size = (dimensions_of(bundle) or [0.2, 0.2, 0.2]) if kind == "object" else None
+            device = {"id": new_id, "product": product, "owner": "viewer", "parent": "site",
+                      "pose": {"xyz": [xyz[0], xyz[1], (height or 0) + (size[2] / 2 if size else 0)], "rpy": [0, 0, turn]}}
+            if size:
+                device.update(type="item", shape={"sizeM": size})
+            devices.append(device)
+            names[new_id] = new_id
+            self.set_scene({"devices": devices, "names": names})
+            return {"device": copy.deepcopy(device)}
+
+    def hand_moved(self, device_id: str) -> None:
+        """A robot moved by hand says where it now stands: into the stream and to the page."""
+        with self.lock:
+            device = next((d for d in self._scene["devices"] if d["id"] == device_id), None)
+            name = self.name_of_device(device_id)
+            if not device or name is None or device.get("type") == "item":
+                return
+            pose = device.get("pose") if _is_object(device.get("pose")) else {}
+            if not _three(pose.get("xyz")):
+                return
+            rpy = pose.get("rpy")
+            yaw = rpy[2] if isinstance(rpy, list) and len(rpy) == 3 and finite(rpy[2]) else 0
+            self.say_pose(name, self.clock.now(), pose["xyz"], yaw)
+
+    def say_pose(self, name: str, at, position, yaw) -> None:
+        self.push({"topic": f"ps/{self._scene['site']}/{name}/state",
+                   "payload": {"at": at, "type": "mover", "position": [_r6(v) for v in position], "yaw": _r6(_wrap(yaw))}}, "hand")
+
+    def remove(self, body: dict) -> dict:
+        device_id = body.get("id")
+        with self.lock:
+            if not isinstance(device_id, str) or not any(d["id"] == device_id for d in self._scene["devices"]):
+                raise refuse(404, "no-device")
+            stream_names = {k: v for k, v in self._scene.get("streamNames", {}).items() if v != device_id}
+            self.set_scene({"devices": [d for d in self._scene["devices"] if d["id"] != device_id],
+                            "names": {k: v for k, v in self._scene["names"].items() if v != device_id},
+                            "streamNames": stream_names or None})
+            return {"removed": device_id}
+
+
+def _is_ref(product: str) -> bool:
+    try:
+        catalog.parse_ref(product)
+        return True
+    except InputError:
+        return False

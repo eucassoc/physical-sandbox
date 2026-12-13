@@ -434,3 +434,26 @@ def test_the_opened_record_is_given_to_the_page_for_comparing(app):
     status, body = ask(app, "record/opened")
     assert status == 200 and body == {"record": RECORD, "source": {"file": "walk.record.json"}}
     assert ask(app, "pane/status")[1]["status"]["can"]["compare"] is True
+
+
+def test_an_episode_and_a_ps_com_record_are_given_to_the_page_for_comparing_without_being_opened(app, catalog_server, tmp_path):
+    from test_hub_trials import make_trial
+    make_trial(tmp_path / "work")
+    ask(app, "stream/play", {"record": RECORD, "file": "walk.record.json", "motion": False})
+    status, body = ask(app, "trials/record?trial=pick&episode=1")
+    assert status == 200 and body["file"] == "pick #1" and body["record"]["name"] == "pick #1"
+    assert body["record"]["source"]["episode"] == 1
+    for query in ("trial=pick&episode=7", "trial=pick&episode=x", "trial=pick", "trial=..%2Fpick&episode=0", "episode=0", ""):
+        got, answer = ask(app, f"trials/record?{query}")
+        assert (got, answer["reason"]) == (404, "no-record") and answer["message"]["en"], query
+    raw = json.dumps({**RECORD, "name": "a walk"}).encode()
+    catalog_server.put_record("ada", "walk", "1", raw, "public")
+    catalog_server.put_record("bob", "secret", "1", raw, "private")
+    status, body = ask(app, "records/get?ref=ada%2Fwalk")
+    assert status == 200 and (body["ref"], body["version"], body["own"]) == ("ada/walk", "1", False)
+    assert body["record"]["name"] == "a walk"
+    for ref, status, reason in (("bob%2Fsecret", 404, "not-found"), ("not%20a%20ref", 400, "bad-ref"), ("", 400, "bad-ref")):
+        got, answer = ask(app, f"records/get?ref={ref}")
+        assert (got, answer["reason"]) == (status, reason) and answer["message"]["en"], ref
+    # what is opened is still what was opened
+    assert ask(app, "record/opened")[1]["source"] == {"file": "walk.record.json"}

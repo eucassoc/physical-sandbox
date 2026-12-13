@@ -116,6 +116,8 @@ class StageApp:
         s.get("trials", lambda req: {"episodes": trials.list_episodes(hub.work)})
         s.get("records/mine", lambda req: pscom.own_records(self.base))
         s.get("record/opened", self._opened)
+        s.get("trials/record", self._trial_record)
+        s.get("records/get", lambda req: pscom.open_record(req.query.get("ref", ""), self.base))
         s.post("stream/play", self._play)
         s.post("stream/stop", lambda req: (hub.stop(), {"status": hub.status()})[1])
         s.post("stream/clear", lambda req: (hub.clear_stream(), {"status": hub.status()})[1])
@@ -393,6 +395,16 @@ class StageApp:
         if not opened:
             return 204, None, b"", {"Cache-Control": "no-store"}
         return {"record": opened["record"], "source": {k: v for k, v in opened.items() if k in ("file", "ref", "version", "own")}}
+
+    def _trial_record(self, req: Request) -> dict:
+        """One episode of a trial as a record, for the page to compare (``?trial=<name>&episode=<n>``):
+        ``{record, file}``. Nothing is opened or played."""
+        trial = req.query.get("trial", "")
+        try:
+            episode = int(req.query.get("episode", ""))
+            return {"record": trials.episode_record(self.hub.work, trial, episode), "file": f"{trial} #{episode}"}
+        except (ValueError, LookupError) as e:
+            raise Answer(404, "no-record", WORDS["no-record"], {"detail": str(e)}) from e
 
     def _play(self, req: Request) -> dict:
         """「記録を開く」 and 「もう一度再生」: ``{record, file?, position?, motion?}``, or ``{trial, episode, …}`` for an episode of a

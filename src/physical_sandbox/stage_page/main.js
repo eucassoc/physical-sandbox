@@ -86,7 +86,7 @@ function warnOnce(...params) {
   warn(...params);
 }
 function probeAsync(gl, sync, interval) {
-  return new Promise(function(resolve, reject) {
+  return new Promise(function(resolve2, reject) {
     function probe() {
       switch (gl.clientWaitSync(sync, gl.SYNC_FLUSH_COMMANDS_BIT, 0)) {
         case gl.WAIT_FAILED:
@@ -96,7 +96,7 @@ function probeAsync(gl, sync, interval) {
           setTimeout(probe, interval);
           break;
         default:
-          resolve();
+          resolve2();
       }
     }
     setTimeout(probe, interval);
@@ -8307,11 +8307,11 @@ var init_three_core = __esm({
             object.boundingBox = this.boundingBox.toJSON();
           }
         }
-        function serialize(library, element) {
-          if (library[element.uuid] === void 0) {
-            library[element.uuid] = element.toJSON(meta);
+        function serialize(library, element2) {
+          if (library[element2.uuid] === void 0) {
+            library[element2.uuid] = element2.toJSON(meta);
           }
-          return element.uuid;
+          return element2.uuid;
         }
         if (this.isScene) {
           if (this.background) {
@@ -18168,8 +18168,8 @@ var init_three_core = __esm({
        */
       loadAsync(url, onProgress) {
         const scope = this;
-        return new Promise(function(resolve, reject) {
-          scope.load(url, resolve, onProgress, reject);
+        return new Promise(function(resolve2, reject) {
+          scope.load(url, resolve2, onProgress, reject);
         });
       }
       /**
@@ -18343,7 +18343,7 @@ var init_three_core = __esm({
               return response;
             }
             const callbacks = loading[url];
-            const reader = response.body.getReader();
+            const reader2 = response.body.getReader();
             const contentLength = response.headers.get("X-File-Size") || response.headers.get("Content-Length");
             const total = contentLength ? parseInt(contentLength) : 0;
             const lengthComputable = total !== 0;
@@ -18352,7 +18352,7 @@ var init_three_core = __esm({
               start(controller) {
                 readData();
                 function readData() {
-                  reader.read().then(({ done, value }) => {
+                  reader2.read().then(({ done, value }) => {
                     if (done) {
                       controller.close();
                     } else {
@@ -18395,8 +18395,8 @@ var init_three_core = __esm({
                 const re3 = /charset="?([^;"\s]*)"?/i;
                 const exec = re3.exec(mimeType);
                 const label = exec && exec[1] ? exec[1].toLowerCase() : void 0;
-                const decoder = new TextDecoder(label);
-                return response.arrayBuffer().then((ab) => decoder.decode(ab));
+                const decoder4 = new TextDecoder(label);
+                return response.arrayBuffer().then((ab) => decoder4.decode(ab));
               }
           }
         }).then((data) => {
@@ -23819,7 +23819,7 @@ function generateEnvMapBlendingDefine(parameters) {
   if (parameters.envMap === false) return "ENVMAP_BLENDING_NONE";
   return envMapBlendingDefines[parameters.combine] || "ENVMAP_BLENDING_NONE";
 }
-function WebGLProgram(renderer, cacheKey, parameters, bindingStates) {
+function WebGLProgram(renderer, cacheKey2, parameters, bindingStates) {
   const gl = renderer.getContext();
   const defines = parameters.defines;
   let vertexShader = parameters.vertexShader;
@@ -24192,7 +24192,7 @@ function WebGLProgram(renderer, cacheKey, parameters, bindingStates) {
   this.type = parameters.shaderType;
   this.name = parameters.shaderName;
   this.id = programIdCount++;
-  this.cacheKey = cacheKey;
+  this.cacheKey = cacheKey2;
   this.usedTimes = 1;
   this.program = program;
   this.vertexShader = glVertexShader;
@@ -24659,14 +24659,14 @@ function WebGLPrograms(renderer, environments, extensions, capabilities, binding
     }
     return uniforms;
   }
-  function acquireProgram(parameters, cacheKey) {
-    let program = programsMap.get(cacheKey);
+  function acquireProgram(parameters, cacheKey2) {
+    let program = programsMap.get(cacheKey2);
     if (program !== void 0) {
       ++program.usedTimes;
     } else {
-      program = new WebGLProgram(renderer, cacheKey, parameters, bindingStates);
+      program = new WebGLProgram(renderer, cacheKey2, parameters, bindingStates);
       programs.push(program);
-      programsMap.set(cacheKey, program);
+      programsMap.set(cacheKey2, program);
     }
     return program;
   }
@@ -26334,19 +26334,19 @@ function WebGLState(gl, extensions) {
       mapping = /* @__PURE__ */ new WeakMap();
       uboProgramMap.set(program, mapping);
     }
-    let blockIndex = mapping.get(uniformsGroup);
-    if (blockIndex === void 0) {
-      blockIndex = gl.getUniformBlockIndex(program, uniformsGroup.name);
-      gl.uniformBlockBinding(program, blockIndex, blockIndex);
-      mapping.set(uniformsGroup, blockIndex);
+    let blockIndex2 = mapping.get(uniformsGroup);
+    if (blockIndex2 === void 0) {
+      blockIndex2 = gl.getUniformBlockIndex(program, uniformsGroup.name);
+      gl.uniformBlockBinding(program, blockIndex2, blockIndex2);
+      mapping.set(uniformsGroup, blockIndex2);
     }
   }
   function uniformBlockBinding(uniformsGroup, program, buffer) {
     const mapping = uboProgramMap.get(program);
-    const blockIndex = mapping.get(uniformsGroup);
-    if (uboBindings[blockIndex] !== buffer) {
-      gl.bindBufferBase(gl.UNIFORM_BUFFER, blockIndex, buffer);
-      uboBindings[blockIndex] = buffer;
+    const blockIndex2 = mapping.get(uniformsGroup);
+    if (uboBindings[blockIndex2] !== buffer) {
+      gl.bindBufferBase(gl.UNIFORM_BUFFER, blockIndex2, buffer);
+      uboBindings[blockIndex2] = buffer;
     }
   }
   function reset() {
@@ -27794,7 +27794,7 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
   this.dispose = dispose;
 }
 function WebGLUtils(gl, extensions) {
-  function convert(p4, colorSpace = NoColorSpace) {
+  function convert2(p4, colorSpace = NoColorSpace) {
     let extension;
     const transfer = ColorManagement.getTransfer(colorSpace);
     if (p4 === UnsignedByteType) return gl.UNSIGNED_BYTE;
@@ -27911,7 +27911,7 @@ function WebGLUtils(gl, extensions) {
     if (p4 === UnsignedInt248Type) return gl.UNSIGNED_INT_24_8;
     return gl[p4] !== void 0 ? gl[p4] : null;
   }
-  return { convert };
+  return { convert: convert2 };
 }
 function WebGLMaterials(renderer, properties) {
   function refreshTransformUniform(map, uniform) {
@@ -31505,7 +31505,7 @@ void main() {
         };
         this.compileAsync = function(scene2, camera, targetScene = null) {
           const materials2 = this.compile(scene2, camera, targetScene);
-          return new Promise((resolve) => {
+          return new Promise((resolve2) => {
             function checkMaterialsReady() {
               materials2.forEach(function(material) {
                 const materialProperties = properties.get(material);
@@ -31515,7 +31515,7 @@ void main() {
                 }
               });
               if (materials2.size === 0) {
-                resolve(scene2);
+                resolve2(scene2);
                 return;
               }
               setTimeout(checkMaterialsReady, 10);
@@ -46254,7 +46254,7 @@ function createSplatCollision(group, splatBox, splatCentres = () => null) {
       if (!isGlb(bytes))
         throw new Error("not-glb");
       const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-      const gltf = await new Promise((resolve, reject) => new pt3().parse(buffer, "", resolve, () => reject(new Error("not-glb"))));
+      const gltf = await new Promise((resolve2, reject) => new pt3().parse(buffer, "", resolve2, () => reject(new Error("not-glb"))));
       const holder = new Group();
       holder.name = "splat-collision";
       holder.rotation.z = Math.PI;
@@ -46597,6 +46597,3994 @@ var init_usd_background = __esm({
   }
 });
 
+// node_modules/hyparquet/src/constants.js
+var ParquetTypes, Encodings, FieldRepetitionTypes, ConvertedTypes, CompressionCodecs, PageTypes, BoundaryOrders, EdgeInterpolationAlgorithms;
+var init_constants = __esm({
+  "node_modules/hyparquet/src/constants.js"() {
+    ParquetTypes = [
+      "BOOLEAN",
+      "INT32",
+      "INT64",
+      "INT96",
+      // deprecated
+      "FLOAT",
+      "DOUBLE",
+      "BYTE_ARRAY",
+      "FIXED_LEN_BYTE_ARRAY"
+    ];
+    Encodings = [
+      "PLAIN",
+      "GROUP_VAR_INT",
+      // deprecated
+      "PLAIN_DICTIONARY",
+      "RLE",
+      "BIT_PACKED",
+      // deprecated
+      "DELTA_BINARY_PACKED",
+      "DELTA_LENGTH_BYTE_ARRAY",
+      "DELTA_BYTE_ARRAY",
+      "RLE_DICTIONARY",
+      "BYTE_STREAM_SPLIT",
+      "ALP"
+    ];
+    FieldRepetitionTypes = [
+      "REQUIRED",
+      "OPTIONAL",
+      "REPEATED"
+    ];
+    ConvertedTypes = [
+      "UTF8",
+      "MAP",
+      "MAP_KEY_VALUE",
+      "LIST",
+      "ENUM",
+      "DECIMAL",
+      "DATE",
+      "TIME_MILLIS",
+      "TIME_MICROS",
+      "TIMESTAMP_MILLIS",
+      "TIMESTAMP_MICROS",
+      "UINT_8",
+      "UINT_16",
+      "UINT_32",
+      "UINT_64",
+      "INT_8",
+      "INT_16",
+      "INT_32",
+      "INT_64",
+      "JSON",
+      "BSON",
+      "INTERVAL"
+    ];
+    CompressionCodecs = [
+      "UNCOMPRESSED",
+      "SNAPPY",
+      "GZIP",
+      "LZO",
+      "BROTLI",
+      "LZ4",
+      "ZSTD",
+      "LZ4_RAW"
+    ];
+    PageTypes = [
+      "DATA_PAGE",
+      "INDEX_PAGE",
+      "DICTIONARY_PAGE",
+      "DATA_PAGE_V2"
+    ];
+    BoundaryOrders = [
+      "UNORDERED",
+      "ASCENDING",
+      "DESCENDING"
+    ];
+    EdgeInterpolationAlgorithms = [
+      "SPHERICAL",
+      "VINCENTY",
+      "THOMAS",
+      "ANDOYER",
+      "KARNEY"
+    ];
+  }
+});
+
+// node_modules/hyparquet/src/wkb.js
+function wkbToGeojson(reader2) {
+  const flags = getFlags(reader2);
+  if (flags.type === 1) {
+    return { type: "Point", coordinates: readPosition(reader2, flags) };
+  } else if (flags.type === 2) {
+    return { type: "LineString", coordinates: readLine(reader2, flags) };
+  } else if (flags.type === 3) {
+    return { type: "Polygon", coordinates: readPolygon(reader2, flags) };
+  } else if (flags.type === 4) {
+    const points = [];
+    for (let i2 = 0; i2 < flags.count; i2++) {
+      points.push(readPosition(reader2, getFlags(reader2)));
+    }
+    return { type: "MultiPoint", coordinates: points };
+  } else if (flags.type === 5) {
+    const lines = [];
+    for (let i2 = 0; i2 < flags.count; i2++) {
+      lines.push(readLine(reader2, getFlags(reader2)));
+    }
+    return { type: "MultiLineString", coordinates: lines };
+  } else if (flags.type === 6) {
+    const polygons = [];
+    for (let i2 = 0; i2 < flags.count; i2++) {
+      polygons.push(readPolygon(reader2, getFlags(reader2)));
+    }
+    return { type: "MultiPolygon", coordinates: polygons };
+  } else if (flags.type === 7) {
+    const geometries = [];
+    for (let i2 = 0; i2 < flags.count; i2++) {
+      geometries.push(wkbToGeojson(reader2));
+    }
+    return { type: "GeometryCollection", geometries };
+  } else {
+    throw new Error(`Unsupported geometry type: ${flags.type}`);
+  }
+}
+function getFlags(reader2) {
+  const { view } = reader2;
+  const littleEndian = view.getUint8(reader2.offset++) === 1;
+  const rawType = view.getUint32(reader2.offset, littleEndian);
+  reader2.offset += 4;
+  const type = rawType % 1e3;
+  const flags = Math.floor(rawType / 1e3);
+  let count = 0;
+  if (type > 1 && type <= 7) {
+    count = view.getUint32(reader2.offset, littleEndian);
+    reader2.offset += 4;
+  }
+  let dim = 2;
+  if (flags) dim++;
+  if (flags === 3) dim++;
+  return { littleEndian, type, dim, count };
+}
+function readPosition(reader2, flags) {
+  const points = [];
+  for (let i2 = 0; i2 < flags.dim; i2++) {
+    const coord = reader2.view.getFloat64(reader2.offset, flags.littleEndian);
+    reader2.offset += 8;
+    points.push(coord);
+  }
+  return points;
+}
+function readLine(reader2, flags) {
+  const points = [];
+  for (let i2 = 0; i2 < flags.count; i2++) {
+    points.push(readPosition(reader2, flags));
+  }
+  return points;
+}
+function readPolygon(reader2, flags) {
+  const { view } = reader2;
+  const rings = [];
+  for (let r2 = 0; r2 < flags.count; r2++) {
+    const count = view.getUint32(reader2.offset, flags.littleEndian);
+    reader2.offset += 4;
+    rings.push(readLine(reader2, { ...flags, count }));
+  }
+  return rings;
+}
+var init_wkb = __esm({
+  "node_modules/hyparquet/src/wkb.js"() {
+  }
+});
+
+// node_modules/hyparquet/src/convert.js
+function floorDiv(num2, den) {
+  const q4 = num2 / den;
+  return num2 % den < 0n ? q4 - 1n : q4;
+}
+function convertWithDictionary(data, dictionary, encoding, columnDecoder) {
+  if (dictionary && encoding.endsWith("_DICTIONARY")) {
+    let output = data;
+    if (data instanceof Uint8Array && !(dictionary instanceof Uint8Array)) {
+      output = new dictionary.constructor(data.length);
+    }
+    for (let i2 = 0; i2 < data.length; i2++) {
+      output[i2] = dictionary[data[i2]];
+    }
+    return output;
+  } else {
+    return convert(data, columnDecoder);
+  }
+}
+function convert(data, columnDecoder) {
+  const { element: element2, parsers, utf8 = true, schemaPath } = columnDecoder;
+  const { type, converted_type: ctype, logical_type: ltype } = element2;
+  const nullable = element2.repetition_type !== "REQUIRED";
+  if (type === "BYTE_ARRAY" && element2.name === "inline" && schemaPath?.at(-2)?.element.logical_type?.type === "FILE") {
+    return data;
+  }
+  const isVariant = schemaPath?.some((s) => s.element.logical_type?.type === "VARIANT");
+  if (isVariant && type === "BYTE_ARRAY" && ctype !== "UTF8" && ltype?.type !== "STRING") {
+    return data;
+  }
+  if (ctype === "DECIMAL") {
+    const scale2 = element2.scale || 0;
+    const factor = 10 ** scale2;
+    const arr = new Array(data.length);
+    for (let i2 = 0; i2 < arr.length; i2++) {
+      if (data[i2] instanceof Uint8Array) {
+        arr[i2] = scale2 > 308 ? parseDecimal(data[i2]) * 10 ** -scale2 : parseDecimal(data[i2]) / factor;
+      } else {
+        arr[i2] = Number(data[i2]) / factor;
+      }
+    }
+    return arr;
+  }
+  if (!ctype && type === "INT96") {
+    return Array.from(data).map((v3) => parsers.timestampFromNanoseconds(parseInt96Nanos(v3)));
+  }
+  if (ctype === "DATE") {
+    return Array.from(data).map((v3) => parsers.dateFromDays(v3));
+  }
+  if (ctype === "TIMESTAMP_MILLIS") {
+    return Array.from(data).map((v3) => parsers.timestampFromMilliseconds(v3));
+  }
+  if (ctype === "TIMESTAMP_MICROS") {
+    return Array.from(data).map((v3) => parsers.timestampFromMicroseconds(v3));
+  }
+  if (ctype === "JSON") {
+    return data.map((v3) => parsers.jsonFromBytes(v3));
+  }
+  if (ctype === "BSON") {
+    throw new Error("parquet bson not supported");
+  }
+  if (ctype === "INTERVAL") {
+    throw new Error("parquet interval not supported");
+  }
+  if (ltype?.type === "GEOMETRY") {
+    return data.map((v3) => parsers.geometryFromBytes(v3));
+  }
+  if (ltype?.type === "GEOGRAPHY") {
+    return data.map((v3) => parsers.geographyFromBytes(v3));
+  }
+  if (ltype?.type === "UUID") {
+    return data.map((v3) => parsers.uuidFromBytes(v3));
+  }
+  if (ctype === "UTF8" || ltype?.type === "STRING" || utf8 && type === "BYTE_ARRAY") {
+    return data.map((v3) => parsers.stringFromBytes(v3));
+  }
+  if (ctype === "UINT_64" || ltype?.type === "INTEGER" && ltype.bitWidth === 64 && !ltype.isSigned) {
+    if (data instanceof BigInt64Array) return new BigUint64Array(data.buffer, data.byteOffset, data.length);
+    const arr = nullable ? new Array(data.length) : new BigUint64Array(data.length);
+    for (let i2 = 0; i2 < arr.length; i2++) arr[i2] = data[i2];
+    return arr;
+  }
+  if (ctype === "UINT_32" || ltype?.type === "INTEGER" && ltype.bitWidth === 32 && !ltype.isSigned) {
+    if (data instanceof Int32Array) return new Uint32Array(data.buffer, data.byteOffset, data.length);
+    const arr = nullable ? new Array(data.length) : new Uint32Array(data.length);
+    for (let i2 = 0; i2 < arr.length; i2++) {
+      arr[i2] = data[i2] < 0 ? 4294967296 + data[i2] : data[i2];
+    }
+    return arr;
+  }
+  if (ltype?.type === "FLOAT16") {
+    return Array.from(data).map(parseFloat16);
+  }
+  if (ltype?.type === "TIMESTAMP") {
+    const { unit } = ltype;
+    let parser = parsers.timestampFromMilliseconds;
+    if (unit === "MICROS") parser = parsers.timestampFromMicroseconds;
+    if (unit === "NANOS") parser = parsers.timestampFromNanoseconds;
+    const arr = new Array(data.length);
+    for (let i2 = 0; i2 < arr.length; i2++) {
+      arr[i2] = parser(data[i2]);
+    }
+    return arr;
+  }
+  return data;
+}
+function parseDecimal(bytes) {
+  if (!bytes.length) return 0;
+  let value = 0n;
+  for (const byte of bytes) {
+    value = value * 256n + BigInt(byte);
+  }
+  const bits = bytes.length * 8;
+  if (value >= 2n ** BigInt(bits - 1)) {
+    value -= 2n ** BigInt(bits);
+  }
+  return Number(value);
+}
+function parseInt96Nanos(value) {
+  const days = (value >> 64n) - 2440588n;
+  const nano = value & 0xffffffffffffffffn;
+  return days * 86400000000000n + nano;
+}
+function parseFloat16(bytes) {
+  if (!bytes) return void 0;
+  const int16 = bytes[1] << 8 | bytes[0];
+  const sign2 = int16 >> 15 ? -1 : 1;
+  const exp = int16 >> 10 & 31;
+  const frac = int16 & 1023;
+  if (exp === 0) return sign2 * 2 ** -14 * (frac / 1024);
+  if (exp === 31) return frac ? NaN : sign2 * Infinity;
+  return sign2 * 2 ** (exp - 15) * (1 + frac / 1024);
+}
+var decoder, jsonDecoder, DEFAULT_PARSERS;
+var init_convert = __esm({
+  "node_modules/hyparquet/src/convert.js"() {
+    init_wkb();
+    decoder = new TextDecoder("utf-8", { ignoreBOM: true });
+    jsonDecoder = new TextDecoder();
+    DEFAULT_PARSERS = {
+      timestampFromMilliseconds(millis) {
+        return new Date(Number(millis));
+      },
+      timestampFromMicroseconds(micros) {
+        return new Date(Number(floorDiv(micros, 1000n)));
+      },
+      timestampFromNanoseconds(nanos) {
+        return new Date(Number(floorDiv(nanos, 1000000n)));
+      },
+      dateFromDays(days) {
+        return new Date(days * 864e5);
+      },
+      stringFromBytes(bytes) {
+        return bytes && decoder.decode(bytes);
+      },
+      jsonFromBytes(bytes) {
+        return bytes && JSON.parse(jsonDecoder.decode(bytes));
+      },
+      geometryFromBytes(bytes) {
+        return bytes && wkbToGeojson({ view: new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), offset: 0 });
+      },
+      geographyFromBytes(bytes) {
+        return bytes && wkbToGeojson({ view: new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), offset: 0 });
+      },
+      uuidFromBytes(bytes) {
+        if (!bytes) return void 0;
+        const hex = Array.from(bytes, (b3) => b3.toString(16).padStart(2, "0")).join("");
+        return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20, 32);
+      }
+    };
+  }
+});
+
+// node_modules/hyparquet/src/schema.js
+function schemaTree(schema, rootIndex, path) {
+  const element2 = schema[rootIndex];
+  const children = [];
+  let count = 1;
+  if (element2.num_children) {
+    while (children.length < element2.num_children) {
+      const childElement = schema[rootIndex + count];
+      const child = schemaTree(schema, rootIndex + count, [...path, childElement.name]);
+      count += child.count;
+      children.push(child);
+    }
+  }
+  return { count, element: element2, children, path };
+}
+function getSchemaPath(schema, name) {
+  return getTreePath(schemaTree(schema, 0, []), name);
+}
+function getTreePath(tree, name) {
+  const path = [tree];
+  for (const part of name) {
+    const child = tree.children.find((child2) => child2.element.name === part);
+    if (!child) throw new Error(`parquet schema element not found: ${name}`);
+    path.push(child);
+    tree = child;
+  }
+  return path;
+}
+function getPhysicalColumns(schemaTree2) {
+  const columns = [];
+  function traverse(node) {
+    if (node.children.length) {
+      for (const child of node.children) {
+        traverse(child);
+      }
+    } else {
+      columns.push(node.path.join("."));
+    }
+  }
+  traverse(schemaTree2);
+  return columns;
+}
+function getMaxRepetitionLevel(schemaPath) {
+  let maxLevel = 0;
+  for (const { element: element2 } of schemaPath) {
+    if (element2.repetition_type === "REPEATED") {
+      maxLevel++;
+    }
+  }
+  return maxLevel;
+}
+function getMaxDefinitionLevel(schemaPath) {
+  let maxLevel = 0;
+  for (const { element: element2 } of schemaPath.slice(1)) {
+    if (element2.repetition_type !== "REQUIRED") {
+      maxLevel++;
+    }
+  }
+  return maxLevel;
+}
+function isListLike(schema) {
+  if (!schema) return false;
+  if (schema.element.converted_type !== "LIST") return false;
+  if (schema.children.length > 1) return false;
+  const firstChild = schema.children[0];
+  if (firstChild.children.length > 1) return false;
+  if (firstChild.element.repetition_type !== "REPEATED") return false;
+  return true;
+}
+function isMapLike(schema) {
+  if (!schema) return false;
+  if (schema.element.converted_type !== "MAP") return false;
+  if (schema.children.length > 1) return false;
+  const firstChild = schema.children[0];
+  if (firstChild.children.length !== 2) return false;
+  if (firstChild.element.repetition_type !== "REPEATED") return false;
+  const keyChild = firstChild.children.find((child) => child.element.name === "key");
+  if (keyChild?.element.repetition_type === "REPEATED") return false;
+  const valueChild = firstChild.children.find((child) => child.element.name === "value");
+  if (valueChild?.element.repetition_type === "REPEATED") return false;
+  return true;
+}
+function isFlatColumn(schemaPath) {
+  if (schemaPath.length !== 2) return false;
+  const [, column] = schemaPath;
+  if (column.element.repetition_type === "REPEATED") return false;
+  if (column.children.length) return false;
+  return true;
+}
+var init_schema = __esm({
+  "node_modules/hyparquet/src/schema.js"() {
+  }
+});
+
+// node_modules/hyparquet/src/thrift.js
+function deserializeTCompactProtocol(reader2) {
+  const value = {};
+  let fid = 0;
+  while (true) {
+    if (reader2.offset >= reader2.view.byteLength) throw new Error("thrift struct ended without STOP");
+    const byte = reader2.view.getUint8(reader2.offset++);
+    const type = byte & 15;
+    if (type === STOP) break;
+    const delta = byte >> 4;
+    fid = delta ? fid + delta : readZigZag(reader2);
+    value[FIELD_NAMES[fid] ?? `field_${fid}`] = readElement(reader2, type);
+  }
+  return value;
+}
+function readElement(reader2, type) {
+  switch (type) {
+    case TRUE:
+      return true;
+    case FALSE:
+      return false;
+    case BYTE:
+      return reader2.view.getInt8(reader2.offset++);
+    case I16:
+    case I32:
+      return readZigZag(reader2);
+    case I64:
+      return readZigZagBigInt(reader2);
+    case DOUBLE: {
+      const value = reader2.view.getFloat64(reader2.offset, true);
+      reader2.offset += 8;
+      return value;
+    }
+    case BINARY: {
+      const stringLength = readVarInt(reader2);
+      if (reader2.offset + stringLength > reader2.view.byteLength) {
+        throw new Error(`thrift binary length ${stringLength} exceeds remaining ${reader2.view.byteLength - reader2.offset} bytes`);
+      }
+      const strBytes = new Uint8Array(reader2.view.buffer, reader2.view.byteOffset + reader2.offset, stringLength);
+      reader2.offset += stringLength;
+      return strBytes;
+    }
+    case LIST: {
+      const byte = reader2.view.getUint8(reader2.offset++);
+      const elemType = byte & 15;
+      let listSize = byte >> 4;
+      if (listSize === 15) {
+        listSize = readVarInt(reader2);
+      }
+      const boolType = elemType === TRUE || elemType === FALSE;
+      const values = new Array(listSize);
+      for (let i2 = 0; i2 < listSize; i2++) {
+        values[i2] = boolType ? readElement(reader2, BYTE) === 1 : readElement(reader2, elemType);
+      }
+      return values;
+    }
+    case STRUCT:
+      return deserializeTCompactProtocol(reader2);
+    default:
+      throw new Error(`thrift unhandled type: ${type}`);
+  }
+}
+function readVarInt(reader2) {
+  let result = 0;
+  let shift = 0;
+  while (true) {
+    const byte = reader2.view.getUint8(reader2.offset++);
+    result |= (byte & 127) << shift;
+    if (!(byte & 128)) {
+      return result;
+    }
+    shift += 7;
+  }
+}
+function readZigZag(reader2) {
+  const zigzag = readVarInt(reader2);
+  return zigzag >>> 1 ^ -(zigzag & 1);
+}
+function readZigZagBigInt(reader2) {
+  const { view } = reader2;
+  let result = 0;
+  let shift = 0;
+  while (shift < 28) {
+    const byte = view.getUint8(reader2.offset++);
+    result |= (byte & 127) << shift;
+    if (!(byte & 128)) return BigInt(result >>> 1 ^ -(result & 1));
+    shift += 7;
+  }
+  let zigzag = BigInt(result);
+  let bigShift = 28n;
+  while (true) {
+    const byte = view.getUint8(reader2.offset++);
+    zigzag |= BigInt(byte & 127) << bigShift;
+    if (!(byte & 128)) break;
+    bigShift += 7n;
+  }
+  return zigzag >> 1n ^ -(zigzag & 1n);
+}
+var STOP, TRUE, FALSE, BYTE, I16, I32, I64, DOUBLE, BINARY, LIST, STRUCT, FIELD_NAMES;
+var init_thrift = __esm({
+  "node_modules/hyparquet/src/thrift.js"() {
+    STOP = 0;
+    TRUE = 1;
+    FALSE = 2;
+    BYTE = 3;
+    I16 = 4;
+    I32 = 5;
+    I64 = 6;
+    DOUBLE = 7;
+    BINARY = 8;
+    LIST = 9;
+    STRUCT = 12;
+    FIELD_NAMES = [];
+    for (let i2 = 0; i2 < 32; i2++) FIELD_NAMES.push(`field_${i2}`);
+  }
+});
+
+// node_modules/hyparquet/src/geoparquet.js
+function markGeoColumns(schema, key_value_metadata) {
+  const columns = /* @__PURE__ */ new Map();
+  const geo = key_value_metadata?.find(({ key }) => key === "geo")?.value;
+  const decodedColumns = (geo && JSON.parse(geo)?.columns) ?? {};
+  for (const [name, column] of Object.entries(decodedColumns)) {
+    if (column.encoding !== "WKB") continue;
+    const type = column.edges === "spherical" ? "GEOGRAPHY" : "GEOMETRY";
+    const id = column.crs?.id ?? column.crs?.ids?.[0];
+    const crs = id ? `${id.authority}:${id.code.toString()}` : void 0;
+    columns.set(name, { type, crs });
+  }
+  for (let i2 = 1; i2 < schema.length; i2++) {
+    const { logical_type, name, num_children, type } = schema[i2];
+    if (num_children) {
+      i2 += num_children;
+      continue;
+    }
+    if (type === "BYTE_ARRAY" && !logical_type) {
+      schema[i2].logical_type = columns.get(name);
+    }
+  }
+}
+var init_geoparquet = __esm({
+  "node_modules/hyparquet/src/geoparquet.js"() {
+  }
+});
+
+// node_modules/hyparquet/src/metadata.js
+function decode(value) {
+  return value && decoder2.decode(value);
+}
+async function parquetMetadataAsync(asyncBuffer, { parsers, initialFetchSize = defaultInitialFetchSize, geoparquet = true } = {}) {
+  if (!asyncBuffer || !(asyncBuffer.byteLength >= 0)) throw new Error("parquet expected AsyncBuffer");
+  const footerOffset = Math.max(0, asyncBuffer.byteLength - initialFetchSize);
+  const footerBuffer = await asyncBuffer.slice(footerOffset, asyncBuffer.byteLength);
+  const footerView = new DataView(footerBuffer);
+  if (footerView.getUint32(footerBuffer.byteLength - 4, true) !== 827474256) {
+    throw new Error("parquet file invalid (footer != PAR1)");
+  }
+  const metadataLength = footerView.getUint32(footerBuffer.byteLength - 8, true);
+  if (metadataLength > asyncBuffer.byteLength - 8) {
+    throw new Error(`parquet metadata length ${metadataLength} exceeds available buffer ${asyncBuffer.byteLength - 8}`);
+  }
+  if (metadataLength + 8 > initialFetchSize) {
+    const metadataOffset = asyncBuffer.byteLength - metadataLength - 8;
+    const metadataBuffer = await asyncBuffer.slice(metadataOffset, footerOffset);
+    const combinedBuffer = new ArrayBuffer(metadataLength + 8);
+    const combinedView = new Uint8Array(combinedBuffer);
+    combinedView.set(new Uint8Array(metadataBuffer));
+    combinedView.set(new Uint8Array(footerBuffer), footerOffset - metadataOffset);
+    return parquetMetadata(combinedBuffer, { parsers, geoparquet });
+  } else {
+    return parquetMetadata(footerBuffer, { parsers, geoparquet });
+  }
+}
+function parquetMetadata(arrayBuffer, { parsers, geoparquet = true } = {}) {
+  let view;
+  if (arrayBuffer instanceof ArrayBuffer) {
+    view = new DataView(arrayBuffer);
+  } else if (arrayBuffer instanceof Uint8Array) {
+    view = new DataView(arrayBuffer.buffer, arrayBuffer.byteOffset, arrayBuffer.byteLength);
+  } else {
+    throw new Error("parquet expected ArrayBuffer or Uint8Array");
+  }
+  const allParsers = { ...DEFAULT_PARSERS, ...parsers };
+  if (view.byteLength < 8) {
+    throw new Error("parquet file is too short");
+  }
+  if (view.getUint32(view.byteLength - 4, true) !== 827474256) {
+    throw new Error("parquet file invalid (footer != PAR1)");
+  }
+  const metadataLengthOffset = view.byteLength - 8;
+  const metadataLength = view.getUint32(metadataLengthOffset, true);
+  if (metadataLength > view.byteLength - 8) {
+    throw new Error(`parquet metadata length ${metadataLength} exceeds available buffer ${view.byteLength - 8}`);
+  }
+  const metadataOffset = metadataLengthOffset - metadataLength;
+  const reader2 = { view, offset: metadataOffset };
+  const metadata = deserializeTCompactProtocol(reader2);
+  const version = metadata.field_1;
+  const schema = metadata.field_2.map((field) => ({
+    type: ParquetTypes[field.field_1],
+    type_length: field.field_2,
+    repetition_type: FieldRepetitionTypes[field.field_3],
+    name: decode(field.field_4),
+    num_children: field.field_5,
+    converted_type: ConvertedTypes[field.field_6],
+    scale: field.field_7,
+    precision: field.field_8,
+    field_id: field.field_9,
+    logical_type: logicalType(field.field_10)
+  }));
+  const columnSchema = schema.filter((e) => e.type);
+  const num_rows = metadata.field_3;
+  const row_groups = metadata.field_4.map((rowGroup) => ({
+    columns: rowGroup.field_1.map((column, columnIndex) => ({
+      file_path: decode(column.field_1),
+      file_offset: column.field_2,
+      meta_data: column.field_3 && {
+        type: ParquetTypes[column.field_3.field_1],
+        encodings: column.field_3.field_2?.map((e) => Encodings[e]),
+        path_in_schema: column.field_3.field_3.map(decode),
+        codec: CompressionCodecs[column.field_3.field_4],
+        num_values: column.field_3.field_5,
+        total_uncompressed_size: column.field_3.field_6,
+        total_compressed_size: column.field_3.field_7,
+        key_value_metadata: column.field_3.field_8?.map((kv) => ({
+          key: decode(kv.field_1),
+          value: decode(kv.field_2)
+        })),
+        data_page_offset: column.field_3.field_9,
+        index_page_offset: column.field_3.field_10,
+        dictionary_page_offset: column.field_3.field_11,
+        statistics: convertStats(column.field_3.field_12, columnSchema[columnIndex], allParsers),
+        encoding_stats: column.field_3.field_13?.map((encodingStat) => ({
+          page_type: PageTypes[encodingStat.field_1],
+          encoding: Encodings[encodingStat.field_2],
+          count: encodingStat.field_3
+        })),
+        bloom_filter_offset: column.field_3.field_14,
+        bloom_filter_length: column.field_3.field_15,
+        size_statistics: column.field_3.field_16 && {
+          unencoded_byte_array_data_bytes: column.field_3.field_16.field_1,
+          repetition_level_histogram: column.field_3.field_16.field_2,
+          definition_level_histogram: column.field_3.field_16.field_3
+        },
+        geospatial_statistics: column.field_3.field_17 && {
+          bbox: column.field_3.field_17.field_1 && {
+            xmin: column.field_3.field_17.field_1.field_1,
+            xmax: column.field_3.field_17.field_1.field_2,
+            ymin: column.field_3.field_17.field_1.field_3,
+            ymax: column.field_3.field_17.field_1.field_4,
+            zmin: column.field_3.field_17.field_1.field_5,
+            zmax: column.field_3.field_17.field_1.field_6,
+            mmin: column.field_3.field_17.field_1.field_7,
+            mmax: column.field_3.field_17.field_1.field_8
+          },
+          geospatial_types: column.field_3.field_17.field_2
+        }
+      },
+      offset_index_offset: column.field_4,
+      offset_index_length: column.field_5,
+      column_index_offset: column.field_6,
+      column_index_length: column.field_7,
+      crypto_metadata: column.field_8,
+      encrypted_column_metadata: column.field_9
+    })),
+    total_byte_size: rowGroup.field_2,
+    num_rows: rowGroup.field_3,
+    sorting_columns: rowGroup.field_4?.map((sortingColumn) => ({
+      column_idx: sortingColumn.field_1,
+      descending: sortingColumn.field_2,
+      nulls_first: sortingColumn.field_3
+    })),
+    file_offset: rowGroup.field_5,
+    total_compressed_size: rowGroup.field_6,
+    ordinal: rowGroup.field_7
+  }));
+  const key_value_metadata = metadata.field_5?.map((kv) => ({
+    key: decode(kv.field_1),
+    value: decode(kv.field_2)
+  }));
+  const created_by = decode(metadata.field_6);
+  if (geoparquet) {
+    markGeoColumns(schema, key_value_metadata);
+  }
+  return {
+    version,
+    schema,
+    num_rows,
+    row_groups,
+    key_value_metadata,
+    created_by,
+    metadata_length: metadataLength
+  };
+}
+function parquetSchema({ schema }) {
+  return getSchemaPath(schema, [])[0];
+}
+function logicalType(logicalType2) {
+  if (logicalType2?.field_1) return { type: "STRING" };
+  if (logicalType2?.field_2) return { type: "MAP" };
+  if (logicalType2?.field_3) return { type: "LIST" };
+  if (logicalType2?.field_4) return { type: "ENUM" };
+  if (logicalType2?.field_5) return {
+    type: "DECIMAL",
+    scale: logicalType2.field_5.field_1,
+    precision: logicalType2.field_5.field_2
+  };
+  if (logicalType2?.field_6) return { type: "DATE" };
+  if (logicalType2?.field_7) return {
+    type: "TIME",
+    isAdjustedToUTC: logicalType2.field_7.field_1,
+    unit: timeUnit(logicalType2.field_7.field_2)
+  };
+  if (logicalType2?.field_8) return {
+    type: "TIMESTAMP",
+    isAdjustedToUTC: logicalType2.field_8.field_1,
+    unit: timeUnit(logicalType2.field_8.field_2)
+  };
+  if (logicalType2?.field_10) return {
+    type: "INTEGER",
+    bitWidth: logicalType2.field_10.field_1,
+    isSigned: logicalType2.field_10.field_2
+  };
+  if (logicalType2?.field_11) return { type: "NULL" };
+  if (logicalType2?.field_12) return { type: "JSON" };
+  if (logicalType2?.field_13) return { type: "BSON" };
+  if (logicalType2?.field_14) return { type: "UUID" };
+  if (logicalType2?.field_15) return { type: "FLOAT16" };
+  if (logicalType2?.field_16) return {
+    type: "VARIANT",
+    specification_version: logicalType2.field_16.field_1
+  };
+  if (logicalType2?.field_17) return {
+    type: "GEOMETRY",
+    crs: decode(logicalType2.field_17.field_1)
+  };
+  if (logicalType2?.field_18) return {
+    type: "GEOGRAPHY",
+    crs: decode(logicalType2.field_18.field_1),
+    algorithm: EdgeInterpolationAlgorithms[logicalType2.field_18.field_2]
+  };
+  if (logicalType2?.field_19) return { type: "FILE" };
+  return logicalType2;
+}
+function timeUnit(unit) {
+  if (unit.field_1) return "MILLIS";
+  if (unit.field_2) return "MICROS";
+  if (unit.field_3) return "NANOS";
+  throw new Error("parquet time unit required");
+}
+function convertStats(stats, schema, parsers) {
+  return stats && {
+    max: convertMetadata(stats.field_1, schema, parsers),
+    min: convertMetadata(stats.field_2, schema, parsers),
+    null_count: stats.field_3,
+    distinct_count: stats.field_4,
+    max_value: convertMetadata(stats.field_5, schema, parsers),
+    min_value: convertMetadata(stats.field_6, schema, parsers),
+    is_max_value_exact: stats.field_7,
+    is_min_value_exact: stats.field_8
+  };
+}
+function convertMetadata(value, schema, parsers) {
+  const { type, converted_type, logical_type } = schema;
+  if (value === void 0) return value;
+  if (type === "BOOLEAN") return value[0] === 1;
+  if (type === "BYTE_ARRAY") return parsers.stringFromBytes(value);
+  const view = new DataView(value.buffer, value.byteOffset, value.byteLength);
+  if (type === "FLOAT" && view.byteLength === 4) return view.getFloat32(0, true);
+  if (type === "DOUBLE" && view.byteLength === 8) return view.getFloat64(0, true);
+  if (type === "INT32" && converted_type === "DECIMAL" && view.byteLength === 4) {
+    return view.getInt32(0, true) / 10 ** (schema.scale || 0);
+  }
+  if (type === "INT64" && converted_type === "DECIMAL" && view.byteLength === 8) {
+    return Number(view.getBigInt64(0, true)) / 10 ** (schema.scale || 0);
+  }
+  if (type === "INT32" && converted_type === "DATE") return parsers.dateFromDays(view.getInt32(0, true));
+  if (type === "INT64" && converted_type === "TIMESTAMP_MILLIS") return parsers.timestampFromMilliseconds(view.getBigInt64(0, true));
+  if (type === "INT64" && converted_type === "TIMESTAMP_MICROS") return parsers.timestampFromMicroseconds(view.getBigInt64(0, true));
+  if (type === "INT64" && logical_type?.type === "TIMESTAMP" && logical_type?.unit === "NANOS") return parsers.timestampFromNanoseconds(view.getBigInt64(0, true));
+  if (type === "INT64" && logical_type?.type === "TIMESTAMP" && logical_type?.unit === "MICROS") return parsers.timestampFromMicroseconds(view.getBigInt64(0, true));
+  if (type === "INT64" && logical_type?.type === "TIMESTAMP") return parsers.timestampFromMilliseconds(view.getBigInt64(0, true));
+  const unsigned = converted_type?.startsWith("UINT_") || logical_type?.type === "INTEGER" && !logical_type.isSigned;
+  if (type === "INT32" && unsigned && view.byteLength === 4) return view.getUint32(0, true);
+  if (type === "INT64" && unsigned && view.byteLength === 8) return view.getBigUint64(0, true);
+  if (type === "INT32" && view.byteLength === 4) return view.getInt32(0, true);
+  if (type === "INT64" && view.byteLength === 8) return view.getBigInt64(0, true);
+  if (converted_type === "DECIMAL") {
+    const scale2 = schema.scale || 0;
+    return scale2 > 308 ? parseDecimal(value) * 10 ** -scale2 : parseDecimal(value) / 10 ** scale2;
+  }
+  if (logical_type?.type === "FLOAT16") return parseFloat16(value);
+  if (logical_type?.type === "UUID") return parsers.uuidFromBytes(value);
+  if (type === "FIXED_LEN_BYTE_ARRAY") return value;
+  return value;
+}
+var defaultInitialFetchSize, decoder2;
+var init_metadata = __esm({
+  "node_modules/hyparquet/src/metadata.js"() {
+    init_constants();
+    init_convert();
+    init_schema();
+    init_thrift();
+    init_geoparquet();
+    defaultInitialFetchSize = 1 << 19;
+    decoder2 = new TextDecoder("utf-8", { ignoreBOM: true });
+  }
+});
+
+// node_modules/hyparquet/src/indexes.js
+function readColumnIndex(reader2, schema, parsers = void 0) {
+  const allParsers = { ...DEFAULT_PARSERS, ...parsers };
+  const thrift = deserializeTCompactProtocol(reader2);
+  return {
+    null_pages: thrift.field_1,
+    min_values: thrift.field_2.map((m3) => convertMetadata(m3, schema, allParsers)),
+    max_values: thrift.field_3.map((m3) => convertMetadata(m3, schema, allParsers)),
+    boundary_order: BoundaryOrders[thrift.field_4],
+    null_counts: thrift.field_5,
+    repetition_level_histograms: thrift.field_6,
+    definition_level_histograms: thrift.field_7
+  };
+}
+function readOffsetIndex(reader2) {
+  const thrift = deserializeTCompactProtocol(reader2);
+  return {
+    // @ts-ignore
+    page_locations: thrift.field_1.map((loc) => ({
+      offset: loc.field_1,
+      compressed_page_size: loc.field_2,
+      first_row_index: loc.field_3
+    })),
+    unencoded_byte_array_data_bytes: thrift.field_2
+  };
+}
+var init_indexes = __esm({
+  "node_modules/hyparquet/src/indexes.js"() {
+    init_constants();
+    init_convert();
+    init_metadata();
+    init_thrift();
+  }
+});
+
+// node_modules/hyparquet/src/xxhash.js
+function rotl64(x, r2) {
+  return (x << r2 | x >> 64n - r2) & MASK;
+}
+function round(acc, val) {
+  acc = acc + val * PRIME2 & MASK;
+  acc = rotl64(acc, 31n);
+  return acc * PRIME1 & MASK;
+}
+function mergeRound(acc, val) {
+  acc ^= round(0n, val);
+  return acc * PRIME1 + PRIME4 & MASK;
+}
+function xxhash64(input, seed = 0n) {
+  const view = new DataView(input.buffer, input.byteOffset, input.byteLength);
+  const len = input.byteLength;
+  let offset = 0;
+  let h64;
+  if (len >= 32) {
+    let v1 = seed + PRIME1 + PRIME2 & MASK;
+    let v22 = seed + PRIME2 & MASK;
+    let v3 = seed;
+    let v4 = seed - PRIME1 & MASK;
+    while (offset + 32 <= len) {
+      v1 = round(v1, view.getBigUint64(offset, true));
+      offset += 8;
+      v22 = round(v22, view.getBigUint64(offset, true));
+      offset += 8;
+      v3 = round(v3, view.getBigUint64(offset, true));
+      offset += 8;
+      v4 = round(v4, view.getBigUint64(offset, true));
+      offset += 8;
+    }
+    h64 = rotl64(v1, 1n) + rotl64(v22, 7n) + rotl64(v3, 12n) + rotl64(v4, 18n) & MASK;
+    h64 = mergeRound(h64, v1);
+    h64 = mergeRound(h64, v22);
+    h64 = mergeRound(h64, v3);
+    h64 = mergeRound(h64, v4);
+  } else {
+    h64 = seed + PRIME5 & MASK;
+  }
+  h64 = h64 + BigInt(len) & MASK;
+  while (offset + 8 <= len) {
+    h64 ^= round(0n, view.getBigUint64(offset, true));
+    h64 = rotl64(h64, 27n) * PRIME1 + PRIME4 & MASK;
+    offset += 8;
+  }
+  if (offset + 4 <= len) {
+    h64 ^= BigInt(view.getUint32(offset, true)) * PRIME1 & MASK;
+    h64 = rotl64(h64, 23n) * PRIME2 + PRIME3 & MASK;
+    offset += 4;
+  }
+  while (offset < len) {
+    h64 ^= BigInt(view.getUint8(offset)) * PRIME5 & MASK;
+    h64 = rotl64(h64, 11n) * PRIME1 & MASK;
+    offset += 1;
+  }
+  h64 ^= h64 >> 33n;
+  h64 = h64 * PRIME2 & MASK;
+  h64 ^= h64 >> 29n;
+  h64 = h64 * PRIME3 & MASK;
+  h64 ^= h64 >> 32n;
+  return h64;
+}
+var MASK, PRIME1, PRIME2, PRIME3, PRIME4, PRIME5;
+var init_xxhash = __esm({
+  "node_modules/hyparquet/src/xxhash.js"() {
+    MASK = 0xffffffffffffffffn;
+    PRIME1 = 0x9e3779b185ebca87n;
+    PRIME2 = 0xc2b2ae3d27d4eb4fn;
+    PRIME3 = 0x165667b19e3779f9n;
+    PRIME4 = 0x85ebca77c2b2ae63n;
+    PRIME5 = 0x27d4eb2f165667c5n;
+  }
+});
+
+// node_modules/hyparquet/src/bloom.js
+function blockIndex(hash, numBlocks) {
+  return Number((hash >> 32n) * BigInt(numBlocks) >> 32n);
+}
+function blockMask(hash) {
+  const m3 = new Uint32Array(8);
+  const low = Number(hash & 0xffffffffn) | 0;
+  for (let i2 = 0; i2 < 8; i2++) {
+    m3[i2] = 1 << (Math.imul(low, SALT[i2]) >>> 27);
+  }
+  return m3;
+}
+function sbbfContains(blocks, hash) {
+  const offset = blockIndex(hash, blocks.length >> 3) << 3;
+  const m3 = blockMask(hash);
+  for (let i2 = 0; i2 < 8; i2++) {
+    if ((blocks[offset + i2] & m3[i2]) === 0) return false;
+  }
+  return true;
+}
+function readBloomFilter(reader2) {
+  const header = deserializeTCompactProtocol(reader2);
+  const numBytes = header.field_1;
+  if (typeof numBytes !== "number" || numBytes <= 0 || numBytes % 32 !== 0) return void 0;
+  if (!header.field_2?.field_1) return void 0;
+  if (!header.field_3?.field_1) return void 0;
+  if (!header.field_4?.field_1) return void 0;
+  const { view, offset } = reader2;
+  if (offset + numBytes > view.byteLength) {
+    throw new Error(`parquet bloom filter truncated: need ${numBytes} bytes, have ${view.byteLength - offset}`);
+  }
+  const blocks = new Uint32Array(numBytes >> 2);
+  for (let i2 = 0; i2 < blocks.length; i2++) {
+    blocks[i2] = view.getUint32(offset + i2 * 4, true);
+  }
+  reader2.offset = offset + numBytes;
+  return { numBytes, blocks };
+}
+function hashParquetValue(value, element2) {
+  if (value === null || value === void 0) return void 0;
+  const { type, converted_type, logical_type } = element2;
+  if (type === "BOOLEAN") {
+    if (typeof value !== "boolean") return void 0;
+    return xxhash64(new Uint8Array([value ? 1 : 0]));
+  }
+  if (type === "FLOAT") {
+    if (typeof value !== "number") return void 0;
+    const buf = new ArrayBuffer(4);
+    new DataView(buf).setFloat32(0, value, true);
+    return xxhash64(new Uint8Array(buf));
+  }
+  if (type === "DOUBLE") {
+    if (typeof value !== "number") return void 0;
+    const buf = new ArrayBuffer(8);
+    new DataView(buf).setFloat64(0, value, true);
+    return xxhash64(new Uint8Array(buf));
+  }
+  if (type === "INT32") {
+    if (converted_type === "DATE" || converted_type === "DECIMAL" || converted_type === "TIME_MILLIS") return void 0;
+    if (logical_type?.type === "DATE" || logical_type?.type === "TIME" || logical_type?.type === "DECIMAL") return void 0;
+    if (typeof value !== "number" || !Number.isInteger(value)) return void 0;
+    const buf = new ArrayBuffer(4);
+    new DataView(buf).setInt32(0, value | 0, true);
+    return xxhash64(new Uint8Array(buf));
+  }
+  if (type === "INT64") {
+    if (converted_type === "TIMESTAMP_MILLIS" || converted_type === "TIMESTAMP_MICROS") return void 0;
+    if (converted_type === "TIME_MICROS" || converted_type === "DECIMAL") return void 0;
+    if (logical_type?.type === "TIMESTAMP" || logical_type?.type === "TIME" || logical_type?.type === "DECIMAL") return void 0;
+    let bigValue;
+    if (typeof value === "bigint") bigValue = value;
+    else if (typeof value === "number" && Number.isSafeInteger(value)) bigValue = BigInt(value);
+    else return void 0;
+    const buf = new ArrayBuffer(8);
+    new DataView(buf).setBigUint64(0, BigInt.asUintN(64, bigValue), true);
+    return xxhash64(new Uint8Array(buf));
+  }
+  if (type === "BYTE_ARRAY") {
+    if (converted_type === "JSON" || converted_type === "BSON" || converted_type === "DECIMAL") return void 0;
+    if (logical_type?.type === "JSON" || logical_type?.type === "BSON" || logical_type?.type === "VARIANT") return void 0;
+    if (logical_type?.type === "GEOMETRY" || logical_type?.type === "GEOGRAPHY") return void 0;
+    if (typeof value === "string") return xxhash64(textEncoder.encode(value));
+    if (value instanceof Uint8Array) return xxhash64(value);
+    return void 0;
+  }
+  if (type === "FIXED_LEN_BYTE_ARRAY") {
+    if (converted_type === "DECIMAL" || converted_type === "INTERVAL") return void 0;
+    if (logical_type?.type === "DECIMAL" || logical_type?.type === "UUID" || logical_type?.type === "FLOAT16") return void 0;
+    if (logical_type?.type === "GEOMETRY" || logical_type?.type === "GEOGRAPHY") return void 0;
+    if (value instanceof Uint8Array) return xxhash64(value);
+    return void 0;
+  }
+  return void 0;
+}
+function bloomEligibleColumns(filter) {
+  const out = /* @__PURE__ */ new Set();
+  walkBloomEligible(filter, out);
+  return out;
+}
+function walkBloomEligible(filter, out) {
+  if (!filter) return;
+  if ("$and" in filter && Array.isArray(filter.$and)) {
+    for (const sub of filter.$and) walkBloomEligible(sub, out);
+    return;
+  }
+  if ("$or" in filter && Array.isArray(filter.$or)) {
+    for (const sub of filter.$or) walkBloomEligible(sub, out);
+    return;
+  }
+  if ("$nor" in filter) return;
+  for (const [field, condition] of Object.entries(filter)) {
+    if (field.startsWith("$")) continue;
+    if (typeof condition === "object" && condition !== null && !Array.isArray(condition)) {
+      if ("$eq" in condition || "$in" in condition) out.add(field);
+    } else {
+      out.add(field);
+    }
+  }
+}
+var textEncoder, SALT;
+var init_bloom = __esm({
+  "node_modules/hyparquet/src/bloom.js"() {
+    init_thrift();
+    init_xxhash();
+    textEncoder = new TextEncoder();
+    SALT = new Uint32Array([
+      1203114875,
+      1150766481,
+      2284105051,
+      2729912477,
+      1884591559,
+      770785867,
+      2667333959,
+      1550580529
+    ]);
+  }
+});
+
+// node_modules/hyparquet/src/utils.js
+function toJson(obj) {
+  if (obj === void 0) return null;
+  if (typeof obj === "bigint") return Number(obj);
+  if (Object.is(obj, -0)) return 0;
+  if (Array.isArray(obj)) return obj.map(toJson);
+  if (obj instanceof Uint8Array) return Array.from(obj);
+  if (obj instanceof Date) return obj.toISOString();
+  if (obj instanceof Object) {
+    const newObj = {};
+    for (const key of Object.keys(obj)) {
+      if (obj[key] === void 0) continue;
+      newObj[key] = toJson(obj[key]);
+    }
+    return newObj;
+  }
+  return obj;
+}
+function concat(aaa, bbb) {
+  const chunk = 1e4;
+  for (let i2 = 0; i2 < bbb.length; i2 += chunk) {
+    aaa.push(...bbb.slice(i2, i2 + chunk));
+  }
+}
+function equals2(a, b3, strict = true) {
+  if (strict ? a === b3 : a == b3) return true;
+  if (!a || !b3 || typeof a !== "object" || typeof b3 !== "object") return false;
+  if (a instanceof Uint8Array && b3 instanceof Uint8Array) {
+    if (a.length !== b3.length) return false;
+    for (let i2 = 0; i2 < a.length; i2++) {
+      if (a[i2] !== b3[i2]) return false;
+    }
+    return true;
+  }
+  if (a instanceof Date || b3 instanceof Date) {
+    return a instanceof Date && b3 instanceof Date && a.getTime() === b3.getTime();
+  }
+  if (Array.isArray(a) && Array.isArray(b3)) {
+    if (a.length !== b3.length) return false;
+    for (let i2 = 0; i2 < a.length; i2++) {
+      if (!equals2(a[i2], b3[i2], strict)) return false;
+    }
+    return true;
+  }
+  const aKeys = Object.keys(a);
+  if (aKeys.length !== Object.keys(b3).length) return false;
+  for (const k5 of aKeys) {
+    if (!equals2(a[k5], b3[k5], strict)) return false;
+  }
+  return true;
+}
+async function byteLengthFromUrlUsingGet(url, requestInit = {}, fetchFn = globalThis.fetch) {
+  const controller = new AbortController();
+  const headers = new Headers(requestInit.headers);
+  headers.set("Range", "bytes=0-0");
+  const res = await fetchFn(url, {
+    ...requestInit,
+    headers,
+    signal: controller.signal
+  });
+  if (!res.ok) throw new Error(`fetch with range failed ${res.status}`);
+  if (res.status === 206) {
+    const contentRange = res.headers.get("Content-Range");
+    if (!contentRange) throw new Error("missing content-range header");
+    const match = contentRange.match(/bytes \d+-\d+\/(\d+)/);
+    if (!match) throw new Error(`invalid content-range header: ${contentRange}`);
+    return parseInt(match[1]);
+  }
+  if (res.status === 200) {
+    const contentLength = res.headers.get("Content-Length");
+    controller.abort();
+    if (contentLength) return parseInt(contentLength);
+  }
+  throw new Error("server does not support range requests and missing content-length");
+}
+async function byteLengthFromUrl(url, requestInit, customFetch) {
+  const fetch2 = customFetch ?? globalThis.fetch;
+  const res = await fetch2(url, { ...requestInit, method: "HEAD" });
+  if (res.status === 403) {
+    return byteLengthFromUrlUsingGet(url, requestInit, fetch2);
+  }
+  if (!res.ok) throw new Error(`fetch head failed ${res.status}`);
+  const length = res.headers.get("Content-Length");
+  if (!length) {
+    return byteLengthFromUrlUsingGet(url, requestInit, fetch2);
+  }
+  return parseInt(length);
+}
+async function asyncBufferFromUrl({ url, byteLength, requestInit, fetch: customFetch }) {
+  if (!url) throw new Error("missing url");
+  const fetch2 = customFetch ?? globalThis.fetch;
+  byteLength ??= await byteLengthFromUrl(url, requestInit, fetch2);
+  let buffer = void 0;
+  const init = requestInit || {};
+  return {
+    byteLength,
+    async slice(start, end) {
+      if (buffer) {
+        return buffer.then((buffer2) => buffer2.slice(start, end));
+      }
+      const headers = new Headers(init.headers);
+      const endStr = end === void 0 ? "" : end - 1;
+      headers.set("Range", `bytes=${start}-${endStr}`);
+      const res = await fetch2(url, { ...init, headers });
+      if (!res.ok || !res.body) throw new Error(`fetch failed ${res.status}`);
+      if (res.status === 200) {
+        buffer = res.arrayBuffer();
+        return buffer.then((buffer2) => buffer2.slice(start, end));
+      } else if (res.status === 206) {
+        return res.arrayBuffer();
+      } else {
+        throw new Error(`fetch received unexpected status code ${res.status}`);
+      }
+    }
+  };
+}
+function asyncBufferFromBlob(blob) {
+  return {
+    byteLength: blob.size,
+    slice(start, end) {
+      return blob.slice(start, end).arrayBuffer();
+    }
+  };
+}
+function cachedAsyncBuffer({ byteLength, slice }, { minSize = defaultInitialFetchSize } = {}) {
+  if (byteLength < minSize) {
+    const buffer = slice(0, byteLength);
+    return {
+      byteLength,
+      async slice(start, end) {
+        return (await buffer).slice(start, end);
+      }
+    };
+  }
+  const cache = /* @__PURE__ */ new Map();
+  return {
+    byteLength,
+    /**
+     * @param {number} start
+     * @param {number} [end]
+     * @returns {Awaitable<ArrayBuffer>}
+     */
+    slice(start, end) {
+      const key = cacheKey(start, end, byteLength);
+      const cached = cache.get(key);
+      if (cached) return cached;
+      const promise = slice(start, end);
+      cache.set(key, promise);
+      return promise;
+    }
+  };
+}
+function cacheKey(start, end, size) {
+  if (start < 0) {
+    if (end !== void 0) throw new Error(`invalid suffix range [${start}, ${end}]`);
+    if (size === void 0) return `${start},`;
+    return `${size + start},${size}`;
+  } else if (end !== void 0) {
+    if (start > end) throw new Error(`invalid empty range [${start}, ${end}]`);
+    return `${start},${end}`;
+  } else if (size === void 0) {
+    return `${start},`;
+  } else {
+    return `${start},${size}`;
+  }
+}
+function flatten2(chunks) {
+  if (!chunks) return [];
+  if (chunks.length === 1) return chunks[0];
+  const output = [];
+  for (const chunk of chunks) {
+    concat(output, chunk);
+  }
+  return output;
+}
+var init_utils = __esm({
+  "node_modules/hyparquet/src/utils.js"() {
+    init_metadata();
+  }
+});
+
+// node_modules/hyparquet/src/filter.js
+function pathsNeededForFilter(filter) {
+  if (!filter) return [];
+  const paths = [];
+  if ("$and" in filter && Array.isArray(filter.$and)) {
+    paths.push(...filter.$and.flatMap(pathsNeededForFilter));
+  } else if ("$or" in filter && Array.isArray(filter.$or)) {
+    paths.push(...filter.$or.flatMap(pathsNeededForFilter));
+  } else if ("$nor" in filter && Array.isArray(filter.$nor)) {
+    paths.push(...filter.$nor.flatMap(pathsNeededForFilter));
+  } else {
+    paths.push(...Object.keys(filter));
+  }
+  return [...new Set(paths)];
+}
+function columnsNeededForFilter(filter) {
+  return [...new Set(pathsNeededForFilter(filter).map((path) => path.split(".")[0]))];
+}
+function matchFilter(record, filter, strict = true) {
+  if ("$and" in filter && Array.isArray(filter.$and)) {
+    return filter.$and.every((subQuery) => matchFilter(record, subQuery, strict));
+  }
+  if ("$or" in filter && Array.isArray(filter.$or)) {
+    return filter.$or.some((subQuery) => matchFilter(record, subQuery, strict));
+  }
+  if ("$nor" in filter && Array.isArray(filter.$nor)) {
+    return !filter.$nor.some((subQuery) => matchFilter(record, subQuery, strict));
+  }
+  return Object.entries(filter).every(([field, condition]) => {
+    const value = resolve(record, field);
+    if (typeof condition !== "object" || condition === null || Array.isArray(condition)) {
+      return equals2(value, condition, strict);
+    }
+    return Object.entries(condition || {}).every(([operator, target]) => {
+      if (operator === "$gt") return value !== null && value !== void 0 && value > target;
+      if (operator === "$gte") return value !== null && value !== void 0 && value >= target;
+      if (operator === "$lt") return value !== null && value !== void 0 && value < target;
+      if (operator === "$lte") return value !== null && value !== void 0 && value <= target;
+      if (operator === "$eq") return equals2(value, target, strict);
+      if (operator === "$ne") return !equals2(value, target, strict);
+      if (operator === "$in") return Array.isArray(target) && matchesIn(value, target, strict);
+      if (operator === "$nin") return Array.isArray(target) && !matchesIn(value, target, strict);
+      if (operator === "$not") return !matchFilter({ value }, { value: target }, strict);
+      return true;
+    });
+  });
+}
+function matchesIn(value, targets, strict) {
+  return targets.some((target) => equals2(value, target, strict) || Array.isArray(value) && value.some((element2) => equals2(element2, target, strict)));
+}
+function canSkipRowGroup({ rowGroup, physicalColumns, filter, strict = true, bloomFilters, schemaElements }) {
+  if (!filter) return false;
+  if ("$and" in filter && Array.isArray(filter.$and)) {
+    return filter.$and.some((subFilter) => canSkipRowGroup({ rowGroup, physicalColumns, filter: subFilter, strict, bloomFilters, schemaElements }));
+  }
+  if ("$or" in filter && Array.isArray(filter.$or)) {
+    return filter.$or.every((subFilter) => canSkipRowGroup({ rowGroup, physicalColumns, filter: subFilter, strict, bloomFilters, schemaElements }));
+  }
+  if ("$nor" in filter && Array.isArray(filter.$nor)) {
+    return false;
+  }
+  for (const [field, condition] of Object.entries(filter)) {
+    const columnIndex = physicalColumns.indexOf(field);
+    if (columnIndex === -1) continue;
+    const stats = rowGroup.columns[columnIndex].meta_data?.statistics;
+    const { min, max, min_value, max_value, null_count: nullCount } = stats || {};
+    const minVal = min_value !== void 0 ? min_value : min;
+    const maxVal = max_value !== void 0 ? max_value : max;
+    const haveStats = minVal !== void 0 && maxVal !== void 0;
+    const bloom = bloomFilters?.[field];
+    const element2 = schemaElements?.[field];
+    const matchingNulls = matchFilter({ value: null }, { value: condition }, strict) && (nullCount === void 0 || nullCount > 0);
+    if (haveStats && !matchingNulls && canSkipStats(condition, minVal, maxVal, strict, element2)) {
+      return true;
+    }
+    for (const [operator, target] of Object.entries(condition || {})) {
+      if (bloom && element2) {
+        if (operator === "$eq" && bloomExcludes(bloom, element2, target)) return true;
+        if (operator === "$in" && Array.isArray(target) && target.length > 0 && target.every((value) => bloomExcludes(bloom, element2, value))) return true;
+      }
+    }
+  }
+  return false;
+}
+function bloomExcludes(bloom, element2, value) {
+  const hash = hashParquetValue(value, element2);
+  if (hash === void 0 || sbbfContains(bloom.blocks, hash)) return false;
+  if (value === 0 && (element2.type === "FLOAT" || element2.type === "DOUBLE")) {
+    const otherHash = hashParquetValue(Object.is(value, -0) ? 0 : -0, element2);
+    return otherHash !== void 0 && !sbbfContains(bloom.blocks, otherHash);
+  }
+  return true;
+}
+function canSkipStats(condition, minVal, maxVal, strict, element2) {
+  if (minVal === void 0 || maxVal === void 0) return false;
+  const mayContainNaN = element2?.type === "FLOAT" || element2?.type === "DOUBLE" || element2?.logical_type?.type === "FLOAT16";
+  for (const [operator, target] of Object.entries(condition || {})) {
+    const minComparison = compareParquetValues(minVal, target, strict, element2);
+    const maxComparison = compareParquetValues(maxVal, target, strict, element2);
+    const binaryBounds = minVal instanceof Uint8Array || maxVal instanceof Uint8Array;
+    const relationalBoundsAreSafe = !binaryBounds && (element2?.type !== "BYTE_ARRAY" || typeof target === "string" && [...target].every((character) => character.charCodeAt(0) <= 127));
+    if (operator === "$gt" && relationalBoundsAreSafe && maxComparison !== void 0 && maxComparison <= 0) return true;
+    if (operator === "$gte" && relationalBoundsAreSafe && maxComparison !== void 0 && maxComparison < 0) return true;
+    if (operator === "$lt" && relationalBoundsAreSafe && minComparison !== void 0 && minComparison >= 0) return true;
+    if (operator === "$lte" && relationalBoundsAreSafe && minComparison !== void 0 && minComparison > 0) return true;
+    if (operator === "$eq") {
+      const targetMinComparison = compareParquetValues(target, minVal, strict, element2);
+      const targetMaxComparison = compareParquetValues(target, maxVal, strict, element2);
+      if (targetMinComparison !== void 0 && targetMinComparison < 0 || targetMaxComparison !== void 0 && targetMaxComparison > 0) return true;
+    }
+    if (operator === "$ne" && !mayContainNaN && equals2(minVal, maxVal, strict) && equals2(minVal, target, strict)) return true;
+    if (operator === "$in" && Array.isArray(target) && target.every((value) => {
+      const valueMinComparison = compareParquetValues(value, minVal, strict, element2);
+      const valueMaxComparison = compareParquetValues(value, maxVal, strict, element2);
+      return valueMinComparison !== void 0 && valueMinComparison < 0 || valueMaxComparison !== void 0 && valueMaxComparison > 0;
+    })) return true;
+    if (operator === "$nin" && !mayContainNaN && Array.isArray(target) && equals2(minVal, maxVal, strict) && target.some((value) => equals2(minVal, value, strict))) return true;
+  }
+  return false;
+}
+function compareParquetValues(a, b3, strict, element2) {
+  if (element2?.type === "BYTE_ARRAY") {
+    if (typeof a !== "string" || typeof b3 !== "string") return void 0;
+    return compareBytes(encoder.encode(a), encoder.encode(b3));
+  }
+  if (a instanceof Uint8Array || b3 instanceof Uint8Array) {
+    if (!(a instanceof Uint8Array) || !(b3 instanceof Uint8Array)) return void 0;
+    return compareBytes(a, b3);
+  }
+  if (a < b3) return -1;
+  if (a > b3) return 1;
+  if (equals2(a, b3, strict)) return 0;
+  return void 0;
+}
+function compareBytes(a, b3) {
+  const length = Math.min(a.length, b3.length);
+  for (let i2 = 0; i2 < length; i2++) {
+    if (a[i2] < b3[i2]) return -1;
+    if (a[i2] > b3[i2]) return 1;
+  }
+  if (a.length < b3.length) return -1;
+  if (a.length > b3.length) return 1;
+  return 0;
+}
+function matchesNull(condition, strict) {
+  return matchFilter({ value: null }, { value: condition }, strict);
+}
+function filterPageRanges(filter, columnPages, groupRows, strict = true) {
+  if (!filter) return void 0;
+  if ("$and" in filter && Array.isArray(filter.$and)) {
+    let ranges;
+    for (const subFilter of filter.$and) {
+      ranges = intersectRanges(ranges, filterPageRanges(subFilter, columnPages, groupRows, strict));
+    }
+    return ranges;
+  }
+  if ("$or" in filter && Array.isArray(filter.$or)) {
+    let ranges = [];
+    for (const subFilter of filter.$or) {
+      const subRanges = filterPageRanges(subFilter, columnPages, groupRows, strict);
+      if (!subRanges) return void 0;
+      ranges = unionRanges(ranges, subRanges);
+    }
+    return ranges;
+  }
+  if ("$nor" in filter && Array.isArray(filter.$nor)) {
+    return void 0;
+  }
+  let result;
+  for (const [field, condition] of Object.entries(filter)) {
+    const pages = columnPages[field];
+    if (!pages) continue;
+    const nullCanMatch = matchesNull(condition, strict);
+    const keep = [];
+    for (let i2 = 0; i2 < pages.pageStarts.length; i2++) {
+      const start = pages.pageStarts[i2];
+      const end = i2 + 1 < pages.pageStarts.length ? pages.pageStarts[i2 + 1] : groupRows;
+      const nullCount = pages.nullCounts?.[i2];
+      const matchingNulls = nullCanMatch && (nullCount === void 0 || nullCount > 0);
+      const skip2 = !pages.nullPages[i2] && !matchingNulls && canSkipStats(condition, pages.minValues[i2], pages.maxValues[i2], strict, pages.element);
+      if (!skip2) {
+        const last = keep[keep.length - 1];
+        if (last && last[1] === start) last[1] = end;
+        else keep.push([start, end]);
+      }
+    }
+    result = intersectRanges(result, keep);
+  }
+  return result;
+}
+function intersectRanges(a, b3) {
+  if (!a) return b3;
+  if (!b3) return a;
+  const out = [];
+  let i2 = 0;
+  let j5 = 0;
+  while (i2 < a.length && j5 < b3.length) {
+    const start = Math.max(a[i2][0], b3[j5][0]);
+    const end = Math.min(a[i2][1], b3[j5][1]);
+    if (start < end) out.push([start, end]);
+    if (a[i2][1] < b3[j5][1]) i2++;
+    else j5++;
+  }
+  return out;
+}
+function unionRanges(a, b3) {
+  const out = [];
+  let i2 = 0;
+  let j5 = 0;
+  while (i2 < a.length || j5 < b3.length) {
+    const next = j5 >= b3.length || i2 < a.length && a[i2][0] <= b3[j5][0] ? a[i2++] : b3[j5++];
+    const last = out[out.length - 1];
+    if (last && next[0] <= last[1]) last[1] = Math.max(last[1], next[1]);
+    else out.push([next[0], next[1]]);
+  }
+  return out;
+}
+function resolve(record, path) {
+  let value = record;
+  for (const part of path.split(".")) {
+    value = value?.[part];
+  }
+  return value;
+}
+var encoder;
+var init_filter = __esm({
+  "node_modules/hyparquet/src/filter.js"() {
+    init_bloom();
+    init_utils();
+    encoder = new TextEncoder();
+  }
+});
+
+// node_modules/hyparquet/src/plan.js
+function parquetPlan(options) {
+  const { metadata, rowStart = 0, columns, useOffsetIndex = false } = options;
+  if (!metadata) throw new Error("parquetPlan requires metadata");
+  const groups = [];
+  const fetches = [];
+  const indexes = [];
+  const schemaTree2 = parquetSchema(metadata);
+  const scanPlan = parquetPlanGroups(options);
+  for (const group of scanPlan.groups) {
+    const groupPlan = parquetPlanGroup({ ...group, schemaTree: schemaTree2, columns, useOffsetIndex });
+    groups.push(...groupPlan.groups);
+    fetches.push(...groupPlan.fetches);
+    indexes.push(...groupPlan.indexes);
+  }
+  fetches.push(...coalesceByteRanges(indexes, 0, runLimit));
+  return { metadata, rowStart, rowEnd: scanPlan.rowEnd, columns, fetches, groups };
+}
+function parquetPlanGroups({ metadata, rowStart = 0, rowEnd = Infinity, columns, filter, filterStrict = true, bloomFiltersByGroup, schemaElements, pageRangesByGroup, pageLocationsByGroup }) {
+  if (!metadata) throw new Error("parquetPlan requires metadata");
+  const schemaTree2 = parquetSchema(metadata);
+  const physicalColumns = getPhysicalColumns(schemaTree2);
+  const elementsByPath = filter ? {
+    ...physicalSchemaElements(schemaTree2),
+    ...schemaElements
+  } : schemaElements;
+  const groups = [];
+  let groupStart = 0;
+  for (let groupIndex = 0; groupIndex < metadata.row_groups.length; groupIndex++) {
+    const rowGroup = metadata.row_groups[groupIndex];
+    const groupRows = Number(rowGroup.num_rows);
+    const groupEnd = groupStart + groupRows;
+    if (groupRows > 0 && groupEnd > rowStart && groupStart < rowEnd && !canSkipRowGroup({
+      rowGroup,
+      physicalColumns,
+      filter,
+      strict: filterStrict,
+      bloomFilters: bloomFiltersByGroup?.[groupIndex],
+      schemaElements: elementsByPath
+    })) {
+      const selectStart = Math.max(rowStart - groupStart, 0);
+      const selectEnd = Math.min(rowEnd - groupStart, groupRows);
+      const pageRanges = pageRangesByGroup?.[groupIndex];
+      const pageLocations = pageLocationsByGroup?.[groupIndex];
+      let ranges = pageRanges ? pageRanges.map(([start, end]) => {
+        const range = [Math.max(start, selectStart), Math.min(end, selectEnd)];
+        return range;
+      }).filter(([start, end]) => start < end) : [[selectStart, selectEnd]];
+      if (ranges.length > 1) {
+        const canSplit = rowGroup.columns.every((chunk) => {
+          const columnName = chunk.meta_data?.path_in_schema[0];
+          const columnPath = chunk.meta_data?.path_in_schema.join(".");
+          if (columns && columnName && !columns.includes(columnName)) return true;
+          return !!(chunk.offset_index_offset && chunk.offset_index_length) || !!(columnPath && pageLocations?.[columnPath]);
+        });
+        ranges = canSplit ? coalesceOverlappingPageRanges(ranges, rowGroup, columns, pageLocations) : [[ranges[0][0], ranges[ranges.length - 1][1]]];
+      }
+      if (ranges.length) {
+        groups.push({ rowGroup, groupIndex, groupStart, groupRows, ranges, pageRanges, pageLocations });
+      }
+    }
+    groupStart = groupEnd;
+  }
+  return { groups, rowEnd: isFinite(rowEnd) ? rowEnd : groupStart };
+}
+function parquetPlanGroup({ rowGroup, schemaTree: schemaTree2, groupStart, groupRows, ranges, columns, useOffsetIndex = false, pageRanges, pageLocations }) {
+  const chunks = [];
+  const fetches = [];
+  const indexes = [];
+  const narrowed = ranges.length > 1 || ranges[0][0] > 0 || ranges[0][1] < groupRows;
+  for (const chunk of rowGroup.columns) {
+    const meta = chunk.meta_data;
+    if (chunk.file_path) throw new Error("parquet file_path not supported");
+    if (!meta) throw new Error("parquet column metadata is undefined");
+    if (columns && !columns.includes(meta.path_in_schema[0])) continue;
+    const schemaPath = getTreePath(schemaTree2, meta.path_in_schema);
+    const columnOffset = meta.dictionary_page_offset || meta.data_page_offset;
+    const startByte = Number(columnOffset);
+    const endByte = Number(columnOffset + meta.total_compressed_size);
+    const chunkPageLocations = pageLocations?.[meta.path_in_schema.join(".")];
+    if (chunkPageLocations && narrowed) {
+      chunks.push({ columnMetadata: meta, schemaPath, pageLocations: chunkPageLocations, range: { startByte, endByte } });
+    } else if ((useOffsetIndex || pageRanges) && chunk.offset_index_offset && chunk.offset_index_length && narrowed) {
+      const startByte2 = Number(chunk.offset_index_offset);
+      chunks.push({
+        columnMetadata: meta,
+        schemaPath,
+        offsetIndex: { startByte: startByte2, endByte: startByte2 + chunk.offset_index_length },
+        range: { startByte: Number(columnOffset), endByte }
+      });
+    } else {
+      chunks.push({ columnMetadata: meta, schemaPath, range: { startByte, endByte } });
+    }
+  }
+  const columnRanges = [];
+  let run;
+  for (const chunk of chunks) {
+    if ("pageLocations" in chunk) continue;
+    if ("offsetIndex" in chunk) {
+      indexes.push(chunk.offsetIndex);
+    } else if (columns) {
+      columnRanges.push(chunk.range);
+    } else if (run && chunk.range.endByte - run.startByte <= runLimit) {
+      run.endByte = chunk.range.endByte;
+    } else {
+      if (run) fetches.push(run);
+      run = { ...chunk.range };
+    }
+  }
+  if (run) fetches.push(run);
+  fetches.push(...coalesceByteRanges(columnRanges, columnGapLimit, runLimit));
+  const groups = ranges.map(([selectStart, selectEnd]) => ({
+    chunks,
+    rowGroup,
+    groupStart,
+    groupRows,
+    selectStart,
+    selectEnd
+  }));
+  return { groups, fetches, indexes };
+}
+function coalesceOverlappingPageRanges(ranges, rowGroup, columns, pageLocations) {
+  const selectedPageLayouts = rowGroup.columns.filter((chunk) => !columns || columns.includes(chunk.meta_data?.path_in_schema[0] || "")).map((chunk) => pageLocations?.[chunk.meta_data?.path_in_schema.join(".") || ""]);
+  const merged = [];
+  for (const range of ranges) {
+    const last = merged[merged.length - 1];
+    const overlapsPage = last && selectedPageLayouts.some((pages) => {
+      if (!pages) return true;
+      const lastPages = pagesForRange(last, pages, Number(rowGroup.num_rows));
+      const rangePages = pagesForRange(range, pages, Number(rowGroup.num_rows));
+      return lastPages[0] <= rangePages[1] && rangePages[0] <= lastPages[1];
+    });
+    if (last && overlapsPage) last[1] = range[1];
+    else merged.push([...range]);
+  }
+  return merged;
+}
+function pagesForRange([rangeStart, rangeEnd], pages, groupRows) {
+  let first = Infinity;
+  let last = -Infinity;
+  for (let i2 = 0; i2 < pages.length; i2++) {
+    const pageStart = Number(pages[i2].first_row_index);
+    const pageEnd = i2 + 1 < pages.length ? Number(pages[i2 + 1].first_row_index) : groupRows;
+    if (pageEnd > rangeStart && pageStart < rangeEnd) {
+      first = Math.min(first, i2);
+      last = i2;
+    }
+  }
+  return [first, last];
+}
+async function prefetchBloomFilters({ file, metadata, filter, filterStrict = true, rowStart = 0, rowEnd = Infinity }) {
+  const result = metadata.row_groups.map(() => (
+    /** @type {Record<string, BloomFilter>} */
+    {}
+  ));
+  const eligibleCols = bloomEligibleColumns(filter);
+  if (eligibleCols.size === 0) return result;
+  const physicalColumns = getPhysicalColumns(parquetSchema(metadata));
+  const blooms = [];
+  let groupStart = 0;
+  metadata.row_groups.forEach((rowGroup, rgIdx) => {
+    const groupRows = Number(rowGroup.num_rows);
+    const groupEnd = groupStart + groupRows;
+    const overlaps = groupRows > 0 && groupEnd > rowStart && groupStart < rowEnd;
+    groupStart = groupEnd;
+    if (!overlaps) return;
+    if (canSkipRowGroup({ rowGroup, physicalColumns, filter, strict: filterStrict })) return;
+    for (const colName of eligibleCols) {
+      const columnIdx = physicalColumns.indexOf(colName);
+      if (columnIdx === -1) continue;
+      const meta = rowGroup.columns[columnIdx]?.meta_data;
+      if (!meta?.bloom_filter_offset || !meta.bloom_filter_length) continue;
+      const startByte = Number(meta.bloom_filter_offset);
+      const endByte = startByte + meta.bloom_filter_length;
+      blooms.push({ rgIdx, colName, startByte, endByte });
+    }
+  });
+  if (blooms.length) {
+    const prefetchedFile = prefetchAsyncBuffer(file, { fetches: coalesceByteRanges(blooms, 0, runLimit) });
+    await Promise.all(blooms.map(async ({ rgIdx, colName, startByte, endByte }) => {
+      const buffer = await prefetchedFile.slice(startByte, endByte);
+      const bloom = readBloomFilter({ view: new DataView(buffer), offset: 0 });
+      if (bloom) result[rgIdx][colName] = bloom;
+    }));
+  }
+  return result;
+}
+async function prefetchPageIndexes({ file, metadata, filter, filterStrict = true, rowStart = 0, rowEnd = Infinity, columns, bloomFiltersByGroup, schemaElements, parsers }) {
+  const pageRangesByGroup = metadata.row_groups.map(() => void 0);
+  const pageLocationsByGroup = metadata.row_groups.map(() => (
+    /** @type {Record<string, PageLocation[]>} */
+    {}
+  ));
+  if (filter && "$nor" in filter && Array.isArray(filter.$nor)) {
+    return { pageRangesByGroup, pageLocationsByGroup };
+  }
+  const filterColumns = pathsNeededForFilter(filter);
+  if (!filterColumns.length) return { pageRangesByGroup, pageLocationsByGroup };
+  const schemaTree2 = parquetSchema(metadata);
+  const physicalColumns = getPhysicalColumns(schemaTree2);
+  const elementsByPath = {
+    ...physicalSchemaElements(schemaTree2),
+    ...schemaElements
+  };
+  const indexRanges = [];
+  const indexTasks = [];
+  const candidateGroups = [];
+  let groupStart = 0;
+  metadata.row_groups.forEach((rowGroup, rgIdx) => {
+    const groupRows = Number(rowGroup.num_rows);
+    const groupEnd = groupStart + groupRows;
+    const overlaps = groupRows > 0 && groupEnd > rowStart && groupStart < rowEnd;
+    groupStart = groupEnd;
+    if (!overlaps) return;
+    if (canSkipRowGroup({ rowGroup, physicalColumns, filter, strict: filterStrict, bloomFilters: bloomFiltersByGroup?.[rgIdx], schemaElements: elementsByPath })) return;
+    const columnPages = {};
+    let columnTaskCount = 0;
+    const scheduledOffsetPaths = /* @__PURE__ */ new Set();
+    let hasFilterIndex = false;
+    for (const columnName of filterColumns) {
+      const columnIdx = physicalColumns.indexOf(columnName);
+      if (columnIdx === -1) continue;
+      const chunk = rowGroup.columns[columnIdx];
+      const meta = chunk?.meta_data;
+      if (!meta) continue;
+      if (!chunk.column_index_offset || !chunk.column_index_length) continue;
+      if (!chunk.offset_index_offset || !chunk.offset_index_length) continue;
+      const element2 = elementsByPath[columnName];
+      if (!element2) continue;
+      hasFilterIndex = true;
+      scheduledOffsetPaths.add(columnName);
+      const columnIndexStart = Number(chunk.column_index_offset);
+      const offsetIndexStart = Number(chunk.offset_index_offset);
+      const columnIndexEnd = columnIndexStart + chunk.column_index_length;
+      const offsetIndexEnd = offsetIndexStart + chunk.offset_index_length;
+      indexRanges.push(
+        { startByte: columnIndexStart, endByte: columnIndexEnd },
+        { startByte: offsetIndexStart, endByte: offsetIndexEnd }
+      );
+      columnTaskCount++;
+      indexTasks.push(async (prefetchedFile) => {
+        const [columnIndexBuffer, offsetIndexBuffer] = await Promise.all([
+          prefetchedFile.slice(columnIndexStart, columnIndexEnd),
+          prefetchedFile.slice(offsetIndexStart, offsetIndexEnd)
+        ]);
+        const columnIndex = readColumnIndex({ view: new DataView(columnIndexBuffer), offset: 0 }, element2, parsers);
+        const offsetIndex = readOffsetIndex({ view: new DataView(offsetIndexBuffer), offset: 0 });
+        pageLocationsByGroup[rgIdx][columnName] = offsetIndex.page_locations;
+        columnPages[columnName] = {
+          minValues: columnIndex.min_values,
+          maxValues: columnIndex.max_values,
+          nullPages: columnIndex.null_pages,
+          nullCounts: columnIndex.null_counts,
+          pageStarts: offsetIndex.page_locations.map((page2) => Number(page2.first_row_index)),
+          element: element2
+        };
+      });
+    }
+    if (hasFilterIndex) {
+      for (const chunk of rowGroup.columns) {
+        const meta = chunk.meta_data;
+        if (!meta) continue;
+        const columnName = meta.path_in_schema[0];
+        const columnPath = meta.path_in_schema.join(".");
+        if (columns && !columns.includes(columnName)) continue;
+        if (scheduledOffsetPaths.has(columnPath)) continue;
+        if (!chunk.offset_index_offset || !chunk.offset_index_length) continue;
+        scheduledOffsetPaths.add(columnPath);
+        const offsetIndexStart = Number(chunk.offset_index_offset);
+        const offsetIndexEnd = offsetIndexStart + chunk.offset_index_length;
+        indexRanges.push({ startByte: offsetIndexStart, endByte: offsetIndexEnd });
+        columnTaskCount++;
+        indexTasks.push(async (prefetchedFile) => {
+          const offsetIndexBuffer = await prefetchedFile.slice(offsetIndexStart, offsetIndexEnd);
+          const offsetIndex = readOffsetIndex({ view: new DataView(offsetIndexBuffer), offset: 0 });
+          pageLocationsByGroup[rgIdx][columnPath] = offsetIndex.page_locations;
+        });
+      }
+    }
+    if (columnTaskCount) {
+      candidateGroups.push({ rgIdx, groupRows, columnPages });
+    }
+  });
+  if (indexTasks.length) {
+    const prefetchedFile = prefetchAsyncBuffer(file, { fetches: coalesceByteRanges(indexRanges) });
+    await Promise.all(indexTasks.map((task) => task(prefetchedFile)));
+    for (const { rgIdx, groupRows, columnPages } of candidateGroups) {
+      pageRangesByGroup[rgIdx] = filterPageRanges(filter, columnPages, groupRows, filterStrict);
+    }
+  }
+  return { pageRangesByGroup, pageLocationsByGroup };
+}
+function coalesceByteRanges(ranges, maxGap = 0, maxSize = Infinity) {
+  const sorted = ranges.map((range) => ({ ...range })).sort((a, b3) => a.startByte - b3.startByte || a.endByte - b3.endByte);
+  const merged = [];
+  for (const range of sorted) {
+    const last = merged[merged.length - 1];
+    if (last && range.startByte <= last.endByte + maxGap && Math.max(last.endByte, range.endByte) - last.startByte <= maxSize) {
+      last.endByte = Math.max(last.endByte, range.endByte);
+    } else {
+      merged.push(range);
+    }
+  }
+  return merged;
+}
+function physicalSchemaElements(schemaTree2) {
+  const elements = {};
+  function traverse(node) {
+    if (node.children.length) {
+      for (const child of node.children) traverse(child);
+    } else {
+      elements[node.path.join(".")] = node.element;
+    }
+  }
+  traverse(schemaTree2);
+  return elements;
+}
+function prefetchAsyncBuffer(file, { fetches }) {
+  const promises = fetches.map(({ startByte, endByte }) => {
+    try {
+      return file.slice(startByte, endByte);
+    } catch (error2) {
+      return Promise.reject(error2);
+    }
+  });
+  return {
+    byteLength: file.byteLength,
+    slice(start, end = file.byteLength) {
+      const index = fetches.findIndex(({ startByte, endByte }) => startByte <= start && end <= endByte);
+      if (index < 0) {
+        return file.slice(start, end);
+      }
+      if (fetches[index].startByte !== start || fetches[index].endByte !== end) {
+        const startOffset = start - fetches[index].startByte;
+        const endOffset = end - fetches[index].startByte;
+        if (promises[index] instanceof Promise) {
+          return promises[index].then((buffer) => buffer.slice(startOffset, endOffset));
+        } else {
+          return promises[index].slice(startOffset, endOffset);
+        }
+      } else {
+        return promises[index];
+      }
+    }
+  };
+}
+var runLimit, columnGapLimit;
+var init_plan = __esm({
+  "node_modules/hyparquet/src/plan.js"() {
+    init_bloom();
+    init_filter();
+    init_indexes();
+    init_metadata();
+    init_schema();
+    runLimit = 1 << 21;
+    columnGapLimit = 1 << 13;
+  }
+});
+
+// node_modules/hyparquet/src/variant.js
+function decodeVariantColumn(value, parsers = DEFAULT_PARSERS) {
+  if (Array.isArray(value)) {
+    return value.map((entry) => decodeVariantColumn(entry, parsers));
+  }
+  if (typeof value !== "object") return value;
+  if ("metadata" in value) {
+    const metadata = parseVariantMetadata(value.metadata);
+    const shreddedFields = value.typed_value && decodeTypedValue(value.typed_value, metadata, parsers);
+    const binaryValue = value.value && readVariant(makeReader(value.value), metadata, parsers);
+    if (shreddedFields && binaryValue) {
+      return { ...binaryValue, ...shreddedFields };
+    }
+    return shreddedFields ?? binaryValue;
+  }
+  return value;
+}
+function decodeTypedValue(typedValue, metadata, parsers) {
+  if (typedValue instanceof Date) return typedValue;
+  if (typedValue && typeof typedValue === "object" && !Array.isArray(typedValue) && !(typedValue instanceof Uint8Array)) {
+    if ("typed_value" in typedValue && typedValue.typed_value !== null && typedValue.typed_value !== void 0) {
+      return decodeTypedValue(typedValue.typed_value, metadata, parsers);
+    }
+    if ("value" in typedValue && typedValue.value instanceof Uint8Array) {
+      return readVariant(makeReader(typedValue.value), metadata, parsers);
+    }
+    if ("typed_value" in typedValue || "value" in typedValue) {
+      return null;
+    }
+    const result = {};
+    for (const [key, field] of Object.entries(typedValue)) {
+      if (!metadata.dictionary.includes(key)) continue;
+      result[key] = decodeTypedValue(field, metadata, parsers);
+    }
+    return result;
+  }
+  if (typedValue instanceof Uint8Array) {
+    return readVariant(makeReader(typedValue), metadata, parsers);
+  }
+  if (Array.isArray(typedValue)) {
+    return typedValue.map((element2) => decodeTypedValue(element2, metadata, parsers));
+  }
+  return typedValue;
+}
+function makeReader(bytes) {
+  return { view: new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), offset: 0 };
+}
+function parseVariantMetadata(bytes) {
+  const cached = metadataCache.get(bytes);
+  if (cached) return cached;
+  const reader2 = makeReader(bytes);
+  const header = reader2.view.getUint8(reader2.offset++);
+  const version = header & 15;
+  if (version !== 1) throw new Error(`parquet unsupported variant metadata version: ${version}`);
+  const sorted = (header >> 4 & 1) === 1;
+  const offsetSize = (header >> 6 & 3) + 1;
+  const dictionarySize = readUnsigned(reader2, offsetSize);
+  const offsets = new Array(dictionarySize + 1);
+  for (let i2 = 0; i2 < offsets.length; i2++) {
+    offsets[i2] = readUnsigned(reader2, offsetSize);
+  }
+  const base = reader2.offset;
+  const dictionary = new Array(dictionarySize);
+  for (let i2 = 0; i2 < dictionarySize; i2++) {
+    const start = offsets[i2];
+    const end = offsets[i2 + 1];
+    const strBytes = new Uint8Array(bytes.buffer, bytes.byteOffset + base + start, end - start);
+    dictionary[i2] = decoder3.decode(strBytes);
+  }
+  const metadata = { dictionary, sorted };
+  metadataCache.set(bytes, metadata);
+  return metadata;
+}
+function readUnsigned(reader2, byteWidth2) {
+  let value = 0;
+  for (let i2 = 0; i2 < byteWidth2; i2++) {
+    value |= reader2.view.getUint8(reader2.offset + i2) << i2 * 8;
+  }
+  reader2.offset += byteWidth2;
+  return value;
+}
+function readVariant(reader2, metadata, parsers) {
+  const typeByte = reader2.view.getUint8(reader2.offset++);
+  const basicType = typeByte & 3;
+  const header = typeByte >> 2;
+  if (basicType === 0) return readVariantPrimitive(reader2, header, parsers);
+  if (basicType === 2) return readVariantObject(reader2, header, metadata, parsers);
+  if (basicType === 3) return readVariantArray(reader2, header, metadata, parsers);
+  const bytes = new Uint8Array(reader2.view.buffer, reader2.view.byteOffset + reader2.offset, header);
+  reader2.offset += header;
+  return decoder3.decode(bytes);
+}
+function readVariantPrimitive(reader2, typeId, parsers) {
+  switch (typeId) {
+    case 0:
+      return null;
+    case 1:
+      return true;
+    case 2:
+      return false;
+    case 3: {
+      const value = reader2.view.getInt8(reader2.offset);
+      reader2.offset += 1;
+      return value;
+    }
+    case 4: {
+      const value = reader2.view.getInt16(reader2.offset, true);
+      reader2.offset += 2;
+      return value;
+    }
+    case 5: {
+      const value = reader2.view.getInt32(reader2.offset, true);
+      reader2.offset += 4;
+      return value;
+    }
+    case 6: {
+      const value = reader2.view.getBigInt64(reader2.offset, true);
+      reader2.offset += 8;
+      return value;
+    }
+    case 7: {
+      const value = reader2.view.getFloat64(reader2.offset, true);
+      reader2.offset += 8;
+      return value;
+    }
+    case 8:
+      return readVariantDecimal(reader2, 4);
+    case 9:
+      return readVariantDecimal(reader2, 8);
+    case 10:
+      return readVariantDecimal(reader2, 16);
+    case 11: {
+      const value = reader2.view.getInt32(reader2.offset, true);
+      reader2.offset += 4;
+      return parsers.dateFromDays(value);
+    }
+    case 12:
+    // timestamp_micros (utc)
+    case 13: {
+      const value = reader2.view.getBigInt64(reader2.offset, true);
+      reader2.offset += 8;
+      return parsers.timestampFromMicroseconds(value);
+    }
+    case 14: {
+      const value = reader2.view.getFloat32(reader2.offset, true);
+      reader2.offset += 4;
+      return value;
+    }
+    case 15:
+      return readVariantBinary(reader2);
+    case 16: {
+      const bytes = readVariantBinary(reader2);
+      return decoder3.decode(bytes);
+    }
+    case 17: {
+      const value = reader2.view.getBigInt64(reader2.offset, true);
+      reader2.offset += 8;
+      return value;
+    }
+    case 18:
+    // timestamp_nanos (utc)
+    case 19: {
+      const value = reader2.view.getBigInt64(reader2.offset, true);
+      reader2.offset += 8;
+      return parsers.timestampFromNanoseconds(value);
+    }
+    case 20: {
+      const bytes = new Uint8Array(reader2.view.buffer, reader2.view.byteOffset + reader2.offset, 16);
+      reader2.offset += 16;
+      const hex = Array.from(bytes, (b3) => b3.toString(16).padStart(2, "0")).join("");
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+    default:
+      throw new Error(`parquet unsupported variant primitive type: ${typeId}`);
+  }
+}
+function readVariantObject(reader2, header, metadata, parsers) {
+  const offsetWidth = (header & 3) + 1;
+  const idWidth = (header >> 2 & 3) + 1;
+  const isLarge = header >> 4 & 1;
+  const numElements = isLarge ? readUnsigned(reader2, 4) : reader2.view.getUint8(reader2.offset++);
+  const fieldIds = new Array(numElements);
+  for (let i2 = 0; i2 < numElements; i2++) {
+    fieldIds[i2] = readUnsigned(reader2, idWidth);
+  }
+  const offsets = new Array(numElements + 1);
+  for (let i2 = 0; i2 < offsets.length; i2++) {
+    offsets[i2] = readUnsigned(reader2, offsetWidth);
+  }
+  const out = {};
+  for (let i2 = 0; i2 < numElements; i2++) {
+    const key = metadata.dictionary[fieldIds[i2]];
+    const valueReader = {
+      view: reader2.view,
+      offset: reader2.offset + offsets[i2]
+    };
+    out[key] = readVariant(valueReader, metadata, parsers);
+  }
+  reader2.offset += offsets[offsets.length - 1];
+  return out;
+}
+function readVariantArray(reader2, header, metadata, parsers) {
+  const fieldOffsetSize = header & 3;
+  const isLarge = header >> 2 & 1;
+  const offsetWidth = fieldOffsetSize + 1;
+  const numElements = readUnsigned(reader2, isLarge ? 4 : 1);
+  const offsets = new Array(numElements + 1);
+  for (let i2 = 0; i2 < offsets.length; i2++) {
+    offsets[i2] = readUnsigned(reader2, offsetWidth);
+  }
+  const valuesStart = reader2.offset;
+  const result = new Array(numElements);
+  for (let i2 = 0; i2 < numElements; i2++) {
+    const valueReader = {
+      view: reader2.view,
+      offset: valuesStart + offsets[i2]
+    };
+    result[i2] = readVariant(valueReader, metadata, parsers);
+  }
+  reader2.offset = valuesStart + offsets[offsets.length - 1];
+  return result;
+}
+function readVariantDecimal(reader2, width) {
+  const scale2 = reader2.view.getUint8(reader2.offset);
+  reader2.offset += 1;
+  let unscaled;
+  if (width === 4) {
+    unscaled = BigInt(reader2.view.getInt32(reader2.offset, true));
+    reader2.offset += 4;
+  } else if (width === 8) {
+    unscaled = reader2.view.getBigInt64(reader2.offset, true);
+    reader2.offset += 8;
+  } else {
+    const low = reader2.view.getBigUint64(reader2.offset, true);
+    const high = reader2.view.getBigInt64(reader2.offset + 8, true);
+    unscaled = high << 64n | low;
+    reader2.offset += 16;
+  }
+  return Number(unscaled) / 10 ** scale2;
+}
+function readVariantBinary(reader2) {
+  const length = reader2.view.getUint32(reader2.offset, true);
+  reader2.offset += 4;
+  const bytes = new Uint8Array(reader2.view.buffer, reader2.view.byteOffset + reader2.offset, length);
+  reader2.offset += length;
+  return bytes;
+}
+var decoder3, metadataCache;
+var init_variant = __esm({
+  "node_modules/hyparquet/src/variant.js"() {
+    init_convert();
+    decoder3 = new TextDecoder("utf-8", { ignoreBOM: true });
+    metadataCache = /* @__PURE__ */ new WeakMap();
+  }
+});
+
+// node_modules/hyparquet/src/assemble.js
+function assembleColumn(schema, columns, parsers, rowStart, rowEnd, schemaPath) {
+  const leaves = [];
+  const read = reader(schema, 0, 0, { columns, parsers, leaves, schemaPath });
+  for (const leaf of leaves) skipRows(leaf, rowStart - leaf.skipped);
+  const rows = new Array(Math.max(rowEnd - rowStart, 0));
+  for (let row = 0; row < rows.length; row++) rows[row] = read();
+  return rows;
+}
+function reader(node, def, rep, ctx, unwrap) {
+  const { repetition_type } = node.element;
+  if (repetition_type !== "REQUIRED") def++;
+  if (repetition_type === "REPEATED") rep++;
+  const start = ctx.leaves.length;
+  const read = element(node, def, rep, ctx, unwrap);
+  const leaves = ctx.leaves.slice(start);
+  const [first] = leaves;
+  if (repetition_type === "REPEATED") {
+    return () => {
+      if (first.definitionLevels[first.i] < def) return skip(leaves, []);
+      const { repetitionLevels } = first;
+      let length = 1;
+      for (let i2 = first.i + 1; repetitionLevels[i2] >= rep; i2++) {
+        if (repetitionLevels[i2] === rep) length++;
+      }
+      const list = new Array(length);
+      for (let k5 = 0; k5 < length; k5++) list[k5] = read();
+      return list;
+    };
+  }
+  if (repetition_type === "OPTIONAL") {
+    if (!node.children.length) {
+      const { definitionLevels } = first;
+      return () => definitionLevels[first.i++] === def ? nextValue(first) : null;
+    }
+    return () => first.definitionLevels[first.i] < def ? skip(leaves, null) : read();
+  }
+  return read;
+}
+function element(node, def, rep, ctx, unwrap) {
+  const { children } = node;
+  if (!children.length) {
+    const column = ctx.columns.get(node.path.join("."));
+    if (!column?.definitionLevels || !column.repetitionLevels) {
+      throw new Error(`parquet column missing levels: ${node.path.join(".")}`);
+    }
+    const { skipped, data, definitionLevels, repetitionLevels } = column;
+    const leaf = {
+      skipped,
+      definitionLevels,
+      repetitionLevels,
+      data,
+      values: data[0] ?? [],
+      maxDefinitionLevel: def,
+      i: 0,
+      v: 0,
+      page: 0
+    };
+    ctx.leaves.push(leaf);
+    return () => {
+      leaf.i++;
+      return nextValue(leaf);
+    };
+  }
+  if (ctx.schemaPath) return reader(ctx.schemaPath[node.path.length + 1], def, rep, ctx);
+  if (unwrap && children.length === 1) return reader(children[0], def, rep, ctx);
+  if (isListLike(node)) return reader(children[0], def, rep, ctx, true);
+  if (isMapLike(node)) {
+    const start = ctx.leaves.length;
+    def++;
+    rep++;
+    const [key, value] = children[0].children.map((child) => reader(child, def, rep, ctx));
+    const leaves = ctx.leaves.slice(start);
+    const [first] = leaves;
+    return () => {
+      const map = {};
+      if (first.definitionLevels[first.i] < def) return skip(leaves, map);
+      do {
+        const name = key();
+        map[name] = value();
+      } while (first.repetitionLevels[first.i] === rep);
+      return map;
+    };
+  }
+  const names = children.map((child) => child.element.name);
+  const fields = children.map((child) => reader(child, def, rep, ctx));
+  const variant = node.element.logical_type?.type === "VARIANT";
+  return () => {
+    const struct = {};
+    for (let k5 = 0; k5 < fields.length; k5++) struct[names[k5]] = fields[k5]();
+    return variant ? decodeVariantColumn(struct, ctx.parsers) : struct;
+  };
+}
+function nextValue(leaf) {
+  while (leaf.v >= leaf.values.length) {
+    leaf.v -= leaf.values.length;
+    leaf.values = leaf.data[++leaf.page];
+  }
+  return leaf.values[leaf.v++];
+}
+function skip(leaves, value) {
+  for (let k5 = 0; k5 < leaves.length; k5++) leaves[k5].i++;
+  return value;
+}
+function skipRows(leaf, rows) {
+  const { definitionLevels, repetitionLevels, maxDefinitionLevel } = leaf;
+  let { i: i2, v: v3 } = leaf;
+  for (; rows > 0; rows--) {
+    do {
+      if (!(definitionLevels[i2] < maxDefinitionLevel)) v3++;
+      i2++;
+    } while (repetitionLevels[i2]);
+  }
+  leaf.i = i2;
+  leaf.v = v3;
+}
+var init_assemble = __esm({
+  "node_modules/hyparquet/src/assemble.js"() {
+    init_schema();
+    init_variant();
+  }
+});
+
+// node_modules/hyparquet/src/alp.js
+function alpDecode(reader2, count, type) {
+  if (type === "FLOAT") {
+    return alpDecodeFloat(reader2, count);
+  } else if (type === "DOUBLE") {
+    return alpDecodeDouble(reader2, count);
+  } else {
+    throw new Error(`ALP encoding unsupported type: ${type}`);
+  }
+}
+function readAlpHeader(reader2) {
+  const { view } = reader2;
+  const compressionMode = view.getUint8(reader2.offset++);
+  if (compressionMode !== 0) {
+    throw new Error(`ALP unsupported compression mode: ${compressionMode}`);
+  }
+  const integerEncoding = view.getUint8(reader2.offset++);
+  if (integerEncoding !== 0) {
+    throw new Error(`ALP unsupported integer encoding: ${integerEncoding}`);
+  }
+  const logVectorSize = view.getUint8(reader2.offset++);
+  if (logVectorSize < 3 || logVectorSize > 15) {
+    throw new Error(`ALP invalid log_vector_size: ${logVectorSize}`);
+  }
+  const vectorSize = 1 << logVectorSize;
+  const numElements = view.getInt32(reader2.offset, true);
+  reader2.offset += 4;
+  const numVectors = Math.ceil(numElements / vectorSize);
+  const offsetArrayStart = reader2.offset;
+  reader2.offset += numVectors * 4;
+  return { vectorSize, numElements, numVectors, offsetArrayStart };
+}
+function alpDecodeFloat(reader2, count) {
+  const { view } = reader2;
+  const { vectorSize, numElements, numVectors, offsetArrayStart } = readAlpHeader(reader2);
+  if (numElements !== count) {
+    throw new Error(`ALP num_elements ${numElements} does not match expected ${count}`);
+  }
+  const output = new Float32Array(count);
+  const outputBytes = new Uint8Array(output.buffer);
+  for (let v3 = 0; v3 < numVectors; v3++) {
+    reader2.offset = offsetArrayStart + view.getUint32(offsetArrayStart + v3 * 4, true);
+    const outputOffset = v3 * vectorSize;
+    const n2 = Math.min(vectorSize, numElements - outputOffset);
+    const exponent = view.getUint8(reader2.offset++);
+    const factor = view.getUint8(reader2.offset++);
+    const numExceptions = view.getUint16(reader2.offset, true);
+    reader2.offset += 2;
+    const frameOfReference = view.getInt32(reader2.offset, true);
+    reader2.offset += 4;
+    const bitWidth2 = view.getUint8(reader2.offset++);
+    const deltas = unpackBits(reader2, n2, bitWidth2);
+    const mulFactor = POW10F[factor];
+    const mulExponent = POW10F_NEG[exponent];
+    for (let i2 = 0; i2 < n2; i2++) {
+      const encoded = deltas[i2] + frameOfReference | 0;
+      output[outputOffset + i2] = Math.fround(Math.fround(encoded) * mulFactor) * mulExponent;
+    }
+    patchExceptions(reader2, numExceptions, 4, outputBytes, outputOffset);
+  }
+  return output;
+}
+function alpDecodeDouble(reader2, count) {
+  const { view } = reader2;
+  const { vectorSize, numElements, numVectors, offsetArrayStart } = readAlpHeader(reader2);
+  if (numElements !== count) {
+    throw new Error(`ALP num_elements ${numElements} does not match expected ${count}`);
+  }
+  const output = new Float64Array(count);
+  const outputBytes = new Uint8Array(output.buffer);
+  for (let v3 = 0; v3 < numVectors; v3++) {
+    reader2.offset = offsetArrayStart + view.getUint32(offsetArrayStart + v3 * 4, true);
+    const outputOffset = v3 * vectorSize;
+    const n2 = Math.min(vectorSize, numElements - outputOffset);
+    const exponent = view.getUint8(reader2.offset++);
+    const factor = view.getUint8(reader2.offset++);
+    const numExceptions = view.getUint16(reader2.offset, true);
+    reader2.offset += 2;
+    const frameOfReference = view.getBigInt64(reader2.offset, true);
+    reader2.offset += 8;
+    const bitWidth2 = view.getUint8(reader2.offset++);
+    const mulFactor = POW10[factor];
+    const mulExponent = POW10_NEG[exponent];
+    const forNumber = Number(frameOfReference);
+    if (bitWidth2 <= 32 && Number.isSafeInteger(forNumber)) {
+      const deltas = unpackBits(reader2, n2, bitWidth2);
+      for (let i2 = 0; i2 < n2; i2++) {
+        output[outputOffset + i2] = (deltas[i2] + forNumber) * mulFactor * mulExponent;
+      }
+    } else {
+      const deltas = unpackBitsBig(reader2, n2, bitWidth2);
+      for (let i2 = 0; i2 < n2; i2++) {
+        const encoded = BigInt.asIntN(64, deltas[i2] + frameOfReference);
+        output[outputOffset + i2] = Number(encoded) * mulFactor * mulExponent;
+      }
+    }
+    patchExceptions(reader2, numExceptions, 8, outputBytes, outputOffset);
+  }
+  return output;
+}
+function patchExceptions(reader2, numExceptions, byteSize, outputBytes, outputOffset) {
+  if (!numExceptions) return;
+  const { view } = reader2;
+  const positionsStart = reader2.offset;
+  const valuesStart = positionsStart + numExceptions * 2;
+  const source = new Uint8Array(view.buffer, view.byteOffset + valuesStart, numExceptions * byteSize);
+  for (let e = 0; e < numExceptions; e++) {
+    const pos = view.getUint16(positionsStart + e * 2, true);
+    const dest = (outputOffset + pos) * byteSize;
+    outputBytes.set(source.subarray(e * byteSize, (e + 1) * byteSize), dest);
+  }
+  reader2.offset = valuesStart + numExceptions * byteSize;
+}
+function unpackBits(reader2, count, bitWidth2) {
+  const output = new Uint32Array(count);
+  if (!bitWidth2) return output;
+  const { view } = reader2;
+  const start = reader2.offset;
+  const modulus = 2 ** bitWidth2;
+  let bitPos = 0;
+  for (let i2 = 0; i2 < count; i2++) {
+    let byteIndex = start + (bitPos >>> 3);
+    const shift = bitPos & 7;
+    let value = view.getUint8(byteIndex++) >>> shift;
+    let bits = 8 - shift;
+    while (bits < bitWidth2) {
+      value += view.getUint8(byteIndex++) * 2 ** bits;
+      bits += 8;
+    }
+    output[i2] = value % modulus;
+    bitPos += bitWidth2;
+  }
+  reader2.offset = start + Math.ceil(count * bitWidth2 / 8);
+  return output;
+}
+function unpackBitsBig(reader2, count, bitWidth2) {
+  const output = new BigUint64Array(count);
+  if (!bitWidth2) return output;
+  const { view } = reader2;
+  const start = reader2.offset;
+  const mask = (1n << BigInt(bitWidth2)) - 1n;
+  let buffer = 0n;
+  let bitsInBuffer = 0;
+  let byteIndex = start;
+  for (let i2 = 0; i2 < count; i2++) {
+    while (bitsInBuffer < bitWidth2) {
+      buffer |= BigInt(view.getUint8(byteIndex++)) << BigInt(bitsInBuffer);
+      bitsInBuffer += 8;
+    }
+    output[i2] = buffer & mask;
+    buffer >>= BigInt(bitWidth2);
+    bitsInBuffer -= bitWidth2;
+  }
+  reader2.offset = start + Math.ceil(count * bitWidth2 / 8);
+  return output;
+}
+var POW10, POW10_NEG, POW10F, POW10F_NEG;
+var init_alp = __esm({
+  "node_modules/hyparquet/src/alp.js"() {
+    POW10 = [
+      1,
+      10,
+      100,
+      1e3,
+      1e4,
+      1e5,
+      1e6,
+      1e7,
+      1e8,
+      1e9,
+      1e10,
+      1e11,
+      1e12,
+      1e13,
+      1e14,
+      1e15,
+      1e16,
+      1e17,
+      1e18
+    ];
+    POW10_NEG = [
+      1,
+      0.1,
+      0.01,
+      1e-3,
+      1e-4,
+      1e-5,
+      1e-6,
+      1e-7,
+      1e-8,
+      1e-9,
+      1e-10,
+      1e-11,
+      1e-12,
+      1e-13,
+      1e-14,
+      1e-15,
+      1e-16,
+      1e-17,
+      1e-18
+    ];
+    POW10F = POW10.slice(0, 11).map(Math.fround);
+    POW10F_NEG = POW10_NEG.slice(0, 11).map(Math.fround);
+  }
+});
+
+// node_modules/hyparquet/src/delta.js
+function deltaBinaryUnpack(reader2, count, output) {
+  if (output instanceof Int32Array) {
+    deltaBinaryUnpackInt32(reader2, count, output);
+    return;
+  }
+  const blockSize = readVarInt(reader2);
+  const miniblockPerBlock = readVarInt(reader2);
+  readVarInt(reader2);
+  let value = readZigZagBigInt(reader2);
+  let outputIndex = 0;
+  output[outputIndex++] = value;
+  const valuesPerMiniblock = blockSize / miniblockPerBlock;
+  while (outputIndex < count) {
+    const minDelta = readZigZagBigInt(reader2);
+    const bitWidths = new Uint8Array(miniblockPerBlock);
+    for (let i2 = 0; i2 < miniblockPerBlock; i2++) {
+      bitWidths[i2] = reader2.view.getUint8(reader2.offset++);
+    }
+    for (let i2 = 0; i2 < miniblockPerBlock && outputIndex < count; i2++) {
+      const bitWidth2 = bitWidths[i2];
+      if (bitWidth2) {
+        let bitpackPos = 0;
+        let miniblockCount = valuesPerMiniblock;
+        const mask = (1n << BigInt(bitWidth2)) - 1n;
+        while (miniblockCount && outputIndex < count) {
+          let bits = BigInt(reader2.view.getUint32(reader2.offset, true) >>> bitpackPos) & mask;
+          bitpackPos += bitWidth2;
+          while (bitpackPos >= 32) {
+            bitpackPos -= 32;
+            reader2.offset += 4;
+            if (bitpackPos) {
+              bits |= BigInt(reader2.view.getUint32(reader2.offset, true)) << BigInt(bitWidth2 - bitpackPos) & mask;
+            }
+          }
+          const delta = minDelta + bits;
+          value += delta;
+          output[outputIndex++] = value;
+          miniblockCount--;
+        }
+        if (miniblockCount) {
+          reader2.offset += Math.ceil((miniblockCount * bitWidth2 + bitpackPos) / 8);
+        }
+      } else {
+        for (let j5 = 0; j5 < valuesPerMiniblock && outputIndex < count; j5++) {
+          value += minDelta;
+          output[outputIndex++] = value;
+        }
+      }
+    }
+  }
+}
+function deltaBinaryUnpackInt32(reader2, count, output) {
+  const blockSize = readVarInt(reader2);
+  const miniblockPerBlock = readVarInt(reader2);
+  readVarInt(reader2);
+  let value = readZigZagInt33(reader2);
+  let outputIndex = 0;
+  output[outputIndex++] = value;
+  const valuesPerMiniblock = blockSize / miniblockPerBlock;
+  const { view } = reader2;
+  while (outputIndex < count) {
+    const minDelta = readZigZagInt33(reader2);
+    const bitWidthsOffset = reader2.offset;
+    let offset = bitWidthsOffset + miniblockPerBlock;
+    for (let i2 = 0; i2 < miniblockPerBlock && outputIndex < count; i2++) {
+      const bitWidth2 = view.getUint8(bitWidthsOffset + i2);
+      const end = offset + valuesPerMiniblock * bitWidth2 / 8;
+      let bitOffset = 0;
+      for (let j5 = 0; j5 < valuesPerMiniblock && outputIndex < count; j5++) {
+        let residual = 0;
+        let bitsRead = 0;
+        while (bitsRead < bitWidth2) {
+          const bitsToRead = Math.min(8 - bitOffset, bitWidth2 - bitsRead);
+          if (bitsRead < 32) {
+            residual |= (view.getUint8(offset) >>> bitOffset & (1 << bitsToRead) - 1) << bitsRead;
+          }
+          bitsRead += bitsToRead;
+          bitOffset += bitsToRead;
+          if (bitOffset === 8) {
+            bitOffset = 0;
+            offset++;
+          }
+        }
+        value = value + minDelta + residual | 0;
+        output[outputIndex++] = value;
+      }
+      offset = end;
+    }
+    reader2.offset = offset;
+  }
+}
+function readZigZagInt33(reader2) {
+  const start = reader2.offset;
+  const low = readVarInt(reader2);
+  const high = reader2.offset - start === 5 ? reader2.view.getUint8(start + 4) >>> 4 & 1 : 0;
+  return (low >>> 1 | high << 31) ^ -(low & 1);
+}
+function deltaLengthByteArray(reader2, count, output) {
+  const lengths = new Int32Array(count);
+  deltaBinaryUnpack(reader2, count, lengths);
+  for (let i2 = 0; i2 < count; i2++) {
+    output[i2] = new Uint8Array(reader2.view.buffer, reader2.view.byteOffset + reader2.offset, lengths[i2]);
+    reader2.offset += lengths[i2];
+  }
+}
+function deltaByteArray(reader2, count, output) {
+  const prefixData = new Int32Array(count);
+  deltaBinaryUnpack(reader2, count, prefixData);
+  const suffixData = new Int32Array(count);
+  deltaBinaryUnpack(reader2, count, suffixData);
+  let sharedLength = 0;
+  for (let i2 = 0; i2 < count; i2++) {
+    const prefix = prefixData[i2];
+    if (prefix) sharedLength += prefix + suffixData[i2];
+  }
+  const shared = new Uint8Array(sharedLength);
+  const page2 = new Uint8Array(reader2.view.buffer, reader2.view.byteOffset, reader2.view.byteLength);
+  let write = 0;
+  let { offset } = reader2;
+  for (let i2 = 0; i2 < count; i2++) {
+    const prefix = prefixData[i2];
+    const suffix = suffixData[i2];
+    if (prefix) {
+      const previous = output[i2 - 1];
+      const value = shared.subarray(write, write + prefix + suffix);
+      if (prefix < SHORT_COPY) {
+        for (let j5 = 0; j5 < prefix; j5++) value[j5] = previous[j5];
+      } else {
+        value.set(previous.subarray(0, prefix));
+      }
+      if (suffix < SHORT_COPY) {
+        for (let j5 = 0; j5 < suffix; j5++) value[prefix + j5] = page2[offset + j5];
+      } else {
+        value.set(page2.subarray(offset, offset + suffix), prefix);
+      }
+      output[i2] = value;
+      write += prefix + suffix;
+    } else {
+      output[i2] = page2.subarray(offset, offset + suffix);
+    }
+    offset += suffix;
+  }
+  reader2.offset = offset;
+}
+var SHORT_COPY;
+var init_delta = __esm({
+  "node_modules/hyparquet/src/delta.js"() {
+    init_thrift();
+    SHORT_COPY = 32;
+  }
+});
+
+// node_modules/hyparquet/src/encoding.js
+function readRleBitPackedHybrid(reader2, width, output, length) {
+  if (length === void 0) {
+    length = reader2.view.getUint32(reader2.offset, true);
+    reader2.offset += 4;
+  }
+  const startOffset = reader2.offset;
+  let seen = 0;
+  while (seen < output.length) {
+    const header = readVarInt(reader2);
+    if (header & 1) {
+      seen = readBitPacked(reader2, header, width, output, seen);
+    } else {
+      const count = header >>> 1;
+      readRle(reader2, count, width, output, seen);
+      seen += count;
+    }
+  }
+  reader2.offset = startOffset + length;
+}
+function readRle(reader2, count, bitWidth2, output, seen) {
+  const width = bitWidth2 + 7 >> 3;
+  let value = 0;
+  for (let i2 = 0; i2 < width; i2++) {
+    value |= reader2.view.getUint8(reader2.offset++) << (i2 << 3);
+  }
+  for (let i2 = 0; i2 < count; i2++) {
+    output[seen + i2] = value;
+  }
+}
+function readBitPacked(reader2, header, bitWidth2, output, seen) {
+  let count = header >> 1 << 3;
+  const mask = (1 << bitWidth2) - 1;
+  let data = 0;
+  if (reader2.offset < reader2.view.byteLength) {
+    data = reader2.view.getUint8(reader2.offset++);
+  } else if (mask) {
+    throw new Error(`parquet bitpack offset ${reader2.offset} out of range`);
+  }
+  let left = 8;
+  let right = 0;
+  while (count) {
+    if (right > 8) {
+      right -= 8;
+      left -= 8;
+      data >>>= 8;
+    } else if (left - right < bitWidth2) {
+      data |= reader2.view.getUint8(reader2.offset) << left;
+      reader2.offset++;
+      left += 8;
+    } else {
+      if (seen < output.length) {
+        output[seen++] = data >> right & mask;
+      }
+      count--;
+      right += bitWidth2;
+    }
+  }
+  return seen;
+}
+function byteStreamSplit(reader2, count, type, typeLength) {
+  const width = byteWidth(type, typeLength);
+  const bytes = new Uint8Array(count * width);
+  for (let b3 = 0; b3 < width; b3++) {
+    for (let i2 = 0; i2 < count; i2++) {
+      bytes[i2 * width + b3] = reader2.view.getUint8(reader2.offset++);
+    }
+  }
+  if (type === "FLOAT") return new Float32Array(bytes.buffer);
+  else if (type === "DOUBLE") return new Float64Array(bytes.buffer);
+  else if (type === "INT32") return new Int32Array(bytes.buffer);
+  else if (type === "INT64") return new BigInt64Array(bytes.buffer);
+  else if (type === "FIXED_LEN_BYTE_ARRAY") {
+    const split = new Array(count);
+    for (let i2 = 0; i2 < count; i2++) {
+      split[i2] = bytes.subarray(i2 * width, (i2 + 1) * width);
+    }
+    return split;
+  }
+  throw new Error(`parquet byte_stream_split unsupported type: ${type}`);
+}
+function byteWidth(type, typeLength) {
+  switch (type) {
+    case "INT32":
+    case "FLOAT":
+      return 4;
+    case "INT64":
+    case "DOUBLE":
+      return 8;
+    case "FIXED_LEN_BYTE_ARRAY":
+      if (!typeLength) throw new Error("parquet byteWidth missing type_length");
+      return typeLength;
+    default:
+      throw new Error(`parquet unsupported type: ${type}`);
+  }
+}
+var init_encoding = __esm({
+  "node_modules/hyparquet/src/encoding.js"() {
+    init_thrift();
+  }
+});
+
+// node_modules/hyparquet/src/plain.js
+function readPlain(reader2, type, count, fixedLength) {
+  if (count === 0) return [];
+  if (type === "BOOLEAN") {
+    return readPlainBoolean(reader2, count);
+  } else if (type === "INT32") {
+    return readPlainInt32(reader2, count);
+  } else if (type === "INT64") {
+    return readPlainInt64(reader2, count);
+  } else if (type === "INT96") {
+    return readPlainInt96(reader2, count);
+  } else if (type === "FLOAT") {
+    return readPlainFloat(reader2, count);
+  } else if (type === "DOUBLE") {
+    return readPlainDouble(reader2, count);
+  } else if (type === "BYTE_ARRAY") {
+    return readPlainByteArray(reader2, count);
+  } else if (type === "FIXED_LEN_BYTE_ARRAY") {
+    if (!fixedLength) throw new Error("parquet missing fixed length");
+    return readPlainByteArrayFixed(reader2, count, fixedLength);
+  } else {
+    throw new Error(`parquet unhandled type: ${type}`);
+  }
+}
+function readPlainBoolean(reader2, count) {
+  const values = new Array(count);
+  for (let i2 = 0; i2 < count; i2++) {
+    const byteOffset = reader2.offset + (i2 / 8 | 0);
+    const bitOffset = i2 % 8;
+    const byte = reader2.view.getUint8(byteOffset);
+    values[i2] = (byte & 1 << bitOffset) !== 0;
+  }
+  reader2.offset += Math.ceil(count / 8);
+  return values;
+}
+function readPlainInt32(reader2, count) {
+  const values = (reader2.view.byteOffset + reader2.offset) % 4 ? new Int32Array(align(reader2.view.buffer, reader2.view.byteOffset + reader2.offset, count * 4)) : new Int32Array(reader2.view.buffer, reader2.view.byteOffset + reader2.offset, count);
+  reader2.offset += count * 4;
+  return values;
+}
+function readPlainInt64(reader2, count) {
+  const values = (reader2.view.byteOffset + reader2.offset) % 8 ? new BigInt64Array(align(reader2.view.buffer, reader2.view.byteOffset + reader2.offset, count * 8)) : new BigInt64Array(reader2.view.buffer, reader2.view.byteOffset + reader2.offset, count);
+  reader2.offset += count * 8;
+  return values;
+}
+function readPlainInt96(reader2, count) {
+  const values = new Array(count);
+  for (let i2 = 0; i2 < count; i2++) {
+    const low = reader2.view.getBigInt64(reader2.offset + i2 * 12, true);
+    const high = reader2.view.getInt32(reader2.offset + i2 * 12 + 8, true);
+    values[i2] = BigInt(high) << 64n | low;
+  }
+  reader2.offset += count * 12;
+  return values;
+}
+function readPlainFloat(reader2, count) {
+  const values = (reader2.view.byteOffset + reader2.offset) % 4 ? new Float32Array(align(reader2.view.buffer, reader2.view.byteOffset + reader2.offset, count * 4)) : new Float32Array(reader2.view.buffer, reader2.view.byteOffset + reader2.offset, count);
+  reader2.offset += count * 4;
+  return values;
+}
+function readPlainDouble(reader2, count) {
+  const values = (reader2.view.byteOffset + reader2.offset) % 8 ? new Float64Array(align(reader2.view.buffer, reader2.view.byteOffset + reader2.offset, count * 8)) : new Float64Array(reader2.view.buffer, reader2.view.byteOffset + reader2.offset, count);
+  reader2.offset += count * 8;
+  return values;
+}
+function readPlainByteArray(reader2, count) {
+  const values = new Array(count);
+  for (let i2 = 0; i2 < count; i2++) {
+    const length = reader2.view.getUint32(reader2.offset, true);
+    reader2.offset += 4;
+    values[i2] = new Uint8Array(reader2.view.buffer, reader2.view.byteOffset + reader2.offset, length);
+    reader2.offset += length;
+  }
+  return values;
+}
+function readPlainByteArrayFixed(reader2, count, fixedLength) {
+  const values = new Array(count);
+  for (let i2 = 0; i2 < count; i2++) {
+    values[i2] = new Uint8Array(reader2.view.buffer, reader2.view.byteOffset + reader2.offset, fixedLength);
+    reader2.offset += fixedLength;
+  }
+  return values;
+}
+function align(buffer, offset, size) {
+  const aligned = new ArrayBuffer(size);
+  new Uint8Array(aligned).set(new Uint8Array(buffer, offset, size));
+  return aligned;
+}
+var init_plain = __esm({
+  "node_modules/hyparquet/src/plain.js"() {
+  }
+});
+
+// node_modules/hyparquet/src/snappy.js
+function copyBytes(fromArray, fromPos, toArray, toPos, length) {
+  for (let i2 = 0; i2 < length; i2++) {
+    toArray[toPos + i2] = fromArray[fromPos + i2];
+  }
+}
+function snappyUncompress(input, output) {
+  const inputLength = input.byteLength;
+  const outputLength = output.byteLength;
+  let pos = 0;
+  let outPos = 0;
+  while (pos < inputLength) {
+    const c2 = input[pos];
+    pos++;
+    if (c2 < 128) {
+      break;
+    }
+  }
+  if (outputLength && pos >= inputLength) {
+    throw new Error("invalid snappy length header");
+  }
+  while (pos < inputLength) {
+    const c2 = input[pos];
+    let len = 0;
+    pos++;
+    if (pos >= inputLength) {
+      throw new Error("missing eof marker");
+    }
+    if ((c2 & 3) === 0) {
+      let len2 = (c2 >>> 2) + 1;
+      if (len2 > 60) {
+        if (pos + 3 >= inputLength) {
+          throw new Error("snappy error literal pos + 3 >= inputLength");
+        }
+        const lengthSize = len2 - 60;
+        len2 = input[pos] + (input[pos + 1] << 8) + (input[pos + 2] << 16) + (input[pos + 3] << 24);
+        len2 = (len2 & WORD_MASK[lengthSize]) + 1;
+        pos += lengthSize;
+      }
+      if (pos + len2 > inputLength) {
+        throw new Error("snappy error literal exceeds input length");
+      }
+      copyBytes(input, pos, output, outPos, len2);
+      pos += len2;
+      outPos += len2;
+    } else {
+      let offset = 0;
+      switch (c2 & 3) {
+        case 1:
+          len = (c2 >>> 2 & 7) + 4;
+          offset = input[pos] + (c2 >>> 5 << 8);
+          pos++;
+          break;
+        case 2:
+          if (inputLength <= pos + 1) {
+            throw new Error("snappy error end of input");
+          }
+          len = (c2 >>> 2) + 1;
+          offset = input[pos] + (input[pos + 1] << 8);
+          pos += 2;
+          break;
+        case 3:
+          if (inputLength <= pos + 3) {
+            throw new Error("snappy error end of input");
+          }
+          len = (c2 >>> 2) + 1;
+          offset = input[pos] + (input[pos + 1] << 8) + (input[pos + 2] << 16) + (input[pos + 3] << 24);
+          pos += 4;
+          break;
+        default:
+          break;
+      }
+      if (offset === 0 || isNaN(offset)) {
+        throw new Error(`invalid offset ${offset} pos ${pos} inputLength ${inputLength}`);
+      }
+      if (offset > outPos) {
+        throw new Error("cannot copy from before start of buffer");
+      }
+      copyBytes(output, outPos - offset, output, outPos, len);
+      outPos += len;
+    }
+  }
+  if (outPos !== outputLength) throw new Error("premature end of input");
+}
+var WORD_MASK;
+var init_snappy = __esm({
+  "node_modules/hyparquet/src/snappy.js"() {
+    WORD_MASK = [0, 255, 65535, 16777215, 4294967295];
+  }
+});
+
+// node_modules/hyparquet/src/datapage.js
+function readDataPage(bytes, daph, { type, element: element2, schemaPath }) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const reader2 = { view, offset: 0 };
+  let dataPage;
+  const repetitionLevels = readRepetitionLevels(reader2, daph, schemaPath);
+  const { definitionLevels, numNulls } = readDefinitionLevels(reader2, daph, schemaPath);
+  const nValues = daph.num_values - numNulls;
+  if (daph.encoding === "PLAIN") {
+    dataPage = readPlain(reader2, type, nValues, element2.type_length);
+  } else if (daph.encoding === "PLAIN_DICTIONARY" || daph.encoding === "RLE_DICTIONARY" || daph.encoding === "RLE") {
+    const bitWidth2 = type === "BOOLEAN" ? 1 : view.getUint8(reader2.offset++);
+    if (bitWidth2) {
+      dataPage = new Array(nValues);
+      if (type === "BOOLEAN") {
+        readRleBitPackedHybrid(reader2, bitWidth2, dataPage);
+        dataPage = dataPage.map((x) => !!x);
+      } else {
+        readRleBitPackedHybrid(reader2, bitWidth2, dataPage, view.byteLength - reader2.offset);
+      }
+    } else {
+      dataPage = new Uint8Array(nValues);
+    }
+  } else if (daph.encoding === "BYTE_STREAM_SPLIT") {
+    dataPage = byteStreamSplit(reader2, nValues, type, element2.type_length);
+  } else if (daph.encoding === "ALP") {
+    dataPage = alpDecode(reader2, nValues, type);
+  } else if (daph.encoding === "DELTA_BINARY_PACKED") {
+    const int32 = type === "INT32";
+    dataPage = int32 ? new Int32Array(nValues) : new BigInt64Array(nValues);
+    deltaBinaryUnpack(reader2, nValues, dataPage);
+  } else if (daph.encoding === "DELTA_LENGTH_BYTE_ARRAY") {
+    dataPage = new Array(nValues);
+    deltaLengthByteArray(reader2, nValues, dataPage);
+  } else if (daph.encoding === "DELTA_BYTE_ARRAY") {
+    dataPage = new Array(nValues);
+    deltaByteArray(reader2, nValues, dataPage);
+  } else {
+    throw new Error(`parquet unsupported encoding: ${daph.encoding}`);
+  }
+  return { definitionLevels, repetitionLevels, dataPage };
+}
+function readRepetitionLevels(reader2, daph, schemaPath) {
+  const maxRepetitionLevel = getMaxRepetitionLevel(schemaPath);
+  const values = levelArray(maxRepetitionLevel, daph.num_values);
+  if (maxRepetitionLevel) readRleBitPackedHybrid(reader2, bitWidth(maxRepetitionLevel), values);
+  return values;
+}
+function readDefinitionLevels(reader2, daph, schemaPath) {
+  const maxDefinitionLevel = getMaxDefinitionLevel(schemaPath);
+  if (!maxDefinitionLevel) return { definitionLevels: new Uint8Array(0), numNulls: 0 };
+  const definitionLevels = levelArray(maxDefinitionLevel, daph.num_values);
+  readRleBitPackedHybrid(reader2, bitWidth(maxDefinitionLevel), definitionLevels);
+  let numNulls = daph.num_values;
+  for (let i2 = 0; i2 < definitionLevels.length; i2++) {
+    if (definitionLevels[i2] === maxDefinitionLevel) numNulls--;
+  }
+  return { definitionLevels, numNulls };
+}
+function decompressPage(compressedBytes, uncompressed_page_size, codec, compressors) {
+  let page2;
+  const customDecompressor = compressors?.[codec];
+  if (codec === "UNCOMPRESSED") {
+    page2 = compressedBytes;
+  } else if (customDecompressor) {
+    page2 = customDecompressor(compressedBytes, uncompressed_page_size);
+  } else if (codec === "SNAPPY") {
+    page2 = new Uint8Array(uncompressed_page_size);
+    snappyUncompress(compressedBytes, page2);
+  } else {
+    throw new Error(`parquet unsupported compression codec: ${codec}`);
+  }
+  if (page2?.length !== uncompressed_page_size) {
+    throw new Error(`parquet decompressed page length ${page2?.length} does not match header ${uncompressed_page_size}`);
+  }
+  return page2;
+}
+function readDataPageV2(compressedBytes, ph, columnDecoder) {
+  const view = new DataView(compressedBytes.buffer, compressedBytes.byteOffset, compressedBytes.byteLength);
+  const reader2 = { view, offset: 0 };
+  const { type, element: element2, schemaPath, codec, compressors } = columnDecoder;
+  const daph2 = ph.data_page_header_v2;
+  if (!daph2) throw new Error("parquet data page header v2 is undefined");
+  const repetitionLevels = readRepetitionLevelsV2(reader2, daph2, schemaPath);
+  reader2.offset = daph2.repetition_levels_byte_length;
+  const definitionLevels = readDefinitionLevelsV2(reader2, daph2, schemaPath);
+  const uncompressedPageSize = ph.uncompressed_page_size - daph2.definition_levels_byte_length - daph2.repetition_levels_byte_length;
+  let page2 = compressedBytes.subarray(reader2.offset);
+  if (daph2.is_compressed !== false && uncompressedPageSize) {
+    page2 = decompressPage(page2, uncompressedPageSize, codec, compressors);
+  }
+  const pageView = new DataView(page2.buffer, page2.byteOffset, page2.byteLength);
+  const pageReader = { view: pageView, offset: 0 };
+  let dataPage;
+  let nValues = daph2.num_values - daph2.num_nulls;
+  if (definitionLevels.length && !isFlatColumn(schemaPath)) {
+    const maxDefinitionLevel = getMaxDefinitionLevel(schemaPath);
+    nValues = 0;
+    for (let i2 = 0; i2 < definitionLevels.length; i2++) {
+      if (definitionLevels[i2] === maxDefinitionLevel) nValues++;
+    }
+  }
+  if (daph2.encoding === "PLAIN") {
+    dataPage = readPlain(pageReader, type, nValues, element2.type_length);
+  } else if (daph2.encoding === "RLE") {
+    dataPage = new Array(nValues);
+    readRleBitPackedHybrid(pageReader, 1, dataPage);
+    dataPage = dataPage.map((x) => !!x);
+  } else if (daph2.encoding === "PLAIN_DICTIONARY" || daph2.encoding === "RLE_DICTIONARY") {
+    const bitWidth2 = pageView.getUint8(pageReader.offset++);
+    dataPage = new Array(nValues);
+    readRleBitPackedHybrid(pageReader, bitWidth2, dataPage, uncompressedPageSize - 1);
+  } else if (daph2.encoding === "DELTA_BINARY_PACKED") {
+    const int32 = type === "INT32";
+    dataPage = int32 ? new Int32Array(nValues) : new BigInt64Array(nValues);
+    deltaBinaryUnpack(pageReader, nValues, dataPage);
+  } else if (daph2.encoding === "DELTA_LENGTH_BYTE_ARRAY") {
+    dataPage = new Array(nValues);
+    deltaLengthByteArray(pageReader, nValues, dataPage);
+  } else if (daph2.encoding === "DELTA_BYTE_ARRAY") {
+    dataPage = new Array(nValues);
+    deltaByteArray(pageReader, nValues, dataPage);
+  } else if (daph2.encoding === "BYTE_STREAM_SPLIT") {
+    dataPage = byteStreamSplit(pageReader, nValues, type, element2.type_length);
+  } else if (daph2.encoding === "ALP") {
+    dataPage = alpDecode(pageReader, nValues, type);
+  } else {
+    throw new Error(`parquet unsupported encoding: ${daph2.encoding}`);
+  }
+  return { definitionLevels, repetitionLevels, dataPage };
+}
+function readRepetitionLevelsV2(reader2, daph2, schemaPath) {
+  const maxRepetitionLevel = getMaxRepetitionLevel(schemaPath);
+  const values = levelArray(maxRepetitionLevel, daph2.num_values);
+  if (maxRepetitionLevel) {
+    readRleBitPackedHybrid(reader2, bitWidth(maxRepetitionLevel), values, daph2.repetition_levels_byte_length);
+  }
+  return values;
+}
+function readDefinitionLevelsV2(reader2, daph2, schemaPath) {
+  const maxDefinitionLevel = getMaxDefinitionLevel(schemaPath);
+  const values = levelArray(maxDefinitionLevel, daph2.num_values);
+  if (maxDefinitionLevel) {
+    readRleBitPackedHybrid(reader2, bitWidth(maxDefinitionLevel), values, daph2.definition_levels_byte_length);
+  }
+  return values;
+}
+function bitWidth(value) {
+  return 32 - Math.clz32(value);
+}
+function levelArray(maxLevel, length) {
+  return maxLevel > 255 ? new Uint32Array(length) : new Uint8Array(maxLevel ? length : 0);
+}
+var init_datapage = __esm({
+  "node_modules/hyparquet/src/datapage.js"() {
+    init_alp();
+    init_delta();
+    init_encoding();
+    init_plain();
+    init_schema();
+    init_snappy();
+  }
+});
+
+// node_modules/hyparquet/src/column.js
+function readColumn(reader2, { groupStart, selectStart, selectEnd }, columnDecoder, onPage) {
+  const { pathInSchema, schemaPath } = columnDecoder;
+  const isFlat = isFlatColumn(schemaPath);
+  const chunks = [];
+  const definitionLevels = [];
+  const repetitionLevels = [];
+  const maxDefinition = onPage && getMaxDefinitionLevel(schemaPath);
+  let pendingValues = [];
+  let pendingDefs = [];
+  let pendingReps = [];
+  let emitted = 0;
+  function emit(end) {
+    if (!onPage || end === emitted) return;
+    const part = {
+      data: pendingValues,
+      skipped: emitted,
+      definitionLevels: concatLevels(pendingDefs),
+      repetitionLevels: concatLevels(pendingReps)
+    };
+    const columns = /* @__PURE__ */ new Map([[pathInSchema.join("."), part]]);
+    const columnData = assembleColumn(schemaPath[1], columns, columnDecoder.parsers, emitted, end, schemaPath);
+    onPage({ pathInSchema, columnData, rowStart: groupStart + emitted, rowEnd: groupStart + end });
+    emitted = end;
+    pendingValues = [];
+    pendingDefs = [];
+    pendingReps = [];
+  }
+  let dictionary = void 0;
+  let rowCount = 0;
+  let skipped = 0;
+  while (isFlat ? rowCount < selectEnd : reader2.offset < reader2.view.byteLength - 1) {
+    if (reader2.offset >= reader2.view.byteLength - 1) break;
+    const header = parquetHeader(reader2);
+    if (header.type === "DICTIONARY_PAGE") {
+      const { data } = readPage(reader2, header, columnDecoder, dictionary, 0);
+      if (data) dictionary = convert(data, columnDecoder);
+      continue;
+    }
+    const page2 = readPage(reader2, header, columnDecoder, dictionary, selectStart - rowCount);
+    if (page2.skipped) {
+      if (!chunks.length) {
+        skipped += page2.skipped;
+        emitted = skipped;
+      }
+      rowCount += page2.skipped;
+    } else if (isFlat && page2.data?.length) {
+      chunks.push(page2.data);
+      rowCount += page2.data.length;
+      onPage?.({
+        pathInSchema,
+        columnData: page2.data,
+        rowStart: groupStart + rowCount - page2.data.length,
+        rowEnd: groupStart + rowCount
+      });
+    } else if (page2.data && page2.definitionLevels && page2.repetitionLevels) {
+      chunks.push(page2.data);
+      definitionLevels.push(page2.definitionLevels);
+      repetitionLevels.push(page2.repetitionLevels);
+      let rows = page2.repetitionLevels.length ? 0 : page2.definitionLevels.length || page2.data.length;
+      for (let i2 = 0; i2 < page2.repetitionLevels.length; i2++) {
+        if (!page2.repetitionLevels[i2]) rows++;
+      }
+      rowCount += rows;
+      if (onPage) {
+        const { data, definitionLevels: defs, repetitionLevels: reps } = page2;
+        const split = header.type === "DATA_PAGE" && reader2.offset < reader2.view.byteLength - 1 ? reps.lastIndexOf(0) : -1;
+        if (split >= 0) {
+          let valueSplit = data.length;
+          for (let i2 = split; i2 < defs.length; i2++) {
+            if (defs[i2] === maxDefinition) valueSplit--;
+          }
+          pendingValues.push(data.slice(0, valueSplit));
+          pendingDefs.push(defs.subarray(0, split));
+          pendingReps.push(reps.subarray(0, split));
+          emit(rowCount - 1);
+          pendingValues.push(data.slice(valueSplit));
+          pendingDefs.push(defs.subarray(split));
+          pendingReps.push(reps.subarray(split));
+        } else {
+          pendingValues.push(data);
+          pendingDefs.push(defs);
+          pendingReps.push(reps);
+          if (!reps.length || header.type === "DATA_PAGE_V2") emit(rowCount);
+        }
+      }
+    }
+  }
+  if (isFlat) return { data: chunks, skipped };
+  emit(rowCount);
+  return {
+    data: chunks,
+    skipped,
+    numRows: rowCount - skipped,
+    definitionLevels: concatLevels(definitionLevels),
+    repetitionLevels: concatLevels(repetitionLevels)
+  };
+}
+function concatLevels(pages) {
+  if (pages.length === 1) return pages[0];
+  let length = 0;
+  for (const page2 of pages) length += page2.length;
+  const levels = pages[0] instanceof Uint32Array ? new Uint32Array(length) : new Uint8Array(length);
+  let offset = 0;
+  for (const page2 of pages) {
+    levels.set(page2, offset);
+    offset += page2.length;
+  }
+  return levels;
+}
+function readPage(reader2, header, columnDecoder, dictionary, pageStart) {
+  const { type, element: element2, schemaPath, codec, compressors } = columnDecoder;
+  const compressedBytes = new Uint8Array(
+    reader2.view.buffer,
+    reader2.view.byteOffset + reader2.offset,
+    header.compressed_page_size
+  );
+  reader2.offset += header.compressed_page_size;
+  if (header.type === "DATA_PAGE") {
+    const daph = header.data_page_header;
+    if (!daph) throw new Error("parquet data page header is undefined");
+    if (pageStart > daph.num_values && isFlatColumn(schemaPath)) {
+      return { skipped: daph.num_values };
+    }
+    const page2 = decompressPage(compressedBytes, Number(header.uncompressed_page_size), codec, compressors);
+    const { definitionLevels, repetitionLevels, dataPage } = readDataPage(page2, daph, columnDecoder);
+    const values = convertWithDictionary(dataPage, dictionary, daph.encoding, columnDecoder);
+    return pageResult(values, definitionLevels, repetitionLevels, schemaPath);
+  } else if (header.type === "DATA_PAGE_V2") {
+    const daph2 = header.data_page_header_v2;
+    if (!daph2) throw new Error("parquet data page header v2 is undefined");
+    if (pageStart > daph2.num_rows) {
+      return { skipped: daph2.num_rows };
+    }
+    const { definitionLevels, repetitionLevels, dataPage } = readDataPageV2(compressedBytes, header, columnDecoder);
+    const values = convertWithDictionary(dataPage, dictionary, daph2.encoding, columnDecoder);
+    return pageResult(values, definitionLevels, repetitionLevels, schemaPath);
+  } else if (header.type === "DICTIONARY_PAGE") {
+    const diph = header.dictionary_page_header;
+    if (!diph) throw new Error("parquet dictionary page header is undefined");
+    const page2 = decompressPage(
+      compressedBytes,
+      Number(header.uncompressed_page_size),
+      codec,
+      compressors
+    );
+    const reader3 = { view: new DataView(page2.buffer, page2.byteOffset, page2.byteLength), offset: 0 };
+    const dictArray = readPlain(reader3, type, diph.num_values, element2.type_length);
+    return { skipped: 0, data: dictArray };
+  } else {
+    throw new Error(`parquet unsupported page type: ${header.type}`);
+  }
+}
+function pageResult(values, definitionLevels, repetitionLevels, schemaPath) {
+  if (!isFlatColumn(schemaPath)) return { skipped: 0, data: values, definitionLevels, repetitionLevels };
+  if (values.length === definitionLevels.length || !definitionLevels.length) return { skipped: 0, data: values };
+  const data = new Array(definitionLevels.length);
+  let v3 = 0;
+  for (let i2 = 0; i2 < data.length; i2++) {
+    data[i2] = definitionLevels[i2] ? values[v3++] : null;
+  }
+  return { skipped: 0, data };
+}
+function parquetHeader(reader2) {
+  const header = deserializeTCompactProtocol(reader2);
+  const type = PageTypes[header.field_1];
+  const uncompressed_page_size = header.field_2;
+  const compressed_page_size = header.field_3;
+  const crc = header.field_4;
+  const data_page_header = header.field_5 && {
+    num_values: header.field_5.field_1,
+    encoding: Encodings[header.field_5.field_2],
+    definition_level_encoding: Encodings[header.field_5.field_3],
+    repetition_level_encoding: Encodings[header.field_5.field_4],
+    statistics: pageStatistics(header.field_5.field_5)
+  };
+  const index_page_header = header.field_6;
+  const dictionary_page_header = header.field_7 && {
+    num_values: header.field_7.field_1,
+    encoding: Encodings[header.field_7.field_2],
+    is_sorted: header.field_7.field_3
+  };
+  const data_page_header_v2 = header.field_8 && {
+    num_values: header.field_8.field_1,
+    num_nulls: header.field_8.field_2,
+    num_rows: header.field_8.field_3,
+    encoding: Encodings[header.field_8.field_4],
+    definition_levels_byte_length: header.field_8.field_5,
+    repetition_levels_byte_length: header.field_8.field_6,
+    is_compressed: header.field_8.field_7 === void 0 ? true : header.field_8.field_7,
+    // default true
+    statistics: pageStatistics(header.field_8.field_8)
+  };
+  return {
+    type,
+    uncompressed_page_size,
+    compressed_page_size,
+    crc,
+    data_page_header,
+    index_page_header,
+    dictionary_page_header,
+    data_page_header_v2
+  };
+}
+function pageStatistics(stats) {
+  return stats && {
+    max: stats.field_1,
+    min: stats.field_2,
+    null_count: stats.field_3,
+    distinct_count: stats.field_4,
+    max_value: stats.field_5,
+    min_value: stats.field_6,
+    is_max_value_exact: stats.field_7,
+    is_min_value_exact: stats.field_8
+  };
+}
+var init_column = __esm({
+  "node_modules/hyparquet/src/column.js"() {
+    init_assemble();
+    init_constants();
+    init_convert();
+    init_datapage();
+    init_plain();
+    init_schema();
+    init_thrift();
+  }
+});
+
+// node_modules/hyparquet/src/rowgroup.js
+function readRowGroup(options, groupPlan) {
+  const asyncColumns = [];
+  const pagedChunks = groupPlan.chunks.filter((chunk) => "pageLocations" in chunk || "offsetIndex" in chunk);
+  const prefetchedPages = Promise.all(pagedChunks.map(async (chunk) => {
+    if ("pageLocations" in chunk) return selectedPageRanges(groupPlan, chunk, chunk.pageLocations);
+    if (!("offsetIndex" in chunk)) throw new Error("parquet expected offset index");
+    const buffer = await options.file.slice(chunk.offsetIndex.startByte, chunk.offsetIndex.endByte);
+    const pages = readOffsetIndex({ view: new DataView(buffer), offset: 0 }).page_locations;
+    return selectedPageRanges(groupPlan, chunk, pages);
+  })).then((selections) => {
+    const ranges = selections.flatMap((selection) => selection.fetches);
+    const file = prefetchAsyncBuffer(options.file, { fetches: coalesceByteRanges(ranges, 0, runLimit) });
+    return { file, selections };
+  });
+  let pagedChunkIndex = 0;
+  for (const chunk of groupPlan.chunks) {
+    const { path_in_schema: pathInSchema } = chunk.columnMetadata;
+    const { schemaPath } = chunk;
+    const columnDecoder = {
+      pathInSchema,
+      element: schemaPath[schemaPath.length - 1].element,
+      schemaPath,
+      ...options,
+      ...chunk.columnMetadata,
+      // merge after options, so a partial parsers object keeps the defaults
+      parsers: { ...DEFAULT_PARSERS, ...options.parsers }
+    };
+    const { startByte, endByte } = chunk.range;
+    if ("pageLocations" in chunk || "offsetIndex" in chunk) {
+      const chunkIndex = pagedChunkIndex++;
+      asyncColumns.push({
+        pathInSchema,
+        data: prefetchedPages.then(
+          ({ file, selections }) => readSelectedPages({ ...options, file }, groupPlan, selections[chunkIndex], columnDecoder)
+        )
+      });
+    } else {
+      asyncColumns.push({
+        pathInSchema,
+        data: Promise.resolve(options.file.slice(startByte, endByte)).then((buffer) => {
+          const reader2 = { view: new DataView(buffer), offset: 0 };
+          return readColumn(reader2, groupPlan, columnDecoder, options.onPage);
+        })
+      });
+    }
+  }
+  return {
+    groupStart: groupPlan.groupStart,
+    groupRows: groupPlan.groupRows,
+    selectStart: groupPlan.selectStart,
+    selectEnd: groupPlan.selectEnd,
+    asyncColumns
+  };
+}
+function selectedPageRanges(groupPlan, chunk, pages) {
+  const { data_page_offset, dictionary_page_offset } = chunk.columnMetadata;
+  const { selectStart, selectEnd } = groupPlan;
+  let { startByte, endByte } = chunk.range;
+  let skipped = -1;
+  const hasDict = dictionary_page_offset || data_page_offset < pages[0].offset;
+  for (let i2 = 0; i2 < pages.length; i2++) {
+    const page2 = pages[i2];
+    const pageStart = Number(page2.first_row_index);
+    const pageEnd = i2 + 1 < pages.length ? Number(pages[i2 + 1].first_row_index) : groupPlan.groupRows;
+    if (skipped < 0 && pageEnd > selectStart) {
+      startByte = Number(page2.offset);
+      skipped = pageStart;
+    }
+    if (pageStart < selectEnd) {
+      endByte = Number(page2.offset) + page2.compressed_page_size;
+    }
+  }
+  if (skipped < 0) skipped = 0;
+  if (!hasDict) return { skipped, fetches: [{ startByte, endByte }] };
+  if (!skipped) return { skipped, fetches: [{ startByte: chunk.range.startByte, endByte }] };
+  const dictionary = { startByte: chunk.range.startByte, endByte: Number(pages[0].offset) };
+  return { skipped, fetches: [dictionary, { startByte, endByte }] };
+}
+async function readSelectedPages(options, groupPlan, { skipped, fetches }, columnDecoder) {
+  let view;
+  if (fetches.length > 1) {
+    const [dictionary, dataPages] = fetches;
+    const dictLength = dictionary.endByte - dictionary.startByte;
+    const [dictBuffer, dataBuffer] = await Promise.all([
+      options.file.slice(dictionary.startByte, dictionary.endByte),
+      options.file.slice(dataPages.startByte, dataPages.endByte)
+    ]);
+    const combined = new Uint8Array(dictLength + dataBuffer.byteLength);
+    combined.set(new Uint8Array(dictBuffer, 0, dictLength));
+    combined.set(new Uint8Array(dataBuffer), dictLength);
+    view = new DataView(combined.buffer);
+  } else {
+    view = new DataView(await options.file.slice(fetches[0].startByte, fetches[0].endByte));
+  }
+  const reader2 = { view, offset: 0 };
+  const adjustedGroupPlan = skipped ? {
+    ...groupPlan,
+    groupStart: groupPlan.groupStart + skipped,
+    selectStart: groupPlan.selectStart - skipped,
+    selectEnd: groupPlan.selectEnd - skipped
+  } : groupPlan;
+  const column = readColumn(reader2, adjustedGroupPlan, columnDecoder, options.onPage);
+  return { ...column, skipped: skipped + column.skipped };
+}
+async function asyncGroupToRows({ asyncColumns }, selectStart, selectEnd, columns, rowFormat) {
+  const asyncPages = await Promise.all(asyncColumns.map((column) => column.data));
+  let columnIndexes = asyncColumns.map((_2, i2) => i2);
+  if (rowFormat !== "object") {
+    const includedColumnNames = asyncColumns.map((child) => child.pathInSchema[0]).filter((name) => !columns || columns.includes(name));
+    const columnOrder = columns ?? includedColumnNames;
+    columnIndexes = columnOrder.map((name) => {
+      const colIdx = asyncColumns.findIndex((column) => column.pathInSchema[0] === name);
+      if (colIdx < 0) throw new Error(`parquet column not found: ${name}`);
+      return colIdx;
+    });
+  }
+  const keys = columnIndexes.map((i2) => asyncColumns[i2].pathInSchema[0]);
+  const numColumns = columnIndexes.length;
+  const pages = columnIndexes.map(() => []);
+  const pageStarts = columnIndexes.map((i2) => asyncPages[i2].skipped);
+  const pageIndexes = columnIndexes.map(() => -1);
+  const groupData = Array(selectEnd - selectStart);
+  let row = selectStart;
+  while (row < selectEnd) {
+    let runEnd = selectEnd;
+    for (let i2 = 0; i2 < numColumns; i2++) {
+      const { data } = asyncPages[columnIndexes[i2]];
+      while (row >= pageStarts[i2] + pages[i2].length && pageIndexes[i2] < data.length - 1) {
+        pageStarts[i2] += pages[i2].length;
+        pages[i2] = data[++pageIndexes[i2]];
+      }
+      const pageEnd = pageStarts[i2] + pages[i2].length;
+      if (pageEnd > row && pageEnd < runEnd) runEnd = pageEnd;
+    }
+    if (rowFormat === "object") {
+      for (let r2 = row; r2 < runEnd; r2++) {
+        const rowData = {};
+        for (let i2 = 0; i2 < numColumns; i2++) {
+          rowData[keys[i2]] = pages[i2][r2 - pageStarts[i2]];
+        }
+        groupData[r2 - selectStart] = rowData;
+      }
+    } else {
+      for (let r2 = row; r2 < runEnd; r2++) {
+        const rowData = Array(asyncColumns.length);
+        for (let i2 = 0; i2 < numColumns; i2++) {
+          rowData[i2] = pages[i2][r2 - pageStarts[i2]];
+        }
+        groupData[r2 - selectStart] = rowData;
+      }
+    }
+    row = runEnd;
+  }
+  return groupData;
+}
+function assembleAsync(asyncRowGroup, schemaTree2, parsers) {
+  const { asyncColumns } = asyncRowGroup;
+  const allParsers = { ...DEFAULT_PARSERS, ...parsers };
+  const assembled = [];
+  for (const child of schemaTree2.children) {
+    const childColumns = asyncColumns.filter((column) => column.pathInSchema[0] === child.element.name);
+    if (!childColumns.length) continue;
+    if (isFlatColumn([schemaTree2, child])) {
+      assembled.push(childColumns[0]);
+      continue;
+    }
+    assembled.push({
+      pathInSchema: child.path,
+      // Promise.all observes every rejection so a sibling failure cannot
+      // leak as an unhandledRejection
+      data: Promise.all(childColumns.map((c2) => c2.data)).then((resolved) => {
+        const columns = /* @__PURE__ */ new Map();
+        let skipped = asyncRowGroup.selectStart ?? 0;
+        let end = asyncRowGroup.selectEnd ?? Infinity;
+        for (let i2 = 0; i2 < childColumns.length; i2++) {
+          const column = resolved[i2];
+          columns.set(childColumns[i2].pathInSchema.join("."), column);
+          skipped = Math.max(skipped, column.skipped);
+          end = Math.min(end, column.skipped + (column.numRows ?? 0));
+        }
+        return { data: [assembleColumn(child, columns, allParsers, skipped, end)], skipped };
+      })
+    });
+  }
+  return { ...asyncRowGroup, asyncColumns: assembled };
+}
+var init_rowgroup = __esm({
+  "node_modules/hyparquet/src/rowgroup.js"() {
+    init_assemble();
+    init_column();
+    init_convert();
+    init_indexes();
+    init_plan();
+    init_schema();
+  }
+});
+
+// node_modules/hyparquet/src/scan.js
+async function parquetScan(options) {
+  options.metadata ??= await parquetMetadataAsync(options.file, options);
+  const { pruningFilter, ...readOptions } = options;
+  let { columns } = readOptions;
+  if (columns && pruningFilter) {
+    const selectedColumns = new Set(columns);
+    const extraColumns = columnsNeededForFilter(pruningFilter).filter((column) => !selectedColumns.has(column));
+    if (extraColumns.length) columns = [...columns, ...extraColumns];
+  }
+  const preparedOptions = await prepareParquetOptions({
+    ...readOptions,
+    columns,
+    filter: pruningFilter,
+    useOffsetIndex: readOptions.useOffsetIndex ?? true
+  });
+  const { metadata } = preparedOptions;
+  if (!metadata) throw new Error("parquet requires metadata");
+  const schemaTree2 = parquetSchema(metadata);
+  const availableColumns = new Set(columns ?? schemaTree2.children.map((child) => child.element.name));
+  const plan = parquetPlanGroups(preparedOptions);
+  const candidates2 = plan.groups.flatMap((group) => group.ranges.map(([selectStart, selectEnd]) => ({
+    rowStart: group.groupStart + selectStart,
+    rowEnd: group.groupStart + selectEnd,
+    group
+  })));
+  const ranges = candidates2.map(({ rowStart, rowEnd }) => ({ rowStart, rowEnd }));
+  const cache = /* @__PURE__ */ new Map();
+  function readColumn2({ column, rowStart, rowEnd }) {
+    if (!availableColumns.has(column)) {
+      throw new Error(`parquet column not found in scan: ${column}`);
+    }
+    validateRange(rowStart, rowEnd);
+    if (rowStart === rowEnd) return Promise.resolve([]);
+    const candidateIndex = findCandidate(candidates2, rowStart, rowEnd);
+    if (candidateIndex < 0) {
+      throw new RangeError(`parquet row range [${rowStart}, ${rowEnd}) is outside scan ranges`);
+    }
+    const { group } = candidates2[candidateIndex];
+    const cached = cache.get(column);
+    if (cached && rowStart >= cached.rowStart && rowEnd <= cached.rowEnd) {
+      return cached.data.then((data2) => sliceDecodedArray(
+        data2,
+        rowStart - cached.rowStart,
+        rowEnd - cached.rowStart
+      ));
+    }
+    const data = readColumnRange({
+      options: preparedOptions,
+      schemaTree: schemaTree2,
+      group,
+      column,
+      rowStart,
+      rowEnd
+    });
+    cache.set(column, { rowStart, rowEnd, data });
+    return data;
+  }
+  return {
+    metadata,
+    ranges,
+    readColumn: readColumn2
+  };
+}
+async function prepareParquetRead(options) {
+  const prepared = await prepareParquetOptions(options);
+  return {
+    options: prepared,
+    plan: parquetPlan(prepared)
+  };
+}
+async function prepareParquetOptions(options) {
+  const metadata = options.metadata ?? await parquetMetadataAsync(options.file, options);
+  const schemaColumns = parquetSchema(metadata).children.map((child) => child.element.name);
+  const filterColumns = columnsNeededForFilter(options.filter);
+  const missingFilterColumns = filterColumns.filter((column) => !schemaColumns.includes(column));
+  if (missingFilterColumns.length) {
+    throw new Error(`parquet filter columns not found: ${missingFilterColumns.join(", ")}`);
+  }
+  if (options.columns) {
+    const missingColumns = options.columns.filter((column) => !schemaColumns.includes(column));
+    if (missingColumns.length) throw new Error(`parquet column not found: ${missingColumns[0]}`);
+  }
+  let prepared = { ...options, metadata };
+  prepared = await withBloomFilters(prepared);
+  prepared = await withPageIndexes(prepared);
+  return prepared;
+}
+function readParquetPlan(options, plan) {
+  const readOptions = { ...options, file: prefetchAsyncBuffer(options.file, plan) };
+  return plan.groups.map((group) => readRowGroup(readOptions, group));
+}
+async function readColumnRange({ options, schemaTree: schemaTree2, group, column, rowStart, rowEnd }) {
+  const columnOptions = {
+    ...options,
+    columns: [column],
+    filter: void 0,
+    rowStart,
+    rowEnd,
+    useBloomFilters: false,
+    useOffsetIndex: options.useOffsetIndex ?? true,
+    usePageIndex: false,
+    pageRangesByGroup: void 0
+  };
+  const columnPlan = planCandidateColumn({ options, schemaTree: schemaTree2, group, column, rowStart, rowEnd });
+  const [asyncGroup] = readParquetPlan(columnOptions, columnPlan);
+  if (!asyncGroup) throw new Error("parquet scan range not planned");
+  const assembled = assembleAsync(asyncGroup, schemaTree2, options.parsers);
+  const asyncColumn = assembled.asyncColumns.find((child) => child.pathInSchema[0] === column);
+  if (!asyncColumn) throw new Error(`parquet column not found: ${column}`);
+  const result = await asyncColumn.data;
+  const data = flatten2(result.data);
+  const selectStart = assembled.selectStart ?? rowStart - assembled.groupStart;
+  const selectEnd = assembled.selectEnd ?? rowEnd - assembled.groupStart;
+  return sliceDecodedArray(data, selectStart - result.skipped, selectEnd - result.skipped);
+}
+function planCandidateColumn({ options, schemaTree: schemaTree2, group, column, rowStart, rowEnd }) {
+  if (!options.metadata) throw new Error("parquet requires metadata");
+  const localPlan = parquetPlanGroup({
+    rowGroup: group.rowGroup,
+    schemaTree: schemaTree2,
+    groupStart: group.groupStart,
+    groupRows: group.groupRows,
+    ranges: [[rowStart - group.groupStart, rowEnd - group.groupStart]],
+    columns: [column],
+    useOffsetIndex: options.useOffsetIndex ?? true,
+    pageLocations: group.pageLocations
+  });
+  const [localGroupPlan] = localPlan.groups;
+  if (!localGroupPlan) throw new Error(`parquet column not found: ${column}`);
+  return {
+    metadata: options.metadata,
+    rowStart,
+    rowEnd,
+    columns: [column],
+    fetches: [...localPlan.fetches, ...localPlan.indexes],
+    groups: [localGroupPlan]
+  };
+}
+function findCandidate(candidates2, rowStart, rowEnd) {
+  let low = 0;
+  let high = candidates2.length - 1;
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    const candidate = candidates2[middle];
+    if (rowStart < candidate.rowStart) {
+      high = middle - 1;
+    } else if (rowStart >= candidate.rowEnd) {
+      low = middle + 1;
+    } else {
+      return rowEnd <= candidate.rowEnd ? middle : -1;
+    }
+  }
+  return -1;
+}
+function validateRange(rowStart, rowEnd) {
+  if (!Number.isSafeInteger(rowStart) || rowStart < 0) {
+    throw new RangeError("parquet rowStart must be a non-negative safe integer");
+  }
+  if (!Number.isSafeInteger(rowEnd) || rowEnd < rowStart) {
+    throw new RangeError("parquet rowEnd must be a safe integer greater than or equal to rowStart");
+  }
+}
+function sliceDecodedArray(data, start, end) {
+  if (start === 0 && end === data.length) return data;
+  return Array.isArray(data) ? data.slice(start, end) : data.subarray(start, end);
+}
+async function withBloomFilters(options) {
+  if (!options.useBloomFilters || !options.filter || !options.metadata) return options;
+  const schemaTree2 = parquetSchema(options.metadata);
+  const schemaElements = {};
+  for (const child of schemaTree2.children) schemaElements[child.element.name] = child.element;
+  const bloomFiltersByGroup = await prefetchBloomFilters({
+    file: options.file,
+    metadata: options.metadata,
+    filter: options.filter,
+    filterStrict: options.filterStrict,
+    rowStart: options.rowStart,
+    rowEnd: options.rowEnd
+  });
+  return { ...options, bloomFiltersByGroup, schemaElements };
+}
+async function withPageIndexes(options) {
+  if (!options.usePageIndex || !options.filter || !options.metadata) return options;
+  const { pageRangesByGroup, pageLocationsByGroup } = await prefetchPageIndexes({
+    file: options.file,
+    metadata: options.metadata,
+    filter: options.filter,
+    filterStrict: options.filterStrict,
+    rowStart: options.rowStart,
+    rowEnd: options.rowEnd,
+    columns: options.columns,
+    bloomFiltersByGroup: options.bloomFiltersByGroup,
+    schemaElements: options.schemaElements,
+    parsers: options.parsers
+  });
+  return { ...options, pageRangesByGroup, pageLocationsByGroup };
+}
+var init_scan = __esm({
+  "node_modules/hyparquet/src/scan.js"() {
+    init_filter();
+    init_metadata();
+    init_plan();
+    init_rowgroup();
+    init_utils();
+  }
+});
+
+// node_modules/hyparquet/src/read.js
+async function parquetRead(options) {
+  options.metadata ??= await parquetMetadataAsync(options.file, options);
+  const { rowStart = 0, rowEnd, columns, onChunk, onComplete, rowFormat, filter, filterStrict = true } = options;
+  if (filter && rowFormat !== "object") {
+    throw new Error('parquet filter requires rowFormat: "object"');
+  }
+  if (options.includeRowIndex && rowFormat !== "object") {
+    throw new Error('parquet includeRowIndex requires rowFormat: "object"');
+  }
+  const filterColumns = columnsNeededForFilter(filter);
+  let readColumns = columns;
+  if (columns && filterColumns.length) {
+    const selectedColumns = new Set(columns);
+    const extraColumns = filterColumns.filter((column) => !selectedColumns.has(column));
+    if (extraColumns.length) readColumns = [...columns, ...extraColumns];
+  }
+  const readOptions = readColumns === columns ? options : { ...options, columns: readColumns };
+  const prepared = await prepareParquetRead(readOptions);
+  const preparedOptions = prepared.options;
+  const requiresProjection = readColumns !== columns;
+  const asyncGroups = readParquetPlan(preparedOptions, prepared.plan);
+  if (!onComplete && !onChunk) {
+    await awaitAllColumns(asyncGroups);
+    return;
+  }
+  if (!preparedOptions.metadata) throw new Error("parquet requires metadata");
+  const schemaTree2 = parquetSchema(preparedOptions.metadata);
+  const assembled = asyncGroups.map((arg) => assembleAsync(arg, schemaTree2, options.parsers));
+  if (onChunk) {
+    for (const asyncGroup of assembled) {
+      for (const asyncColumn of asyncGroup.asyncColumns) {
+        asyncColumn.data.then(({ data, skipped }) => {
+          let rowStart2 = asyncGroup.groupStart + skipped;
+          for (const columnData of data) {
+            onChunk({
+              columnName: asyncColumn.pathInSchema[0],
+              columnData,
+              rowStart: rowStart2,
+              rowEnd: rowStart2 + columnData.length
+            });
+            rowStart2 += columnData.length;
+          }
+        }, () => {
+        });
+      }
+    }
+  }
+  if (onComplete) {
+    await awaitAllColumns(assembled);
+    const rows = [];
+    for (const asyncGroup of assembled) {
+      const selectStart = asyncGroup.selectStart ?? Math.max(rowStart - asyncGroup.groupStart, 0);
+      const selectEnd = asyncGroup.selectEnd ?? Math.min((rowEnd ?? Infinity) - asyncGroup.groupStart, asyncGroup.groupRows);
+      const groupData = rowFormat === "object" ? await asyncGroupToRows(asyncGroup, selectStart, selectEnd, readColumns, "object") : await asyncGroupToRows(asyncGroup, selectStart, selectEnd, columns, "array");
+      if (options.includeRowIndex) {
+        for (let i2 = 0; i2 < groupData.length; i2++) {
+          Object.defineProperty(groupData[i2], rowIndex, {
+            value: asyncGroup.groupStart + selectStart + i2
+          });
+        }
+      }
+      if (filter) {
+        for (
+          const row of
+          /** @type {Record<string, any>[]} */
+          groupData
+        ) {
+          if (matchFilter(row, filter, filterStrict)) {
+            if (requiresProjection && columns) {
+              for (const col of filterColumns) {
+                if (!columns.includes(col)) delete row[col];
+              }
+            }
+            rows.push(row);
+          }
+        }
+      } else {
+        concat(rows, groupData);
+      }
+    }
+    onComplete(rows);
+  } else {
+    await awaitAllColumns(assembled);
+  }
+}
+async function awaitAllColumns(asyncGroups) {
+  const all = asyncGroups.flatMap((g) => g.asyncColumns.map((c2) => c2.data));
+  const results = await Promise.allSettled(all);
+  const failed = results.find((r2) => r2.status === "rejected");
+  if (failed) throw failed.reason;
+}
+async function parquetReadColumn(options) {
+  if (options.columns?.length !== 1) {
+    throw new Error("parquetReadColumn expected columns: [columnName]");
+  }
+  options.metadata ??= await parquetMetadataAsync(options.file, options);
+  const column = options.columns[0];
+  const prepared = await prepareParquetRead(options);
+  const asyncGroups = readParquetPlan(prepared.options, prepared.plan);
+  if (!prepared.options.metadata) throw new Error("parquet requires metadata");
+  const schemaTree2 = parquetSchema(prepared.options.metadata);
+  const assembled = asyncGroups.map((group) => assembleAsync(group, schemaTree2, options.parsers));
+  await awaitAllColumns(assembled);
+  const columnData = [];
+  for (const group of assembled) {
+    const asyncColumn = group.asyncColumns.find((candidate) => candidate.pathInSchema[0] === column);
+    if (!asyncColumn) throw new Error(`parquet column not found: ${column}`);
+    const { data } = await asyncColumn.data;
+    for (const chunk of data) concat(columnData, chunk);
+  }
+  return columnData;
+}
+function parquetReadObjects(options) {
+  return new Promise((onComplete, reject) => {
+    parquetRead({
+      ...options,
+      rowFormat: "object",
+      // force object output
+      onComplete
+    }).catch(reject);
+  });
+}
+var rowIndex;
+var init_read = __esm({
+  "node_modules/hyparquet/src/read.js"() {
+    init_filter();
+    init_metadata();
+    init_rowgroup();
+    init_scan();
+    init_utils();
+    rowIndex = /** @type {typeof RowIndex} */
+    /** @type {unknown} */
+    /* @__PURE__ */ Symbol("rowIndex");
+  }
+});
+
+// node_modules/hyparquet/src/query.js
+async function parquetQuery(options) {
+  if (!options.file || !(options.file.byteLength >= 0)) {
+    throw new Error("parquet expected AsyncBuffer");
+  }
+  options.metadata ??= await parquetMetadataAsync(options.file, options);
+  const { metadata, rowStart = 0, columns, orderBy, filter } = options;
+  if (rowStart < 0) throw new Error("parquet rowStart must be positive");
+  const rowEnd = options.rowEnd ?? Number(metadata.num_rows);
+  if (orderBy) {
+    const allColumns = parquetSchema(options.metadata).children.map((c2) => c2.element.name);
+    if (!allColumns.includes(orderBy)) {
+      throw new Error(`parquet orderBy column not found: ${orderBy}`);
+    }
+  }
+  if (filter && !orderBy && rowEnd < metadata.num_rows) {
+    const filteredRows = [];
+    let groupStart = 0;
+    for (const group of metadata.row_groups) {
+      const groupEnd = groupStart + Number(group.num_rows);
+      const groupData = await parquetReadObjects({
+        ...options,
+        rowStart: groupStart,
+        rowEnd: groupEnd
+      });
+      concat(filteredRows, groupData);
+      if (filteredRows.length >= rowEnd) break;
+      groupStart = groupEnd;
+    }
+    return filteredRows.slice(rowStart, rowEnd);
+  } else if (filter && orderBy) {
+    const readColumns = columns && !columns.includes(orderBy) ? [...columns, orderBy] : columns;
+    const results = await parquetReadObjects({
+      ...options,
+      rowStart: void 0,
+      rowEnd: void 0,
+      columns: readColumns
+    });
+    results.sort((a, b3) => compare(a[orderBy], b3[orderBy]));
+    if (readColumns !== columns) {
+      for (const row of results) {
+        delete row[orderBy];
+      }
+    }
+    return results.slice(rowStart, rowEnd);
+  } else if (filter) {
+    const results = await parquetReadObjects({
+      ...options,
+      rowStart: void 0,
+      rowEnd: void 0
+    });
+    return results.slice(rowStart, rowEnd);
+  } else if (typeof orderBy === "string") {
+    const orderColumn = await parquetReadColumn({
+      ...options,
+      rowStart: void 0,
+      rowEnd: void 0,
+      columns: [orderBy]
+    });
+    const sortedIndices = Array.from(orderColumn, (_2, index) => index).sort((a, b3) => compare(orderColumn[a], orderColumn[b3])).slice(rowStart, rowEnd);
+    const sparseData = await parquetReadRows({ ...options, rows: sortedIndices });
+    const data = sortedIndices.map((index) => sparseData[index]);
+    return data;
+  } else {
+    return await parquetReadObjects(options);
+  }
+}
+async function parquetReadRows(options) {
+  const { file, rows } = options;
+  options.metadata ??= await parquetMetadataAsync(file, options);
+  const { row_groups: rowGroups } = options.metadata;
+  const groupIncluded = Array(rowGroups.length).fill(false);
+  let groupStart = 0;
+  const groupEnds = rowGroups.map((group) => groupStart += Number(group.num_rows));
+  for (const index of rows) {
+    const groupIndex = groupEnds.findIndex((end) => index < end);
+    groupIncluded[groupIndex] = true;
+  }
+  const rowRanges = [];
+  let rangeStart;
+  groupStart = 0;
+  for (let i2 = 0; i2 < groupIncluded.length; i2++) {
+    const groupEnd = groupStart + Number(rowGroups[i2].num_rows);
+    if (groupIncluded[i2]) {
+      if (rangeStart === void 0) {
+        rangeStart = groupStart;
+      }
+    } else {
+      if (rangeStart !== void 0) {
+        rowRanges.push([rangeStart, groupStart]);
+        rangeStart = void 0;
+      }
+    }
+    groupStart = groupEnd;
+  }
+  if (rangeStart !== void 0) {
+    rowRanges.push([rangeStart, groupStart]);
+  }
+  const sparseData = Array(Number(options.metadata.num_rows));
+  for (const [rangeStart2, rangeEnd] of rowRanges) {
+    const groupData = await parquetReadObjects({ ...options, rowStart: rangeStart2, rowEnd: rangeEnd });
+    for (let i2 = rangeStart2; i2 < rangeEnd; i2++) {
+      sparseData[i2] = { __index__: i2, ...groupData[i2 - rangeStart2] };
+      if (options.includeRowIndex) {
+        Object.defineProperty(sparseData[i2], rowIndex, { value: groupData[i2 - rangeStart2][rowIndex] });
+      }
+    }
+  }
+  return sparseData;
+}
+function compare(a, b3) {
+  if (a < b3) return -1;
+  if (a > b3) return 1;
+  return 0;
+}
+var init_query = __esm({
+  "node_modules/hyparquet/src/query.js"() {
+    init_metadata();
+    init_read();
+    init_utils();
+  }
+});
+
+// node_modules/hyparquet/src/index.js
+var src_exports = {};
+__export(src_exports, {
+  asyncBufferFromBlob: () => asyncBufferFromBlob,
+  asyncBufferFromUrl: () => asyncBufferFromUrl,
+  byteLengthFromUrl: () => byteLengthFromUrl,
+  cachedAsyncBuffer: () => cachedAsyncBuffer,
+  flatten: () => flatten2,
+  parquetMetadata: () => parquetMetadata,
+  parquetMetadataAsync: () => parquetMetadataAsync,
+  parquetQuery: () => parquetQuery,
+  parquetRead: () => parquetRead,
+  parquetReadObjects: () => parquetReadObjects,
+  parquetScan: () => parquetScan,
+  parquetSchema: () => parquetSchema,
+  readColumnIndex: () => readColumnIndex,
+  readOffsetIndex: () => readOffsetIndex,
+  rowIndex: () => rowIndex,
+  snappyUncompress: () => snappyUncompress,
+  toJson: () => toJson
+});
+var init_src = __esm({
+  "node_modules/hyparquet/src/index.js"() {
+    init_indexes();
+    init_metadata();
+    init_read();
+    init_scan();
+    init_query();
+    init_snappy();
+    init_utils();
+  }
+});
+
 // src/pane/words.ts
 var WORDS = {
   // the background
@@ -46867,6 +50855,24 @@ var WORDS = {
   compareWhyNoGripper: { ja: "\u30B0\u30EA\u30C3\u30D1\u30FC\u306E\u95A2\u7BC0\uFF08gripper\uFF09\u304C\u3042\u308A\u307E\u305B\u3093", en: "There is no gripper joint (one named gripper)" },
   compareWhyGripStill: { ja: "\u30B0\u30EA\u30C3\u30D1\u30FC\u304C\u307B\u3068\u3093\u3069\u52D5\u3044\u3066\u3044\u307E\u305B\u3093", en: "The gripper hardly moved" },
   compareWhyNoGrasp: { ja: "\u3064\u304B\u3080\u77AC\u9593\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3067\u3057\u305F\uFF08\u3057\u304D\u3044\u5024 {v}\uFF09", en: "No grasp was found (threshold {v})" },
+  // a LeRobot episode on Hugging Face, read by the page itself (src/pane/lerobot.ts): opened as a record, or compared
+  datasetLabel: { ja: "Hugging Face \u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8", en: "Hugging Face dataset" },
+  datasetEpisode: { ja: "\u30A8\u30D4\u30BD\u30FC\u30C9", en: "Episode" },
+  datasetOpen: { ja: "\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u3092\u958B\u304F", en: "Open the dataset" },
+  datasetCompare: { ja: "\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u3068\u6BD4\u3079\u308B", en: "Compare with the dataset" },
+  datasetHintOpen: { ja: "\u3053\u306E\u30D6\u30E9\u30A6\u30B6\u304C huggingface.co \u304B\u3089\u76F4\u63A5\u53D6\u5F97\u3057\u307E\u3059\u3002\u53D6\u5F97\u3057\u305F\u52D5\u304D\u306F\u3001\u518D\u751F\u306E\u305F\u3081\u306B\u8A18\u9332\u3068\u3057\u3066\u3053\u306E\u30B9\u30C6\u30FC\u30B8\u306B\u6E21\u3055\u308C\u308B\u3060\u3051\u3067\u3001PS.com \u306B\u306F\u9001\u3089\u308C\u307E\u305B\u3093", en: "This browser fetches it straight from huggingface.co. The motion is only handed to this stage as a record, to be played; nothing is sent to PS.com" },
+  datasetHintCompare: { ja: "\u3053\u306E\u30D6\u30E9\u30A6\u30B6\u304C huggingface.co \u304B\u3089\u76F4\u63A5\u53D6\u5F97\u3057\u3001\u3053\u306E\u30DA\u30FC\u30B8\u306E\u4E2D\u3060\u3051\u3067\u6BD4\u3079\u307E\u3059\u3002\u307B\u304B\u306B\u306F\u9001\u3089\u308C\u307E\u305B\u3093", en: "This browser fetches it straight from huggingface.co and compares it within this page. It is sent nowhere else" },
+  datasetReading: { ja: "{repo} \u306E\u30A8\u30D4\u30BD\u30FC\u30C9 {n} \u3092\u53D6\u5F97\u3057\u3066\u3044\u307E\u3059\u2026", en: "Fetching episode {n} of {repo}\u2026" },
+  datasetBadRef: { ja: "\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306F\u300Corg/name\u300D\u304B\u300Corg/name#3\u300D\u3001\u307E\u305F\u306F huggingface.co \u306E\u30A2\u30C9\u30EC\u30B9\u3067\u5165\u529B\u3057\u3001\u30A8\u30D4\u30BD\u30FC\u30C9\u306F 0 \u4EE5\u4E0A\u306E\u6574\u6570\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044", en: 'Enter the dataset as "org/name", "org/name#3" or its huggingface.co address, and the episode as a whole number from 0' },
+  datasetOffline: { ja: "Hugging Face \u306B\u63A5\u7D9A\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F", en: "Hugging Face could not be reached" },
+  datasetNotFound: { ja: "\u3053\u306E\u540D\u524D\u306E LeRobot \u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306F\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3067\u3057\u305F", en: "No LeRobot dataset of this name was found" },
+  datasetNotPublic: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306F\u898B\u3064\u304B\u3089\u306A\u3044\u304B\u3001\u516C\u958B\u3055\u308C\u3066\u3044\u307E\u305B\u3093", en: "This dataset is not there or is not public" },
+  datasetVersion: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u5F62\u5F0F\u306B\u306F\u3001\u307E\u3060\u5BFE\u5FDC\u3057\u3066\u3044\u307E\u305B\u3093\uFF08LeRobot v3.0 \u306B\u5BFE\u5FDC\u3057\u3066\u3044\u307E\u3059\uFF09", en: "This dataset's format is not supported yet (LeRobot v3.0 is)" },
+  datasetNoFeature: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306B\u306F\u3001\u95A2\u7BC0\u306E\u540D\u524D\u304C\u3064\u3044\u305F observation.state \u304C\u3042\u308A\u307E\u305B\u3093", en: "This dataset has no observation.state with joint names" },
+  datasetNoEpisode: { ja: "\u30A8\u30D4\u30BD\u30FC\u30C9 {n} \u306F\u3001\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306B\u3042\u308A\u307E\u305B\u3093", en: "This dataset has no episode {n}" },
+  datasetBadData: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u30D5\u30A1\u30A4\u30EB\u306F\u3001\u53D6\u5F97\u3067\u304D\u306A\u3044\u304B\u3001\u5F62\u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093\u3067\u3057\u305F", en: "This dataset's files could not be fetched or are not in the right shape" },
+  datasetNoRobot: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u30ED\u30DC\u30C3\u30C8\uFF08{type}\uFF09\u306F\u3001\u307E\u3060\u95A2\u7BC0\u306E\u5BFE\u5FDC\u304C\u3042\u308A\u307E\u305B\u3093", en: "The robot of this dataset ({type}) has no joint mapping yet" },
+  datasetNoLimits: { ja: "{product} \u306E\u95A2\u7BC0\u306E\u52D5\u304F\u7BC4\u56F2\u304C\u5206\u304B\u3089\u306A\u3044\u305F\u3081\u3001\u89D2\u5EA6\u306B\u5909\u63DB\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F", en: "The joint limits of {product} are not known, so the values could not be turned into angles" },
   // the tabs: one per flow tab that has a scene (src/pane/flow-tabs.ts)
   flowTabs: { ja: "\u30D5\u30ED\u30FC\u306E\u30BF\u30D6", en: "Flow tabs" },
   flowTabShow: { ja: "\u30D5\u30ED\u30FC\u300C{label}\u300D\u306E\u30ED\u30DC\u30C3\u30C8\u3092\u8868\u793A", en: "Show the robots of flow \u201C{label}\u201D" },
@@ -46905,29 +50911,29 @@ function setLang(value) {
   posted = next;
   if (typeof document !== "undefined") document.documentElement.lang = lang();
   for (const ref of tracked) {
-    const element = ref.deref();
-    const word = element && written.get(element);
-    if (!element || !word) {
+    const element2 = ref.deref();
+    const word = element2 && written.get(element2);
+    if (!element2 || !word) {
       tracked.delete(ref);
       continue;
     }
-    const node = element.firstChild;
+    const node = element2.firstChild;
     if (node && node.nodeType === 3) node.textContent = say(word.key, word.params);
   }
   for (const fn2 of listeners) fn2();
 }
 var say = (key, params = {}) => fill(WORDS[key][lang()], params);
 function labelOf(key, tag = "span", params = {}) {
-  const element = document.createElement(tag);
-  element.append(say(key, params));
-  tracked.add(new WeakRef(element));
+  const element2 = document.createElement(tag);
+  element2.append(say(key, params));
+  tracked.add(new WeakRef(element2));
   madeSincePrune += 1;
   if (madeSincePrune >= PRUNE_EVERY) {
     madeSincePrune = 0;
     for (const ref of tracked) if (!ref.deref()) tracked.delete(ref);
   }
-  written.set(element, { key, params });
-  return element;
+  written.set(element2, { key, params });
+  return element2;
 }
 function buttonOf(key, className = "ps-button") {
   const button = labelOf(key, "button");
@@ -48802,10 +52808,10 @@ function newSite({ floor: floor2, fixedPoints, lineup: lineup2, camera, now = Da
 }
 
 // src/pscom/frame-grab.js
-function frameReady(element) {
-  if (!element) return false;
-  if (typeof element.readyState === "number") return element.readyState >= 2;
-  if ("complete" in element) return Boolean(element.complete) && element.naturalWidth > 0;
+function frameReady(element2) {
+  if (!element2) return false;
+  if (typeof element2.readyState === "number") return element2.readyState >= 2;
+  if ("complete" in element2) return Boolean(element2.complete) && element2.naturalWidth > 0;
   return true;
 }
 function createFrameGrab(width = 640) {
@@ -48856,10 +52862,10 @@ function indexedDbBacking() {
   let dbPromise = null;
   const open = () => {
     if (!dbPromise) {
-      dbPromise = new Promise((resolve, reject) => {
+      dbPromise = new Promise((resolve2, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = () => req.result.createObjectStore(STORE);
-        req.onsuccess = () => resolve(req.result);
+        req.onsuccess = () => resolve2(req.result);
         req.onerror = () => reject(req.error);
       });
       dbPromise.catch(() => {
@@ -48870,10 +52876,10 @@ function indexedDbBacking() {
   };
   const run = async (mode, fn2) => {
     const db = await open();
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve2, reject) => {
       const tx = db.transaction(STORE, mode);
       const req = fn2(tx.objectStore(STORE));
-      tx.oncomplete = () => resolve(req.result);
+      tx.oncomplete = () => resolve2(req.result);
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
     });
@@ -49147,13 +53153,13 @@ function mountFixedPoints(o) {
   }
   function measure() {
     dialogInput.value = "";
-    return new Promise((resolve) => {
+    return new Promise((resolve2) => {
       const done = (value) => {
         dialogOk.onclick = null;
         dialogCancel.onclick = null;
         dialog.onclose = null;
         if (dialog.open) dialog.close();
-        resolve(value);
+        resolve2(value);
       };
       dialogOk.onclick = () => {
         const n2 = Number(dialogInput.value);
@@ -50293,6 +54299,282 @@ function mountPlaceUi(opts) {
   };
 }
 
+// src/pscom/lerobot-read.js
+var HF = "https://huggingface.co";
+var SEGMENT = "[A-Za-z0-9][A-Za-z0-9._-]*";
+var REPO = new RegExp(`^(${SEGMENT})/(${SEGMENT})$`);
+var ROBOTS = [
+  {
+    product: "physical-sandbox/so101",
+    types: ["so100_follower", "so101_follower", "so100", "so101"],
+    map: {
+      shoulder_pan: [-100, 100, 1],
+      shoulder_lift: [-100, 100, 1],
+      elbow_flex: [-100, 100, 1],
+      wrist_flex: [-100, 100, 1],
+      wrist_roll: [-100, 100, 1],
+      gripper: [0, 100, 1]
+    }
+  }
+];
+function refuse(code, message2) {
+  const e = new Error(message2);
+  e.code = code;
+  return e;
+}
+function parseDatasetRef(text) {
+  if (typeof text !== "string") return null;
+  let rest = text.trim();
+  let episode = null;
+  const tail = /(?:#|\s+)(\S*)$/.exec(rest);
+  if (tail) {
+    if (!/^\d+$/.test(tail[1])) return null;
+    episode = Number(tail[1]);
+    rest = rest.slice(0, tail.index);
+  }
+  const web = /^https:\/\/huggingface\.co\/datasets\/([^/?#]+\/[^/?#]+)(?:\/.*)?$/.exec(rest);
+  const hf = /^hf:\/\/datasets\/(.+)$/.exec(rest);
+  if (web) rest = web[1];
+  else if (hf) rest = hf[1];
+  else if (/^[a-z]+:/i.test(rest)) return null;
+  if (!REPO.test(rest)) return null;
+  return { repo: rest, episode };
+}
+function jointNames(info, key) {
+  const names = info?.features?.[key]?.names;
+  if (!Array.isArray(names) || !names.length || names.some((n2) => typeof n2 !== "string")) return null;
+  return names.map((n2) => n2.replace(/\.pos$/, ""));
+}
+function robotFor(info, key = "observation.state") {
+  const names = jointNames(info, key);
+  if (!names) return null;
+  const robot = ROBOTS.find((r2) => r2.types.includes(info.robot_type));
+  if (!robot || names.some((n2) => !robot.map[n2])) return null;
+  return { product: robot.product, names, map: robot.map };
+}
+function mapJoints(values, names, map, limits) {
+  const plan = names.map((name) => {
+    if (!map[name]) throw refuse("no-map", `no mapping for joint ${name}`);
+    const limit = limits[name];
+    if (!Array.isArray(limit) || limit.length !== 2 || !limit.every(Number.isFinite)) throw refuse("no-limits", `no limits for joint ${name}`);
+    return { inLo: map[name][0], inHi: map[name][1], sign: map[name][2], lower: limit[0], upper: limit[1] };
+  });
+  return values.map((row) => plan.map(({ inLo, inHi, sign: sign2, lower, upper }, j5) => {
+    let u2 = (row[j5] - inLo) / (inHi - inLo);
+    if (sign2 < 0) u2 = 1 - u2;
+    return lower + u2 * (upper - lower);
+  }));
+}
+function filePath(template, fields) {
+  if (typeof template !== "string" || !template || template.startsWith("/") || template.includes("..") || template.includes("\\") || /^[a-z]+:/i.test(template)) {
+    throw refuse("bad-data", "the dataset names its files in a way that cannot be used");
+  }
+  const path = template.replace(/\{([^{}]*)\}/g, (_2, inner) => {
+    const m3 = /^([a-z_]+)(?::0(\d)d)?$/.exec(inner);
+    if (!m3 || !(m3[1] in fields)) throw refuse("bad-data", `the dataset's file name has a field that is not known: {${inner}}`);
+    return String(fields[m3[1]]).padStart(m3[2] ? Number(m3[2]) : 0, "0");
+  });
+  if (/[{}]/.test(path)) throw refuse("bad-data", "the dataset names its files in a way that cannot be used");
+  return path;
+}
+function whole(value) {
+  const n2 = typeof value === "bigint" ? Number(value) : value;
+  if (!Number.isInteger(n2) || n2 < 0) throw refuse("bad-data", "the dataset's tables hold a number that is not a whole number");
+  return n2;
+}
+var EPISODES_PATH = "meta/episodes/chunk-{chunk_index:03d}/file-{file_index:03d}.parquet";
+var EPISODE_COLUMNS = ["episode_index", "data/chunk_index", "data/file_index", "dataset_from_index", "dataset_to_index", "length"];
+async function readEpisode({ repo, episode, key = "observation.state", revision = "main" }, { fetchImpl, parquet }) {
+  if (!REPO.test(repo ?? "")) throw refuse("not-found", "not a dataset name");
+  const base = `${HF}/datasets/${repo}/resolve/${encodeURIComponent(revision)}/`;
+  let answer;
+  try {
+    answer = await fetchImpl(`${base}meta/info.json`);
+  } catch {
+    throw refuse("offline", "Hugging Face could not be reached");
+  }
+  if (answer.status === 401 || answer.status === 403) throw refuse("not-public", "the dataset is not there or is not public");
+  if (!answer.ok) throw refuse("not-found", "no such LeRobot dataset");
+  let info;
+  try {
+    info = await answer.json();
+  } catch {
+    throw refuse("not-found", "no such LeRobot dataset");
+  }
+  if (!/^v3\./.test(String(info?.codebase_version ?? ""))) throw refuse("version", `LeRobot ${info?.codebase_version ?? "?"} is not read yet (v3.0 is)`);
+  const names = jointNames(info, key);
+  if (!names) throw refuse("no-feature", `the dataset has no ${key} with joint names`);
+  if (!Number.isInteger(episode) || episode < 0) throw refuse("no-episode", "no such episode");
+  const table = async (path2, columns, rowStart, rowEnd) => {
+    let file;
+    try {
+      file = await parquet.asyncBufferFromUrl({ url: `${base}${path2}` });
+    } catch {
+      throw refuse("bad-data", `the dataset's file ${path2} could not be read`);
+    }
+    const metadata = await parquet.parquetMetadataAsync(file);
+    const rows2 = whole(metadata.num_rows);
+    return { rows: rows2, read: (from2 = rowStart ?? 0, to3 = rowEnd ?? rows2) => parquet.parquetReadObjects({ file, metadata, columns, rowStart: from2, rowEnd: to3 }) };
+  };
+  let found = null;
+  for (let file = 0, seen = 0; !found && file < 1e3; file += 1) {
+    let meta;
+    try {
+      meta = await table(filePath(info.episodes_path ?? EPISODES_PATH, { chunk_index: Math.floor(file / 1e3), file_index: file }), EPISODE_COLUMNS);
+    } catch (e) {
+      if (file === 0) throw e;
+      break;
+    }
+    if (episode < seen + meta.rows) {
+      const row = (await meta.read(episode - seen, episode - seen + 1))[0];
+      if (!row || whole(row.episode_index) !== episode) {
+        found = (await meta.read()).find((r2) => whole(r2.episode_index) === episode) ?? null;
+        if (!found) break;
+      } else found = row;
+    }
+    seen += meta.rows;
+  }
+  if (!found) throw refuse("no-episode", "no such episode");
+  const from = whole(found.dataset_from_index);
+  const to2 = whole(found.dataset_to_index);
+  if (to2 <= from) throw refuse("bad-data", "the episode has no rows");
+  const path = filePath(info.data_path, { chunk_index: whole(found["data/chunk_index"]), file_index: whole(found["data/file_index"]) });
+  const data = await table(path, [key, "timestamp", "episode_index", "index"]);
+  const first = (await data.read(0, 1))[0];
+  const start = from - whole(first?.index ?? -1);
+  if (start < 0 || start + (to2 - from) > data.rows) throw refuse("bad-data", "the episode's rows are not where the dataset says");
+  const rows = await data.read(start, start + (to2 - from));
+  if (rows.length !== to2 - from || rows.some((r2) => whole(r2.episode_index) !== episode)) throw refuse("bad-data", "the episode's rows are not where the dataset says");
+  const values = rows.map((r2) => Array.from(r2[key] ?? [], Number));
+  if (values.some((v3) => v3.length !== names.length || !v3.every(Number.isFinite))) throw refuse("bad-data", "the episode's values are not numbers of the joints");
+  const t0 = Number(rows[0].timestamp);
+  const t = rows.map((r2) => Number(r2.timestamp) - t0);
+  if (!t.every(Number.isFinite)) throw refuse("bad-data", "the episode's times are not numbers");
+  return { info, names, t, values, fps: info.fps ?? null, episodes: info.total_episodes ?? null };
+}
+function motionOf(read, robot, limits) {
+  const mapped = mapJoints(read.values, read.names, robot.map, limits);
+  return { t: [...read.t], joints: Object.fromEntries(read.names.map((n2, j5) => [n2, mapped.map((row) => row[j5])])) };
+}
+function recordOf({ motion, product, repo, episode, createdAt = null }) {
+  const id = `${product.split("/").pop().split(":")[0]}-1`;
+  const names = Object.keys(motion.joints);
+  return {
+    schemaVersion: 3,
+    name: `${repo} #${episode}`,
+    siteFrameId: "local",
+    ...createdAt ? { createdAt } : {},
+    device: "lerobot",
+    frame: { frameId: "site", up: "+Y", unit: "m" },
+    markers: [],
+    equipment: { site: { id: "local" }, devices: [{ id, product, owner: "external", parent: "site", pose: { xyz: [0, 0, 0], rpy: [0, 0, 0] } }] },
+    names: { [id]: id },
+    traces: [{ deviceId: id, samples: motion.t.map((t, i2) => ({ t, joints: Object.fromEntries(names.map((n2) => [n2, motion.joints[n2][i2]])) })) }],
+    source: { huggingFace: repo, episode }
+  };
+}
+
+// src/pane/lerobot.ts
+var DatasetRefusal = class extends Error {
+  constructor(key, params = {}) {
+    super(key);
+    this.key = key;
+    this.params = params;
+  }
+  key;
+  params;
+};
+var refusalText = (e) => e instanceof DatasetRefusal ? say(e.key, e.params) : say("failed");
+var REFUSALS = {
+  offline: "datasetOffline",
+  "not-found": "datasetNotFound",
+  "not-public": "datasetNotPublic",
+  version: "datasetVersion",
+  "no-feature": "datasetNoFeature",
+  "no-episode": "datasetNoEpisode",
+  "bad-data": "datasetBadData"
+};
+function datasetRefOf(text, episodeText) {
+  const ref = parseDatasetRef(text);
+  if (!ref) return null;
+  if (ref.episode !== null) return { repo: ref.repo, episode: ref.episode };
+  const typed = String(episodeText ?? "").trim();
+  if (typed !== "" && !/^\d+$/.test(typed)) return null;
+  return { repo: ref.repo, episode: typed === "" ? 0 : Number(typed) };
+}
+function limitsOf(bundle) {
+  const joints = Array.isArray(bundle?.joints) ? bundle.joints : [];
+  const out = {};
+  for (const joint of joints) {
+    if (typeof joint?.name !== "string" || joint.type === "fixed" || !Number.isFinite(joint.lower) || !Number.isFinite(joint.upper)) continue;
+    out[joint.name] = [joint.lower, joint.upper];
+  }
+  return out;
+}
+function createDatasetReader(deps) {
+  const now = deps.now ?? (() => (/* @__PURE__ */ new Date()).toISOString());
+  return async (text, episodeText) => {
+    const ref = datasetRefOf(text, episodeText);
+    if (!ref) throw new DatasetRefusal("datasetBadRef");
+    let read;
+    try {
+      read = await readEpisode(ref, { fetchImpl: deps.fetchImpl, parquet: await deps.parquet() });
+    } catch (e) {
+      const code = String(e?.code ?? "");
+      if (!Object.hasOwn(REFUSALS, code)) throw e;
+      throw new DatasetRefusal(REFUSALS[code], code === "no-episode" ? { n: ref.episode } : {});
+    }
+    const robot = robotFor(read.info);
+    if (!robot) throw new DatasetRefusal("datasetNoRobot", { type: typeof read.info?.robot_type === "string" && read.info.robot_type ? read.info.robot_type : "?" });
+    let bundle;
+    try {
+      bundle = await deps.bundleOf(robot.product);
+    } catch {
+      throw new DatasetRefusal("notDrawn", { product: robot.product });
+    }
+    let motion;
+    try {
+      motion = motionOf(read, robot, limitsOf(bundle));
+    } catch {
+      throw new DatasetRefusal("datasetNoLimits", { product: robot.product });
+    }
+    return { record: recordOf({ motion, product: robot.product, repo: ref.repo, episode: ref.episode, createdAt: now() }), label: `${ref.repo}#${ref.episode}` };
+  };
+}
+function datasetField(o) {
+  const block = document.createElement("form");
+  block.className = "ps-dataset";
+  const row = document.createElement("div");
+  row.className = "ps-row";
+  const name = labelOf("datasetLabel", "label");
+  name.className = "ps-field ps-dataset-name";
+  const text = document.createElement("input");
+  Object.assign(text, { name: "dataset", type: "text", autocomplete: "off", placeholder: "org/name#3" });
+  name.append(text);
+  const number = labelOf("datasetEpisode", "label");
+  number.className = "ps-field ps-dataset-episode";
+  const episode = document.createElement("input");
+  Object.assign(episode, { name: "episode", type: "number", min: "0", step: "1", value: "0" });
+  number.append(episode);
+  const button = buttonOf(o.button);
+  button.type = "submit";
+  row.append(name, number, button);
+  const hint = labelOf(o.hint, "p");
+  hint.className = "ps-hint";
+  block.append(row, hint);
+  block.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!text.value.trim() || button.disabled) return;
+    button.disabled = true;
+    try {
+      await o.go(text.value, episode.value);
+    } finally {
+      button.disabled = false;
+    }
+  });
+  return { block, text, episode };
+}
+
 // src/pane/records-ui.ts
 function collisionLines(status) {
   const collision = status?.collision;
@@ -50517,6 +54799,27 @@ function mountRecordsUi(opts) {
       fail(e);
     }
   }
+  async function openDataset(read, text, episodeText) {
+    const sent = boxesNow();
+    if (!sent.position && !sent.motion) {
+      say3(say("sendNothing"));
+      return;
+    }
+    const ref = datasetRefOf(text, episodeText);
+    if (ref) say3(say("datasetReading", { repo: ref.repo, n: ref.episode }));
+    let got;
+    try {
+      got = await read(text, episodeText);
+    } catch (e) {
+      say3(refusalText(e));
+      return;
+    }
+    try {
+      sayOpened(got.label, await api2.post("stream/play", openBody(got.record, got.label, sent)));
+    } catch (e) {
+      fail(e);
+    }
+  }
   function makeOpenUi() {
     const openBlock = el("div", "ps-open");
     const openRow = el("div", "ps-row");
@@ -50583,7 +54886,10 @@ function mountRecordsUi(opts) {
     fileInput.type = "file";
     fileInput.accept = ".json,application/json";
     fileInput.hidden = true;
-    openBlock.append(openRow, pscomForm, sendRow, sendHint, fileInput);
+    openBlock.append(openRow, pscomForm);
+    const reader2 = opts.dataset;
+    if (reader2) openBlock.append(datasetField({ button: "datasetOpen", hint: "datasetHintOpen", go: (text, episodeText) => openDataset(reader2, text, episodeText) }).block);
+    openBlock.append(sendRow, sendHint, fileInput);
     const boxes = () => ({ position: positionBox.input.checked, motion: motionBox.input.checked });
     openButton.addEventListener("click", () => {
       fileInput.click();
@@ -51354,7 +55660,7 @@ var GAP_S = 1;
 var SETTLE_S = 1;
 var FRAME_MAX_S = 0.1;
 var wrap = (rad) => Math.atan2(Math.sin(rad), Math.cos(rad));
-function motionOf(product, bundle) {
+function motionOf2(product, bundle) {
   const data = bundle && typeof bundle === "object" ? bundle : {};
   if (typeof data.locomotion === "string" && data.locomotion && !Object.hasOwn(DEFAULTS, data.locomotion)) return null;
   const robotId = machineKey(product);
@@ -56753,10 +61059,10 @@ function createGeoBackground({ renderer, camera, scene: scene2, anchor, fetchImp
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.referrerPolicy = "no-referrer";
-    await new Promise((resolve) => {
-      img.onload = resolve;
-      img.onerror = resolve;
-      setTimeout(resolve, LOOKUP_WAIT_MS);
+    await new Promise((resolve2) => {
+      img.onload = resolve2;
+      img.onerror = resolve2;
+      setTimeout(resolve2, LOOKUP_WAIT_MS);
       img.src = `https://cyberjapandata.gsi.go.jp/xyz/dem_png/${z3}/${Math.floor(t.x)}/${Math.floor(t.y)}.png`;
     });
     if (!img.naturalWidth) return;
@@ -57011,7 +61317,7 @@ function isRecord(record) {
   return isObject(record) && record.schemaVersion === 3 && Array.isArray(record.equipment?.devices) && Array.isArray(record.traces);
 }
 var devicesOf = (record) => Array.isArray(record?.equipment?.devices) ? record.equipment.devices.filter((d) => isObject(d) && typeof d.id === "string") : [];
-function motionOf2(record, deviceId) {
+function motionOf3(record, deviceId) {
   const samples = [];
   for (const trace of Array.isArray(record?.traces) ? record.traces : []) {
     if (trace?.deviceId !== deviceId || !Array.isArray(trace.samples)) continue;
@@ -57054,7 +61360,7 @@ function namesOf(record) {
   return nameOf;
 }
 function candidates(a, b3) {
-  const moving = (record) => devicesOf(record).filter((device) => typeof device.product === "string" && motionOf2(record, device.id) !== null);
+  const moving = (record) => devicesOf(record).filter((device) => typeof device.product === "string" && motionOf3(record, device.id) !== null);
   const [movers, others] = [moving(a), moving(b3)];
   const [nameA, nameB] = [namesOf(a), namesOf(b3)];
   const taken = /* @__PURE__ */ new Set();
@@ -57113,8 +61419,8 @@ function chartPath(series, width, height) {
   if (!Array.isArray(t) || t.length < 2) return "";
   const span = t[t.length - 1] - t[0] || 1;
   const top = Math.max(...gap) || 1;
-  const round = (v3) => Math.round(v3 * 100) / 100;
-  return t.map((time, i2) => `${i2 ? "L" : "M"}${round((time - t[0]) / span * width)},${round(height - gap[i2] / top * height)}`).join(" ");
+  const round2 = (v3) => Math.round(v3 * 100) / 100;
+  return t.map((time, i2) => `${i2 ? "L" : "M"}${round2((time - t[0]) / span * width)},${round2(height - gap[i2] / top * height)}`).join(" ");
 }
 function csvRows(d) {
   const rows = [];
@@ -57345,7 +61651,7 @@ function createPaneStage(canvas2, opts) {
       h.holder.add(lift);
       h.robot = robot;
       h.legs = (() => {
-        const motion = motionOf(product, robot.data);
+        const motion = motionOf2(product, robot.data);
         return motion ? createLegMotion(motion) : null;
       })();
       h.legs?.stand(robot, store.get(h.device.id)?.joints);
@@ -58119,8 +62425,8 @@ function createPaneStage(canvas2, opts) {
     return {
       width,
       height,
-      encode: (type, quality) => new Promise((resolve, reject) => {
-        out.toBlob((blob) => blob ? resolve(blob) : reject(new Error("the frame could not be made")), type, quality);
+      encode: (type, quality) => new Promise((resolve2, reject) => {
+        out.toBlob((blob) => blob ? resolve2(blob) : reject(new Error("the frame could not be made")), type, quality);
       })
     };
   }
@@ -58455,13 +62761,13 @@ async function listCameras() {
   }
 }
 function whenSized(video) {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve2, reject) => {
     const timer = setTimeout(() => done(false), METADATA_TIMEOUT_MS);
     function done(ok) {
       clearTimeout(timer);
       video.removeEventListener("loadedmetadata", onMeta);
       video.removeEventListener("error", onError);
-      if (ok && video.videoWidth > 0 && video.videoHeight > 0) resolve();
+      if (ok && video.videoWidth > 0 && video.videoHeight > 0) resolve2();
       else reject(new CameraError("cameraDenied"));
     }
     function onMeta() {
@@ -58626,7 +62932,7 @@ var STAGE3 = "\u5965\u884C\u304D\u3068\u5BFE\u8C61\u7269\u306F\u6BB5 3";
 var MAX_DTW_CELLS = 3e7;
 var MIN_GRIP_FRACTION = 0.05;
 var GRIP_BAND_FRACTION = 0.1;
-function refuse(code, message2) {
+function refuse2(code, message2) {
   const error2 = new Error(message2);
   error2.code = code;
   return error2;
@@ -58744,8 +63050,8 @@ function placer(placed) {
   const [c2, s] = [Math.cos(yaw), Math.sin(yaw)];
   return (p4) => [c2 * p4[0] - s * p4[1] + x, s * p4[0] + c2 * p4[1] + y, p4[2]];
 }
-function motionOf3(given, which) {
-  const bad = (why) => refuse("bad-motion", `motion ${which}: ${why}`);
+function motionOf4(given, which) {
+  const bad = (why) => refuse2("bad-motion", `motion ${which}: ${why}`);
   if (!Array.isArray(given?.t) || given.t.length < 1) throw bad("t must be a list of at least one time");
   if (!given.joints || typeof given.joints !== "object") throw bad("joints must be an object of lists");
   const names = Object.keys(given.joints);
@@ -58790,7 +63096,7 @@ function dtwMean(pa2, pb) {
   const width = 2 * w + 3;
   const cells = (n2 + 1) * width;
   if (cells > MAX_DTW_CELLS) {
-    throw refuse("too-long", `DTW of ${n2} x ${m3} samples with a band of ${w} needs ${cells} cells, over the limit ${MAX_DTW_CELLS}; compare with a larger step`);
+    throw refuse2("too-long", `DTW of ${n2} x ${m3} samples with a band of ${w} needs ${cells} cells, over the limit ${MAX_DTW_CELLS}; compare with a larger step`);
   }
   let [acc, length] = [new Float64Array(width).fill(Infinity), new Int32Array(width)];
   let [accNext, lengthNext] = [new Float64Array(width), new Int32Array(width)];
@@ -58881,7 +63187,7 @@ function general(value, digits = 3) {
   if (exponent < 0) return `${sign2}${trimmed(`0.${"0".repeat(-exponent - 1)}${text}`)}`;
   return `${sign2}${trimmed(`${text.slice(0, exponent + 1)}.${text.slice(exponent + 1)}`)}`;
 }
-function whole(value) {
+function whole2(value) {
   const below = Math.floor(value);
   const rest = value - below;
   return String(rest > 0.5 || rest === 0.5 && below % 2 === 1 ? below + 1 : below);
@@ -58899,24 +63205,24 @@ function findGrasps(bundle, motions, gripThreshold) {
   }
   const span = gripperSpan(bundle);
   if (gripThreshold === null && span !== null && hi2 - lo < MIN_GRIP_FRACTION * span) {
-    const note2 = `\u30B0\u30EA\u30C3\u30D1\u30FC\u304C\u307B\u3068\u3093\u3069\u52D5\u3044\u3066\u3044\u307E\u305B\u3093\uFF08\u958B\u9589\u306E\u5E45 ${general(hi2 - lo)} rad\u3001\u95A2\u7BC0\u306E\u7BC4\u56F2 ${general(span)} rad \u306E ${whole(100 * (hi2 - lo) / span)}%\uFF09`;
+    const note2 = `\u30B0\u30EA\u30C3\u30D1\u30FC\u304C\u307B\u3068\u3093\u3069\u52D5\u3044\u3066\u3044\u307E\u305B\u3093\uFF08\u958B\u9589\u306E\u5E45 ${general(hi2 - lo)} rad\u3001\u95A2\u7BC0\u306E\u7BC4\u56F2 ${general(span)} rad \u306E ${whole2(100 * (hi2 - lo) / span)}%\uFF09`;
     return { threshold: null, closings: none, note: note2 };
   }
   let threshold = gripThreshold;
   if (threshold === null) threshold = (lo + hi2) / 2;
-  else if (!Number.isFinite(threshold)) throw refuse("bad-grip-threshold", `the grip threshold must be a finite number, got ${threshold}`);
+  else if (!Number.isFinite(threshold)) throw refuse2("bad-grip-threshold", `the grip threshold must be a finite number, got ${threshold}`);
   const band = Math.max(0, Math.min(GRIP_BAND_FRACTION * (hi2 - lo), threshold - lo, hi2 - threshold));
   const closings = motions.map((motion) => closingsOf(motion.t, motion.q[gj], threshold, band));
   const note = closings.some((times_) => times_.length) ? null : `\u3064\u304B\u3080\u77AC\u9593\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3067\u3057\u305F\uFF08\u3057\u304D\u3044\u5024 ${general(threshold)}\uFF09`;
   return { threshold, closings, note };
 }
 function compareMotions({ bundle, a, b: b3, placed, stepS = 1 / 30, gripThreshold = null, labels } = {}) {
-  if (!(stepS > 0)) throw refuse("bad-step", `the step must be positive, got ${stepS}`);
-  const ma2 = motionOf3(a, "a");
-  const given = motionOf3(b3, "b");
+  if (!(stepS > 0)) throw refuse2("bad-step", `the step must be positive, got ${stepS}`);
+  const ma2 = motionOf4(a, "a");
+  const given = motionOf4(b3, "b");
   const names = ma2.names;
   if (names.length !== given.names.length || !names.every((name) => given.names.includes(name))) {
-    throw refuse("different-joints", `the motions have different joints: ${JSON.stringify(names)} and ${JSON.stringify(given.names)}`);
+    throw refuse2("different-joints", `the motions have different joints: ${JSON.stringify(names)} and ${JSON.stringify(given.names)}`);
   }
   const mb = { names, t: given.t, q: names.map((name) => given.q[given.names.indexOf(name)]) };
   const durA = ma2.t[ma2.t.length - 1];
@@ -59027,16 +63333,39 @@ function mountCompareUi(opts) {
     row.append(button);
     block.append(row, ask, input);
     button.addEventListener("click", () => {
-      if (status?.opened) pendingA = null;
-      showAsk(status?.opened || pendingA ? "b" : "a");
+      begin2();
       input.click();
     });
+    const reader2 = opts.dataset;
+    if (reader2) {
+      block.append(datasetField({
+        button: "datasetCompare",
+        hint: "datasetHintCompare",
+        go: async (text, episodeText) => {
+          begin2();
+          const ref = datasetRefOf(text, episodeText);
+          if (ref) say3(say("datasetReading", { repo: ref.repo, n: ref.episode }));
+          let got;
+          try {
+            got = await reader2(text, episodeText);
+          } catch (e) {
+            say3(refusalText(e));
+            return;
+          }
+          await take(got, false);
+        }
+      }).block);
+    }
     input.addEventListener("change", async () => {
       const file = input.files?.[0];
       input.value = "";
       if (file) await chosen(await file.text(), file.name);
     });
     return { block, ask, input };
+  }
+  function begin2() {
+    if (status?.opened) pendingA = null;
+    showAsk(status?.opened || pendingA ? "b" : "a");
   }
   async function chosen(text, file) {
     let record;
@@ -59049,7 +63378,9 @@ function mountCompareUi(opts) {
       say3(say("compareNotRecord", { file }));
       return;
     }
-    const given = { record, label: file };
+    await take({ record, label: file }, true);
+  }
+  async function take(given, fromFile) {
     let a = asking === "a" ? null : pendingA;
     if (asking !== "a" && !a) {
       let answer = {};
@@ -59071,7 +63402,7 @@ function mountCompareUi(opts) {
       pendingA = given;
       showAsk("b");
       say3(say("compareChooseB"));
-      startUi?.input.click();
+      if (fromFile) startUi?.input.click();
       return;
     }
     pendingA = null;
@@ -59106,7 +63437,7 @@ function mountCompareUi(opts) {
       return;
     }
     const { candidate } = chose;
-    const motions = { a: motionOf2(a.record, candidate.a), b: motionOf2(b3.record, candidate.b) };
+    const motions = { a: motionOf3(a.record, candidate.a), b: motionOf3(b3.record, candidate.b) };
     const pose = poseOfDevice(a.record, candidate.a);
     stop();
     const run = runs;
@@ -59130,7 +63461,9 @@ function mountCompareUi(opts) {
       say3(say(Object.hasOwn(REFUSED_WORDS, code) ? REFUSED_WORDS[code] : "compareFailed"));
       return;
     }
-    stage2.setHidden(standing[list.indexOf(candidate)]);
+    const stands = standing[list.indexOf(candidate)];
+    stage2.setHidden(stands);
+    if (stands === null) stage2.fit?.();
     shown2 = {
       result,
       motions,
@@ -59437,18 +63770,18 @@ function dropBackground() {
   showPlayback(null);
   void showCameraChoice();
 }
-function putBackground(element, size, url, camera = null) {
+function putBackground(element2, size, url, camera = null) {
   background?.remove();
   if (backgroundUrl) URL.revokeObjectURL(backgroundUrl);
   if (cameraOpen && cameraOpen !== camera) cameraOpen.dispose();
   cameraOpen = camera;
-  element.className = "ps-background";
-  background = element;
+  element2.className = "ps-background";
+  background = element2;
   backgroundUrl = url;
   backgroundSize = size;
-  stageBox.prepend(element);
-  stage.setBackground(element, size);
-  showPlayback(element instanceof HTMLVideoElement && !camera ? element : null);
+  stageBox.prepend(element2);
+  stage.setBackground(element2, size);
+  showPlayback(element2 instanceof HTMLVideoElement && !camera ? element2 : null);
   void showCameraChoice();
 }
 async function showCamera(key, deviceId = null) {
@@ -59687,24 +64020,24 @@ async function showBackground(bg2, force = false) {
   }
   if (backgroundKey !== key) return;
   const url = URL.createObjectURL(blob);
-  const element = bg2.kind === "video" ? document.createElement("video") : document.createElement("img");
-  element.src = url;
-  if (element instanceof HTMLVideoElement) {
-    Object.assign(element, { muted: true, loop: true, autoplay: true, playsInline: true });
+  const element2 = bg2.kind === "video" ? document.createElement("video") : document.createElement("img");
+  element2.src = url;
+  if (element2 instanceof HTMLVideoElement) {
+    Object.assign(element2, { muted: true, loop: true, autoplay: true, playsInline: true });
     await new Promise((done) => {
-      element.onloadedmetadata = done;
-      element.onerror = done;
+      element2.onloadedmetadata = done;
+      element2.onerror = done;
     });
-    void element.play().catch(() => void 0);
+    void element2.play().catch(() => void 0);
   } else {
-    await element.decode().catch(() => void 0);
+    await element2.decode().catch(() => void 0);
   }
-  const size = element instanceof HTMLVideoElement ? { width: element.videoWidth, height: element.videoHeight } : { width: element.naturalWidth, height: element.naturalHeight };
+  const size = element2 instanceof HTMLVideoElement ? { width: element2.videoWidth, height: element2.videoHeight } : { width: element2.naturalWidth, height: element2.naturalHeight };
   if (backgroundKey !== key || !(size.width > 0 && size.height > 0)) {
     URL.revokeObjectURL(url);
     return;
   }
-  putBackground(element, size, url);
+  putBackground(element2, size, url);
 }
 var bar = byId("ps-bar");
 function barMenu(key, opts = {}) {
@@ -59978,16 +64311,26 @@ var place = mountPlaceUi({
   onArmed: (armed) => stageBox.classList.toggle("ps-placing", armed)
 });
 holdingRobot = () => place.holding();
+var readDataset = createDatasetReader({
+  fetchImpl: (url, init) => globalThis.fetch(url, init),
+  parquet: () => Promise.resolve().then(() => (init_src(), src_exports)),
+  bundleOf: async (product) => {
+    const res = await fetchWithAuth((await resolveBundle(product)).bundleUrl);
+    if (!res.ok) throw new Error(String(res.status));
+    return res.json();
+  }
+});
 var saveMenu = barMenu("records");
-var records = mountRecordsUi({ saveRoot: saveMenu.items, api, say: say2 });
-var compare = mountCompareUi({
+var records = mountRecordsUi({ saveRoot: saveMenu.items, api, say: say2, dataset: readDataset });
+var compare2 = mountCompareUi({
   menuRoot: saveMenu.items,
   panel: byId("ps-compare"),
   api,
   stage,
   scene: () => scene,
   say: say2,
-  onStart: closeMenus
+  onStart: closeMenus,
+  dataset: readDataset
 });
 var feedButton = buttonOf("feed", "ps-feed");
 feedButton.id = "ps-feed";
@@ -60101,7 +64444,7 @@ var handlers = {
     sharesFrames = status.agentFrames === true;
     feed.setFeed(status.feed);
     records.setStatus(status);
-    compare.setStatus(status);
+    compare2.setStatus(status);
     setCameraHint(status);
     flowTabs.setStatus(status);
     drawBands(status);

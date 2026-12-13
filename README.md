@@ -88,14 +88,26 @@ the browser's language.
   エクスポート (Export: a record file under the work folder's `stage/exports/`), 新しい記録として保存 and 上書き保存
   (save to PS.com, after `psbx login`). A save that cannot reach PS.com is kept on this computer
   (`unsent/` in the work folder) and sent again with 再送信する (Send again).
+- **比べる (Compare)**, under 記録: the record that is open is A, and a record file you choose is B. The same
+  robot is drawn twice, see-through, in two colours you can change (a palette), a slider moves both, and a
+  table gives the figures of [`psbx compare`](#compare-two-motions) that need no camera: the tool-tip gap (the
+  largest and when, the mean), the gap of the path's shape, the lengths, the smoothness, the grasps, each
+  joint. A click on the largest gap jumps there. 書き出す (Export) saves `compare.json` and `compare.csv`.
+  With no record open, choose two.
+- **Hugging Face のデータセット**, in 記録を開く and in 比べる: paste a public LeRobot dataset (`org/name`,
+  `org/name#3`, or its address) and press once. The browser reads that one episode straight from
+  huggingface.co (nothing is downloaded by hand, nothing goes to PS.com) and opens it as a record or compares
+  it. LeRobot v3.0, and the SO-101 for now; a dataset of a robot whose joints psbx has no table for is refused,
+  not guessed.
 
 What the stage keeps is in the work folder: `stage/scene.json` (what stands where), `stage/backgrounds/` (the
 background's file and where a 3D one stands), `stage/exports/`, `unsent/`. The page is served on 127.0.0.1
 only, at an address with a random token. Pictures, videos, 3DGS and USD files never leave your machine; the
 network is used for the catalog (the list of robots and their drawings), for the map when you ask for a place,
-and for PS.com when you save.
+for Hugging Face when you paste a dataset, and for PS.com when you save.
 
-Not on this stage yet: comparing two motions, the replay video, LeRobot datasets as motions, messages over MQTT,
+Not on this stage yet: the replay video, the figures that need the camera's picture, LeRobot datasets in a
+folder on this computer, exported files of other tools, messages over MQTT,
 and stopping a robot on a hit (a hit is shown: the robots turn red, and the page names the pair). A work
 folder of the earlier stage opens with its picture and its floor (decided again from the corners in its
 `site.json`); the machine placed there is not carried over.

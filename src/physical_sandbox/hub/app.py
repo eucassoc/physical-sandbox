@@ -135,6 +135,7 @@ class StageApp:
         s.get("scene/background-collision", self._collision_out)
         s.post("scene/background-geo", self._background_geo)
         s.post("scene/background-camera", self._background_camera)
+        s.post("scene/background-off", self._background_off)
 
     def _site(self, req: Request) -> dict:
         scene = self.hub.set_site((req.json or {}).get("site"))
@@ -371,6 +372,16 @@ class StageApp:
                 raise Answer(400, "bad-place", WORDS["bad-geo-place"])
             scene = self.hub.set_scene({"background": {"kind": "geo", "lat": place["lat"], "lon": place["lon"], "bearingDeg": 90}, "camera": None})
             return {"background": scene["background"]}
+
+    def _background_off(self, req: Request) -> dict:
+        """「背景を外す」: whatever the background is (a picture, a video, a 3D file, a town, the camera), it is
+        taken away. The floor stays; a camera solved on a picture or a video goes with it (it has nothing to look
+        at). The file stays in the work folder until another takes its place."""
+        with self.hub.lock:
+            shown = self.hub.scene()["background"]
+            if shown:
+                self.hub.set_scene({"background": None, **({"camera": None} if shown.get("kind") in ("still", "video") else {})})
+            return {"background": self.hub.scene()["background"]}
 
     def _background_camera(self, req: Request) -> dict:
         """This computer's camera as the background: ``{on: true}`` or ``{off: true}``. Nothing of the camera

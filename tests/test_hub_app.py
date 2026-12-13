@@ -457,3 +457,18 @@ def test_an_episode_and_a_ps_com_record_are_given_to_the_page_for_comparing_with
         assert (got, answer["reason"]) == (status, reason) and answer["message"]["en"], ref
     # what is opened is still what was opened
     assert ask(app, "record/opened")[1]["source"] == {"file": "walk.record.json"}
+
+
+def test_the_background_is_taken_away_whatever_it_is(app):
+    from test_hub_core import CAMERA
+    upload(app, JPEG, "desk.jpg")
+    app.hub.set_scene({"camera": CAMERA})
+    assert page_post(app, "scene/background-off") == (200, {"background": None})
+    scene = ask(app, "scene")[1]
+    assert scene["background"] is None and scene["camera"] is None       # a camera solved on the picture has nothing to look at
+    assert call(app, "scene/background")[0] == 404
+    assert page_post(app, "scene/background-off") == (200, {"background": None})   # nothing to take away: no fault
+    for kind, make in (("geo", lambda: ask(app, "scene/background-geo", {"lat": 35.0, "lon": 139.0})), ("camera", lambda: ask(app, "scene/background-camera", {"on": True}))):
+        make()
+        assert ask(app, "scene")[1]["background"]["kind"] == kind
+        assert ask(app, "scene/background-off", {}) == (200, {"background": None})

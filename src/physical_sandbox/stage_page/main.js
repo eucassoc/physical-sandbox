@@ -50615,6 +50615,7 @@ var WORDS = {
   geoLabel: { ja: "\u4F4F\u6240\u3084\u7DEF\u5EA6\u7D4C\u5EA6\u3067\u80CC\u666F\u3092\u8868\u793A", en: "Show a background by address or latitude and longitude" },
   geoShow: { ja: "\u8868\u793A", en: "Show" },
   geoOff: { ja: "\u80CC\u666F\u3092\u5916\u3059", en: "Remove the background" },
+  backgroundNone: { ja: "\u80CC\u666F\u306F\u9078\u629E\u3055\u308C\u3066\u3044\u307E\u305B\u3093", en: "No background is chosen" },
   geoHint: { ja: "\u4F4F\u6240\u3001\u307E\u305F\u306F\u300C42.65132, 143.18545\u300D\u306E\u5F62\u306E\u7DEF\u5EA6\u7D4C\u5EA6\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u4F4F\u6240\u306E\u4F4D\u7F6E\u306F\u3001\u3053\u306E\u30D6\u30E9\u30A6\u30B6\u304C Geolonia \u306E\u4F4F\u6240\u30C7\u30FC\u30BF\uFF08\u30C7\u30B8\u30BF\u30EB\u5E81\u306E\u30A2\u30C9\u30EC\u30B9\u30FB\u30D9\u30FC\u30B9\u30FB\u30EC\u30B8\u30B9\u30C8\u30EA\u3092\u3082\u3068\u306B\u4F5C\u6210\uFF09\u304B\u3089\u76F4\u63A5\u8ABF\u3079\u307E\u3059\u3002Geolonia \u306B\u306F\u90FD\u9053\u5E9C\u770C\u30FB\u5E02\u533A\u753A\u6751\u3068\u3001\u3069\u306E\u753A\u30FB\u5B57\u304B\u304C\u4F1D\u308F\u308A\u3001\u756A\u5730\u3084\u53F7\u306F\u9001\u3089\u308C\u307E\u305B\u3093\u3002\u756A\u30FB\u53F7\u307E\u3067\u898B\u3064\u304B\u3089\u306A\u3044\u3068\u304D\u306F\u3001\u5165\u529B\u3057\u305F\u4F4F\u6240\u3092\u56FD\u571F\u5730\u7406\u9662\u306E\u4F4F\u6240\u691C\u7D22\u306B\u3082\u9001\u308A\u307E\u3059\u3002\u56FD\u571F\u5730\u7406\u9662\u3068\u56FD\u571F\u4EA4\u901A\u7701 PLATEAU \u306E\u516C\u958B\u30C7\u30FC\u30BF\u3092\u3001\u3053\u306E\u30D6\u30E9\u30A6\u30B6\u304C\u63D0\u4F9B\u5143\u304B\u3089\u76F4\u63A5\u53D6\u5F97\u3057\u3066\u8868\u793A\u3057\u307E\u3059\u3002PS.com \u306B\u4FDD\u5B58\u3057\u305F\u8A18\u9332\u306B\u306F\u3001\u3053\u306E\u5834\u6240\uFF08\u7DEF\u5EA6\u7D4C\u5EA6\uFF09\u304C\u5165\u308A\u307E\u3059\uFF08\u4F4F\u6240\u306F\u5165\u308A\u307E\u305B\u3093\uFF09", en: 'Enter an address, or the latitude and longitude as "42.65132, 143.18545". This browser looks the address up itself in the address data of Geolonia (made from the Address Base Registry of the Digital Agency): Geolonia learns the prefecture, the municipality and which town, never the lot or house numbers. When that finds no block or house, the address as typed also goes to the address search of GSI. This browser fetches the open data of GSI and MLIT PLATEAU straight from them. A recording saved to PS.com carries this place (its latitude and longitude, not the address)' },
   // how fine the place found for an address is (src/pane/address-search.ts)
   geoFoundGo: { ja: "\u300C{title}\u300D\u306E\u4F4D\u7F6E\u3092\u3001\u53F7\u307E\u3067\u306E\u7CBE\u5EA6\u3067\u898B\u3064\u3051\u307E\u3057\u305F", en: "Found \u201C{title}\u201D, to the house number" },
@@ -61487,6 +61488,10 @@ function poseOfDevice(record, deviceId) {
   const pose = devicesOf(record).find((device) => device.id === deviceId)?.pose;
   return { xyz: xyzOf(pose?.xyz), rpy: xyzOf(pose?.rpy) };
 }
+function poseOfStanding(scene2, id) {
+  const pose = id === null ? null : (scene2?.devices ?? []).find((d) => d && d.id === id)?.pose;
+  return pose && Array.isArray(pose.xyz) ? { xyz: xyzOf(pose.xyz), rpy: xyzOf(pose.rpy) } : null;
+}
 var placedOf = (pose) => ({ x: pose.xyz[0], y: pose.xyz[1], yaw: pose.rpy[2] });
 function labelOfSource(source) {
   if (typeof source?.file === "string") return source.file;
@@ -63611,7 +63616,7 @@ function mountCompareUi(opts) {
     }
     const { candidate } = chose;
     const motions = { a: motionOf3(a.record, candidate.a), b: motionOf3(b3.record, candidate.b) };
-    const pose = poseOfDevice(a.record, candidate.a);
+    const pose = poseOfStanding(scene2, standing[list.indexOf(candidate)]) ?? poseOfDevice(a.record, candidate.a);
     stop();
     const run = runs;
     let bundle;
@@ -64418,11 +64423,11 @@ geoInput.addEventListener("keydown", (event) => {
 geoOffButton.addEventListener("click", () => {
   closeMenus();
   showFound(null);
-  if (backgroundKey === "camera") {
-    void api.post("scene/background-camera", { off: true }).then((answer) => showBackground(answer.background ?? null, true)).catch((e) => say2(e instanceof PaneError ? e.message : say("failed")));
+  if (backgroundKey === null) {
+    say2(say("backgroundNone"));
     return;
   }
-  void sendPlace({ off: true });
+  void api.post("scene/background-off", {}).then((answer) => showBackground(answer.background ?? null, true)).catch((e) => say2(e instanceof PaneError ? e.message : say("failed")));
 });
 chooseInput.addEventListener("change", () => {
   const file = chooseInput.files?.[0];

@@ -385,3 +385,41 @@ def test_a_trials_episode_is_listed_and_opened_from_the_page(app, tmp_path):
     assert status == 200 and body["source"] == "pick #0" and body["count"] == 5 and body["status"]["opened"] == {"file": "pick #0"}
     assert ask(app, "stream/play", {"trial": "pick", "episode": 7})[1]["reason"] == "no-record"
     assert ask(app, "pane/status")[1]["status"]["can"]["trials"] is True
+
+
+# ---- records of PS.com, by name ----
+
+def test_a_record_of_ps_com_is_opened_by_its_name_and_ones_own_are_listed(app, catalog_server, tmp_path, monkeypatch):
+    from physical_sandbox import push
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    raw = json.dumps({**RECORD, "name": "a walk"}).encode()
+    catalog_server.put_record("ada", "walk", "1", raw, "public")
+    catalog_server.put_record("ada", "walk", "2", raw, "public")
+    catalog_server.put_record("bob", "secret", "1", raw, "private")
+    catalog_server.items[("ada", "walk")]["display"] = {"ja": "a walk"}
+    assert ask(app, "records/mine") == (200, {"signedIn": False, "rows": []})
+    status, body = ask(app, "stream/play", {"ref": "ada/walk"})
+    assert status == 200 and (body["source"], body["count"]) == ("ada/walk:2", 5)
+    assert body["status"]["opened"] == {"ref": "ada/walk", "version": "2", "own": False}
+    assert ask(app, "stream/play", {"ref": "ada/walk:1"})[1]["status"]["opened"]["version"] == "1"
+    assert ask(app, "stream/play", {"replay": True})[1]["source"] == "ada/walk:1"
+    for ref, status, reason in (("bob/secret", 404, "not-found"), ("ada/nothing", 404, "not-found"), ("t/mini", 400, "not-a-record"), ("not a ref", 400, "bad-ref"), ("", 400, "no-record")):
+        got, answer = ask(app, "stream/play", {"ref": ref})
+        assert (got, answer["reason"]) == (status, reason) and answer["message"]["en"], ref
+    push._keep(f"http://127.0.0.1:{catalog_server.port}", "tok-1", 3600, handle="ada")
+    assert ask(app, "records/mine") == (200, {"signedIn": True, "rows": [{"ref": "ada/walk", "version": "2", "title": "a walk"}]})
+    assert ask(app, "stream/play", {"ref": "ada/walk"})[1]["status"]["opened"] == {"ref": "ada/walk", "version": "2", "own": True}
+    assert ask(app, "pane/status")[1]["status"]["can"]["pscom"] is True
+
+
+def test_with_ps_com_away_a_record_not_pulled_before_is_said_to_be_out_of_reach(tmp_path, monkeypatch):
+    monkeypatch.setenv("PS_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setenv("PS_CATALOG_URL", "http://127.0.0.1:9")
+    a = StageApp(str(tmp_path / "work"))
+    threading.Thread(target=a.serve_forever, daemon=True).start()
+    try:
+        status, body = ask(a, "stream/play", {"ref": "ada/walk"})
+        assert (status, body["reason"]) == (503, "offline")
+        assert ask(a, "records/mine") == (200, {"signedIn": False, "rows": []})
+    finally:
+        a.shutdown()

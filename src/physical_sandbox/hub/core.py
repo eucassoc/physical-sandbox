@@ -298,7 +298,7 @@ class Hub:
                               "solid": [{"name": n, "kind": k} for n, k in self._solid.items()], "stops": []},
                 "full": len(self._live) >= self._stream_max,
                 # What this stage is and can do: the page shows nothing of what it cannot
-                "host": "psbx", "can": {"open": True, "trials": True, "flows": False, "frames": False, "agent": False, "mqtt": False, "compare": False},
+                "host": "psbx", "can": {"open": True, "trials": True, "pscom": True, "flows": False, "frames": False, "agent": False, "mqtt": False, "compare": False},
             }
 
     def publish_status(self) -> None:

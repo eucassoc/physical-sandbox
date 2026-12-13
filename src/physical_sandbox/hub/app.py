@@ -15,7 +15,7 @@ from pathlib import Path
 from .. import catalog, push, record_send
 from ..errors import InputError
 from . import backgrounds as bg
-from . import floor_solve, machines, site_checks, trials
+from . import floor_solve, machines, pscom, site_checks, trials
 from .saves import Saves
 from .core import Hub, finite, is_file_background, parse_anchor, refuse
 from .server import Answer, FileAnswer, HubServer, Request
@@ -114,6 +114,7 @@ class StageApp:
         s.get("bundles/resolve", self._resolve)
         s.get_under("bundles/", self._bundle_file)
         s.get("trials", lambda req: {"episodes": trials.list_episodes(hub.work)})
+        s.get("records/mine", lambda req: pscom.own_records(self.base))
         s.post("stream/play", self._play)
         s.post("stream/stop", lambda req: (hub.stop(), {"status": hub.status()})[1])
         s.post("stream/clear", lambda req: (hub.clear_stream(), {"status": hub.status()})[1])
@@ -385,19 +386,27 @@ class StageApp:
     # ---- records ----
 
     def _play(self, req: Request) -> dict:
-        """「記録を開く」 and 「もう一度再生」: ``{record, file?, position?, motion?}``, or ``{trial, episode, position?, motion?}`` for an
-        episode of a trial, or ``{replay: true, position?, motion?}`` for the record played last. The two boxes are PS.com's (``record_send``): with its position the
+        """「記録を開く」 and 「もう一度再生」: ``{record, file?, position?, motion?}``, or ``{trial, episode, …}`` for an episode of a
+        trial, ``{ref: "handle/name[:version]", …}`` for a record of PS.com, or ``{replay: true, position?, motion?}`` for the record played last. The two boxes are PS.com's (``record_send``): with its position the
         stage is stood as the record; with its motion alone what stands stays, and each robot of the record moves
         the one of the same product standing. ``{source, count, duration, unmatched, status}``."""
         body = req.json or {}
         position, motion = body.get("position", True) is not False, body.get("motion", True) is not False
         hub = self.hub
+        fetched = None
+        if isinstance(body.get("ref"), str) and body["ref"].strip():  # asked of PS.com before the stage is touched: nothing waits in between
+            fetched = pscom.open_record(body["ref"], self.base)
         with hub.lock:
-            if body.get("replay") is True:
+            if fetched:
+                source_of = {k: fetched[k] for k in ("ref", "version", "latest", "own")}
+                played = {"record": fetched["record"], "file": f"{fetched['ref']}:{fetched['version']}", "source": source_of}
+                same = False
+            elif body.get("replay") is True:
                 played = self._played
                 if not played:
                     opened = hub.opened_record()
-                    played = {"record": opened["record"], "file": opened.get("file") or f"{opened.get('ref')}:{opened.get('version')}"} if opened else None
+                    played = {"record": opened["record"], "file": opened.get("file") or f"{opened.get('ref')}:{opened.get('version')}",
+                              **({"source": {k: opened[k] for k in ("ref", "version", "latest", "own")}} if "ref" in opened else {})} if opened else None
                 if not played:
                     raise Answer(400, "no-record", WORDS["no-record"])
                 opened = hub.opened_record()
@@ -420,7 +429,7 @@ class StageApp:
             unmatched, result = [], {"count": 0, "duration": 0}
             try:
                 if steps["stand"]:
-                    hub.open(record, {"file": source})
+                    hub.open(record, played.get("source") or {"file": source})
                 if steps["replay"] == "record":
                     result = hub.play(record, loop=body.get("loop") is True, speed=body.get("speed"), source=source)
                 elif steps["replay"] == "standing":

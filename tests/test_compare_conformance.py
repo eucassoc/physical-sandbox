@@ -45,3 +45,10 @@ def test_the_file_has_what_a_reader_needs():
         assert len(case["tool"]["position"]) == 5 and set(case["expect"]) >= {"tool_deviation_m", "shape_deviation_m", "joints", "duration_s", "jerk", "grasps", "series"}
     grasped = [c for c in kept["cases"] if c["expect"]["grasps"]]
     assert len(grasped) >= 3 and any("grasps" in c["expect"]["unknown"] for c in kept["cases"])
+
+
+def test_the_lerobot_map_file_is_what_map_joints_gives_now():
+    spec = importlib.util.spec_from_file_location("make_lerobot_conformance", ROOT / "tools" / "make_lerobot_conformance.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    _same(json.loads(module.text()), json.loads((ROOT / "tests" / "conformance" / "lerobot-map.json").read_text(encoding="utf-8")))

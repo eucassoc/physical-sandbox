@@ -256,12 +256,12 @@ def test_stage_command_serves_until_ctrl_c_and_prints_the_address(still, tmp_pat
     monkeypatch.setattr(stage, "StageServer", FakeServer)
     monkeypatch.setattr(webbrowser, "open", lambda url: opened.append(url))
     FakeServer.made.clear()
-    assert main(["stage", str(still), "--dir", str(tmp_path / "w"), "--camera", "side", "--port", "8123"]) == 0
+    assert main(["stage", "--classic", str(still), "--dir", str(tmp_path / "w"), "--camera", "side", "--port", "8123"]) == 0
     (server,) = FakeServer.made
     assert server.port == 8123 and server.stage.camera == "side" and server.stage.work == tmp_path / "w"
     assert opened == [server.url] and server.closed
     assert "Stage at http://127.0.0.1:" in capsys.readouterr().out
-    assert main(["stage", str(still), "--dir", str(tmp_path / "w"), "--no-browser"]) == 0
+    assert main(["stage", "--classic", str(still), "--dir", str(tmp_path / "w"), "--no-browser"]) == 0
     assert opened == [server.url]  # --no-browser: nothing more opened
 
 
@@ -269,19 +269,19 @@ def test_stage_command_defaults_the_work_folder_next_to_the_picture_and_takes_a_
                                                                                          capsys, home):
     monkeypatch.setattr(stage, "StageServer", FakeServer)
     FakeServer.made.clear()
-    main(["stage", str(still), "--no-browser"])
+    main(["stage", "--classic", str(still), "--no-browser"])
     assert FakeServer.made[-1].stage.work == tmp_path / "still"
     work = tmp_path / "w"
     work.mkdir()
     (work / "stage.json").write_text(json.dumps({"format": "physical-sandbox.stage/1", "picture": str(still)}))
-    main(["stage", str(work), "--no-browser"])
+    main(["stage", "--classic", str(work), "--no-browser"])
     assert FakeServer.made[-1].stage.work == work and FakeServer.made[-1].stage.picture == still.resolve()
 
 
 def test_stage_command_prints_what_was_written_on_each_decision(still, tmp_path, monkeypatch, capsys, home):
     monkeypatch.setattr(stage, "StageServer", FakeServer)
     FakeServer.made.clear()
-    main(["stage", str(still), "--dir", str(tmp_path / "w"), "--no-browser"])
+    main(["stage", "--classic", str(still), "--dir", str(tmp_path / "w"), "--no-browser"])
     real = StageServer(Stage(picture=still, work=tmp_path / "w"))
     real.close()
     call_ = FakeServer.made[-1].on_decide
@@ -292,7 +292,7 @@ def test_stage_command_prints_what_was_written_on_each_decision(still, tmp_path,
 
 
 def test_stage_command_names_a_missing_picture(tmp_path, home, capsys):
-    assert main(["stage", str(tmp_path / "nothing.jpg"), "--no-browser"]) == 2
+    assert main(["stage", "--classic", str(tmp_path / "nothing.jpg"), "--no-browser"]) == 2
     assert "nothing.jpg" in capsys.readouterr().err
 
 

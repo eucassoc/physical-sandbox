@@ -96,3 +96,20 @@ def test_a_machine_folder_with_a_urdf_is_offered_its_drawing_made_in_the_work_fo
         assert not (tmp_path / "robots" / "mini-robot" / "bundle.json").exists()         # nothing is written into the person's folder
     finally:
         app.shutdown()
+
+
+def test_the_stage_command_opens_the_new_stage_and_serves_until_ctrl_c(tmp_path, monkeypatch, capsys):
+    import webbrowser
+    from physical_sandbox.cli import main
+    from physical_sandbox.hub.app import StageApp
+    opened = []
+    monkeypatch.setattr(webbrowser, "open", lambda url: opened.append(url))
+    monkeypatch.setattr(StageApp, "serve_forever", lambda self: (_ for _ in ()).throw(KeyboardInterrupt()))
+    (tmp_path / "desk.jpg").write_bytes(JPEG)
+    assert main(["stage", str(tmp_path / "desk.jpg")]) == 0
+    out = capsys.readouterr().out
+    assert len(opened) == 1 and opened[0].startswith("http://127.0.0.1:") and opened[0].endswith("/physical-sandbox/pane") and opened[0] in out
+    assert str(tmp_path / "desk") in out and (tmp_path / "desk" / "stage" / "backgrounds" / "desk.jpg").is_file()
+    assert main(["stage", "--dir", str(tmp_path / "empty"), "--no-browser"]) == 0 and len(opened) == 1
+    assert main(["stage", str(tmp_path / "desk.jpg"), "--camera", "side"]) == 2 and "--classic" in capsys.readouterr().err
+    assert main(["stage", str(tmp_path / "nothing.jpg")]) == 2

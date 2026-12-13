@@ -70,6 +70,18 @@ def test_trial_record_writes_the_chosen_episode_as_a_record(ran, capsys, tmp_pat
     assert main(["sim", "trial", "record", str(out), "--episode", "7", "-o", str(dest)]) == 2
 
 
+@pytest.mark.sim_assets
+def test_trial_record_says_so_when_the_chosen_episode_has_no_motion(ran, capsys, tmp_path):
+    out, _ = ran
+    # episode 1 was out of reach: the arm never moved, so its record is one still frame
+    assert main(["sim", "trial", "record", str(out), "--episode", "1", "-o", str(tmp_path / "a.record.json")]) == 0
+    said = capsys.readouterr()
+    assert "no motion" in said.err and "unreachable" in said.err and (tmp_path / "a.record.json").is_file()
+    # one that moved says nothing more
+    assert main(["sim", "trial", "record", str(out), "--episode", "0", "-o", str(tmp_path / "b.record.json")]) == 0
+    assert capsys.readouterr().err == ""
+
+
 # ---- check, doctor, run
 
 def test_sim_doctor_lists_what_this_computer_has_and_is_always_0(capsys):

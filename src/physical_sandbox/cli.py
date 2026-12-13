@@ -609,11 +609,15 @@ def _cmd_sim_trial_list(args) -> int:
 
 
 def _cmd_sim_trial_record(args) -> int:
-    from .sim.trial import episode_record
+    from .sim.trial import episode_record, trial_episodes
 
     folder = Path(args.folder)
     dest = Path(args.out) if args.out else Path(f"{folder.name}-{args.episode}.record.json")
     print(_reading("the trial", episode_record, folder, args.episode, dest))
+    line = next(e for e in trial_episodes(folder) if e["episode"] == args.episode)
+    if not line.get("durationS"):  # it ended before a frame was stepped: a record of one still frame
+        print(f"note: episode {args.episode} has no motion ({line.get('reason') or line['result']}): it ended before "
+              "the machine moved, so a replay of this record shows nothing moving", file=sys.stderr)
     return 0
 
 

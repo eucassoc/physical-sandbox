@@ -61,6 +61,8 @@ psbx sim trial record trials/pick-1 --episode 7 -o fail-7.record.json
 - An episode is `success` when the cube ends in the tray, `fail` (`dropped`, `failed`, `unreachable`,
   `notPlaced`, `timeout`) otherwise. With `--task rules.task.json` the episode's recording is checked against
   those task rules instead, and their verdict (`pass`, `fail`, `unknown`) is the result.
+- An episode the head could not even begin (`unreachable`) has no motion: its recording is one still frame, and
+  `psbx sim trial record` says so.
 - The folder: `trial.json` (what was run), `episodes.jsonl` (one line per episode, written as each ends) and
   `episodes/NNNN.record.json`. No picture and no path of this computer is written.
 - Exit code 0 when the trial ran; with `--fail-under 0.8`, 1 when fewer than that share succeeded.

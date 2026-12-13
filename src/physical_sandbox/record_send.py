@@ -21,7 +21,7 @@ def _num(v) -> bool:
 
 
 def _round(v: float) -> float:
-    return round(v * 1e6) / 1e6 + 0.0
+    return math.floor(v * 1e6 + 0.5) / 1e6 + 0.0  # as JavaScript's Math.round: a half goes up
 
 
 def _bare(product) -> str:

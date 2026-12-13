@@ -84,6 +84,7 @@ class StageApp:
         s.post("scene/site", self._site)
         s.post("scene/place", lambda req: hub.place(req.json or {}))
         s.post("scene/remove", lambda req: hub.remove(req.json or {}))
+        s.post("scene/goto", lambda req: hub.goto(req.json or {}))
         s.get("machines", self._machines)
         s.get("bundles/resolve", self._resolve)
         s.get_under("bundles/", self._bundle_file)

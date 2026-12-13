@@ -20,6 +20,7 @@ import time
 from .. import catalog
 from .._atomic import write_text_atomic
 from ..errors import InputError
+from . import drive
 from .server import Answer
 
 SCENE_TOPIC, STATE_TOPIC, SNAPSHOT_TOPIC, STATUS_TOPIC, DRIVE_TOPIC = (f"ps-pane/{t}" for t in ("scene", "state", "snapshot", "status", "drive"))
@@ -32,6 +33,10 @@ WORDS = {
     "id-taken": {"ja": "その名前はもう使われています。別の名前を指定してください", "en": "That name is already in use. Give another name"},
     "no-device": {"ja": "その名前のロボットはありません", "en": "There is no robot of that name"},
     "no-product": {"ja": "そのロボットは見つかりませんでした", "en": "That robot was not found"},
+    "bad-goto": {"ja": "ロボットと行き先（x, y）を指定してください", "en": "Give a robot and where it goes (x, y)"},
+    "playing": {"ja": "再生中は、床をクリックしてロボットを動かせません。再生を停止してから操作してください",
+                "en": "A robot cannot be sent while a record plays. Stop the playback first"},
+    "item": {"ja": "物は床をクリックしても動きません。「置き直す」で置き場所を変えてください", "en": "An object does not move to a floor click. Use Re-place to move it"},
     "bad-site": {"ja": "現地の名前が正しくありません（英数字など 1〜80 文字で、/ + # は使えません）",
                  "en": "The site name is not valid (1–80 characters such as letters and digits; / + # are not allowed)"},
 }
@@ -210,7 +215,7 @@ def _wrap(angle: float) -> float:
 
 
 def _r6(v: float) -> float:
-    return round(v * 1e6) / 1e6 + 0.0
+    return math.floor(v * 1e6 + 0.5) / 1e6 + 0.0  # as JavaScript's Math.round: a half goes up
 
 
 class RealClock:
@@ -252,6 +257,9 @@ class Hub:
         self._loaded: list = []     # the opened record's states, on the record's time
         self._opened = None
         self._playing = None
+        self._runs: dict = {}       # name -> a robot on its way by hand: {startedAt, plan | face}
+        self._marks: dict = {}      # name -> what the page draws of its way
+        self._hand_timer = None
         self._tick_timer = None
         self._last_tick = -math.inf
         self._recorded_shown = 0
@@ -334,6 +342,9 @@ class Hub:
                 write_text_atomic(self._scene_file, json.dumps(self._scene, ensure_ascii=False, indent=1) + "\n")
             except OSError:
                 pass  # the stage goes on with what it holds
+            # A robot on its way by hand that is gone (removed, renamed) stops
+            for name in [n for n in self._runs if self.device_id_of(n) is None]:
+                self.hand_stop(name)
             self._publish(SCENE_TOPIC, self._scene, True)
             return copy.deepcopy(self._scene)
 
@@ -358,6 +369,7 @@ class Hub:
             new = site or self.default_site
             if new == self._scene["site"]:
                 return self.scene()
+            self.hand_stop_all()
             self._empty_stream()
             shown = self.replace_scene({**self._scene, "site": new})
             self._publish(SNAPSHOT_TOPIC, [], True)
@@ -401,6 +413,9 @@ class Hub:
                 return False
             if topic["kind"] == "state":
                 kind = "item" if self._is_item_topic(topic["id"], message["payload"]) else "mover"
+                # A place from outside takes a robot on its way by hand over: the hand lets go
+                if source != "hand" and (isinstance(message["payload"].get("position"), list) or finite(message["payload"].get("yaw"))):
+                    self.hand_stop(topic["id"])
                 if not apply_state(self._store, message["topic"], kind, message["payload"]):
                     return False
                 if len(self._live) < self._stream_max:
@@ -495,15 +510,103 @@ class Hub:
             if not device or name is None or device.get("type") == "item":
                 return
             pose = device.get("pose") if _is_object(device.get("pose")) else {}
+            self.hand_stop(name)
             if not _three(pose.get("xyz")):
                 return
-            rpy = pose.get("rpy")
-            yaw = rpy[2] if isinstance(rpy, list) and len(rpy) == 3 and finite(rpy[2]) else 0
-            self.say_pose(name, self.clock.now(), pose["xyz"], yaw)
+            self.say_pose(name, self.clock.now(), pose["xyz"], _placed_yaw(device))
 
     def say_pose(self, name: str, at, position, yaw) -> None:
         self.push({"topic": f"ps/{self._scene['site']}/{name}/state",
                    "payload": {"at": at, "type": "mover", "position": [_r6(v) for v in position], "yaw": _r6(_wrap(yaw))}}, "hand")
+
+    # ---- sent by hand: a click on the floor drives the robot there ----
+
+    def playing(self) -> bool:
+        return self._playing is not None
+
+    def _place_of(self, name: str, device: dict) -> dict | None:
+        """Where a robot is: its latest state's position (a state with no yaw keeps the yaw it was placed with),
+        else where it was placed."""
+        held = self._store.get(f"ps/{self._scene['site']}/{name}/state")
+        if held and isinstance(held.get("position"), list):
+            return {"position": held["position"], "yaw": held["yaw"] if finite(held.get("yaw")) else _placed_yaw(device)}
+        pose = device.get("pose") if _is_object(device.get("pose")) else {}
+        return {"position": pose["xyz"], "yaw": _placed_yaw(device)} if _three(pose.get("xyz")) else None
+
+    def goto(self, body: dict) -> dict:
+        """``{id, to: [x, y]}``: the robot drives there as its bundle says it moves (or turns to face the point,
+        when it does not drive), saying where it is ten times a second. ``{kind, defaults, durationS, cannot}``."""
+        device_id, to = body.get("id"), body.get("to")
+        if not isinstance(device_id, str) or not (isinstance(to, list) and len(to) >= 2 and finite(to[0]) and finite(to[1])):
+            raise refuse(400, "bad-goto")
+
+        def checked():
+            device = next((d for d in self._scene["devices"] if d["id"] == device_id), None)
+            name = self.name_of_device(device_id)
+            if not device or name is None:
+                raise refuse(404, "no-device")
+            if device.get("type") == "item":
+                raise refuse(409, "item")
+            if self.playing():
+                raise refuse(409, "playing")
+            return device, name
+
+        with self.lock:
+            device, name = checked()
+        bundle = None
+        if isinstance(device.get("product"), str):
+            try:
+                bundle = self._bundle_of(device["product"])
+            except LookupError:
+                bundle = None
+        with self.lock:
+            device, again = checked()  # the scene may have moved on while the bundle was read
+            if again != name:
+                raise refuse(404, "no-device")
+            start = self._place_of(name, device)
+            if not start:
+                raise refuse(404, "no-device")
+            run = drive.hand_go(start, [to[0], to[1]], drive.hand_spec_of(bundle))
+            self._runs[name] = {"startedAt": self.clock.now(), "plan": run["plan"], "face": run["face"]}
+            self._marks[name] = run["mark"]
+            self._publish(DRIVE_TOPIC, self._marks, True)
+            # Where it starts from, at once; then ten a second
+            if self._hand_timer is not None:
+                self.clock.clear_timeout(self._hand_timer)
+                self._hand_timer = None
+            self._hand_step()
+            return run["answer"]
+
+    def _hand_step(self) -> None:
+        with self.lock:
+            self._hand_timer = None
+            now = self.clock.now()
+            for name, run in list(self._runs.items()):
+                pose = drive.hand_pose(run, (now - run["startedAt"]) / 1000)
+                self.say_pose(name, now, pose["position"], pose["yaw"])
+                if pose["done"] and self._runs.get(name) is run:
+                    del self._runs[name]
+                    self._marks.pop(name, None)
+                    self.push({"topic": f"ps/{self._scene['site']}/{name}/event", "payload": {"at": now, "event": "arrived"}}, "hand")
+                    self._publish(DRIVE_TOPIC, self._marks, True)
+            if self._runs:
+                self._hand_timer = self.clock.set_timeout(self._hand_step, drive.HAND_STEP_MS)
+
+    def hand_stop(self, name: str) -> bool:
+        """Stop a robot on its way, where it is (no ``arrived``): something else moved it."""
+        with self.lock:
+            if self._runs.pop(name, None) is None:
+                return False
+            self._marks.pop(name, None)
+            self._publish(DRIVE_TOPIC, self._marks, True)
+            if not self._runs and self._hand_timer is not None:
+                self.clock.clear_timeout(self._hand_timer)
+                self._hand_timer = None
+            return True
+
+    def hand_stop_all(self) -> None:
+        for name in list(self._runs):
+            self.hand_stop(name)
 
     def remove(self, body: dict) -> dict:
         device_id = body.get("id")
@@ -515,6 +618,13 @@ class Hub:
                             "names": {k: v for k, v in self._scene["names"].items() if v != device_id},
                             "streamNames": stream_names or None})
             return {"removed": device_id}
+
+
+def _placed_yaw(device: dict) -> float:
+    """The yaw a robot was placed with (0 when it has none)."""
+    pose = device.get("pose") if _is_object(device.get("pose")) else {}
+    rpy = pose.get("rpy")
+    return rpy[2] if isinstance(rpy, list) and len(rpy) == 3 and finite(rpy[2]) else 0
 
 
 def _is_ref(product: str) -> bool:

@@ -204,3 +204,88 @@ def test_another_site_empties_what_was_recorded(tmp_path):
     with pytest.raises(Answer) as refused:
         hub.set_site("a/b")
     assert refused.value.reason == "bad-site"
+
+
+# ---- sent by hand ----
+
+def _hub_with_cart(tmp_path, at=(0, 0), yaw=0):
+    from hub_helpers import BUNDLES
+    clock = FakeClock(50_000)
+    hub, said = make_hub(tmp_path, clock, bundles={**BUNDLES, "post": {"displayName": "Post", "locomotion": "Static", "links": {}}})
+    hub.place({"id": "cart", "product": "cart", "xyz": list(at), "yaw": yaw})
+    said.clear()
+    return hub, said, clock
+
+
+def test_a_robot_sent_by_hand_drives_there_saying_where_it_is_ten_times_a_second(tmp_path):
+    hub, said, clock = _hub_with_cart(tmp_path)
+    answer = hub.goto({"id": "cart", "to": [2, 0]})
+    assert answer["kind"] == "drive" and answer["cannot"] == 0 and 1 < answer["durationS"] < 30
+    mark = said.of("drive")[-1]["cart"]
+    assert mark["target"] == [2, 0] and mark["path"][0] == [0, 0] and mark["path"][-1] == pytest.approx([2, 0]) and mark["cannot"] == []
+    assert said.topics()[:2] == ["drive", "state"]                       # where it starts from, at once
+    first = said.of("state")[0]
+    assert first == {"topic": "ps/local/cart/state", "payload": {"at": 50_000, "type": "mover", "position": [0, 0, 0], "yaw": 0}, "at": 50_000, "from": "hand"}
+    clock.go(1000)
+    states = [m for m in said.of("state") if m["topic"].endswith("/state")]
+    assert len(states) == 11 and [m["at"] for m in states] == [50_000 + 100 * i for i in range(11)]
+    assert 0 < states[-1]["payload"]["position"][0] < 2 and said.of("drive")[-1] != {}
+    clock.go(answer["durationS"] * 1000 + 200)
+    told = said.of("state")
+    assert told[-1]["topic"] == "ps/local/cart/event" and told[-1]["payload"]["event"] == "arrived" and told[-1]["from"] == "hand"
+    assert told[-2]["payload"]["position"] == pytest.approx([2, 0, 0], abs=1e-6) and said.of("drive")[-1] == {}
+    count = len(told)
+    clock.go(1000)
+    assert len(said.of("state")) == count and hub.status()["recorded"] == count - 1   # it has stopped; each state was kept
+
+
+def test_one_that_does_not_drive_turns_to_face_the_point(tmp_path):
+    hub, said, clock = _hub_with_cart(tmp_path)
+    hub.place({"id": "post", "product": "post", "xyz": [1, 1]})
+    said.clear()
+    answer = hub.goto({"id": "post", "to": [1, 3]})
+    assert answer == {"kind": "face", "defaults": False, "durationS": pytest.approx(3.14159265 / 4), "cannot": 0}
+    assert said.of("drive")[-1] == {"post": {"target": [1, 3], "path": [], "defaults": False, "cannot": []}}
+    clock.go(2000)
+    last = [m for m in said.of("state") if m["topic"].endswith("/state")][-1]["payload"]
+    assert last["position"] == [1, 1, 0] and last["yaw"] == pytest.approx(1.570796, abs=1e-6) and said.of("drive")[-1] == {}
+
+
+def test_it_sets_out_from_where_its_last_state_says_it_is(tmp_path):
+    hub, said, clock = _hub_with_cart(tmp_path)
+    hub.push({"topic": "ps/local/cart/state", "payload": {"at": 50_000, "position": [5, 5, 0]}}, "record")
+    said.clear()
+    hub.goto({"id": "cart", "to": [7, 5]})
+    assert said.of("drive")[-1]["cart"]["path"][0] == [5, 5] and said.of("state")[0]["payload"]["position"] == [5, 5, 0]
+
+
+@pytest.mark.parametrize("body, status, reason", [({"id": "cart"}, 400, "bad-goto"), ({"id": "cart", "to": [1]}, 400, "bad-goto"), ({"id": 3, "to": [1, 2]}, 400, "bad-goto"),
+                                                  ({"id": "cart", "to": ["1", 2]}, 400, "bad-goto"), ({"id": "nobody", "to": [1, 2]}, 404, "no-device"),
+                                                  ({"id": "crate-1", "to": [1, 2]}, 409, "item")])
+def test_what_cannot_be_sent_is_refused(tmp_path, body, status, reason):
+    hub, said, _ = _hub_with_cart(tmp_path)
+    hub.place({"product": "t/crate:1", "xyz": [3, 3]})
+    said.clear()
+    with pytest.raises(Answer) as refused:
+        hub.goto(body)
+    assert (refused.value.status, refused.value.reason) == (status, reason) and refused.value.words["en"] and said.all == []
+
+
+def test_a_robot_on_its_way_stops_when_something_else_moves_it(tmp_path):
+    for move in (lambda hub: hub.place({"id": "cart", "product": "cart", "xyz": [9, 9]}), lambda hub: hub.remove({"id": "cart"}),
+                 lambda hub: hub.push({"topic": "ps/local/cart/state", "payload": {"at": 60_000, "position": [4, 4, 0]}}, "record"),
+                 lambda hub: hub.set_site("tokyo")):
+        hub, said, clock = _hub_with_cart(tmp_path / str(id(move)))
+        hub.goto({"id": "cart", "to": [2, 0]})
+        clock.go(300)
+        move(hub)
+        assert said.of("drive")[-1] == {}
+        said.clear()
+        clock.go(5000)
+        assert said.of("state") == [] and said.of("drive") == []          # no more states, and no `arrived`
+    hub, said, clock = _hub_with_cart(tmp_path / "joints")
+    hub.goto({"id": "cart", "to": [2, 0]})
+    hub.push({"topic": "ps/local/cart/state", "payload": {"at": 50_001, "joints": {"wheel": 1}}}, "record")   # its joints alone do not take it over
+    assert said.of("drive")[-1] != {}
+    hub.goto({"id": "cart", "to": [0, 2]})                                # sent again: the new way replaces the old
+    assert said.of("drive")[-1]["cart"]["target"] == [0, 2]

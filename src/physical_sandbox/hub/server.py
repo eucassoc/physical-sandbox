@@ -12,6 +12,7 @@ import json
 import mimetypes
 import os
 import secrets
+import shutil
 import sys
 import traceback
 import urllib.parse
@@ -22,6 +23,7 @@ from .comms import Comms, serve_websocket
 
 P = "physical-sandbox/"
 BODY_LIMIT = 4 * 1024 ** 3  # nothing the page sends is larger than a background's file
+JSON_LIMIT = 20 * 1024 ** 2  # a call's JSON
 
 _TYPES = {".js": "text/javascript; charset=utf-8", ".wasm": "application/wasm", ".html": "text/html; charset=utf-8",
           ".json": "application/json; charset=utf-8", ".css": "text/css; charset=utf-8"}
@@ -49,10 +51,38 @@ WORDS = {
 
 
 class Request:
-    """What a call is given: its query, its headers, its body (bytes) and, when it came as JSON, ``json``."""
+    """What a call is given: its query, its headers, its body (bytes) and, when it came as JSON, ``json``. A call
+    that takes a file as it comes (``post_raw``) is given ``stream`` instead of ``body``, and ``length``."""
 
-    def __init__(self, query: dict, headers, body: bytes = b"", parsed=None):
-        self.query, self.headers, self.body, self.json = query, headers, body, parsed
+    def __init__(self, query: dict, headers, body: bytes = b"", parsed=None, stream=None, length: int = 0):
+        self.query, self.headers, self.body, self.json, self.stream, self.length = query, headers, body, parsed, stream, length
+
+
+class FileAnswer:
+    """A file sent as it is (never held whole: a background may be 1 GB)."""
+
+    def __init__(self, path: str, kind: str, headers: dict | None = None):
+        self.path, self.kind, self.headers = path, kind, headers or {}
+
+
+class _Body:
+    """The body of a request as it comes: at most its length is read."""
+
+    def __init__(self, rfile, length: int):
+        self._rfile, self.left = rfile, length
+
+    def read(self, n: int = 1 << 16) -> bytes:
+        if self.left <= 0:
+            return b""
+        data = self._rfile.read(min(n, self.left))
+        self.left -= len(data)
+        if not data:
+            self.left = 0
+        return data
+
+    def drain(self) -> None:
+        while self.read(1 << 20):
+            pass
 
 
 def content_type_of(path: str) -> str:
@@ -81,6 +111,7 @@ class HubServer:
         self.page_dir = page_dir or os.path.dirname(os.path.abspath(stage_page.__file__))
         self._exact: dict = {}   # (method, path) -> call
         self._under: list = []   # (method, prefix, call)
+        self._raw: set = set()   # the POST paths whose body is taken as it comes
         self._httpd = ThreadingHTTPServer(("127.0.0.1", port), _handler_for(self))
         self._httpd.daemon_threads = True
 
@@ -110,6 +141,11 @@ class HubServer:
     def post(self, path: str, call) -> None:
         self._exact[("POST", path)] = call
 
+    def post_raw(self, path: str, call) -> None:
+        """A POST whose body is a file: ``call(request)`` reads ``request.stream``; nothing of it is held here."""
+        self._exact[("POST", path)] = call
+        self._raw.add(path)
+
     def get_under(self, prefix: str, call) -> None:
         """``call(request, rest)`` for every GET under ``prefix``; it answers ``(status, content type, bytes)``
         (or with a fourth, more headers), or a value to send as JSON."""
@@ -137,6 +173,21 @@ class HubServer:
         self._httpd.server_close()
 
 
+class _Held:
+    """An answer kept until it can be sent."""
+
+    def __init__(self, handler):
+        self._what = None
+
+    def keep(self, send, args, kwargs) -> None:
+        self._what = (send, args, kwargs)
+
+    def send(self) -> None:
+        if self._what:
+            send, args, kwargs = self._what
+            send(*args, **kwargs)
+
+
 def _handler_for(server: HubServer):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -146,10 +197,12 @@ def _handler_for(server: HubServer):
 
         # ---- answering ----
 
-        def _send(self, status: int, kind: str, body: bytes, headers: dict | None = None) -> None:
+        def _send(self, status: int, kind: str | None, body: bytes, headers: dict | None = None) -> None:
             self.send_response(status)
-            self.send_header("Content-Type", kind)
-            self.send_header("Content-Length", str(len(body)))
+            if kind:
+                self.send_header("Content-Type", kind)
+            if status != 204:
+                self.send_header("Content-Length", str(len(body)))
             for name, value in (headers or {}).items():
                 self.send_header(name, value)
             self.end_headers()
@@ -167,9 +220,21 @@ def _handler_for(server: HubServer):
             self.close_connection = True  # a body not read yet is not read
             self._json(status, {"error": words.get("ja") or reason, "message": words, "reason": reason, **(extra or {})})
 
-        def _file(self, file: str, headers: dict) -> None:
-            with open(file, "rb") as f:
-                self._send(200, content_type_of(file), f.read(), headers)
+        def _file(self, file: str, headers: dict, kind: str | None = None) -> None:
+            try:
+                f = open(file, "rb")
+            except OSError:
+                self._refuse(404, "not-found")
+                return
+            with f:
+                self.send_response(200)
+                self.send_header("Content-Type", kind or content_type_of(file))
+                self.send_header("Content-Length", str(os.fstat(f.fileno()).st_size))
+                for name, value in headers.items():
+                    self.send_header(name, value)
+                self.end_headers()
+                if self.command != "HEAD":
+                    shutil.copyfileobj(f, self.wfile, 1 << 20)
 
         # ---- which call ----
 
@@ -192,10 +257,22 @@ def _handler_for(server: HubServer):
                 print(f"psbx stage: {self.command} {self.path.split('?')[0].rsplit('/', 1)[-1]}: {traceback.format_exc()}", file=sys.stderr)
                 self._refuse(500, "failed", extra={"detail": str(e)})
                 return
-            if isinstance(out, tuple) and len(out) in (3, 4) and isinstance(out[2], (bytes, bytearray)):
+            if isinstance(out, FileAnswer):
+                self._file(out.path, {"X-Content-Type-Options": "nosniff", **out.headers}, out.kind)
+            elif isinstance(out, tuple) and len(out) in (3, 4) and isinstance(out[2], (bytes, bytearray)):
                 self._send(out[0], out[1], bytes(out[2]), {"X-Content-Type-Options": "nosniff", **(out[3] if len(out) == 4 else {})})
             else:
                 self._json(200, out)
+
+        def _run_into(self, held, call, request: Request) -> None:
+            """Run a call, keeping its answer to send once the body it left unread is out of the way."""
+            real_send, real_file = self._send, self._file
+            self._send = lambda *a, **k: held.keep(real_send, a, k)
+            self._file = lambda *a, **k: held.keep(real_file, a, k)
+            try:
+                self._run(call, None, request)
+            finally:
+                self._send, self._file = real_send, real_file
 
         def do_GET(self):
             path, query = self._path()
@@ -237,8 +314,16 @@ def _handler_for(server: HubServer):
                 length = int(self.headers.get("Content-Length") or 0)
             except ValueError:
                 length = -1
-            if length < 0 or length > BODY_LIMIT:
+            raw = path[len(P):] in server._raw
+            if length < 0 or length > (BODY_LIMIT if raw else JSON_LIMIT):
                 self._refuse(413, "too-large")
+                return
+            if raw:
+                stream = _Body(self.rfile, length)
+                held = _Held(self)
+                self._run_into(held, call, Request(query, self.headers, stream=stream, length=length))
+                stream.drain()  # what was not read is read and dropped, so the answer (a refusal too) reaches the page
+                held.send()
                 return
             body = self.rfile.read(length) if length else b""
             parsed = None if body else {}  # a call with nothing sent is given an empty object

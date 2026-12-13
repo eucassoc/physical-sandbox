@@ -5,10 +5,44 @@ is the same one.
 """
 from __future__ import annotations
 
+import hashlib
+import itertools
+import os
+
 from .. import catalog, push
+from . import backgrounds as bg
 from . import machines
-from .core import Hub, refuse
-from .server import HubServer, Request
+from .core import Hub, finite, is_file_background, parse_anchor, refuse
+from .server import Answer, FileAnswer, HubServer, Request
+
+# What the person is told, in both languages (the Node-RED pane's words, so the same page says the same)
+WORDS = {
+    "not-picture": {"ja": "背景には画像（PNG・JPEG・WebP）か動画（MP4・WebM・QuickTime）を選択してください",
+                    "en": "Choose an image (PNG, JPEG, WebP) or a video (MP4, WebM, QuickTime) for the background"},
+    "not-splat": {"ja": "3DGS には .ply か .spz のファイルを選択してください", "en": "Choose a .ply or .spz file for a 3DGS"},
+    "not-usd": {"ja": "USD には .usd・.usda・.usdc・.usdz のファイルを選択してください", "en": "Choose a .usd, .usda, .usdc or .usdz file for a USD"},
+    "background-too-large": {"ja": "背景のファイルが大きすぎます（50 MB まで）", "en": "The background file is too large (50 MB at most)"},
+    "scene-file-too-large": {"ja": "3DGS と USD のファイルは 1 GB までです", "en": "A 3DGS or a USD file can be 1 GB at most"},
+    "usd-refs": {"ja": "この USD は、ほかのファイル（{files}）を参照しているので開けません。1 つのファイルにまとめて書き出してください",
+                 "en": "This USD refers to other files ({files}), so it cannot be opened. Export it as one file"},
+    "no-background": {"ja": "背景は選択されていません", "en": "No background is chosen"},
+    "collision-needs-splat": {"ja": "先に 3DGS の背景を開いてください", "en": "Open a 3DGS background first"},
+    "not-collision-mesh": {"ja": ".collision.glb（glTF のバイナリ）を選んでください", "en": "Choose a .collision.glb (binary glTF)"},
+    "collision-too-large": {"ja": "当たりの形のファイルは 200 MB までです", "en": "A collision mesh file can be 200 MB at most"},
+    "bad-camera-background": {"ja": "カメラの背景は {\"on\": true} か {\"off\": true} で指定してください", "en": "Give the camera background as {\"on\": true} or {\"off\": true}"},
+    "bad-geo-place": {"ja": "緯度と経度を「42.65132, 143.18545」の形で指定してください", "en": "Give the latitude and longitude as \"42.65132, 143.18545\""},
+}
+_uploads = itertools.count(1)
+
+
+def parse_lat_lon(text) -> dict | None:
+    """``"42.65132, 143.18545"`` (a comma or any space between) → ``{lat, lon}``, or None."""
+    import re
+    parts = [p for p in re.split(r"[\s,、，]+", str(text or "").strip()) if p]
+    if len(parts) != 2 or not all(re.fullmatch(r"[-+]?\d+(\.\d+)?", p) for p in parts):
+        return None
+    lat, lon = float(parts[0]), float(parts[1])
+    return None if abs(lat) > 90 or abs(lon) > 180 else {"lat": lat, "lon": lon}
 
 
 class StageApp:
@@ -19,6 +53,7 @@ class StageApp:
         self.server = HubServer(port)
         self.hub = Hub(work, publish=self.server.comms.publish, clock=clock, bundle_of=self._bundle_of,
                        login_status=lambda: push.login_status(self.base))
+        self.limits = {"media": bg.BACKGROUND_LIMIT, "scene": bg.SCENE_FILE_LIMIT, "collision": bg.COLLISION_FILE_LIMIT}
         self._routes()
 
     @property
@@ -52,6 +87,13 @@ class StageApp:
         s.get("machines", self._machines)
         s.get("bundles/resolve", self._resolve)
         s.get_under("bundles/", self._bundle_file)
+        s.post_raw("scene/background", self._background_in)
+        s.get("scene/background", self._background_out)
+        s.get("scene/background-frame", self._background_frame)
+        s.post_raw("scene/background-collision", self._collision_in)
+        s.get("scene/background-collision", self._collision_out)
+        s.post("scene/background-geo", self._background_geo)
+        s.post("scene/background-camera", self._background_camera)
 
     def _site(self, req: Request) -> dict:
         scene = self.hub.set_site((req.json or {}).get("site"))
@@ -82,3 +124,188 @@ class StageApp:
         with open(file, "rb") as f:
             # The type of what it is (bundle.json, a picture, a mesh's bytes), never guessed by the browser
             return 200, machines.content_type_of(file), f.read(), {"Cache-Control": "no-cache"}
+
+    # ---- backgrounds: the files stay on this computer, in the work folder ----
+
+    def _receive(self, req: Request, classify) -> dict:
+        """A file as it comes, written to a temporary file in backgrounds/ (never held whole). Its first bytes say
+        what it is, and that decides its limit. ``{ok, kind, tmp, bytes, sha256}``, or ``{ok: False, status, kind}``
+        (415 for what is not taken, 413 past the limit), the temporary file gone."""
+        folder = self.hub.dirs["backgrounds"]
+        head = b""
+        while len(head) < bg.KIND_HEAD_BYTES:
+            chunk = req.stream.read(bg.KIND_HEAD_BYTES - len(head))
+            if not chunk:
+                break
+            head += chunk
+        what = classify(head)
+        if not what:
+            return {"ok": False, "status": 415, "kind": None}
+        kind, limit = what
+        if max(len(head), req.length) > limit:
+            return {"ok": False, "status": 413, "kind": kind}
+        os.makedirs(folder, exist_ok=True)
+        tmp = os.path.join(folder, f".{os.getpid()}-{next(_uploads)}.upload")
+        digest, size = hashlib.sha256(head), len(head)
+        try:
+            with open(tmp, "wb") as out:
+                out.write(head)
+                while True:
+                    chunk = req.stream.read(1 << 20)
+                    if not chunk:
+                        break
+                    size += len(chunk)
+                    if size > limit:
+                        raise OverflowError
+                    digest.update(chunk)
+                    out.write(chunk)
+            if size < req.length:
+                raise ConnectionError("the file stopped coming")
+        except OverflowError:
+            os.remove(tmp)
+            return {"ok": False, "status": 413, "kind": kind}
+        except BaseException:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+            raise
+        return {"ok": True, "kind": kind, "tmp": tmp, "bytes": size, "sha256": digest.hexdigest()}
+
+    @staticmethod
+    def _is_parsed_kind(req: Request) -> bool:
+        kind = (req.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        return kind in ("application/json", "application/x-www-form-urlencoded", "multipart/form-data")
+
+    def _background_in(self, req: Request) -> dict:
+        # What the page asked for (X-PS-Want) picks the words of a refusal and the limit a Content-Length is held
+        # to before anything is read; what the file is, its bytes say
+        want = req.headers.get("X-PS-Want") or ""
+        wants_scene = want in ("splat", "usd")
+        not_it = WORDS["not-splat"] if want == "splat" else WORDS["not-usd"] if want == "usd" else WORDS["not-picture"]
+        too_large = lambda media: WORDS["background-too-large"] if media else WORDS["scene-file-too-large"]  # noqa: E731
+        if self._is_parsed_kind(req):
+            raise Answer(415, "not-picture", not_it)  # a form or JSON is not a background
+        if req.length > (self.limits["scene"] if wants_scene else self.limits["media"]):
+            raise Answer(413, "too-large", too_large(not wants_scene))
+
+        def classify(head: bytes):
+            kind = bg.background_kind(head)
+            return (kind, self.limits["media"] if kind["kind"] in ("still", "video") else self.limits["scene"]) if kind else None
+
+        got = self._receive(req, classify)
+        if not got["ok"]:
+            if got["status"] == 415:
+                raise Answer(415, "not-picture", not_it)
+            raise Answer(413, "too-large", too_large(got["kind"]["kind"] in ("still", "video")))
+        kind = got["kind"]["kind"]
+        folder = self.hub.dirs["backgrounds"]
+        # A USD must be one file: one naming files outside it is refused, naming them, and goes
+        if kind == "usd":
+            try:
+                files = bg.usd_outside_refs_of_file(got["tmp"])
+            except (OSError, ValueError):
+                files = []
+            if files:
+                os.remove(got["tmp"])
+                shown, more = files[:3], len(files) - 3
+                ja = "、".join(shown) + (f" ほか {more} つ" if more > 0 else "")
+                en = ", ".join(shown) + (f" and {more} more" if more > 0 else "")
+                raise Answer(422, "usd-refs", {"ja": WORDS["usd-refs"]["ja"].replace("{files}", ja), "en": WORDS["usd-refs"]["en"].replace("{files}", en)}, {"files": files})
+        from urllib.parse import unquote
+        name = bg.safe_name(unquote(req.headers.get("X-PS-Name") or ""))
+        os.replace(got["tmp"], os.path.join(folder, name))
+        with self.hub.lock:
+            if kind in ("splat", "usd"):
+                # A 3DGS or a USD is no picture: a camera solved on one does not look into it, and a floor decided
+                # on one does not stand in it. Its own floor is its frame's (this very file's, decided before);
+                # with none, an opened record's floor stays
+                fingerprint = {"sha256": got["sha256"], "bytes": got["bytes"]}
+                frame = bg.read_frame(folder, name, fingerprint)
+                floor = bg.floor_of_frame(frame) if frame else self.hub.scene()["floor"] if self.hub.floor_is_known() else None
+                scene = self.hub.set_scene({"background": {"kind": kind, "name": name, **fingerprint}, "camera": None, "floor": floor,
+                                            **({"siteFrameId": None} if frame else {})})
+            else:
+                scene = self.hub.set_scene({"background": {"kind": kind, "name": name}})
+            # Only the background in use is kept (an upload still coming in is left to its own request; the frames
+            # and the collision meshes stay)
+            for other in os.listdir(folder):
+                if other != name and not other.endswith(".upload") and not bg.is_frame_file(other) and not bg.is_collision_file(other):
+                    try:
+                        os.remove(os.path.join(folder, other))
+                    except OSError:
+                        pass
+        return {"background": scene["background"]}
+
+    def _background_out(self, req: Request):
+        background = self.hub.scene()["background"]
+        # A place on the map is drawn by the page from its place: there is no file to send
+        file = os.path.join(self.hub.dirs["backgrounds"], background["name"]) if is_file_background(background) else None
+        if not file or not os.path.isfile(file):
+            raise Answer(404, "no-background", WORDS["no-background"])
+        with open(file, "rb") as f:
+            media = bg.media_kind(f.read(16))
+        return FileAnswer(file, media["type"] if media else "application/octet-stream", {"Cache-Control": "no-store"})
+
+    def _background_frame(self, req: Request):
+        """Where the 3D background stands on the site (its .frame.json), when its floor was decided on it."""
+        background = self.hub.scene()["background"]
+        frame = None
+        if background and background.get("kind") in ("splat", "usd") and background.get("sha256") and finite(background.get("bytes")):
+            frame = bg.read_frame(self.hub.dirs["backgrounds"], background["name"], background)
+        # None is no fault (a floor not decided yet): nothing, so the browser logs no failed load
+        return frame if frame else (204, None, b"", {"Cache-Control": "no-store"})
+
+    def _splat_shown(self):
+        background = self.hub.scene()["background"]
+        return background["sha256"] if background and background.get("kind") == "splat" and isinstance(background.get("sha256"), str) else None
+
+    def _collision_in(self, req: Request) -> dict:
+        """A 3DGS's collision mesh: what a robot hits in it and the surfaces it can be put on. Kept beside the
+        backgrounds by the 3DGS's own sha256, kept when the background changes, never in a record."""
+        sha = self._splat_shown()
+        if not sha:
+            raise Answer(409, "not-splat", WORDS["collision-needs-splat"])
+        if self._is_parsed_kind(req):
+            raise Answer(415, "not-collision-mesh", WORDS["not-collision-mesh"])
+        if req.length > self.limits["collision"]:
+            raise Answer(413, "too-large", WORDS["collision-too-large"])
+        got = self._receive(req, lambda head: ({"kind": "collision"}, self.limits["collision"]) if bg.is_glb(head) else None)
+        if not got["ok"]:
+            raise Answer(415, "not-collision-mesh", WORDS["not-collision-mesh"]) if got["status"] == 415 else Answer(413, "too-large", WORDS["collision-too-large"])
+        os.replace(got["tmp"], os.path.join(self.hub.dirs["backgrounds"], bg.collision_file_name(sha)))
+        return {"bytes": got["bytes"]}
+
+    def _collision_out(self, req: Request):
+        sha = self._splat_shown()
+        file = os.path.join(self.hub.dirs["backgrounds"], bg.collision_file_name(sha)) if sha else None
+        if not file or not os.path.isfile(file):
+            return 204, None, b"", {}
+        return FileAnswer(file, "model/gltf-binary", {"Cache-Control": "no-store"})
+
+    def _background_geo(self, req: Request) -> dict:
+        """A place on the map: ``{text: "lat, lon"}`` or ``{lat, lon}``, drawn by the page round the site's origin
+        with +x to the east; ``{off: true}`` takes it away. A camera solved on a picture does not look at a town."""
+        body = req.json or {}
+        with self.hub.lock:
+            if body.get("off") is True:
+                if (self.hub.scene()["background"] or {}).get("kind") == "geo":
+                    self.hub.set_scene({"background": None})
+                return {"background": self.hub.scene()["background"]}
+            place = parse_lat_lon(body["text"]) if isinstance(body.get("text"), str) else parse_anchor({"lat": body.get("lat"), "lon": body.get("lon")})
+            if not place:
+                raise Answer(400, "bad-place", WORDS["bad-geo-place"])
+            scene = self.hub.set_scene({"background": {"kind": "geo", "lat": place["lat"], "lon": place["lon"], "bearingDeg": 90}, "camera": None})
+            return {"background": scene["background"]}
+
+    def _background_camera(self, req: Request) -> dict:
+        """This computer's camera as the background: ``{on: true}`` or ``{off: true}``. Nothing of the camera
+        comes here: the page opens the camera itself. The floor and the camera solved stay."""
+        body = req.json or {}
+        with self.hub.lock:
+            if body.get("off") is True:
+                if (self.hub.scene()["background"] or {}).get("kind") == "camera":
+                    self.hub.set_scene({"background": None})
+            elif body.get("on") is True:
+                self.hub.set_scene({"background": {"kind": "camera"}})
+            else:
+                raise Answer(400, "bad-camera", WORDS["bad-camera-background"])
+            return {"background": self.hub.scene()["background"]}

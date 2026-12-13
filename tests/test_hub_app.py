@@ -2,6 +2,7 @@
 import json
 import threading
 import urllib.error
+import urllib.parse
 import urllib.request
 
 import pytest
@@ -95,3 +96,119 @@ def test_the_site_is_set_by_name(app):
     assert ask(app, "scene/site", {"site": "tokyo"})[1]["site"] == "tokyo"
     assert ask(app, "scene/site", {"site": "a/b"})[1]["reason"] == "bad-site"
     assert ask(app, "scene/site", {})[1]["site"] == "local"
+
+
+# ---- backgrounds ----
+
+from test_hub_backgrounds import FRAME, layer, ply, SPLAT_FIELDS  # noqa: E402
+
+JPEG = bytes([0xFF, 0xD8, 0xFF, 0xE0]) + bytes(500)
+PAGE = {"X-PS-Pane": "1", "Content-Type": "application/octet-stream"}
+
+
+def upload(app, body, name="desk.jpg", want=None, path="scene/background"):
+    headers = {**PAGE, "X-PS-Name": urllib.parse.quote(name), **({"X-PS-Want": want} if want else {})}
+    status, _, raw = call(app, path, body, headers)
+    return status, json.loads(raw)
+
+
+def test_a_picture_becomes_the_background_and_is_given_back_as_what_it_is(app):
+    assert upload(app, JPEG, "C:\\photos\\机 の写真.jpg") == (200, {"background": {"kind": "still", "name": "机 の写真.jpg"}})
+    assert ask(app, "scene")[1]["background"] == {"kind": "still", "name": "机 の写真.jpg"}
+    assert call(app, "scene/background") == (200, "image/jpeg", JPEG)
+    webm = bytes([0x1A, 0x45, 0xDF, 0xA3]) + bytes(100)
+    assert upload(app, webm, "walk.webm")[1] == {"background": {"kind": "video", "name": "walk.webm"}}
+    assert call(app, "scene/background")[:2] == (200, "video/webm")
+    import os
+    assert sorted(os.listdir(app.hub.dirs["backgrounds"])) == ["walk.webm"]     # only the one in use is kept
+
+
+def test_what_is_no_background_is_refused_in_the_words_of_what_was_asked_for(app):
+    status, body = upload(app, b"<html>hello</html>", "page.html")
+    assert (status, body["reason"]) == (415, "not-picture") and "PNG" in body["message"]["en"]
+    assert upload(app, b"ply\nnot a splat\nend_header\n", "cloud.ply", want="splat")[1]["message"]["en"] == "Choose a .ply or .spz file for a 3DGS"
+    assert upload(app, b"hello", "a.usd", want="usd")[1]["message"]["en"] == "Choose a .usd, .usda, .usdc or .usdz file for a USD"
+    status, _, raw = call(app, "scene/background", {"kind": "still"})
+    assert (status, json.loads(raw)["reason"]) == (415, "not-picture")              # JSON is not a background
+    assert call(app, "scene/background")[0] == 404 and ask(app, "scene")[1]["background"] is None
+    import os
+    assert not os.path.isdir(app.hub.dirs["backgrounds"]) or os.listdir(app.hub.dirs["backgrounds"]) == []
+
+
+def test_a_file_over_the_limit_is_refused_before_or_while_it_comes(app):
+    app.limits.update(media=2000, scene=5000)
+    status, body = upload(app, JPEG + bytes(2000))
+    assert (status, body["reason"], body["message"]["en"]) == (413, "too-large", "The background file is too large (50 MB at most)")
+    splat = ply(SPLAT_FIELDS) + bytes(6000)
+    assert upload(app, splat, "room.ply", want="splat")[1]["message"]["en"] == "A 3DGS or a USD file can be 1 GB at most"
+    status, body = upload(app, JPEG + bytes(2000), "big.jpg", want="splat")         # asked for as a 3DGS, a picture by its bytes
+    assert (status, body["message"]["en"]) == (413, "The background file is too large (50 MB at most)")
+    assert upload(app, ply(SPLAT_FIELDS) + bytes(3000), "room.ply", want="splat")[0] == 200   # a 3DGS has the larger limit
+    import os
+    assert os.listdir(app.hub.dirs["backgrounds"]) == ["room.ply"]
+
+
+def test_a_3dgs_is_no_picture_the_camera_goes_and_its_own_frame_gives_its_floor(app):
+    import hashlib
+    from test_hub_core import CAMERA, FLOOR
+    from physical_sandbox.hub import backgrounds
+    app.hub.set_scene({"camera": CAMERA, "floor": FLOOR})
+    splat = ply(SPLAT_FIELDS) + bytes(100)
+    sha = hashlib.sha256(splat).hexdigest()
+    assert upload(app, splat, "room.ply", want="splat") == (200, {"background": {"kind": "splat", "name": "room.ply", "sha256": sha, "bytes": len(splat)}})
+    scene = ask(app, "scene")[1]
+    assert scene["camera"] is None and scene["floor"] is None
+    assert call(app, "scene/background") == (200, "application/octet-stream", splat)
+    status, _, raw = call(app, "scene/background-frame")
+    assert (status, raw) == (204, b"")
+    backgrounds.write_frame(app.hub.dirs["backgrounds"], "room.ply", {**FRAME, "sha256": sha, "bytes": len(splat)})
+    assert ask(app, "scene/background-frame") == (200, {**FRAME, "sha256": sha, "bytes": len(splat)})
+    app.hub.set_scene({"siteFrameId": "f1"})
+    assert upload(app, splat, "room.ply", want="splat")[0] == 200                  # the same file again: its frame is its floor
+    scene = ask(app, "scene")[1]
+    assert scene["floor"] == backgrounds.floor_of_frame(FRAME) and scene["siteFrameId"] is None
+    assert upload(app, JPEG)[0] == 200                                             # a picture keeps the floor; the frame stays for next time
+    import os
+    assert sorted(os.listdir(app.hub.dirs["backgrounds"])) == ["desk.jpg", "room.ply.frame.json"] and ask(app, "scene")[1]["floor"] is not None
+
+
+def test_a_usd_that_names_other_files_is_refused_naming_them(app):
+    refs = layer('def "A" (\n    references = [@a.usd@, @b.usd@, @c.usd@, @d.usd@]\n) {}').encode()
+    status, body = upload(app, refs, "scene.usda", want="usd")
+    assert (status, body["reason"], body["files"]) == (422, "usd-refs", ["a.usd", "b.usd", "c.usd", "d.usd"])
+    assert "a.usd, b.usd, c.usd and 1 more" in body["message"]["en"] and "a.usd、b.usd、c.usd ほか 1 つ" in body["message"]["ja"]
+    assert ask(app, "scene")[1]["background"] is None
+    flat = layer('def Xform "World" {}').encode()
+    assert upload(app, flat, "flat.usda", want="usd")[1]["background"]["kind"] == "usd"
+
+
+def test_a_3dgs_takes_a_collision_mesh_kept_by_the_files_own_fingerprint(app):
+    glb = b"glTF" + (2).to_bytes(4, "little") + bytes(40)
+    status, body = upload(app, glb, "room.collision.glb", path="scene/background-collision")
+    assert (status, body["reason"]) == (409, "not-splat")
+    assert call(app, "scene/background-collision")[0] == 204
+    upload(app, ply(SPLAT_FIELDS), "room.ply")
+    assert upload(app, b"not a glb at all", "x.glb", path="scene/background-collision")[1]["reason"] == "not-collision-mesh"
+    assert upload(app, glb, "room.collision.glb", path="scene/background-collision") == (200, {"bytes": len(glb)})
+    assert call(app, "scene/background-collision") == (200, "model/gltf-binary", glb)
+    upload(app, JPEG)
+    assert call(app, "scene/background-collision")[0] == 204
+    upload(app, ply(SPLAT_FIELDS), "room.ply")
+    assert call(app, "scene/background-collision")[2] == glb                        # kept while another background was shown
+
+
+def test_a_place_on_the_map_or_this_computers_camera_as_the_background(app):
+    from test_hub_core import CAMERA
+    app.hub.set_scene({"camera": CAMERA})
+    geo = {"kind": "geo", "lat": 42.65132, "lon": 143.18545, "bearingDeg": 90}
+    assert ask(app, "scene/background-geo", {"text": "42.65132, 143.18545"}) == (200, {"background": geo})
+    assert ask(app, "scene")[1]["camera"] is None
+    assert ask(app, "scene/background-geo", {"lat": 35.0, "lon": 139.0})[1]["background"]["lat"] == 35.0
+    for bad in ({"text": "tokyo"}, {"text": "95, 10"}, {"lat": "35", "lon": 139}, {}):
+        assert ask(app, "scene/background-geo", bad)[1]["reason"] == "bad-place", bad
+    assert ask(app, "scene/background-camera", {"off": True})[1]["background"]["kind"] == "geo"    # off takes its own kind away only
+    assert ask(app, "scene/background-geo", {"off": True}) == (200, {"background": None})
+    assert ask(app, "scene/background-camera", {"on": True}) == (200, {"background": {"kind": "camera"}})
+    assert ask(app, "scene/background-geo", {"off": True})[1]["background"] == {"kind": "camera"}
+    assert ask(app, "scene/background-camera", {})[1]["reason"] == "bad-camera"
+    assert ask(app, "scene/background-camera", {"off": True}) == (200, {"background": None})

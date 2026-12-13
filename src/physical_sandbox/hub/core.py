@@ -347,6 +347,10 @@ class Hub:
                 new["fromRecord"] = [k for k in self._scene["fromRecord"] if k not in patch]
             return self.replace_scene(new)
 
+    def floor_is_known(self) -> bool:
+        """Whether the floor is an opened record's (its corners are then kept, in their order)."""
+        return False
+
     def set_site(self, site) -> dict:
         if site is not None and not is_topic_name(site):
             raise refuse(400, "bad-site")

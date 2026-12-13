@@ -46724,8 +46724,12 @@ var WORDS = {
   notLevel: { ja: "\u3053\u3053\u306B\u306F\u7F6E\u3051\u307E\u305B\u3093\u3002\u5E8A\u3084\u53F0\u306E\u4E0A\u306A\u3069\u3001\u6C34\u5E73\u306A\u9762\u3092\u6307\u3057\u3066\u304F\u3060\u3055\u3044", en: "This is not somewhere to place it. Point at the floor or a level surface such as a table top" },
   remove: { ja: "\u53D6\u308A\u9664\u304F", en: "Remove" },
   replace: { ja: "\u7F6E\u304D\u76F4\u3059", en: "Re-place" },
+  moveTo: { ja: "\u79FB\u52D5", en: "Move" },
   removePlaced: { ja: "\u524A\u9664", en: "Delete" },
-  picked: { ja: "\u300C\u7F6E\u304D\u76F4\u3059\u300D\u3067\u7F6E\u304D\u5834\u6240\u3092\u5909\u3048\u307E\u3059\u3002\u5E8A\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u3001\u305D\u3053\u3078\u52D5\u304D\u307E\u3059\u3002\u2190 \u2192 \u3067\u5411\u304D\u3092\u5909\u3048\u307E\u3059\uFF08Esc \u3067\u3084\u3081\u308B\uFF09", en: "Re-place puts it somewhere else. Click the floor to move it there. \u2190 \u2192 turn it (Esc to cancel)" },
+  // PS.com video.picked / video.pickedStill / video.moving (2026-12-13: sending is 「移動」's; a click away from the robots lets go)
+  picked: { ja: "\u300C\u79FB\u52D5\u300D\u3067\u884C\u304D\u5148\u3092\u6307\u5B9A\u3001\u300C\u7F6E\u304D\u76F4\u3059\u300D\u3067\u7F6E\u304D\u5834\u6240\u3092\u5909\u3048\u307E\u3059\u3002\u2190 \u2192 \u3067\u5411\u304D\u3092\u5909\u3048\u307E\u3059\u3002\u30ED\u30DC\u30C3\u30C8\u306E\u306A\u3044\u6240\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u9078\u629E\u3092\u5916\u3057\u307E\u3059", en: "Move sends it somewhere, Re-place puts it somewhere else. \u2190 \u2192 turn it. Click away from the robots to let go" },
+  pickedStill: { ja: "\u300C\u7F6E\u304D\u76F4\u3059\u300D\u3067\u7F6E\u304D\u5834\u6240\u3092\u5909\u3048\u307E\u3059\u3002\u2190 \u2192 \u3067\u5411\u304D\u3092\u5909\u3048\u307E\u3059\u3002\u30ED\u30DC\u30C3\u30C8\u306E\u306A\u3044\u6240\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u9078\u629E\u3092\u5916\u3057\u307E\u3059", en: "Re-place puts it somewhere else. \u2190 \u2192 turn it. Click away from the robots to let go" },
+  moving: { ja: "\u5E8A\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u3001\u305D\u3053\u3078\u52D5\u304D\u307E\u3059\uFF08Esc\u30FB\u53F3\u30AF\u30EA\u30C3\u30AF\u30FB\u30ED\u30DC\u30C3\u30C8\u3092\u3082\u3046\u4E00\u5EA6\u30AF\u30EA\u30C3\u30AF\u3067\u3084\u3081\u308B\uFF09", en: "Click the floor to move it there (Esc, a right-click or a click on the robot again to stop)" },
   replaceHint: { ja: "\u7F6E\u304F\u5834\u6240\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u304F\u3060\u3055\u3044\uFF08Esc \u3067\u3084\u3081\u308B\uFF09", en: "Click where it goes (Esc to cancel)" },
   replaced: { ja: "{name} \u3092\u52D5\u304B\u3057\u307E\u3057\u305F\uFF08\u5730\u9762\u304B\u3089\u306E\u9AD8\u3055\u306F\u305D\u306E\u307E\u307E\u3001ID \u306F\u5909\u308F\u308A\u307E\u305B\u3093\uFF09", en: "Moved {name} (same height above the ground, same id)" },
   notDrawn: { ja: "{product} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F", en: "{product} could not be loaded" },
@@ -46735,7 +46739,7 @@ var WORDS = {
   devices: { ja: "\u914D\u7F6E\u6E08\u307F", en: "Placed" },
   devicesPrompt: { ja: "\u914D\u7F6E\u6E08\u307F\u2026", en: "Placed\u2026" },
   devicesNone: { ja: "\u914D\u7F6E\u6E08\u307F\u306E\u7269\u306F\u3042\u308A\u307E\u305B\u3093", en: "Nothing is placed" },
-  howTo: { ja: "\u30ED\u30DC\u30C3\u30C8\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u9078\u3073\u3001\u5E8A\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u305D\u3053\u3078\u52D5\u304B\u3057\u307E\u3059\u3002\u7F6E\u304F\u3068\u304D\u306F\u4E0A\u306E\u300C\u914D\u7F6E\u300D\u304B\u3089\u9078\u3073\u307E\u3059\u3002\u53F3\u30AF\u30EA\u30C3\u30AF\u304B Esc \u3067\u30AD\u30E3\u30F3\u30BB\u30EB", en: "Click a robot to select it, then click the floor to send it there. To add one, choose it under Place above. Right-click or Esc cancels" },
+  howTo: { ja: "\u30ED\u30DC\u30C3\u30C8\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u9078\u3073\u307E\u3059\u3002\u52D5\u304B\u3059\u3068\u304D\u306F\u300C\u79FB\u52D5\u300D\u3001\u7F6E\u304F\u3068\u304D\u306F\u4E0A\u306E\u300C\u914D\u7F6E\u300D\u304B\u3089\u9078\u3073\u307E\u3059\u3002\u53F3\u30AF\u30EA\u30C3\u30AF\u304B Esc \u3067\u30AD\u30E3\u30F3\u30BB\u30EB", en: "Click a robot to select it. To send it somewhere, choose Move; to add one, choose it under Place above. Right-click or Esc cancels" },
   defaultMotion: { ja: "\u65E2\u5B9A\u306E\u8D70\u308A\u65B9\uFF08\u672A\u767B\u9332\uFF09\u3067\u52D5\u304B\u3057\u3066\u3044\u307E\u3059", en: "Driving on the default motion (not registered)" },
   gotoPlaying: { ja: "\u518D\u751F\u4E2D\u306F\u3001\u5E8A\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u30ED\u30DC\u30C3\u30C8\u3092\u52D5\u304B\u305B\u307E\u305B\u3093\u3002\u518D\u751F\u3092\u505C\u6B62\u3057\u3066\u304B\u3089\u64CD\u4F5C\u3057\u3066\u304F\u3060\u3055\u3044", en: "A robot cannot be sent while a record plays. Stop the playback first" },
   // the 配置 filter and the catalog's categories (PS.com place.filter, catalog.category.*)
@@ -49807,6 +49811,12 @@ function turnedBy(yawDeg, key) {
   if (key === "ArrowRight") return wrapDeg(yawDeg - TURN_STEP_DEG);
   return null;
 }
+function clickPlan({ hit, selected, moving, floor: floor2 }) {
+  if (hit) return hit === selected ? "clear" : "pick";
+  if (!selected) return "none";
+  if (moving) return floor2 ? "send" : "none";
+  return "clear";
+}
 function mountPlaceUi(opts) {
   const { api: api2, select, surface, stage: stage2 } = opts;
   const playing = () => opts.playing?.() === true;
@@ -49873,9 +49883,12 @@ function mountPlaceUi(opts) {
     devicesSelect2.blur();
     if (!id || !rowOf(id)) return;
     cancel();
-    pick(id);
-    opts.say(say("picked"));
     stage2.focusOn?.(id);
+    const where = stage2.whereIs(id);
+    const at3 = where ? opts.pagePointOf(where) : null;
+    const box = surface.getBoundingClientRect();
+    pick(id, at3 ? { x: box.left + at3.x, y: box.top + at3.y } : { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+    opts.say(playing() ? "" : say(canMove(id) ? "picked" : "pickedStill"));
   });
   async function refresh() {
     let answer;
@@ -49912,8 +49925,9 @@ function mountPlaceUi(opts) {
   menu.className = "ps-pick-menu";
   menu.hidden = true;
   const menuReplace = buttonOf("replace", "ps-button");
+  const menuMove = buttonOf("moveTo", "ps-button");
   const menuRemove = buttonOf("removePlaced", "ps-button ps-danger");
-  menu.append(menuReplace, menuRemove);
+  menu.append(menuReplace, menuMove, menuRemove);
   (opts.menuRoot ?? surface.parentElement)?.append(menu);
   const armed = () => carrying !== null || select.value !== "";
   const showArmed = () => opts.onArmed?.(armed());
@@ -49922,6 +49936,7 @@ function mountPlaceUi(opts) {
       menu.hidden = true;
       return;
     }
+    menuMove.hidden = !(picked && canMove(picked));
     menu.hidden = false;
     const box = (menu.parentElement ?? surface).getBoundingClientRect();
     const left = at3.x - box.left + 14;
@@ -49936,8 +49951,12 @@ function mountPlaceUi(opts) {
     aimed = xy !== null;
     stage2.setAim?.(xy ? picked : null, xy);
   }
+  let moving = null;
+  const isMoving = () => moving !== null && moving === picked;
+  const canMove = (id) => rowOf(id) !== null && !isItem(id) && stage2.drives?.(id) !== false;
   function pick(id, at3) {
     if (id !== picked) aim(null);
+    moving = null;
     picked = id;
     stage2.setPicked(id);
     if (id && at3) showMenu(at3);
@@ -50021,6 +50040,13 @@ function mountPlaceUi(opts) {
     showArmed();
     opts.say(say("replaceHint"));
   });
+  menuMove.addEventListener("click", () => {
+    const id = picked;
+    menu.hidden = true;
+    if (!id || playing() || !canMove(id)) return;
+    moving = id;
+    opts.say(say("moving"));
+  });
   menuRemove.addEventListener("click", () => {
     menu.hidden = true;
     if (picked && !playing()) void remove(picked);
@@ -50075,7 +50101,7 @@ function mountPlaceUi(opts) {
     }
     const over = robotAt(event.clientX, event.clientY);
     stage2.setHovered(over?.id ?? null);
-    const sendable = picked !== null && rowOf(picked) !== null && !isItem(picked) && !playing() && !over && !select.value;
+    const sendable = isMoving() && picked !== null && canMove(picked) && !playing() && !over && !select.value;
     aim(sendable ? at3() : null);
   });
   surface.addEventListener("pointerleave", () => {
@@ -50138,22 +50164,22 @@ function mountPlaceUi(opts) {
       return;
     }
     const hit = robotAt(event.clientX, event.clientY);
-    if (hit) {
+    const plan = clickPlan({ hit: hit?.id ?? null, selected: picked, moving: isMoving(), floor: point !== null });
+    if (plan === "pick" && hit) {
       pick(hit.id, { x: event.clientX, y: event.clientY });
-      opts.say(playing() ? "" : say("picked"));
+      opts.say(playing() ? "" : say(canMove(hit.id) ? "picked" : "pickedStill"));
       return;
     }
-    const row = rowOf(picked);
-    if (row && point) {
+    if (plan === "send" && picked && point) {
       if (playing()) {
         opts.say(say("gotoPlaying"));
         return;
       }
-      pick(null);
-      if (rows.find((r2) => r2.id === row.id) && !isItem(row.id)) await sendTo(row.id, point);
+      aim(null);
+      if (canMove(picked)) await sendTo(picked, point);
       return;
     }
-    if (picked) {
+    if (plan === "clear") {
       pick(null);
       opts.say("");
     }
@@ -57418,6 +57444,12 @@ function createPaneStage(canvas2, opts) {
   function footprintOf(id) {
     return held.get(id)?.size?.radius ?? null;
   }
+  function drives(id) {
+    const data = held.get(id)?.robot?.data;
+    if (!data) return null;
+    if (typeof data.locomotion !== "string" || !data.locomotion) return true;
+    return Object.hasOwn(DEFAULTS, data.locomotion);
+  }
   function headingOf(id) {
     const h = held.get(id);
     return h ? h.holder.rotation.z : null;
@@ -57907,6 +57939,7 @@ function createPaneStage(canvas2, opts) {
     setHovered,
     carry,
     footprintOf,
+    drives,
     whereIs,
     headingOf,
     missing: () => missingList.map((m3) => ({ ...m3 })),

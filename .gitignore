@@ -5,3 +5,7 @@ out/
 __pycache__/
 *.egg-info/
 .pytest_cache/
+MUJOCO_LOG.TXT
+.venv*/
+trials/
+data/

@@ -66,8 +66,8 @@ psbx sim trial record trials/pick-1 --episode 7 -o fail-7.record.json
 - The folder: `trial.json` (what was run), `episodes.jsonl` (one line per episode, written as each ends) and
   `episodes/NNNN.record.json`. No picture and no path of this computer is written.
 - Exit code 0 when the trial ran; with `--fail-under 0.8`, 1 when fewer than that share succeeded.
-- A chosen episode is a record like any other: on the stage (`psbx stage`) open its file with 記録を開く… (Open a
-  record…), `psbx stage --classic` lists the episodes of the trials under the work folder's `trials/`,
+- A chosen episode is a record like any other: the stage (`psbx stage`, and `psbx stage --classic`) lists the
+  episodes of the trials under the work folder's `trials/`,
   `psbx push` uploads one, and the other screens open it.
 
 What a trial counts is what happened on this scene from these starts. It says nothing about a real machine.

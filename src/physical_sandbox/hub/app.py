@@ -120,7 +120,7 @@ class StageApp:
         s.post("record/save", lambda req: self.saves.save(req.json or {}))
         s.post("unsent/send", lambda req: self.saves.send_pending())
         s.post("unsent/remove", lambda req: self.saves.remove(req.json or {}))
-        s.post("scene/floor", self._floor)
+        s.post("scene/floor", lambda req: self.decide_floor(req.json or {}))
         s.post("scene/camera", self._camera)
         s.post("scene/fixed-site", self._fixed_site)
         s.post_raw("scene/background", self._background_in)
@@ -446,11 +446,10 @@ class StageApp:
     def _on_picture(self) -> bool:
         return (self.hub.scene()["background"] or {}).get("kind") in ("still", "video", "camera")
 
-    def _floor(self, req: Request) -> dict:
+    def decide_floor(self, body: dict) -> dict:
         """「床を決定」 on a picture: ``{pixels: [{u, v}×4], edgesM: [a, b], width, height}``, the 4 corners clicked
         and the 2 lengths; the lens and the depth come from the clicks, then the camera. On a 3DGS or a USD:
         ``{points, edgesM, eye}`` (see ``_floor_on_points``)."""
-        body = req.json or {}
         if "points" in body:
             return self._floor_on_points(body)
         pixels, edges, width, height = (body.get(k) for k in ("pixels", "edgesM", "width", "height"))
@@ -603,12 +602,27 @@ def _earlier_picture(work: Path) -> Path | None:
     return None
 
 
+def _earlier_floor(work: Path) -> dict | None:
+    """The floor a work folder of the earlier stage was decided with (``site.json``): the 4 corners clicked on the
+    picture, the 2 lengths and the picture's size, as ``decide_floor`` takes them; None when there is none."""
+    site = _read_json(work / "site.json")
+    try:
+        floor = site["floor"]
+        camera = site["cameras"][floor["camera"]]
+        pixels = [{"u": float(u), "v": float(v)} for u, v in floor["corners_px"]]
+        edges = [float(floor["edges_m"][0]), float(floor["edges_m"][1])]
+        width, height = float(camera["width"]), float(camera["height"])
+    except (KeyError, TypeError, ValueError, IndexError):
+        return None
+    return {"pixels": pixels, "edgesM": edges, "width": width, "height": height} if len(pixels) == 4 else None
+
+
 def open_stage(target=None, work=None, machine_dirs=(), port: int = 0) -> StageApp:
     """The stage of the ``psbx stage`` command. ``target``: a file to show as the background (a picture, a video, a
     3DGS, a USD; its work folder is next to it, named after it, unless ``work`` says), a work folder, or nothing
     (the folder one is in). What the stage keeps is under ``stage/`` in the work folder."""
     target = Path(target).expanduser() if target is not None else None
-    background = None
+    background, carried = None, None
     if target is None:
         folder = Path(work) if work is not None else Path.cwd()
     elif target.is_dir():
@@ -628,8 +642,18 @@ def open_stage(target=None, work=None, machine_dirs=(), port: int = 0) -> StageA
         if background is None and app.hub.scene()["background"] is None and not os.path.isfile(app.hub._scene_file):
             earlier = _earlier_picture(folder)  # a work folder of the earlier stage: its picture, to begin with
             background = earlier if earlier and earlier.is_file() else None
+            carried = _earlier_floor(folder) if background else None
         if background is not None:
             app.use_background(background)
+        if carried and app.hub.scene()["background"] and app.hub.scene()["floor"] is None:
+            # Its floor, decided again here from the corners it was decided with (the other way round when this
+            # stage would have them the other way); one that cannot be decided is left for the person
+            for pixels in (carried["pixels"], carried["pixels"][::-1]):
+                try:
+                    app.decide_floor({**carried, "pixels": pixels})
+                    break
+                except Answer:
+                    continue
     except BaseException:
         app.close()
         raise

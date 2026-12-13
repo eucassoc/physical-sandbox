@@ -113,3 +113,45 @@ def test_the_stage_command_opens_the_new_stage_and_serves_until_ctrl_c(tmp_path,
     assert main(["stage", "--dir", str(tmp_path / "empty"), "--no-browser"]) == 0 and len(opened) == 1
     assert main(["stage", str(tmp_path / "desk.jpg"), "--camera", "side"]) == 2 and "--classic" in capsys.readouterr().err
     assert main(["stage", str(tmp_path / "nothing.jpg")]) == 2
+
+
+DESK_PX = [[227, 212], [405, 207], [435, 275], [210, 283]]
+
+
+def earlier_folder(tmp_path, floor):
+    work = tmp_path / "old"
+    work.mkdir()
+    (tmp_path / "photo.jpg").write_bytes(JPEG)
+    (work / "stage.json").write_text(json.dumps({"picture": "../photo.jpg"}))
+    site = {"format": "physical-sandbox.site/1", "id": "desk", "cameras": {"camera": {"width": 640, "height": 480, "K": [], "dist": [], "R": [], "t": []}}, "floor": floor}
+    (work / "site.json").write_text(json.dumps(site))
+    return work
+
+
+@pytest.mark.parametrize("corners", [DESK_PX, list(reversed(DESK_PX))])
+def test_the_floor_decided_on_the_earlier_stage_is_decided_again_from_its_corners(tmp_path, corners):
+    work = earlier_folder(tmp_path, {"camera": "camera", "corners_px": corners, "edges_m": [1, 0.6], "corners_m": []})
+    before = (work / "site.json").read_text()
+    app = open_stage(work)
+    try:
+        scene = app.hub.scene()
+        assert scene["floor"]["edgesM"] == [1, 0.6] and scene["camera"]["intr"]["width"] == 640 and scene["background"]["name"] == "photo.jpg"
+        assert (work / "site.json").read_text() == before                  # the earlier stage's own file is left as it is
+        app.hub.set_scene({"floor": None, "camera": None})
+    finally:
+        app.close()
+    again = open_stage(work)                                               # only the first time: what was decided here since stays
+    try:
+        assert again.hub.scene()["floor"] is None
+    finally:
+        again.close()
+
+
+@pytest.mark.parametrize("floor", [None, {"camera": "other", "corners_px": DESK_PX, "edges_m": [1, 0.6]}, {"camera": "camera", "corners_px": DESK_PX[:3], "edges_m": [1, 0.6]},
+                                   {"camera": "camera", "corners_px": [[0, 0], [10, 0], [10, 0], [0, 0]], "edges_m": [1, 0.6]}, "x"])
+def test_a_floor_that_cannot_be_carried_over_is_left_and_the_stage_opens(tmp_path, floor):
+    app = open_stage(earlier_folder(tmp_path, floor))
+    try:
+        assert app.hub.scene()["floor"] is None and app.hub.scene()["background"]["name"] == "photo.jpg"
+    finally:
+        app.close()

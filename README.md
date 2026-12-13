@@ -78,8 +78,9 @@ the browser's language.
   moves.
 - **記録 (Record)**: 記録を開く… (Open a record…) takes a record file, with 位置 (Position) and 動き (Motion): with
   its position the stage is stood as the record has it; with its motion alone what you placed stays where it is
-  and moves as the record's robots did. An episode of a trial (`trials/…/episodes/NNNN.record.json`, see
-  [docs/sim.md](docs/sim.md)) opens the same way. What you place and move is recorded; 記録を空にする (Clear),
+  and moves as the record's robots did. 試験の回を開く… (Open an episode of a trial…) lists the episodes of the
+  trials run into the work folder (`trials/`, see [docs/sim.md](docs/sim.md)) with how each ended, and opens the
+  one you choose the same way. What you place and move is recorded; 記録を空にする (Clear),
   エクスポート (Export: a record file under the work folder's `stage/exports/`), 新しい記録として保存 and 上書き保存
   (save to PS.com, after `psbx login`). A save that cannot reach PS.com is kept on this computer
   (`unsent/` in the work folder) and sent again with 再送信する (Send again).
@@ -90,9 +91,10 @@ only, at an address with a random token. Pictures, videos, 3DGS and USD files ne
 network is used for the catalog (the list of robots and their drawings), for the map when you ask for a place,
 and for PS.com when you save.
 
-Not on this stage yet: comparing two motions, the replay video, LeRobot datasets as motions, the list of a
-trial's episodes, opening a record of PS.com by name, messages over MQTT, and hits between robots. A work
-folder of the earlier stage opens with its picture; its floor (`site.json`) is not carried over.
+Not on this stage yet: comparing two motions, the replay video, LeRobot datasets as motions, opening a record of
+PS.com by name, messages over MQTT, and hits between robots. A work folder of the earlier stage opens with its
+picture and its floor (decided again from the corners in its `site.json`); the machine placed there is not
+carried over.
 
 ## The earlier stage
 

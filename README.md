@@ -93,8 +93,8 @@ and for PS.com when you save.
 
 Not on this stage yet: comparing two motions, the replay video, LeRobot datasets as motions, opening a record of
 PS.com by name, messages over MQTT, and stopping a robot on a hit (a hit is shown: the robots turn red). A work
-of the earlier stage opens with its picture and its floor (decided again from the corners in its `site.json`); the machine placed there is not
-carried over.
+folder of the earlier stage opens with its picture and its floor (decided again from the corners in its
+`site.json`); the machine placed there is not carried over.
 
 ## The earlier stage
 

@@ -49,6 +49,21 @@
       flex: none; white-space: nowrap; font: inherit; padding: 5px 10px; border-radius: 8px;
       border: 1px solid var(--ps-bar-line); background: var(--ps-bar-button); color: var(--ps-bar-ink); cursor: pointer; }
     #ps-bar > select { max-width: 12em; }
+    /* 「配置…」's menu of two steps (src/pscom/place-menu.js, PS.com's): the lists, then their items */
+    #ps-bar > .ps-place-wrap { position: relative; }
+    #ps-bar #ps-place-button { max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #ps-bar #ps-place-button::after { content: ' ▾'; font-size: 11px; }
+    #ps-bar .ps-place-wrap > select[hidden] { display: none; }
+    .place-menu { position: absolute; top: calc(100% + 4px); left: 0; z-index: 40; min-width: 15em; max-width: min(22em, 90vw);
+                  max-height: 60vh; overflow-y: auto; padding: 6px; border-radius: 10px; background: #1d222c;
+                  border: 1px solid #4a5160; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+    .place-menu[hidden] { display: none; }
+    #ps-bar .place-menu button { display: block; width: 100%; text-align: left; white-space: normal; margin: 2px 0;
+                         padding: 9px 10px; border-radius: 8px; border: 0; background: transparent; color: #e8eaee; font-size: 14px; }
+    #ps-bar .place-menu button:hover, #ps-bar .place-menu button:focus-visible { background: #2f3644; }
+    .place-menu .place-menu-list::after { content: ' ›'; float: right; color: #9aa3b2; }
+    .place-menu .place-menu-back { color: #9ec9ff; }
+    .place-menu-heading { padding: 6px 10px 2px; font-size: 12px; color: #9aa3b2; }
     /* 配置's filter box (PS.com #video-robot-filter): there only when the list is long */
     #ps-bar > button:disabled, #ps-bar > span > button:disabled, #ps-bar > select:disabled { opacity: 0.45; cursor: default; }
     #ps-bar > button[aria-pressed="true"], #ps-bar > span > button[aria-pressed="true"] { background: var(--ps-bar-on); border-color: var(--ps-bar-on); color: #fff; opacity: 1; }

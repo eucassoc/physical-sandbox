@@ -57300,6 +57300,7 @@ var WORDS = {
   notDrawn: { ja: "{product} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F", en: "{product} could not be loaded" },
   clickFloor: { ja: "\u5E8A\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u3001\u305D\u3053\u306B\u7F6E\u304D\u307E\u3059\uFF08Esc \u3067\u3084\u3081\u308B\uFF09", en: "Click the floor to place it there (Esc to cancel)" },
   placePrompt: { ja: "\u914D\u7F6E\u2026", en: "Place\u2026" },
+  placeBackToLists: { ja: "\u2190 \u30EA\u30B9\u30C8", en: "\u2190 Lists" },
   // 配置's lists (2026-12-14, PS.com stage-lists.js): the account's PS.com lists, then the pane's own two
   listDefault: { ja: "\u30C7\u30D5\u30A9\u30EB\u30C8\u306E\u30EA\u30B9\u30C8", en: "Default list" },
   listOwn: { ja: "\u81EA\u5206\u306E\u767B\u9332", en: "My registrations" },
@@ -60612,6 +60613,96 @@ function menuGroupsOf(lists, machines, words) {
   return groups.filter((g) => g.rows.length > 0);
 }
 
+// src/pscom/place-menu.js
+function placeMenuRows(groups, { level = null, words }) {
+  const lists = Array.isArray(groups) ? groups : [];
+  if (lists.length === 0) return [];
+  const itemsOf = (group) => [
+    { kind: "heading", label: group.label },
+    ...group.items.map((item) => ({ kind: "item", label: item.label, id: item.id }))
+  ];
+  if (lists.length === 1) return itemsOf(lists[0]);
+  if (level === null || !lists[level]) {
+    return lists.map((group, index) => ({ kind: "list", label: group.label, count: group.items.length, index }));
+  }
+  return [{ kind: "back", label: words.back }, ...itemsOf(lists[level])];
+}
+function mountPlaceMenu({ button, groupsOf, onPick, words, doc = globalThis.document }) {
+  const panel = doc.createElement("div");
+  panel.className = "place-menu";
+  panel.setAttribute("role", "menu");
+  panel.hidden = true;
+  button.after(panel);
+  button.setAttribute("aria-haspopup", "menu");
+  button.setAttribute("aria-expanded", "false");
+  let level = null;
+  function draw() {
+    const rows = placeMenuRows(groupsOf(), { level, words: words() });
+    panel.replaceChildren(...rows.map((row) => {
+      if (row.kind === "heading") {
+        const heading = doc.createElement("div");
+        heading.className = "place-menu-heading";
+        heading.textContent = row.label;
+        return heading;
+      }
+      const item = doc.createElement("button");
+      item.type = "button";
+      item.className = `place-menu-${row.kind}`;
+      item.setAttribute("role", "menuitem");
+      item.textContent = row.kind === "list" ? `${row.label}\uFF08${row.count}\uFF09` : row.label;
+      item.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (row.kind === "list") {
+          level = row.index;
+          draw();
+        } else if (row.kind === "back") {
+          level = null;
+          draw();
+        } else {
+          close();
+          onPick(row.id);
+        }
+      });
+      return item;
+    }));
+    if (rows.length === 0) {
+      const none = doc.createElement("div");
+      none.className = "place-menu-heading";
+      none.textContent = words().none;
+      panel.append(none);
+    }
+  }
+  function open() {
+    level = null;
+    draw();
+    panel.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+  }
+  function close() {
+    panel.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+  }
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (panel.hidden) open();
+    else close();
+  });
+  doc.addEventListener("pointerdown", (event) => {
+    if (!panel.hidden && !panel.contains(event.target) && event.target !== button) close();
+  });
+  doc.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !panel.hidden) close();
+  });
+  return {
+    refresh() {
+      if (!panel.hidden) draw();
+    },
+    close,
+    isOpen: () => !panel.hidden,
+    panel
+  };
+}
+
 // src/pane/place-ui.ts
 var listWords = () => ({ defaultName: say("listDefault"), own: say("listOwn"), records: say("listRecords"), local: say("listLocal") });
 function nameIn(row, language) {
@@ -60742,7 +60833,29 @@ function mountPlaceUi(opts) {
     select.value = [...select.options].some((o) => o.value === keep) ? keep : "";
     select.title = offline ? say("robotsOffline") : groups.some((g) => g.rows.length) ? "" : say("robotsNone");
     select.setAttribute("aria-label", say("place"));
+    menuGroups = groups.map((g) => ({ label: g.label, items: g.rows.map((r2) => ({ id: r2.ref, label: nameIn(r2, lang()) })) }));
+    showChoice();
+    placeMenu?.refresh();
   }
+  let menuGroups = [];
+  function showChoice() {
+    const button = opts.placeButton;
+    if (!button) return;
+    const chosen = select.value ? menuGroups.flatMap((g) => g.items).find((i2) => i2.id === select.value) : null;
+    button.textContent = chosen ? chosen.label : say("placePrompt");
+    button.title = select.title;
+    button.setAttribute("aria-label", say("place"));
+  }
+  const placeMenu = opts.placeButton ? mountPlaceMenu({
+    button: opts.placeButton,
+    groupsOf: () => menuGroups,
+    onPick: (id) => {
+      select.value = id;
+      select.dispatchEvent(new Event("change"));
+    },
+    words: () => ({ back: say("placeBackToLists"), none: say("robotsNone") }),
+    doc: document
+  }) : null;
   function relabel(l) {
     const w = listWords();
     if (l.id === "auto:own") return w.own;
@@ -60867,7 +60980,10 @@ function mountPlaceUi(opts) {
   menu.append(menuReplace, menuMove, menuColour, menuRemove, palette);
   (opts.menuRoot ?? surface.parentElement)?.append(menu);
   const armed = () => carrying !== null || select.value !== "";
-  const showArmed = () => opts.onArmed?.(armed());
+  const showArmed = () => {
+    showChoice();
+    opts.onArmed?.(armed());
+  };
   function showMenu(at4) {
     if (playing()) {
       menu.hidden = true;
@@ -71861,11 +71977,19 @@ canvas.addEventListener("click", (event) => {
 new MutationObserver(() => stageBox.classList.toggle("ps-picking", floor.picking())).observe(floorPanel, { subtree: true, childList: true, characterData: true, attributes: true });
 var placeSelect = document.createElement("select");
 placeSelect.id = "ps-place";
+placeSelect.hidden = true;
+var placeButton = document.createElement("button");
+placeButton.type = "button";
+placeButton.id = "ps-place-button";
+var placeWrap = document.createElement("span");
+placeWrap.className = "ps-place-wrap";
+placeWrap.append(placeButton, placeSelect);
 var devicesSelect = document.createElement("select");
 devicesSelect.id = "ps-devices";
 var playingNow = false;
 var place = mountPlaceUi({
   select: placeSelect,
+  placeButton,
   devicesSelect,
   api,
   surface: canvas,
@@ -71942,7 +72066,7 @@ feedButton.addEventListener("click", () => {
   feed.setOn(!feed.on());
   if (feed.on()) say2(say("feedOn"));
 });
-bar.append(backgroundMenu.menu, cameraSelect, playback, floorStart, placeSelect, devicesSelect, place.pathToggle, saveMenu.menu, feedButton);
+bar.append(backgroundMenu.menu, cameraSelect, playback, floorStart, placeWrap, devicesSelect, place.pathToggle, saveMenu.menu, feedButton);
 onLang(() => {
   drawPlayButton();
   cameraAria();

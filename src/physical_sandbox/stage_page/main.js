@@ -57350,7 +57350,8 @@ var WORDS = {
   openPscom: { ja: "PS.com \u306E\u8A18\u9332\u3092\u958B\u304F", en: "Open a PS.com record" },
   // 記録 ▾'s rows, as PS.com's (2026-12-14): each unfolds its field under it
   myCatalog: { ja: "\u30DE\u30A4\u30AB\u30BF\u30ED\u30B0", en: "My catalog" },
-  pscomByName: { ja: "PS.com \u306E\u8A18\u9332\u3092\u540D\u524D\u3067\u958B\u304F\u2026", en: "Open a PS.com record by its name\u2026" },
+  // What only psbx and Node-RED have, folded in 記録 ▾'s last row
+  recordsMore: { ja: "\u305D\u306E\u4ED6\u2026", en: "More\u2026" },
   datasetRow: { ja: "Hugging Face \u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u3092\u958B\u304F", en: "Open a Hugging Face dataset" },
   ownRecords: { ja: "\u30DE\u30A4\u30AB\u30BF\u30ED\u30B0\u2026", en: "My catalog\u2026" },
   ownRecordLine: { ja: "{title}\uFF08{ref}\uFF09", en: "{title} ({ref})" },
@@ -57411,7 +57412,7 @@ var WORDS = {
   // the other ways to give a record, each unfolding its own input: an episode of a trial, a record of PS.com (read by the hub), a dataset
   compareFromFile: { ja: "PS \u306E\u8A18\u9332\uFF08.json\uFF09", en: "PS record (.json)" },
   compareFromTrial: { ja: "\u8A66\u9A13\u306E\u56DE", en: "Trial episode" },
-  compareFromPscom: { ja: "PS.com \u306E\u8A18\u9332", en: "PS.com record" },
+  compareFromPscom: { ja: "\u30DE\u30A4\u30AB\u30BF\u30ED\u30B0", en: "My catalog" },
   compareFromDataset: { ja: "Hugging Face", en: "Hugging Face" },
   // a LeRobot dataset in a folder and an Isaac Lab recording (HDF5) of this computer (PS.com's compare.wayFolder, compare.wayHdf5)
   compareFromFolder: { ja: "LeRobot\uFF08\u30D5\u30A9\u30EB\u30C0\uFF09", en: "LeRobot (folder)" },
@@ -62408,9 +62409,11 @@ function mountRecordsUi(opts) {
     fileInput.accept = ".json,application/json";
     fileInput.hidden = true;
     const way = foldRows(openBlock);
-    const ownRow = way("myCatalog", ownSelect);
+    const mine = el("div", "ps-mine");
+    mine.append(ownSelect, pscomForm);
+    const ownRow = way("myCatalog", mine);
     openBlock.append(openButton);
-    const pscomRow = way("pscomByName", pscomForm);
+    const pscomRow = ownRow;
     const reader2 = opts.dataset;
     if (reader2) way("datasetRow", datasetField({ button: "datasetOpen", hint: "datasetHintOpen", go: (text, episodeText) => openDataset(reader2, text, episodeText) }).block);
     if (opts.local) localBlock(opts.local, way);
@@ -62445,16 +62448,24 @@ function mountRecordsUi(opts) {
   saveRow.append(overButton, newButton);
   const playSlot = el("div", "ps-play-slot");
   const openSlot = el("div", "ps-open");
-  const rule = el("hr", "ps-rule");
   const extraSlot = el("div", "ps-extra-slot");
   const exportRow = el("div", "ps-row");
   exportRow.append(exportButton);
+  const moreButton = buttonOf("recordsMore", "ps-menu-item");
+  moreButton.setAttribute("aria-expanded", "false");
+  const more = el("div", "ps-fold ps-more");
+  more.hidden = true;
+  moreButton.addEventListener("click", () => {
+    more.hidden = !more.hidden;
+    moreButton.setAttribute("aria-expanded", String(!more.hidden));
+  });
+  more.append(openedText, extraSlot, recordingRow, fullText, exportRow, saveSignIn, unsentList, resendButton);
   if (opts.barRoot) {
     newForm.classList.add("ps-save-name");
     opts.barRoot.append(saveRow, newForm);
-    opts.saveRoot.append(playSlot, openSlot, rule, openedText, extraSlot, recordingRow, fullText, exportRow, saveSignIn, unsentList, resendButton);
+    opts.saveRoot.append(playSlot, openSlot, moreButton, more);
   } else {
-    opts.saveRoot.append(playSlot, openSlot, saveRow, saveSignIn, newForm, rule, openedText, extraSlot, recordingRow, fullText, exportRow, unsentList, resendButton);
+    opts.saveRoot.append(playSlot, openSlot, saveRow, newForm, moreButton, more);
   }
   clearButton.addEventListener("click", () => {
     api2.post("stream/clear").catch(fail);
@@ -62542,11 +62553,10 @@ function mountRecordsUi(opts) {
     if (openUi) {
       for (const part of [openUi.play, openUi.block, openUi.extra]) part.hidden = !openOffered(status);
       openUi.stop.hidden = !status.playing;
-      openUi.again.hidden = Boolean(status.playing) || !status.opened;
+      openUi.again.hidden = Boolean(status.playing);
       if (!trialsOffered(status)) openUi.episodes.hidden = true;
       else if (Date.now() - episodesAsked > EPISODES_EVERY_MS) void refreshEpisodes();
       openUi.pscom.hidden = !pscomOffered(status);
-      openUi.ownRow.hidden = !pscomOffered(status) || !status.login?.signedIn;
       if (pscomOffered(status) && Date.now() - ownAsked > OWN_EVERY_MS) void refreshOwn();
     }
   }
@@ -70902,19 +70912,6 @@ function mountCompareUi(opts) {
       ways.append(fold);
       folds.push(made);
     };
-    let episodes = [];
-    const episodeSelect = el("select", "ps-select");
-    episodeSelect.name = "episode";
-    episodeSelect.hidden = true;
-    onChosen(episodeSelect, () => episodes, (e) => fromHub(
-      `trials/record?trial=${encodeURIComponent(e.trial)}&episode=${e.episode}`,
-      `${e.trial} #${e.episode}`,
-      () => `${e.trial} #${e.episode}`
-    ));
-    way("compareFromTrial", episodeSelect, () => status?.can?.trials === true, async () => {
-      episodes = await listEpisodes(api2);
-      fillList(episodeSelect, "compareTrialEpisodes", episodes, episodeLine);
-    });
     let ownRows = [];
     const pscomForm = el("form", "ps-row");
     pscomForm.dataset.form = "pscom";
@@ -70973,6 +70970,19 @@ function mountCompareUi(opts) {
         go: (listed, index) => fromPage(null, () => local.isaac.read(listed, index), "localFailed")
       }).block, () => true);
     }
+    let episodes = [];
+    const episodeSelect = el("select", "ps-select");
+    episodeSelect.name = "episode";
+    episodeSelect.hidden = true;
+    onChosen(episodeSelect, () => episodes, (e) => fromHub(
+      `trials/record?trial=${encodeURIComponent(e.trial)}&episode=${e.episode}`,
+      `${e.trial} #${e.episode}`,
+      () => `${e.trial} #${e.episode}`
+    ));
+    way("compareFromTrial", episodeSelect, () => status?.can?.trials === true, async () => {
+      episodes = await listEpisodes(api2);
+      fillList(episodeSelect, "compareTrialEpisodes", episodes, episodeLine);
+    });
     input.addEventListener("change", async () => {
       const file = input.files?.[0];
       input.value = "";

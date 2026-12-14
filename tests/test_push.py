@@ -73,6 +73,32 @@ def test_a_machine_is_posted_then_every_file_put_then_finished(mini, catalog_ser
     assert catalog_server.headers[-1]["Authorization"] == "Bearer tok-1"
 
 
+def test_a_machine_goes_up_with_its_size_and_a_thumbnail(mini, catalog_server):
+    # For PS.com's lists (2026-12-14): the outside size at the starting pose, and a small picture
+    push("ada/mini:1", mini, base=catalog_server.url, log=quiet)
+    stored = catalog_server.items[("ada", "mini")]["versions"]["1"]
+    manifest = stored["manifest"]
+    size = manifest["sizeMm"]
+    assert set(size) == {"length", "width", "height"} and all(isinstance(v, int) and v > 0 for v in size.values())
+    assert manifest["thumbnail"] == "thumbnail.png"
+    assert "thumbnail.png" in {f["path"] for f in manifest["files"]}
+    assert stored["files"]["thumbnail.png"][:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_a_machine_whose_picture_cannot_be_drawn_goes_up_without_it_and_says_so(mini, catalog_server, monkeypatch):
+    import physical_sandbox.look as look
+
+    def broken(*_a, **_k):
+        raise RuntimeError("no drawing here")
+
+    monkeypatch.setattr(look, "thumbnail_png", broken)
+    said = []
+    push("ada/mini:1", mini, base=catalog_server.url, log=said.append)
+    manifest = catalog_server.items[("ada", "mini")]["versions"]["1"]["manifest"]
+    assert "thumbnail" not in manifest and "sizeMm" in manifest
+    assert any("thumbnail" in s and "no drawing here" in s for s in said)
+
+
 def test_public_and_the_category_argument_and_tags(mini, catalog_server):
     product = json.loads((mini / "product.json").read_text())
     del product["category"]
@@ -143,6 +169,8 @@ def test_an_object_without_unit_is_refused(tmp_path, catalog_server):
     assert "class" not in manifest["product"] and manifest["license"] == "CC0-1.0"
     paths = {f["path"] for f in manifest["files"]}
     assert {"bundle.json", "statue.urdf", "statue.stl", "object.json"} <= paths
+    assert manifest["thumbnail"] == "thumbnail.png" and "thumbnail.png" in paths
+    assert all(v > 0 for v in manifest["sizeMm"].values())
 
 
 def _machine_dir(root: Path, product_id: str) -> Path:

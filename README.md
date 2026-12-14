@@ -301,6 +301,24 @@ Files are checked against the manifest's sha256 and cached under `~/.cache/physi
 (`$PS_CACHE_DIR`); a second `pull` of the same version does not touch the network. `$PS_CATALOG_URL` points
 at another catalog server.
 
+## Your lists
+
+PS.com keeps lists of catalog items for your account; the stage's Place opens your default list first.
+The same lists from here (signed in as `psbx push` is):
+
+```sh
+psbx lists                                      # * marks the default; own and records are automatic
+psbx list show default                          # reference, name, size in mm
+psbx list add default physical-sandbox/so101    # held at the latest version now (:latest follows the newest)
+psbx list remove default physical-sandbox/so101
+psbx list pull default                          # every item into the cache, at the versions the list holds
+```
+
+A list is named by its id, its name, `default`, `own` (what you registered) or `records` (what your records
+name); the last two are worked out by PS.com. A push also writes the item's outside size at its starting pose
+(`sizeMm`) and a 256 x 256 `thumbnail.png` into the manifest, which the lists show; when one cannot be worked
+out, the push goes on without it and says so.
+
 ## Get your own machine ready for the catalog
 
 ```sh

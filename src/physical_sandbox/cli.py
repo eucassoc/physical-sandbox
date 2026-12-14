@@ -424,6 +424,73 @@ def _cmd_login(args) -> int:
     return 0
 
 
+def _list_target(args):
+    from . import catalog, lists
+
+    base = catalog._base()
+    token = lists.signed_in_token(base)
+    return base, token, lists.find_list(lists.all_lists(base, token), args.list)
+
+
+def _cmd_lists(args) -> int:
+    from . import catalog, lists
+
+    base = catalog._base()
+    found = lists.all_lists(base, lists.signed_in_token(base))
+    if args.json:
+        print(json.dumps({"lists": found}, ensure_ascii=False))
+        return 0
+    for l in found:
+        mark = "*" if l.get("default") else " "
+        kind = f" ({lists.label(l)}, automatic)" if l.get("auto") else f" ({l['id']})"
+        print(f"{mark} {lists.label(l)}  {l.get('count', 0)} items{kind}")
+    return 0
+
+
+def _cmd_list_show(args) -> int:
+    from . import lists
+
+    base, token, target = _list_target(args)
+    opened = lists.show(base, token, target["id"])
+    if args.json:
+        print(json.dumps(opened, ensure_ascii=False))
+        return 0
+    print(f"{lists.label(target)}: {len(opened.get('items') or [])} items")
+    for line in lists.show_lines(opened):
+        print(f"  {line}")
+    return 0
+
+
+def _cmd_list_add(args) -> int:
+    from . import lists
+
+    base, token, target = _list_target(args)
+    lists.add(base, token, target["id"], args.ref)
+    print(f"put {args.ref} in {lists.label(target)}")
+    return 0
+
+
+def _cmd_list_remove(args) -> int:
+    from . import lists
+
+    base, token, target = _list_target(args)
+    lists.remove(base, token, target["id"], args.item)
+    print(f"took {args.item} out of {lists.label(target)}")
+    return 0
+
+
+def _cmd_list_pull(args) -> int:
+    from . import lists
+
+    base, token, target = _list_target(args)
+    done = lists.pull_list(base, token, target["id"], force=args.force)
+    for path in done["pulled"]:
+        print(path)
+    for item in done["skipped"]:
+        print(f"skipped {item}: not found or private")
+    return 0
+
+
 def _cmd_catalog_search(args) -> int:
     from . import catalog
     from .push import kept_token
@@ -767,6 +834,30 @@ def _parser() -> argparse.ArgumentParser:
 
     lg = sub.add_parser("login", help="sign in to PS.com with a code entered in the PS.com app (push does this when needed)")
     lg.set_defaults(run=_cmd_login)
+
+    li = sub.add_parser("lists", help="your PS.com lists of catalog items (the stage's Place opens the default one)")
+    li.add_argument("--json", action="store_true", help="print the lists as received")
+    li.set_defaults(run=_cmd_lists)
+    lt = sub.add_parser("list", help="one PS.com list: show it, put an item in, take one out, pull its items")
+    lsub = lt.add_subparsers(dest="list_command", required=True)
+    _LIST_HELP = "a list: its id, its name, default, own or records"
+    lsh = lsub.add_parser("show", help="the list's items: reference, name, size")
+    lsh.add_argument("list", help=_LIST_HELP)
+    lsh.add_argument("--json", action="store_true", help="print the list as received")
+    lsh.set_defaults(run=_cmd_list_show)
+    lad = lsub.add_parser("add", help="put handle/name[:version] in the list (no version: the latest now; "
+                                      ":latest: always the newest)")
+    lad.add_argument("list", help=_LIST_HELP)
+    lad.add_argument("ref")
+    lad.set_defaults(run=_cmd_list_add)
+    lrm = lsub.add_parser("remove", help="take handle/name out of the list (it stays in the catalog)")
+    lrm.add_argument("list", help=_LIST_HELP)
+    lrm.add_argument("item")
+    lrm.set_defaults(run=_cmd_list_remove)
+    lpl = lsub.add_parser("pull", help="download every item of the list into the cache, at the versions it holds")
+    lpl.add_argument("list", help=_LIST_HELP)
+    lpl.add_argument("--force", action="store_true", help="download again even if cached")
+    lpl.set_defaults(run=_cmd_list_pull)
 
     cg = sub.add_parser("catalog", help="catalog tools")
     csub = cg.add_subparsers(dest="catalog_command", required=True)

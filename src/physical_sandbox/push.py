@@ -409,6 +409,7 @@ def _machine_upload(path: Path, handle: str, name: str, version: str, *, categor
             manifest[key] = value
     if profile is not None:
         manifest["profile"] = profile
+    _add_look(manifest, sources, model, work, log)
     manifest["files"] = [_file_entry(p, s) for p, s in sources.items()]
     return _Upload(manifest, sources)
 
@@ -442,8 +443,26 @@ def _object_upload(path: Path, handle: str, name: str, version: str, *, category
     for key in ("description", "sourceUrl", "maker", "origin"):
         if isinstance(obj.get(key), str) and obj[key].strip():
             manifest[key] = obj[key]
+    _add_look(manifest, sources, urdf, work, log)
     manifest["files"] = [_file_entry(p, s) for p, s in sources.items()]
     return _Upload(manifest, sources)
+
+
+def _add_look(manifest: dict, sources: dict, urdf: Path, work: Path, log) -> None:
+    """The item's outside size (``sizeMm``) and a small picture (``thumbnail.png``) for PS.com's lists
+    (2026-12-14). Either that cannot be worked out is left out, and the push goes on saying why."""
+    from . import look as look_module
+
+    look = look_module.look_of(urdf)
+    for problem in look.problems:
+        log(f"warning: {problem} (it is uploaded without it)")
+    if look.size_mm:
+        manifest["sizeMm"] = look.size_mm
+    if look.thumbnail:
+        path = work / "thumbnail.png"
+        path.write_bytes(look.thumbnail)
+        sources["thumbnail.png"] = path
+        manifest["thumbnail"] = "thumbnail.png"
 
 
 def _send(base: str, token: str, upload: _Upload, *, private: bool) -> None:

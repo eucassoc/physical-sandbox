@@ -533,6 +533,69 @@ def _widget(name: str, three: bool = False) -> str:
     return widget_html(name, ext_apps_bundle(), three)
 
 
+def _list_token():
+    """The kept PS.com token, or None: never a login from here (the code would not reach the person)."""
+    from .. import catalog
+    from ..push import kept_token
+
+    return kept_token(catalog._base())
+
+
+_SIGNIN = {"error": "signin", "message": "not signed in to PS.com: run `psbx login` in a terminal once, then ask again"}
+
+
+def ps_lists() -> str:
+    from .. import catalog, lists
+
+    token = _list_token()
+    if token is None:
+        return _json(_SIGNIN)
+    return _json({"lists": lists.all_lists(catalog._base(), token)})
+
+
+def _with_list(name: str, work):
+    from .. import catalog, lists
+
+    token = _list_token()
+    if token is None:
+        return _json(_SIGNIN)
+    base = catalog._base()
+    target = lists.find_list(lists.all_lists(base, token), name)
+    return _json(work(base, token, target))
+
+
+def ps_list_show(list: str) -> str:  # noqa: A002 - the tool's argument is named list
+    from .. import lists
+
+    return _with_list(list, lambda base, token, target: {"list": target, **lists.show(base, token, target["id"])})
+
+
+def ps_list_add(list: str, ref: str) -> str:  # noqa: A002
+    from .. import lists
+
+    def work(base, token, target):
+        lists.add(base, token, target["id"], ref)
+        return {"ok": True, "list": target["id"], "ref": ref}
+
+    return _with_list(list, work)
+
+
+def ps_list_remove(list: str, item: str) -> str:  # noqa: A002
+    from .. import lists
+
+    def work(base, token, target):
+        lists.remove(base, token, target["id"], item)
+        return {"ok": True, "list": target["id"], "item": item}
+
+    return _with_list(list, work)
+
+
+def ps_list_pull(list: str) -> str:  # noqa: A002
+    from .. import lists
+
+    return _with_list(list, lambda base, token, target: {"list": target["id"], **lists.pull_list(base, token, target["id"])})
+
+
 apps.add_html_resource(URI, _widget("fit-floor.html"))
 apps.add_html_resource(COMPARE_URI, _widget("compare.html", three=True))
 server = MCPServer("physical-sandbox", extensions=[apps])
@@ -548,6 +611,20 @@ server.tool(description="Upload a machine folder, an object (one mesh and object
                         "before stay; the same contents as the latest make no version and answer unchanged). "
                         "base, only with over, is the version the record was made from: when the latest is "
                         "another one, nothing is saved and the error names the latest.")(ps_catalog_push)
+server.tool(description="The signed-in account's PS.com lists of catalog items: id, name, default, count; then the "
+                        "two automatic lists (own: what the account registered; records: what its records "
+                        "name). The stage's Place opens the default list first.")(ps_lists)
+server.tool(description="One PS.com list's items: for each, the item (handle/name), the version held (or latest), "
+                        "ref (handle/name:version to pull or place), status (ok, missing, private), names, "
+                        "sizeMm (length, width, height in mm) when known. list is an id, a name, default, own "
+                        "or records.")(ps_list_show)
+server.tool(description="Put a catalog item in a PS.com list: ref is handle/name[:version] (no version: the "
+                        "latest as it is now; :latest: always the newest). Only when the person asked for it: "
+                        "the list is theirs. own and records cannot be changed.")(ps_list_add)
+server.tool(description="Take an item (handle/name) out of a PS.com list; it stays in the catalog. Only when the "
+                        "person asked for it.")(ps_list_remove)
+server.tool(description="Download every usable item of a PS.com list into the local cache, at the versions the list "
+                        "holds; answers the folders, and the items skipped (missing or private).")(ps_list_pull)
 server.tool(description="Check a machine folder (URDF, meshes, product.json, profile.json) or an object (one mesh "
                         "and object.json) before pushing it to the catalog: ok, and one line per check.")(
     ps_machine_check)

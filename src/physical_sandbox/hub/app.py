@@ -116,6 +116,8 @@ class StageApp:
         s.get_under("bundles/", self._bundle_file)
         s.get("trials", lambda req: {"episodes": trials.list_episodes(hub.work)})
         s.get("records/mine", lambda req: pscom.own_records(self.base))
+        s.get("lists", lambda req: pscom.account_lists(self.base))
+        s.get_under("lists/", lambda req, rest: pscom.open_list(rest, self.base))
         s.get("record/opened", self._opened)
         s.get("trials/record", self._trial_record)
         s.get("records/get", lambda req: pscom.open_record(req.query.get("ref", ""), self.base))

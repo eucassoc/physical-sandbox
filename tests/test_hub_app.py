@@ -520,3 +520,27 @@ def test_the_background_is_taken_away_whatever_it_is(app):
         make()
         assert ask(app, "scene")[1]["background"]["kind"] == kind
         assert ask(app, "scene/background-off", {}) == (200, {"background": None})
+
+
+def test_the_lists_of_ps_com_are_read_through_the_stage_signed_in_and_none_signed_out(app, catalog_server, tmp_path, monkeypatch):
+    # 2026-12-14: the pane page's 配置 opens a list first (the same page as Node-RED's; place-lists.ts)
+    from physical_sandbox import push
+    from physical_sandbox.hub import pscom
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    asked = []
+
+    def fake(method, url, *, token=None, body=None, content_type=None):
+        asked.append((method, url.split("/api/", 1)[1], token))
+        if url.endswith("/api/lists"):
+            return {"lists": [{"id": "a1", "name": "", "default": True}], "auto": [{"id": "auto:own"}]}
+        return {"list": {"id": "a1"}, "items": [{"item": "t/mini", "version": "1", "status": "ok", "ref": "t/mini:1"}]}
+
+    monkeypatch.setattr(pscom, "_call", fake)
+    assert ask(app, "lists") == (200, {"signedIn": False, "lists": [], "auto": []})
+    assert asked == []
+    push._keep(f"http://127.0.0.1:{catalog_server.port}", "tok-1", 3600, handle="ada")
+    assert ask(app, "lists") == (200, {"signedIn": True, "lists": [{"id": "a1", "name": "", "default": True}], "auto": [{"id": "auto:own"}]})
+    status, body = ask(app, "lists/a1")
+    assert status == 200 and body["items"][0]["ref"] == "t/mini:1"
+    assert asked[-1] == ("GET", "lists/a1", "tok-1")
+    assert ask(app, "lists/..%2Fx")[0] == 400

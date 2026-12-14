@@ -52,6 +52,45 @@ def own_records(base: str) -> dict:
     return {"signedIn": True, "rows": rows}
 
 
+# PS.com's API, as push calls it (the tests put a stand-in here)
+_call = push._call
+
+
+def account_lists(base: str) -> dict:
+    """``{signedIn, lists, auto}``: the signed-in person's PS.com lists of catalog items (2026-12-14; the pane
+    page's 配置 opens one first). Signed out: none; PS.com away: none, ``offline``."""
+    token = push.kept_token(base)
+    if not token:
+        return {"signedIn": False, "lists": [], "auto": []}
+    try:
+        got = _call("GET", f"{base}/api/lists", token=token)
+    except push.PushError as e:
+        if e.status == 401:
+            return {"signedIn": False, "lists": [], "auto": []}
+        return {"signedIn": True, "lists": [], "auto": [], "offline": True}
+    except CatalogError:
+        return {"signedIn": True, "lists": [], "auto": [], "offline": True}
+    return {"signedIn": True, "lists": got.get("lists") or [], "auto": got.get("auto") or []}
+
+
+def open_list(list_id: str, base: str) -> dict:
+    """One list opened: ``{list, items}`` (each item's status and the ref it is placed by)."""
+    import re
+
+    if not re.fullmatch(r"[a-z0-9:]+", list_id or ""):
+        raise Answer(400, "bad-list", {"ja": "リストの名前が正しくありません", "en": "That is not a list"})
+    token = push.kept_token(base)
+    if not token:
+        raise Answer(401, "signin", {"ja": "PS.com にログインしていません", "en": "Not signed in to PS.com"})
+    try:
+        got = _call("GET", f"{base}/api/lists/{list_id}", token=token)
+    except push.PushError as e:
+        raise Answer(404 if e.status == 404 else 401 if e.status == 401 else 502, str(e.code or "refused"), {"ja": "リストを読めませんでした", "en": "The list could not be read"}) from e
+    except CatalogError:
+        return {"items": [], "offline": True}
+    return {"list": got.get("list") or {"id": list_id}, "items": got.get("items") or []}
+
+
 def open_record(ref, base: str) -> dict:
     """``{record, ref, version, latest, own}`` of ``handle/name[:version]`` (no version: the latest). Refused in
     the page's words: ``bad-ref``, ``not-found`` (also another person's private one), ``not-a-record``, ``offline``."""

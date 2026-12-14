@@ -46455,8 +46455,8 @@ function mendUsd() {
   composer._applyMaterial = function applyMaterial(material, materialPath) {
     shippedApply.call(this, material, materialPath);
     const shaders = this.shadersByMaterialPath?.get(materialPath) ?? [];
-    const idOf = (path) => this._getAttributes(path)["info:id"] ?? this.specsByPath[path]?.fields?.["info:id"];
-    if (shaders.some((path) => ["UsdPreviewSurface", "ND_UsdPreviewSurface_surfaceshader", "arnold:openpbr_surface"].includes(idOf(path))))
+    const idOf2 = (path) => this._getAttributes(path)["info:id"] ?? this.specsByPath[path]?.fields?.["info:id"];
+    if (shaders.some((path) => ["UsdPreviewSurface", "ND_UsdPreviewSurface_surfaceshader", "arnold:openpbr_surface"].includes(idOf2(path))))
       return;
     for (const path of shaders) {
       const attrs = this._getAttributes(path);
@@ -57300,6 +57300,17 @@ var WORDS = {
   notDrawn: { ja: "{product} \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F", en: "{product} could not be loaded" },
   clickFloor: { ja: "\u5E8A\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u3001\u305D\u3053\u306B\u7F6E\u304D\u307E\u3059\uFF08Esc \u3067\u3084\u3081\u308B\uFF09", en: "Click the floor to place it there (Esc to cancel)" },
   placePrompt: { ja: "\u914D\u7F6E\u2026", en: "Place\u2026" },
+  // 配置's lists (2026-12-14, PS.com stage-lists.js): the account's PS.com lists, then the pane's own two
+  placeList: { ja: "\u30EA\u30B9\u30C8", en: "List" },
+  listDefault: { ja: "\u30C7\u30D5\u30A9\u30EB\u30C8\u306E\u30EA\u30B9\u30C8", en: "Default list" },
+  listOwn: { ja: "\u81EA\u5206\u306E\u767B\u9332", en: "My registrations" },
+  listRecords: { ja: "\u8A18\u9332\u3067\u4F7F\u3063\u305F\u7269", en: "Used in my records" },
+  listLocal: { ja: "\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306E\u30D5\u30A9\u30EB\u30C0", en: "Folders on this computer" },
+  listAll: { ja: "\u3059\u3079\u3066\uFF08\u30AB\u30BF\u30ED\u30B0\u30FB\u30AD\u30E3\u30C3\u30B7\u30E5\u30FB\u30D5\u30A9\u30EB\u30C0\uFF09", en: "Everything (catalog, cache, folders)" },
+  listFromCatalog: { ja: "\u30AB\u30BF\u30ED\u30B0\u304B\u3089", en: "From the catalog" },
+  listEmpty: { ja: "\u3053\u306E\u30EA\u30B9\u30C8\u306B\u306F\u4F55\u3082\u3042\u308A\u307E\u305B\u3093", en: "This list is empty" },
+  listUnavailable: { ja: "\u4F7F\u3048\u306A\u3044\u7269\u304C {n} \u500B\u3042\u308A\u307E\u3059\uFF08\u898B\u3064\u304B\u3089\u306A\u3044\u30FB\u975E\u516C\u958B\uFF09", en: "{n} cannot be used (not found or private)" },
+  listUnreadable: { ja: "\u30EA\u30B9\u30C8\u3092\u8AAD\u3081\u307E\u305B\u3093\u3067\u3057\u305F", en: "The list could not be read" },
   place: { ja: "\u914D\u7F6E", en: "Place" },
   devices: { ja: "\u914D\u7F6E\u6E08\u307F", en: "Placed" },
   devicesPrompt: { ja: "\u914D\u7F6E\u6E08\u307F\u2026", en: "Placed\u2026" },
@@ -60558,7 +60569,61 @@ function csvText(rows) {
   return lines.map((line) => line.map(field).join(",")).join("\r\n") + "\r\n";
 }
 
+// src/pane/place-lists.ts
+var ALL = "pane:all";
+var LOCAL = "pane:local";
+var isServerList = (id) => id !== ALL && id !== LOCAL && /^[a-z0-9:]+$/.test(id);
+var idOf = (l) => l && typeof l.id === "string" && /^[a-z0-9:]+$/.test(l.id) ? l.id : null;
+function listChoicesOf(answer, words) {
+  const out = [];
+  if (answer?.signedIn === true) {
+    for (const l of Array.isArray(answer.lists) ? answer.lists : []) {
+      const id = idOf(l);
+      if (id) out.push({ id, label: typeof l.name === "string" && l.name ? l.name : words.defaultName, default: l.default === true });
+    }
+    for (const l of Array.isArray(answer.auto) ? answer.auto : []) {
+      const id = idOf(l);
+      if (id === "auto:own") out.push({ id, label: words.own, default: false });
+      else if (id === "auto:records") out.push({ id, label: words.records, default: false });
+    }
+  }
+  out.push({ id: LOCAL, label: words.local, default: false }, { id: ALL, label: words.all, default: false });
+  return out;
+}
+function defaultChoiceOf(choices) {
+  return choices.find((c2) => c2.default)?.id ?? ALL;
+}
+function rowsOfList(list, machines) {
+  if (list === ALL) return { rows: machines, unavailable: 0 };
+  if (list === LOCAL) return { rows: machines.filter((m3) => m3.source === "local"), unavailable: 0 };
+  const rows = [];
+  let unavailable = 0;
+  for (const item of Array.isArray(list) ? list : []) {
+    if (item?.status !== "ok" || typeof item.ref !== "string") {
+      unavailable += 1;
+      continue;
+    }
+    const listed = machines.find((m3) => m3.ref === item.ref);
+    if (listed) {
+      rows.push(listed);
+      continue;
+    }
+    const display = item.display && typeof item.display === "object" ? item.display : {};
+    rows.push({
+      ref: item.ref,
+      label: display.ja || display.en || item.item || item.ref,
+      source: "catalog",
+      kind: typeof item.kind === "string" ? item.kind : "machine",
+      ...typeof item.category === "string" ? { category: item.category } : {},
+      ...typeof item.maker === "string" ? { maker: item.maker } : {},
+      display: { ja: display.ja, en: display.en }
+    });
+  }
+  return { rows, unavailable };
+}
+
 // src/pane/place-ui.ts
+var listWords = () => ({ defaultName: say("listDefault"), own: say("listOwn"), records: say("listRecords"), all: say("listAll"), local: say("listLocal") });
 function nameIn(row, language) {
   return row.display?.[language] || row.label;
 }
@@ -60666,6 +60731,45 @@ function mountPlaceUi(opts) {
   const fail = (e) => opts.say(e instanceof PaneError ? e.message : say("failed"));
   let machines = [];
   let offline = false;
+  let choices = listChoicesOf(null, listWords());
+  let openId = ALL;
+  let opened = ALL;
+  const listSelect = document.createElement("select");
+  listSelect.id = "ps-place-list";
+  listSelect.addEventListener("change", () => {
+    listSelect.blur?.();
+    void openList(listSelect.value).then(drawSelect);
+  });
+  function drawLists() {
+    choices = choices.map((c2) => ({ ...c2, label: relabel(c2) }));
+    listSelect.replaceChildren(...choices.map((c2) => Object.assign(document.createElement("option"), { value: c2.id, textContent: c2.label })));
+    listSelect.value = openId;
+    listSelect.setAttribute("aria-label", say("placeList"));
+  }
+  function relabel(c2) {
+    const w = listWords();
+    if (c2.id === ALL) return w.all;
+    if (c2.id === LOCAL) return w.local;
+    if (c2.id === "auto:own") return w.own;
+    if (c2.id === "auto:records") return w.records;
+    return c2.label;
+  }
+  async function openList(id) {
+    if (!isServerList(id)) {
+      openId = id;
+      opened = id;
+      return;
+    }
+    try {
+      const answer = await api2.get(`lists/${id}`);
+      openId = id;
+      opened = Array.isArray(answer?.items) ? answer.items : [];
+    } catch {
+      opts.say(say("listUnreadable"));
+      listSelect.value = openId;
+    }
+  }
+  onLang(drawLists);
   const filter = document.createElement("input");
   filter.type = "search";
   filter.id = "ps-place-filter";
@@ -60674,7 +60778,9 @@ function mountPlaceUi(opts) {
   function drawSelect() {
     filter.placeholder = say("placeFilter");
     filter.setAttribute("aria-label", say("placeFilter"));
-    const searchable = machines.length > SEARCH_ABOVE;
+    const { rows: rows2, unavailable } = rowsOfList(opened, machines);
+    const everything = openId === ALL;
+    const searchable = everything ? machines.length > SEARCH_ABOVE : true;
     filter.hidden = !searchable;
     if (!searchable) filter.value = "";
     const keep = select.value;
@@ -60682,12 +60788,18 @@ function mountPlaceUi(opts) {
     prompt.value = "";
     prompt.textContent = say("placePrompt");
     const groups = /* @__PURE__ */ new Map();
-    for (const row of machines) {
+    const listLabel = choices.find((c2) => c2.id === openId)?.label ?? "";
+    const shown2 = everything ? rows2 : [
+      ...rows2.map((row) => ({ ...row, source: "pane:list" })),
+      // 「カタログから」: what the filter finds outside the list (PS.com placing.js listGroups)
+      ...filter.value.trim() ? machines.filter((m3) => !rows2.some((r2) => r2.ref === m3.ref)).map((m3) => ({ ...m3, source: "pane:more" })) : []
+    ];
+    for (const row of shown2) {
       if (!matchesQuery(row, filter.value)) continue;
       let group = groups.get(row.source);
       if (!group) {
         group = document.createElement("optgroup");
-        group.label = Object.hasOwn(SOURCE_WORDS, row.source) ? say(SOURCE_WORDS[row.source]) : row.source;
+        group.label = row.source === "pane:list" ? listLabel : row.source === "pane:more" ? say("listFromCatalog") : Object.hasOwn(SOURCE_WORDS, row.source) ? say(SOURCE_WORDS[row.source]) : row.source;
         groups.set(row.source, group);
       }
       const option = document.createElement("option");
@@ -60698,7 +60810,7 @@ function mountPlaceUi(opts) {
     }
     select.replaceChildren(prompt, ...groups.values());
     select.value = [...select.options].some((o) => o.value === keep) ? keep : "";
-    select.title = offline ? say("robotsOffline") : machines.length ? "" : say("robotsNone");
+    select.title = offline ? say("robotsOffline") : !everything && rows2.length === 0 ? say("listEmpty") : unavailable ? say("listUnavailable", { n: unavailable }) : machines.length ? "" : say("robotsNone");
     select.setAttribute("aria-label", say("place"));
   }
   onLang(drawSelect);
@@ -60743,6 +60855,17 @@ function mountPlaceUi(opts) {
     }
     offline = answer.offline === true;
     machines = machineRows(answer);
+    let lists = null;
+    try {
+      lists = await api2.get("lists");
+    } catch {
+      lists = null;
+    }
+    const firstTime = choices.length <= 2 && openId === ALL;
+    choices = listChoicesOf(lists, listWords());
+    const wanted = !firstTime && choices.some((c2) => c2.id === openId) ? openId : defaultChoiceOf(choices);
+    await openList(wanted);
+    drawLists();
     drawDevices();
     drawSelect();
     if (offline) opts.say(say("robotsOffline"));
@@ -61174,6 +61297,7 @@ function mountPlaceUi(opts) {
     holding: () => pressed !== null || carrying !== null,
     cancel,
     filter,
+    listSelect,
     pathToggle
   };
 }
@@ -61453,7 +61577,7 @@ function recordOf({ motion, product, repo, episode, createdAt = null, source = n
     source: source ?? { huggingFace: repo, episode }
   };
 }
-var LOCAL = "local:/";
+var LOCAL2 = "local:/";
 function localDataset(files, parquet) {
   const list = Array.from(files ?? []).filter((f2) => f2 && typeof f2.webkitRelativePath === "string");
   const infos = list.map((f2) => f2.webkitRelativePath).filter((p4) => p4 === "meta/info.json" || p4.endsWith("/meta/info.json"));
@@ -61461,7 +61585,7 @@ function localDataset(files, parquet) {
   const top = infos.sort((a, b3) => a.split("/").length - b3.split("/").length)[0].slice(0, -"meta/info.json".length);
   const byPath = new Map(list.filter((f2) => f2.webkitRelativePath.startsWith(top)).map((f2) => [f2.webkitRelativePath.slice(top.length), f2]));
   const name = top.replace(/\/$/, "").split("/").pop() || "dataset";
-  const fileAt = (url) => url.startsWith(LOCAL) ? byPath.get(url.slice(LOCAL.length)) : void 0;
+  const fileAt = (url) => url.startsWith(LOCAL2) ? byPath.get(url.slice(LOCAL2.length)) : void 0;
   const fetchImpl = async (url) => {
     const file = fileAt(url);
     if (!file) return { ok: false, status: 404, json: async () => ({}) };
@@ -61469,10 +61593,10 @@ function localDataset(files, parquet) {
   };
   const asyncBufferFromUrl2 = async ({ url }) => {
     const file = fileAt(url);
-    if (!file) throw new Error(`no file ${url.slice(LOCAL.length)} in the folder`);
-    return { byteLength: file.size, slice: (start, end) => file.slice(start, end).arrayBuffer(), file, path: url.slice(LOCAL.length) };
+    if (!file) throw new Error(`no file ${url.slice(LOCAL2.length)} in the folder`);
+    return { byteLength: file.size, slice: (start, end) => file.slice(start, end).arrayBuffer(), file, path: url.slice(LOCAL2.length) };
   };
-  return { name, ref: { repo: name, base: LOCAL }, deps: { fetchImpl, parquet: { ...parquet, asyncBufferFromUrl: asyncBufferFromUrl2 } } };
+  return { name, ref: { repo: name, base: LOCAL2 }, deps: { fetchImpl, parquet: { ...parquet, asyncBufferFromUrl: asyncBufferFromUrl2 } } };
 }
 
 // src/pane/lerobot.ts
@@ -71877,7 +72001,7 @@ feedButton.addEventListener("click", () => {
   feed.setOn(!feed.on());
   if (feed.on()) say2(say("feedOn"));
 });
-bar.append(backgroundMenu.menu, cameraSelect, playback, floorStart, place.filter, placeSelect, devicesSelect, place.pathToggle, saveMenu.menu, feedButton);
+bar.append(backgroundMenu.menu, cameraSelect, playback, floorStart, place.listSelect, place.filter, placeSelect, devicesSelect, place.pathToggle, saveMenu.menu, feedButton);
 onLang(() => {
   drawPlayButton();
   cameraAria();

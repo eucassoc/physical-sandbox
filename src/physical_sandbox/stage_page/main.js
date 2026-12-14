@@ -57348,6 +57348,10 @@ var WORDS = {
   stopPlaying: { ja: "\u505C\u6B62", en: "Stop" },
   // a record of PS.com by its name, and the signed-in person's own (a host that opens them itself: `status.can.pscom`)
   openPscom: { ja: "PS.com \u306E\u8A18\u9332\u3092\u958B\u304F", en: "Open a PS.com record" },
+  // 記録 ▾'s rows, as PS.com's (2026-12-14): each unfolds its field under it
+  myCatalog: { ja: "\u30DE\u30A4\u30AB\u30BF\u30ED\u30B0", en: "My catalog" },
+  pscomByName: { ja: "PS.com \u306E\u8A18\u9332\u3092\u540D\u524D\u3067\u958B\u304F\u2026", en: "Open a PS.com record by its name\u2026" },
+  datasetRow: { ja: "Hugging Face \u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u3092\u958B\u304F", en: "Open a Hugging Face dataset" },
   ownRecords: { ja: "\u30DE\u30A4\u30AB\u30BF\u30ED\u30B0\u2026", en: "My catalog\u2026" },
   ownRecordLine: { ja: "{title}\uFF08{ref}\uFF09", en: "{title} ({ref})" },
   // the episodes of the trials run into the work folder (psbx sim trial run): the words are the ps trial node's
@@ -57405,6 +57409,7 @@ var WORDS = {
   compareTooLong: { ja: "\u8A18\u9332\u304C\u9577\u3059\u304E\u308B\u305F\u3081\u3001\u6BD4\u3079\u3089\u308C\u307E\u305B\u3093", en: "The records are too long to compare" },
   compareFailed: { ja: "\u6BD4\u3079\u3089\u308C\u307E\u305B\u3093\u3067\u3057\u305F", en: "The comparison could not be made" },
   // the other ways to give a record, each unfolding its own input: an episode of a trial, a record of PS.com (read by the hub), a dataset
+  compareFromFile: { ja: "PS \u306E\u8A18\u9332\uFF08.json\uFF09", en: "PS record (.json)" },
   compareFromTrial: { ja: "\u8A66\u9A13\u306E\u56DE", en: "Trial episode" },
   compareFromPscom: { ja: "PS.com \u306E\u8A18\u9332", en: "PS.com record" },
   compareFromDataset: { ja: "Hugging Face", en: "Hugging Face" },
@@ -62170,14 +62175,14 @@ function mountRecordsUi(opts) {
   const openedText = el("p", "ps-line");
   const recordingRow = el("div", "ps-row");
   const recordingText = el("span", "ps-line");
-  const clearButton = buttonOf("clearRecording");
+  const clearButton = buttonOf("clearRecording", "ps-menu-item");
   recordingRow.append(recordingText, clearButton);
   const fullText = el("p", "ps-line ps-error");
   fullText.hidden = true;
   const saveRow = el("div", "ps-row");
   const overButton = buttonOf("saveOver", "ps-button ps-primary");
   const newButton = buttonOf("saveNew");
-  const exportButton = buttonOf("exportRecord");
+  const exportButton = buttonOf("exportRecord", "ps-menu-item");
   saveRow.append(overButton, newButton, exportButton);
   const newForm = el("form", "ps-form");
   newForm.hidden = true;
@@ -62195,7 +62200,7 @@ function mountRecordsUi(opts) {
   formRow.append(saveNewButton, cancelNewButton);
   newForm.append(nameField, formRow);
   const unsentList = el("ul", "ps-list ps-unsent");
-  const resendButton = buttonOf("resend", "ps-button ps-small");
+  const resendButton = buttonOf("resend", "ps-menu-item");
   resendButton.hidden = true;
   resendButton.addEventListener("click", async () => {
     try {
@@ -62308,17 +62313,14 @@ function mountRecordsUi(opts) {
     const ref = datasetRefOf(text, episodeText);
     return openRead(ref ? say("datasetReading", { repo: ref.repo, n: ref.episode }) : null, () => read(text, episodeText));
   }
-  function localBlock(local) {
-    const block = el("div", "ps-local-ways");
-    const row = el("div", "ps-row");
-    block.append(row);
+  function foldRows(block) {
     const folds = [];
-    const way = (key, form) => {
-      const button = buttonOf(key, "ps-button ps-small");
+    return (key, content) => {
+      const button = buttonOf(key, "ps-menu-item");
       button.setAttribute("aria-expanded", "false");
-      const fold = el("div", "ps-compare-fold");
+      const fold = el("div", "ps-fold");
       fold.hidden = true;
-      fold.append(form);
+      fold.append(content);
       button.addEventListener("click", () => {
         const open = fold.hidden;
         for (const f2 of folds) {
@@ -62326,10 +62328,12 @@ function mountRecordsUi(opts) {
           f2.button.setAttribute("aria-expanded", String(!f2.fold.hidden));
         }
       });
-      row.append(button);
-      block.append(fold);
+      block.append(button, fold);
       folds.push({ button, fold });
+      return button;
     };
+  }
+  function localBlock(local, way) {
     way("folderOpen", folderField({
       button: "folderGo",
       hint: "localHintOpen",
@@ -62346,16 +62350,14 @@ function mountRecordsUi(opts) {
       list: (file) => local.isaac.list(file),
       go: (listed, index) => openRead(null, () => local.isaac.read(listed, index), "localFailed")
     }).block);
-    return block;
   }
   function makeOpenUi() {
     const openBlock = el("div", "ps-open-ways");
-    const openRow = el("div", "ps-row");
-    const playRow = el("div", "ps-row ps-play");
+    const playRow = el("div", "ps-play");
     const extra = el("div", "ps-open-extra");
-    const openButton = buttonOf("openRecord");
-    const stopButton = buttonOf("stopPlaying");
-    const againButton = buttonOf("playAgain");
+    const openButton = buttonOf("openRecord", "ps-menu-item");
+    const stopButton = buttonOf("stopPlaying", "ps-menu-item");
+    const againButton = buttonOf("playAgain", "ps-menu-item");
     stopButton.hidden = true;
     againButton.hidden = true;
     const episodeSelect = el("select", "ps-select");
@@ -62365,7 +62367,6 @@ function mountRecordsUi(opts) {
     playRow.append(againButton, stopButton);
     const pscomForm = el("form", "ps-row");
     pscomForm.dataset.form = "pscom";
-    pscomForm.hidden = true;
     const refInput = el("input");
     refInput.name = "ref";
     refInput.type = "text";
@@ -62406,11 +62407,13 @@ function mountRecordsUi(opts) {
     fileInput.type = "file";
     fileInput.accept = ".json,application/json";
     fileInput.hidden = true;
-    openRow.append(ownSelect, openButton);
-    openBlock.append(openRow, pscomForm);
+    const way = foldRows(openBlock);
+    const ownRow = way("myCatalog", ownSelect);
+    openBlock.append(openButton);
+    const pscomRow = way("pscomByName", pscomForm);
     const reader2 = opts.dataset;
-    if (reader2) openBlock.append(datasetField({ button: "datasetOpen", hint: "datasetHintOpen", go: (text, episodeText) => openDataset(reader2, text, episodeText) }).block);
-    if (opts.local) openBlock.append(localBlock(opts.local));
+    if (reader2) way("datasetRow", datasetField({ button: "datasetOpen", hint: "datasetHintOpen", go: (text, episodeText) => openDataset(reader2, text, episodeText) }).block);
+    if (opts.local) localBlock(opts.local, way);
     openBlock.append(fileInput);
     extra.append(episodeSelect, sendRow, sendHint);
     const boxes = () => ({ position: positionBox.input.checked, motion: motionBox.input.checked });
@@ -62437,7 +62440,7 @@ function mountRecordsUi(opts) {
         fail(e);
       }
     });
-    return { play: playRow, block: openBlock, extra, stop: stopButton, again: againButton, episodes: episodeSelect, pscom: pscomForm, own: ownSelect, boxes };
+    return { play: playRow, block: openBlock, extra, stop: stopButton, again: againButton, episodes: episodeSelect, pscom: pscomRow, ownRow, own: ownSelect, boxes };
   }
   saveRow.append(overButton, newButton);
   const playSlot = el("div", "ps-play-slot");
@@ -62449,9 +62452,9 @@ function mountRecordsUi(opts) {
   if (opts.barRoot) {
     newForm.classList.add("ps-save-name");
     opts.barRoot.append(saveRow, newForm);
-    opts.saveRoot.append(openedText, playSlot, openSlot, rule, extraSlot, recordingRow, fullText, exportRow, saveSignIn, unsentList, resendButton);
+    opts.saveRoot.append(playSlot, openSlot, rule, openedText, extraSlot, recordingRow, fullText, exportRow, saveSignIn, unsentList, resendButton);
   } else {
-    opts.saveRoot.append(openedText, playSlot, openSlot, saveRow, saveSignIn, newForm, rule, extraSlot, recordingRow, fullText, exportRow, unsentList, resendButton);
+    opts.saveRoot.append(playSlot, openSlot, saveRow, saveSignIn, newForm, rule, openedText, extraSlot, recordingRow, fullText, exportRow, unsentList, resendButton);
   }
   clearButton.addEventListener("click", () => {
     api2.post("stream/clear").catch(fail);
@@ -62543,7 +62546,7 @@ function mountRecordsUi(opts) {
       if (!trialsOffered(status)) openUi.episodes.hidden = true;
       else if (Date.now() - episodesAsked > EPISODES_EVERY_MS) void refreshEpisodes();
       openUi.pscom.hidden = !pscomOffered(status);
-      if (!pscomOffered(status)) openUi.own.hidden = true;
+      openUi.ownRow.hidden = !pscomOffered(status) || !status.login?.signedIn;
       if (pscomOffered(status) && Date.now() - ownAsked > OWN_EVERY_MS) void refreshOwn();
     }
   }
@@ -70858,19 +70861,33 @@ function mountCompareUi(opts) {
   }
   function makeStartUi() {
     const block = el("div", "ps-compare-start");
+    const button = buttonOf("compare", "ps-menu-item");
+    button.setAttribute("aria-expanded", "false");
+    const ways = el("div", "ps-compare-ways");
+    ways.hidden = true;
     const row = el("div", "ps-row");
-    const button = buttonOf("compare");
     const ask = el("p", "ps-hint ps-compare-ask");
     ask.hidden = true;
     const input = el("input");
     input.type = "file";
     input.accept = ".json,application/json";
     input.hidden = true;
-    row.append(button);
-    block.append(row, ask, input);
+    const fileWay = buttonOf("compareFromFile", "ps-button ps-small");
+    row.append(fileWay);
+    ways.append(row);
+    block.append(button, ways, input);
     button.addEventListener("click", () => {
+      ways.hidden = !ways.hidden;
+      button.setAttribute("aria-expanded", String(!ways.hidden));
+      if (ways.hidden) {
+        unfold(null);
+        return;
+      }
       begin2();
-      input.click();
+    });
+    fileWay.addEventListener("click", () => {
+      begin2();
+      if (status?.opened) input.click();
     });
     const folds = [];
     const way = (key, content, offered, opened) => {
@@ -70882,7 +70899,7 @@ function mountCompareUi(opts) {
       const made = { button: toggle, fold, offered, opened };
       toggle.addEventListener("click", () => unfold(fold.hidden ? made : null));
       row.append(toggle);
-      block.append(fold);
+      ways.append(fold);
       folds.push(made);
     };
     let episodes = [];
@@ -70961,6 +70978,7 @@ function mountCompareUi(opts) {
       input.value = "";
       if (file) await chosen(await file.text(), file.name);
     });
+    ways.append(ask);
     return { block, ask, input, folds };
   }
   function begin2() {

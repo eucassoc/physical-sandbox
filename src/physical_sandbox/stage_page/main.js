@@ -57323,10 +57323,8 @@ var WORDS = {
   categoryVehicle: { ja: "\u8ECA\u4E21", en: "Vehicle" },
   categoryFixture: { ja: "\u56FA\u5B9A\u7269", en: "Fixed thing" },
   categoryFigure: { ja: "\u4EBA\u5F62", en: "Figure" },
-  // a drive's corners and its path on the stage (PS.com path.cannotTurn, menu.hideMachinePath / showMachinePath)
+  // a drive's corners and its path on the stage (PS.com path.cannotTurn); the paths are always drawn (2026-12-14)
   cannotTurn: { ja: "\u3053\u306E\u89D2\u306F\u66F2\u304C\u308C\u307E\u305B\u3093\uFF08{n} \u304B\u6240\uFF09", en: "It cannot take this corner ({n} places)" },
-  hideMachinePath: { ja: "\u30ED\u30DC\u30C3\u30C8\u306E\u7D4C\u8DEF\u3092\u96A0\u3059", en: "Hide the machine\u2019s path" },
-  showMachinePath: { ja: "\u30ED\u30DC\u30C3\u30C8\u306E\u7D4C\u8DEF\u3092\u8868\u793A\u3059\u308B", en: "Show the machine\u2019s path" },
   /** Between two sentences said together (PS.com punct.sentenceSep). */
   sentenceSep: { ja: "\u3002", en: ". " },
   // where a robot of the list comes from (src/core/machines.ts MachineSource)
@@ -61332,27 +61330,11 @@ function mountPlaceUi(opts) {
     const lost = rows.filter((r2) => r2.note).map((r2) => r2.note);
     if (lost.length) opts.say(lost.join(" / "));
   }
-  let pathsShown = true;
-  const pathToggle = document.createElement("button");
-  pathToggle.type = "button";
-  pathToggle.id = "ps-path-toggle";
-  pathToggle.className = "ps-button";
-  function drawPathToggle() {
-    pathToggle.textContent = say(pathsShown ? "hideMachinePath" : "showMachinePath");
-  }
-  drawPathToggle();
-  onLang(drawPathToggle);
-  pathToggle.addEventListener("click", () => {
-    pathsShown = !pathsShown;
-    stage2.setPathsShown?.(pathsShown);
-    drawPathToggle();
-  });
   return {
     setScene,
     refresh,
     holding: () => pressed !== null || carrying !== null,
-    cancel,
-    pathToggle
+    cancel
   };
 }
 
@@ -69530,7 +69512,6 @@ function createPaneStage(canvas2, opts) {
   driveGroup.name = "drive-marks";
   site.add(driveGroup);
   let driveMarks = {};
-  let pathsShown = true;
   const isXy = (p4) => Array.isArray(p4) && Number.isFinite(p4[0]) && Number.isFinite(p4[1]);
   function setDriveMarks(marks) {
     driveMarks = marks ?? {};
@@ -69545,7 +69526,6 @@ function createPaneStage(canvas2, opts) {
       const ring = handMesh(dashedRingOnFloor(TARGET_RING), "drive-target");
       ring.position.set(t[0], t[1], ABOVE_GRID * 3);
       driveGroup.add(ring);
-      if (!pathsShown) continue;
       const way = (Array.isArray(mark.path) ? mark.path : []).filter(isXy);
       if (way.length >= 2) driveGroup.add(handMesh(bandOnFloor(way, DRIVE_PATH), "drive-path"));
       for (const at4 of (Array.isArray(mark.cannot) ? mark.cannot : []).filter(isXy)) {
@@ -69555,11 +69535,6 @@ function createPaneStage(canvas2, opts) {
         driveGroup.add(blocked);
       }
     }
-  }
-  function setPathsShown(shown2) {
-    if (shown2 === pathsShown) return;
-    pathsShown = shown2;
-    setDriveMarks(driveMarks);
   }
   const aimGroup = new Group();
   aimGroup.name = "aim-marks";
@@ -69999,7 +69974,6 @@ function createPaneStage(canvas2, opts) {
     pagePointOf,
     setCollision,
     setDriveMarks,
-    setPathsShown,
     focusOn,
     setAim,
     robotAt,
@@ -72063,7 +72037,7 @@ feedButton.addEventListener("click", () => {
   feed.setOn(!feed.on());
   if (feed.on()) say2(say("feedOn"));
 });
-bar.append(backgroundMenu.menu, cameraSelect, playback, floorStart, placeWrap, devicesSelect, place.pathToggle, saveMenu.menu, feedButton);
+bar.append(backgroundMenu.menu, cameraSelect, playback, floorStart, placeWrap, devicesSelect, saveMenu.menu, feedButton);
 onLang(() => {
   drawPlayButton();
   cameraAria();

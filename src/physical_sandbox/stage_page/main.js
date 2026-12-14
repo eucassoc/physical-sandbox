@@ -57301,15 +57301,10 @@ var WORDS = {
   clickFloor: { ja: "\u5E8A\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u3001\u305D\u3053\u306B\u7F6E\u304D\u307E\u3059\uFF08Esc \u3067\u3084\u3081\u308B\uFF09", en: "Click the floor to place it there (Esc to cancel)" },
   placePrompt: { ja: "\u914D\u7F6E\u2026", en: "Place\u2026" },
   // 配置's lists (2026-12-14, PS.com stage-lists.js): the account's PS.com lists, then the pane's own two
-  placeList: { ja: "\u30EA\u30B9\u30C8", en: "List" },
   listDefault: { ja: "\u30C7\u30D5\u30A9\u30EB\u30C8\u306E\u30EA\u30B9\u30C8", en: "Default list" },
   listOwn: { ja: "\u81EA\u5206\u306E\u767B\u9332", en: "My registrations" },
   listRecords: { ja: "\u8A18\u9332\u3067\u4F7F\u3063\u305F\u7269", en: "Used in my records" },
   listLocal: { ja: "\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306E\u30D5\u30A9\u30EB\u30C0", en: "Folders on this computer" },
-  listAll: { ja: "\u3059\u3079\u3066\uFF08\u30AB\u30BF\u30ED\u30B0\u30FB\u30AD\u30E3\u30C3\u30B7\u30E5\u30FB\u30D5\u30A9\u30EB\u30C0\uFF09", en: "Everything (catalog, cache, folders)" },
-  listFromCatalog: { ja: "\u30AB\u30BF\u30ED\u30B0\u304B\u3089", en: "From the catalog" },
-  listEmpty: { ja: "\u3053\u306E\u30EA\u30B9\u30C8\u306B\u306F\u4F55\u3082\u3042\u308A\u307E\u305B\u3093", en: "This list is empty" },
-  listUnavailable: { ja: "\u4F7F\u3048\u306A\u3044\u7269\u304C {n} \u500B\u3042\u308A\u307E\u3059\uFF08\u898B\u3064\u304B\u3089\u306A\u3044\u30FB\u975E\u516C\u958B\uFF09", en: "{n} cannot be used (not found or private)" },
   listUnreadable: { ja: "\u30EA\u30B9\u30C8\u3092\u8AAD\u3081\u307E\u305B\u3093\u3067\u3057\u305F", en: "The list could not be read" },
   place: { ja: "\u914D\u7F6E", en: "Place" },
   devices: { ja: "\u914D\u7F6E\u6E08\u307F", en: "Placed" },
@@ -57319,7 +57314,6 @@ var WORDS = {
   defaultMotion: { ja: "\u65E2\u5B9A\u306E\u8D70\u308A\u65B9\uFF08\u672A\u767B\u9332\uFF09\u3067\u52D5\u304B\u3057\u3066\u3044\u307E\u3059", en: "Driving on the default motion (not registered)" },
   gotoPlaying: { ja: "\u518D\u751F\u4E2D\u306F\u3001\u5E8A\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u30ED\u30DC\u30C3\u30C8\u3092\u52D5\u304B\u305B\u307E\u305B\u3093\u3002\u518D\u751F\u3092\u505C\u6B62\u3057\u3066\u304B\u3089\u64CD\u4F5C\u3057\u3066\u304F\u3060\u3055\u3044", en: "A robot cannot be sent while a record plays. Stop the playback first" },
   // the 配置 filter and the catalog's categories (PS.com place.filter, catalog.category.*)
-  placeFilter: { ja: "\u540D\u524D\u3084\u30AB\u30C6\u30B4\u30EA\u3067\u7D5E\u308A\u8FBC\u3080", en: "Filter by name or category" },
   categoryArm: { ja: "\u30A2\u30FC\u30E0", en: "Arm" },
   categoryMobile: { ja: "\u79FB\u52D5\u30ED\u30DC\u30C3\u30C8", en: "Mobile robot" },
   categoryHumanoid: { ja: "\u30D2\u30E5\u30FC\u30DE\u30CE\u30A4\u30C9", en: "Humanoid" },
@@ -60570,35 +60564,25 @@ function csvText(rows) {
 }
 
 // src/pane/place-lists.ts
-var ALL = "pane:all";
-var LOCAL = "pane:local";
-var isServerList = (id) => id !== ALL && id !== LOCAL && /^[a-z0-9:]+$/.test(id);
 var idOf = (l) => l && typeof l.id === "string" && /^[a-z0-9:]+$/.test(l.id) ? l.id : null;
-function listChoicesOf(answer, words) {
+function listLabelsOf(answer, words) {
+  if (answer?.signedIn !== true) return [];
   const out = [];
-  if (answer?.signedIn === true) {
-    for (const l of Array.isArray(answer.lists) ? answer.lists : []) {
-      const id = idOf(l);
-      if (id) out.push({ id, label: typeof l.name === "string" && l.name ? l.name : words.defaultName, default: l.default === true });
-    }
-    for (const l of Array.isArray(answer.auto) ? answer.auto : []) {
-      const id = idOf(l);
-      if (id === "auto:own") out.push({ id, label: words.own, default: false });
-      else if (id === "auto:records") out.push({ id, label: words.records, default: false });
-    }
+  for (const l of Array.isArray(answer.lists) ? answer.lists : []) {
+    const id = idOf(l);
+    if (id) out.push({ id, label: typeof l.name === "string" && l.name ? l.name : words.defaultName });
   }
-  out.push({ id: LOCAL, label: words.local, default: false }, { id: ALL, label: words.all, default: false });
+  for (const l of Array.isArray(answer.auto) ? answer.auto : []) {
+    const id = idOf(l);
+    if (id === "auto:own") out.push({ id, label: words.own });
+    else if (id === "auto:records") out.push({ id, label: words.records });
+  }
   return out;
 }
-function defaultChoiceOf(choices) {
-  return choices.find((c2) => c2.default)?.id ?? ALL;
-}
-function rowsOfList(list, machines) {
-  if (list === ALL) return { rows: machines, unavailable: 0 };
-  if (list === LOCAL) return { rows: machines.filter((m3) => m3.source === "local"), unavailable: 0 };
+function rowsOfList(items, machines) {
   const rows = [];
   let unavailable = 0;
-  for (const item of Array.isArray(list) ? list : []) {
+  for (const item of Array.isArray(items) ? items : []) {
     if (item?.status !== "ok" || typeof item.ref !== "string") {
       unavailable += 1;
       continue;
@@ -60621,9 +60605,15 @@ function rowsOfList(list, machines) {
   }
   return { rows, unavailable };
 }
+function menuGroupsOf(lists, machines, words) {
+  if (lists.length === 0) return null;
+  const groups = lists.map(({ label, items }) => ({ label, rows: rowsOfList(items, machines).rows }));
+  groups.push({ label: words.local, rows: machines.filter((m3) => m3.source === "local") });
+  return groups.filter((g) => g.rows.length > 0);
+}
 
 // src/pane/place-ui.ts
-var listWords = () => ({ defaultName: say("listDefault"), own: say("listOwn"), records: say("listRecords"), all: say("listAll"), local: say("listLocal") });
+var listWords = () => ({ defaultName: say("listDefault"), own: say("listOwn"), records: say("listRecords"), local: say("listLocal") });
 function nameIn(row, language) {
   return row.display?.[language] || row.label;
 }
@@ -60644,14 +60634,6 @@ var CATEGORY_WORDS = {
   figure: "categoryFigure"
 };
 var categoryLabel = (category) => Object.hasOwn(CATEGORY_WORDS, category) ? say(CATEGORY_WORDS[category]) : category;
-var SEARCH_ABOVE = 20;
-function matchesQuery(row, query) {
-  const words = String(query ?? "").toLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return true;
-  const name = /^[^/]+\/([^:]+)/.exec(row.ref)?.[1] ?? row.ref;
-  const text = [row.label, ...row.names ?? [], name, row.maker, row.category ? categoryLabel(row.category) : null, row.category].filter((part) => typeof part === "string").join(" ").toLowerCase();
-  return words.every((w) => text.includes(w));
-}
 function machineRows(answer) {
   const machines = answer?.machines;
   if (!Array.isArray(machines)) return [];
@@ -60731,87 +60713,41 @@ function mountPlaceUi(opts) {
   const fail = (e) => opts.say(e instanceof PaneError ? e.message : say("failed"));
   let machines = [];
   let offline = false;
-  let choices = listChoicesOf(null, listWords());
-  let openId = ALL;
-  let opened = ALL;
-  const listSelect = document.createElement("select");
-  listSelect.id = "ps-place-list";
-  listSelect.addEventListener("change", () => {
-    listSelect.blur?.();
-    void openList(listSelect.value).then(drawSelect);
-  });
-  function drawLists() {
-    choices = choices.map((c2) => ({ ...c2, label: relabel(c2) }));
-    listSelect.replaceChildren(...choices.map((c2) => Object.assign(document.createElement("option"), { value: c2.id, textContent: c2.label })));
-    listSelect.value = openId;
-    listSelect.setAttribute("aria-label", say("placeList"));
-  }
-  function relabel(c2) {
-    const w = listWords();
-    if (c2.id === ALL) return w.all;
-    if (c2.id === LOCAL) return w.local;
-    if (c2.id === "auto:own") return w.own;
-    if (c2.id === "auto:records") return w.records;
-    return c2.label;
-  }
-  async function openList(id) {
-    if (!isServerList(id)) {
-      openId = id;
-      opened = id;
-      return;
-    }
-    try {
-      const answer = await api2.get(`lists/${id}`);
-      openId = id;
-      opened = Array.isArray(answer?.items) ? answer.items : [];
-    } catch {
-      opts.say(say("listUnreadable"));
-      listSelect.value = openId;
-    }
-  }
-  onLang(drawLists);
-  const filter = document.createElement("input");
-  filter.type = "search";
-  filter.id = "ps-place-filter";
-  filter.hidden = true;
-  filter.addEventListener("input", () => drawSelect());
+  let lists = [];
+  let listLabels = [];
   function drawSelect() {
-    filter.placeholder = say("placeFilter");
-    filter.setAttribute("aria-label", say("placeFilter"));
-    const { rows: rows2, unavailable } = rowsOfList(opened, machines);
-    const everything = openId === ALL;
-    const searchable = everything ? machines.length > SEARCH_ABOVE : true;
-    filter.hidden = !searchable;
-    if (!searchable) filter.value = "";
     const keep = select.value;
     const prompt = document.createElement("option");
     prompt.value = "";
     prompt.textContent = say("placePrompt");
-    const groups = /* @__PURE__ */ new Map();
-    const listLabel = choices.find((c2) => c2.id === openId)?.label ?? "";
-    const shown2 = everything ? rows2 : [
-      ...rows2.map((row) => ({ ...row, source: "pane:list" })),
-      // 「カタログから」: what the filter finds outside the list (PS.com placing.js listGroups)
-      ...filter.value.trim() ? machines.filter((m3) => !rows2.some((r2) => r2.ref === m3.ref)).map((m3) => ({ ...m3, source: "pane:more" })) : []
-    ];
-    for (const row of shown2) {
-      if (!matchesQuery(row, filter.value)) continue;
-      let group = groups.get(row.source);
-      if (!group) {
-        group = document.createElement("optgroup");
-        group.label = row.source === "pane:list" ? listLabel : row.source === "pane:more" ? say("listFromCatalog") : Object.hasOwn(SOURCE_WORDS, row.source) ? say(SOURCE_WORDS[row.source]) : row.source;
-        groups.set(row.source, group);
-      }
+    const optionOf = (row) => {
       const option = document.createElement("option");
       option.value = row.ref;
       option.textContent = nameIn(row, lang());
       option.title = row.category ? `${row.ref} \xB7 ${categoryLabel(row.category)}` : row.ref;
-      group.append(option);
-    }
-    select.replaceChildren(prompt, ...groups.values());
+      return option;
+    };
+    const labelled = lists.map((l, i2) => ({ label: listLabels[i2] ? relabel(listLabels[i2]) : l.label, items: l.items }));
+    const withLists = menuGroupsOf(labelled, machines, listWords());
+    const groups = withLists ?? [...new Set(machines.map((m3) => m3.source))].map((source) => ({
+      label: Object.hasOwn(SOURCE_WORDS, source) ? say(SOURCE_WORDS[source]) : source,
+      rows: machines.filter((m3) => m3.source === source)
+    }));
+    select.replaceChildren(prompt, ...groups.map(({ label, rows: shown2 }) => {
+      const group = document.createElement("optgroup");
+      group.label = label;
+      group.append(...shown2.map(optionOf));
+      return group;
+    }));
     select.value = [...select.options].some((o) => o.value === keep) ? keep : "";
-    select.title = offline ? say("robotsOffline") : !everything && rows2.length === 0 ? say("listEmpty") : unavailable ? say("listUnavailable", { n: unavailable }) : machines.length ? "" : say("robotsNone");
+    select.title = offline ? say("robotsOffline") : groups.some((g) => g.rows.length) ? "" : say("robotsNone");
     select.setAttribute("aria-label", say("place"));
+  }
+  function relabel(l) {
+    const w = listWords();
+    if (l.id === "auto:own") return w.own;
+    if (l.id === "auto:records") return w.records;
+    return l.label === listWords().defaultName || !l.label ? w.defaultName : l.label;
   }
   onLang(drawSelect);
   const devicesSelect2 = opts.devicesSelect ?? null;
@@ -60855,17 +60791,24 @@ function mountPlaceUi(opts) {
     }
     offline = answer.offline === true;
     machines = machineRows(answer);
-    let lists = null;
+    let answer2 = null;
     try {
-      lists = await api2.get("lists");
+      answer2 = await api2.get("lists");
     } catch {
-      lists = null;
+      answer2 = null;
     }
-    const firstTime = choices.length <= 2 && openId === ALL;
-    choices = listChoicesOf(lists, listWords());
-    const wanted = !firstTime && choices.some((c2) => c2.id === openId) ? openId : defaultChoiceOf(choices);
-    await openList(wanted);
-    drawLists();
+    listLabels = listLabelsOf(answer2, listWords());
+    const read = [];
+    for (const l of listLabels) {
+      try {
+        const opened = await api2.get(`lists/${l.id}`);
+        read.push({ label: l.label, items: Array.isArray(opened?.items) ? opened.items : [] });
+      } catch {
+        read.push({ label: l.label, items: [] });
+        opts.say(say("listUnreadable"));
+      }
+    }
+    lists = read;
     drawDevices();
     drawSelect();
     if (offline) opts.say(say("robotsOffline"));
@@ -61296,8 +61239,6 @@ function mountPlaceUi(opts) {
     refresh,
     holding: () => pressed !== null || carrying !== null,
     cancel,
-    filter,
-    listSelect,
     pathToggle
   };
 }
@@ -61577,7 +61518,7 @@ function recordOf({ motion, product, repo, episode, createdAt = null, source = n
     source: source ?? { huggingFace: repo, episode }
   };
 }
-var LOCAL2 = "local:/";
+var LOCAL = "local:/";
 function localDataset(files, parquet) {
   const list = Array.from(files ?? []).filter((f2) => f2 && typeof f2.webkitRelativePath === "string");
   const infos = list.map((f2) => f2.webkitRelativePath).filter((p4) => p4 === "meta/info.json" || p4.endsWith("/meta/info.json"));
@@ -61585,7 +61526,7 @@ function localDataset(files, parquet) {
   const top = infos.sort((a, b3) => a.split("/").length - b3.split("/").length)[0].slice(0, -"meta/info.json".length);
   const byPath = new Map(list.filter((f2) => f2.webkitRelativePath.startsWith(top)).map((f2) => [f2.webkitRelativePath.slice(top.length), f2]));
   const name = top.replace(/\/$/, "").split("/").pop() || "dataset";
-  const fileAt = (url) => url.startsWith(LOCAL2) ? byPath.get(url.slice(LOCAL2.length)) : void 0;
+  const fileAt = (url) => url.startsWith(LOCAL) ? byPath.get(url.slice(LOCAL.length)) : void 0;
   const fetchImpl = async (url) => {
     const file = fileAt(url);
     if (!file) return { ok: false, status: 404, json: async () => ({}) };
@@ -61593,10 +61534,10 @@ function localDataset(files, parquet) {
   };
   const asyncBufferFromUrl2 = async ({ url }) => {
     const file = fileAt(url);
-    if (!file) throw new Error(`no file ${url.slice(LOCAL2.length)} in the folder`);
-    return { byteLength: file.size, slice: (start, end) => file.slice(start, end).arrayBuffer(), file, path: url.slice(LOCAL2.length) };
+    if (!file) throw new Error(`no file ${url.slice(LOCAL.length)} in the folder`);
+    return { byteLength: file.size, slice: (start, end) => file.slice(start, end).arrayBuffer(), file, path: url.slice(LOCAL.length) };
   };
-  return { name, ref: { repo: name, base: LOCAL2 }, deps: { fetchImpl, parquet: { ...parquet, asyncBufferFromUrl: asyncBufferFromUrl2 } } };
+  return { name, ref: { repo: name, base: LOCAL }, deps: { fetchImpl, parquet: { ...parquet, asyncBufferFromUrl: asyncBufferFromUrl2 } } };
 }
 
 // src/pane/lerobot.ts
@@ -72001,7 +71942,7 @@ feedButton.addEventListener("click", () => {
   feed.setOn(!feed.on());
   if (feed.on()) say2(say("feedOn"));
 });
-bar.append(backgroundMenu.menu, cameraSelect, playback, floorStart, place.listSelect, place.filter, placeSelect, devicesSelect, place.pathToggle, saveMenu.menu, feedButton);
+bar.append(backgroundMenu.menu, cameraSelect, playback, floorStart, placeSelect, devicesSelect, place.pathToggle, saveMenu.menu, feedButton);
 onLang(() => {
   drawPlayButton();
   cameraAria();

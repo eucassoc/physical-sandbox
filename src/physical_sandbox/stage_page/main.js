@@ -1,11 +1,11 @@
 var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
-var __esm = (fn2, res, err) => function __init() {
-  if (err) throw err[0];
+var __esm = (fn2, res, err2) => function __init() {
+  if (err2) throw err2[0];
   try {
     return fn2 && (res = (0, fn2[__getOwnPropNames(fn2)[0]])(fn2 = 0)), res;
   } catch (e) {
-    throw err = [e], e;
+    throw err2 = [e], e;
   }
 };
 var __export = (target, all) => {
@@ -18407,16 +18407,16 @@ var init_three_core = __esm({
             const callback = callbacks[i2];
             if (callback.onLoad) callback.onLoad(data);
           }
-        }).catch((err) => {
+        }).catch((err2) => {
           const callbacks = loading[url];
           if (callbacks === void 0) {
             this.manager.itemError(url);
-            throw err;
+            throw err2;
           }
           delete loading[url];
           for (let i2 = 0, il = callbacks.length; i2 < il; i2++) {
             const callback = callbacks[i2];
-            if (callback.onError) callback.onError(err);
+            if (callback.onError) callback.onError(err2);
           }
           this.manager.itemError(url);
         }).finally(() => {
@@ -24699,7 +24699,7 @@ function WebGLPrograms(renderer, environments, extensions, capabilities, binding
 }
 function WebGLProperties() {
   let properties = /* @__PURE__ */ new WeakMap();
-  function has(object) {
+  function has2(object) {
     return properties.has(object);
   }
   function get(object) {
@@ -24720,7 +24720,7 @@ function WebGLProperties() {
     properties = /* @__PURE__ */ new WeakMap();
   }
   return {
-    has,
+    has: has2,
     get,
     remove,
     update,
@@ -26479,7 +26479,7 @@ function WebGLTextures(_gl, extensions, state, properties, capabilities, utils, 
   let useOffscreenCanvas = false;
   try {
     useOffscreenCanvas = typeof OffscreenCanvas !== "undefined" && new OffscreenCanvas(1, 1).getContext("2d") !== null;
-  } catch (err) {
+  } catch (err2) {
   }
   function createCanvas(width, height) {
     return useOffscreenCanvas ? new OffscreenCanvas(width, height) : createElementNS("canvas");
@@ -32938,28 +32938,28 @@ function Ti2(i2, t, e, n2, s, o, r2, l) {
   return p4 < r2 || p4 > l ? null : { distance: p4, point: s.clone() };
 }
 function pn(i2, t, e, n2, s, o, r2, l, c2, p4, u2) {
-  at2.fromBufferAttribute(t, o), ut2.fromBufferAttribute(t, r2), pt2.fromBufferAttribute(t, l);
-  let a = Ti2(i2, at2, ut2, pt2, Ct2, c2, p4, u2);
+  at3.fromBufferAttribute(t, o), ut2.fromBufferAttribute(t, r2), pt2.fromBufferAttribute(t, l);
+  let a = Ti2(i2, at3, ut2, pt2, Ct2, c2, p4, u2);
   if (a) {
     if (n2) {
       ee2.fromBufferAttribute(n2, o), ne2.fromBufferAttribute(n2, r2), ie2.fromBufferAttribute(n2, l), a.uv = new Vector2();
-      let m3 = Triangle.getInterpolation(Ct2, at2, ut2, pt2, ee2, ne2, ie2, a.uv);
+      let m3 = Triangle.getInterpolation(Ct2, at3, ut2, pt2, ee2, ne2, ie2, a.uv);
       te2 || (a.uv = m3);
     }
     if (s) {
       ee2.fromBufferAttribute(s, o), ne2.fromBufferAttribute(s, r2), ie2.fromBufferAttribute(s, l), a.uv1 = new Vector2();
-      let m3 = Triangle.getInterpolation(Ct2, at2, ut2, pt2, ee2, ne2, ie2, a.uv1);
+      let m3 = Triangle.getInterpolation(Ct2, at3, ut2, pt2, ee2, ne2, ie2, a.uv1);
       te2 || (a.uv1 = m3), xi2 && (a.uv2 = a.uv1);
     }
     if (e) {
       fn.fromBufferAttribute(e, o), an2.fromBufferAttribute(e, r2), un2.fromBufferAttribute(e, l), a.normal = new Vector3();
-      let m3 = Triangle.getInterpolation(Ct2, at2, ut2, pt2, fn, an2, un2, a.normal);
+      let m3 = Triangle.getInterpolation(Ct2, at3, ut2, pt2, fn, an2, un2, a.normal);
       a.normal.dot(i2.direction) > 0 && a.normal.multiplyScalar(-1), te2 || (a.normal = m3);
     }
     let f2 = { a: o, b: r2, c: l, normal: new Vector3(), materialIndex: 0 };
-    if (Triangle.getNormal(at2, ut2, pt2, f2.normal), a.face = f2, a.faceIndex = o, te2) {
+    if (Triangle.getNormal(at3, ut2, pt2, f2.normal), a.face = f2, a.faceIndex = o, te2) {
       let m3 = new Vector3();
-      Triangle.getBarycoord(Ct2, at2, ut2, pt2, m3), a.barycoord = m3;
+      Triangle.getBarycoord(Ct2, at3, ut2, pt2, m3), a.barycoord = m3;
     }
   }
   return a;
@@ -33305,7 +33305,7 @@ function Rn(i2, t, e, n2 = {}, s = {}, o = 0, r2 = 1 / 0) {
 function Ve(i2, t, e) {
   return i2 === null ? null : (i2.point.applyMatrix4(t.matrixWorld), i2.distance = i2.point.distanceTo(e.ray.origin), i2.object = t, i2);
 }
-var yt2, Mt2, Xt, j3, we, Ae2, J, xt2, W, Zt2, it2, Xe2, Kn, Tt3, Kt2, st2, _e2, R, rt2, At2, ht2, Wt2, Dt3, $t2, ot2, wt2, _t2, Se, Ee2, ge2, Qt2, Qe2, Je2, Pt, Jt2, jt2, Z3, ai2, vt2, en, mi2, et2, sn2, k3, H2, be2, Y2, Ot2, Fe2, te2, xi2, at2, ut2, pt2, ee2, ne2, ie2, fn, an2, un2, Ct2, hi, se2, Et2, gt2, zt2, Sn, re2, oe2, Le2, Ht2, Pi2, Bi2, Si2, Ei2, gi2, le2, It2, Nt2, qt2, Fn, fe, ae2, Ce2, kt2, Fi2, Mi2, Ri2, Di2, pe2, me2, Ln, vn, On, ze, He2;
+var yt2, Mt2, Xt, j3, we, Ae2, J, xt2, W, Zt2, it2, Xe2, Kn, Tt3, Kt2, st2, _e2, R, rt2, At2, ht2, Wt2, Dt3, $t2, ot2, wt2, _t2, Se, Ee2, ge2, Qt2, Qe2, Je2, Pt, Jt2, jt2, Z3, ai2, vt2, en, mi2, et2, sn2, k3, H2, be2, Y2, Ot2, Fe2, te2, xi2, at3, ut2, pt2, ee2, ne2, ie2, fn, an2, un2, Ct2, hi, se2, Et2, gt2, zt2, Sn, re2, oe2, Le2, Ht2, Pi2, Bi2, Si2, Ei2, gi2, le2, It2, Nt2, qt2, Fn, fe, ae2, Ce2, kt2, Fi2, Mi2, Ri2, Di2, pe2, me2, Ln, vn, On, ze, He2;
 var init_bvh = __esm({
   "src/vendor/bvh.js"() {
     "use strict";
@@ -33922,7 +33922,7 @@ var init_bvh = __esm({
     Fe2 = new Vector3();
     te2 = parseInt(REVISION) >= 169;
     xi2 = parseInt(REVISION) <= 161;
-    at2 = new Vector3();
+    at3 = new Vector3();
     ut2 = new Vector3();
     pt2 = new Vector3();
     ee2 = new Vector2();
@@ -34123,9 +34123,9 @@ var init_bvh = __esm({
 function poseOf(place2, toWorld) {
   const [x, y, z3 = 0] = place2.position;
   const yaw = Number.isFinite(place2.yaw) ? place2.yaw : 0;
-  const at3 = toWorld([x, y, z3]).clone();
-  const forward = toWorld([x + Math.cos(yaw), y + Math.sin(yaw), z3]).clone().sub(at3);
-  return { at: at3, forward };
+  const at4 = toWorld([x, y, z3]).clone();
+  const forward = toWorld([x + Math.cos(yaw), y + Math.sin(yaw), z3]).clone().sub(at4);
+  return { at: at4, forward };
 }
 function watchOver(points) {
   if (!points.length) return null;
@@ -34226,14 +34226,14 @@ function createSolids({ liftM = LIFT_M } = {}) {
      * standing at `at` and heading along `forward` (poseOf), or null. `forward`'s length is the
      * world's metres to one of the robot's.
      */
-    hitOf(size, { at: at3, forward }) {
+    hitOf(size, { at: at4, forward }) {
       if (!size || shapes.size === 0) return null;
       const scale2 = forward.length();
       if (!(scale2 > 0)) return null;
       x.copy(forward).multiplyScalar(1 / scale2);
       zAxis.crossVectors(x, UP).normalize();
       yAxis.crossVectors(zAxis, x).normalize();
-      boxToWorld.makeBasis(x.multiplyScalar(scale2), yAxis.multiplyScalar(scale2), zAxis.multiplyScalar(scale2)).setPosition(at3);
+      boxToWorld.makeBasis(x.multiplyScalar(scale2), yAxis.multiplyScalar(scale2), zAxis.multiplyScalar(scale2)).setPosition(at4);
       const bottom = Math.min(liftM, size.heightM / 2);
       box.min.set(-size.lengthM / 2, bottom, -size.widthM / 2);
       box.max.set(size.lengthM / 2, size.heightM, size.widthM / 2);
@@ -34864,7 +34864,7 @@ function AC(Q3) {
 }
 function YC(Q3) {
   let A2 = Og.get(Q3);
-  return A2 || (A2 = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: MB, fragmentShader: Q3.shader, uniforms: Q3.uniforms }), Og.set(Q3, A2), A2);
+  return A2 || (A2 = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: MB2, fragmentShader: Q3.shader, uniforms: Q3.uniforms }), Og.set(Q3, A2), A2);
 }
 function cQ(Q3, A2, I3 = "add") {
   let g = () => {
@@ -35290,7 +35290,7 @@ function PE() {
   let A2 = navigator.userAgentData;
   return A2 && typeof A2.mobile == "boolean" ? A2.mobile : false;
 }
-var bQ, qI, PQ, rA, O2, pA, OQ, zg, _g, ZQ, $g, AQ, IQ, WQ, gQ, vQ, VI, GA, r, CI, wI, r, r, r, r, QQ, r, XQ, VQ, xI, CA, pI, BQ, PA, jQ, V3, CQ, zQ, aA, iA, fI, _Q, uI, AB, jI, IB, QB, BB, CB, zE, _E, bI, c, DA, $4, LA, UA, W2, RI, oB, rg, wB, L2, sB, aB, Gg, GB, yB, sI, LI, yg, kg, DQ, wA, sA, FB, oQ, MB, eB, Ig, qg, Qg, Bg, xg, pg, fg, cA, $A, AI, II, gI, FI, mB, ZI, iI, DI, J2, zB, aQ, GQ, _B, yQ, Pg, cI, IC, HI, p2, v2, hg, hQ, gC, QC, BC, ig, gA, TA, CC, SQ, Tg, AA, XA, Sg, tQ, EC, iC, RQ, DC, oC, $E, wC, sC, aC, Ai2, GC, Dg, FQ, yC, kC, hC, SC, JQ, tC, RC, mg, FC, JC, NC, cC, MC, eC, UC, LC, HC, X3, tg, hA, JI, mA, nI, nC, NQ, QA, Rg, MI, Og, OA, ZA, WA, dC, lC, qC, eI, xC, pC, fC, uC, bC, PC, TC, mC, OC, ZC, WC, vC, WI, vA, MQ, XC, VC, jC, zC, _C, UI, Fg, Ii2, UQ, $C, gi3, QE, Jg, Ng, cg, xA, hI, SI, og, wg, sg, zA, nQ, iE, kA, vg, YQ, FA, GE, yE, kE, hE, _A, SE, tE, RE, FE, Qi, YI, rI, NE, ME, eE, Bi3, Ci2, ag, HA, HE, nE, Xg, YE, rE, KE, dE, eA, lE, qE, xE, pE, fE, uE, bE, Ei3, XI, tI, Vg, ii3, jg, TE, Di3, oi2, wi2, si2;
+var bQ, qI, PQ, rA, O2, pA, OQ, zg, _g, ZQ, $g, AQ, IQ, WQ, gQ, vQ, VI, GA, r, CI, wI, r, r, r, r, QQ, r, XQ, VQ, xI, CA, pI, BQ, PA, jQ, V3, CQ, zQ, aA, iA, fI, _Q, uI, AB, jI, IB, QB, BB, CB, zE, _E, bI, c, DA, $4, LA, UA, W2, RI, oB, rg, wB, L2, sB, aB, Gg, GB, yB, sI, LI, yg, kg, DQ, wA, sA, FB, oQ, MB2, eB, Ig, qg, Qg, Bg, xg, pg, fg, cA, $A, AI, II, gI, FI, mB, ZI, iI, DI, J2, zB, aQ, GQ, _B, yQ, Pg, cI, IC, HI, p2, v2, hg, hQ, gC, QC, BC, ig, gA, TA, CC, SQ, Tg, AA, XA, Sg, tQ, EC, iC, RQ, DC, oC, $E, wC, sC, aC, Ai2, GC, Dg, FQ, yC, kC, hC, SC, JQ, tC, RC, mg, FC, JC, NC, cC, MC, eC, UC, LC, HC, X3, tg, hA, JI, mA, nI, nC, NQ, QA, Rg, MI, Og, OA, ZA, WA, dC, lC, qC, eI, xC, pC, fC, uC, bC, PC, TC, mC, OC, ZC, WC, vC, WI, vA, MQ, XC, VC, jC, zC, _C, UI, Fg, Ii2, UQ, $C, gi3, QE, Jg, Ng, cg, xA, hI, SI, og, wg, sg, zA, nQ, iE, kA, vg, YQ, FA, GE, yE, kE, hE, _A, SE, tE, RE, FE, Qi, YI, rI, NE, ME, eE, Bi3, Ci2, ag, HA, HE, nE, Xg, YE, rE, KE, dE, eA, lE, qE, xE, pE, fE, uE, bE, Ei3, XI, tI, Vg, ii3, jg, TE, Di3, oi2, wi2, si2;
 var init_spark = __esm({
   "src/vendor/spark.js"() {
     "use strict";
@@ -35832,7 +35832,7 @@ var init_spark = __esm({
     sA = yg ? SB : tB;
     FB = new Quaternion();
     oQ = { center: new Vector3(), scales: new Vector3(), quaternion: new Quaternion(), color: new Color(), opacity: 0 };
-    MB = b2(`
+    MB2 = b2(`
   precision highp float;
 
   in vec3 position;
@@ -42063,9 +42063,9 @@ function centralBox(xyz, share) {
     for (let i2 = 0; i2 < n2; i2++)
       values[i2] = xyz[i2 * 3 + axis];
     values.sort();
-    const at3 = (q4) => values[Math.min(n2 - 1, Math.max(0, Math.round(q4 * (n2 - 1))))];
-    min[axis] = n2 < 20 ? values[0] : at3(share);
-    max[axis] = n2 < 20 ? values[n2 - 1] : at3(1 - share);
+    const at4 = (q4) => values[Math.min(n2 - 1, Math.max(0, Math.round(q4 * (n2 - 1))))];
+    min[axis] = n2 < 20 ? values[0] : at4(share);
+    max[axis] = n2 < 20 ? values[n2 - 1] : at4(1 - share);
   }
   return { min, max };
 }
@@ -45937,7 +45937,7 @@ var init_usd = __esm({
 function findSurfaces(positions, index, up) {
   const count = index ? Math.floor(index.length / 3) : Math.floor(positions.length / 9);
   const vertexOf = (t, k5) => index ? index[t * 3 + k5] : t * 3 + k5;
-  const at3 = (v3) => [positions[v3 * 3], positions[v3 * 3 + 1], positions[v3 * 3 + 2]];
+  const at4 = (v3) => [positions[v3 * 3], positions[v3 * 3 + 1], positions[v3 * 3 + 2]];
   const minCos = Math.cos(MAX_TILT_DEG * Math.PI / 180);
   const corners = [];
   const normals = [];
@@ -45945,7 +45945,7 @@ function findSurfaces(positions, index, up) {
   const heights = new Float64Array(count);
   const facingUp = new Uint8Array(count);
   for (let t = 0; t < count; t++) {
-    const [a, b3, c2] = [at3(vertexOf(t, 0)), at3(vertexOf(t, 1)), at3(vertexOf(t, 2))];
+    const [a, b3, c2] = [at4(vertexOf(t, 0)), at4(vertexOf(t, 1)), at4(vertexOf(t, 2))];
     const u2 = [b3[0] - a[0], b3[1] - a[1], b3[2] - a[2]], w = [c2[0] - a[0], c2[1] - a[1], c2[2] - a[2]];
     const n2 = [u2[1] * w[2] - u2[2] * w[1], u2[2] * w[0] - u2[0] * w[2], u2[0] * w[1] - u2[1] * w[0]];
     const length = Math.hypot(n2[0], n2[1], n2[2]);
@@ -46208,12 +46208,12 @@ var init_splat_heights = __esm({
 });
 
 // src/pscom/bg3d/splat-collision.js
-function onMesh(holder, at3, scale2) {
+function onMesh(holder, at4, scale2) {
   const reach = FAT_FLOOR_M * (scale2 > 0 ? scale2 : 1);
   const above = reach * 1.05;
-  const caster = new Raycaster(at3.clone().add(new Vector3(0, above, 0)), DOWN, 0, above);
-  const hit = caster.intersectObject(holder, true).find((h) => h.point.y <= at3.y + reach * 1.01);
-  return hit && hit.point.y > at3.y ? new Vector3(at3.x, hit.point.y, at3.z) : at3;
+  const caster = new Raycaster(at4.clone().add(new Vector3(0, above, 0)), DOWN, 0, above);
+  const hit = caster.intersectObject(holder, true).find((h) => h.point.y <= at4.y + reach * 1.01);
+  return hit && hit.point.y > at4.y ? new Vector3(at4.x, hit.point.y, at4.z) : at4;
 }
 function createSplatCollision(group, splatBox, splatCentres = () => null) {
   let taken = null;
@@ -46975,13 +46975,13 @@ function getTreePath(tree, name) {
 }
 function getPhysicalColumns(schemaTree2) {
   const columns = [];
-  function traverse(node) {
-    if (node.children.length) {
-      for (const child of node.children) {
+  function traverse(node2) {
+    if (node2.children.length) {
+      for (const child of node2.children) {
         traverse(child);
       }
     } else {
-      columns.push(node.path.join("."));
+      columns.push(node2.path.join("."));
     }
   }
   traverse(schemaTree2);
@@ -48418,11 +48418,11 @@ function coalesceByteRanges(ranges, maxGap = 0, maxSize = Infinity) {
 }
 function physicalSchemaElements(schemaTree2) {
   const elements = {};
-  function traverse(node) {
-    if (node.children.length) {
-      for (const child of node.children) traverse(child);
+  function traverse(node2) {
+    if (node2.children.length) {
+      for (const child of node2.children) traverse(child);
     } else {
-      elements[node.path.join(".")] = node.element;
+      elements[node2.path.join(".")] = node2.element;
     }
   }
   traverse(schemaTree2);
@@ -48735,12 +48735,12 @@ function assembleColumn(schema, columns, parsers, rowStart, rowEnd, schemaPath) 
   for (let row = 0; row < rows.length; row++) rows[row] = read();
   return rows;
 }
-function reader(node, def, rep, ctx, unwrap) {
-  const { repetition_type } = node.element;
+function reader(node2, def, rep, ctx, unwrap) {
+  const { repetition_type } = node2.element;
   if (repetition_type !== "REQUIRED") def++;
   if (repetition_type === "REPEATED") rep++;
   const start = ctx.leaves.length;
-  const read = element(node, def, rep, ctx, unwrap);
+  const read = element(node2, def, rep, ctx, unwrap);
   const leaves = ctx.leaves.slice(start);
   const [first] = leaves;
   if (repetition_type === "REPEATED") {
@@ -48757,7 +48757,7 @@ function reader(node, def, rep, ctx, unwrap) {
     };
   }
   if (repetition_type === "OPTIONAL") {
-    if (!node.children.length) {
+    if (!node2.children.length) {
       const { definitionLevels } = first;
       return () => definitionLevels[first.i++] === def ? nextValue(first) : null;
     }
@@ -48765,12 +48765,12 @@ function reader(node, def, rep, ctx, unwrap) {
   }
   return read;
 }
-function element(node, def, rep, ctx, unwrap) {
-  const { children } = node;
+function element(node2, def, rep, ctx, unwrap) {
+  const { children } = node2;
   if (!children.length) {
-    const column = ctx.columns.get(node.path.join("."));
+    const column = ctx.columns.get(node2.path.join("."));
     if (!column?.definitionLevels || !column.repetitionLevels) {
-      throw new Error(`parquet column missing levels: ${node.path.join(".")}`);
+      throw new Error(`parquet column missing levels: ${node2.path.join(".")}`);
     }
     const { skipped, data, definitionLevels, repetitionLevels } = column;
     const leaf = {
@@ -48790,10 +48790,10 @@ function element(node, def, rep, ctx, unwrap) {
       return nextValue(leaf);
     };
   }
-  if (ctx.schemaPath) return reader(ctx.schemaPath[node.path.length + 1], def, rep, ctx);
+  if (ctx.schemaPath) return reader(ctx.schemaPath[node2.path.length + 1], def, rep, ctx);
   if (unwrap && children.length === 1) return reader(children[0], def, rep, ctx);
-  if (isListLike(node)) return reader(children[0], def, rep, ctx, true);
-  if (isMapLike(node)) {
+  if (isListLike(node2)) return reader(children[0], def, rep, ctx, true);
+  if (isMapLike(node2)) {
     const start = ctx.leaves.length;
     def++;
     rep++;
@@ -48812,11 +48812,11 @@ function element(node, def, rep, ctx, unwrap) {
   }
   const names = children.map((child) => child.element.name);
   const fields = children.map((child) => reader(child, def, rep, ctx));
-  const variant = node.element.logical_type?.type === "VARIANT";
+  const variant = node2.element.logical_type?.type === "VARIANT";
   return () => {
-    const struct = {};
-    for (let k5 = 0; k5 < fields.length; k5++) struct[names[k5]] = fields[k5]();
-    return variant ? decodeVariantColumn(struct, ctx.parsers) : struct;
+    const struct2 = {};
+    for (let k5 = 0; k5 < fields.length; k5++) struct2[names[k5]] = fields[k5]();
+    return variant ? decodeVariantColumn(struct2, ctx.parsers) : struct2;
   };
 }
 function nextValue(leaf) {
@@ -50585,6 +50585,6575 @@ var init_src = __esm({
   }
 });
 
+// node_modules/jsfive/dist/esm/index.mjs
+var esm_exports = {};
+__export(esm_exports, {
+  Dataset: () => Dataset,
+  File: () => File,
+  Filters: () => Filters,
+  Group: () => Group2
+});
+function _unpack_struct_from(structure, buf, offset = 0) {
+  var output = /* @__PURE__ */ new Map();
+  for (let [key, fmt] of structure.entries()) {
+    let value = struct.unpack_from("<" + fmt, buf, offset);
+    offset += struct.calcsize(fmt);
+    if (value.length == 1) {
+      value = value[0];
+    }
+    ;
+    output.set(key, value);
+  }
+  return output;
+}
+function assert(thing) {
+  if (!thing) {
+    thing();
+  }
+}
+function _structure_size(structure) {
+  var fmt = "<" + Array.from(structure.values()).join("");
+  return struct.calcsize(fmt);
+}
+function _padded_size(size, padding_multiple = 8) {
+  return Math.ceil(size / padding_multiple) * padding_multiple;
+}
+function dtype_getter(dtype_str) {
+  var big_endian = struct._is_big_endian(dtype_str);
+  var getter, nbytes;
+  if (/S/.test(dtype_str)) {
+    getter = "getString";
+    nbytes = ((dtype_str.match(/S(\d*)/) || [])[1] || 1) | 0;
+  } else {
+    let [_2, fstr, bytestr] = dtype_str.match(/[<>=!@]?(i|u|f)(\d*)/);
+    nbytes = parseInt(bytestr || 4, 10);
+    let nbits = nbytes * 8;
+    getter = "get" + dtype_to_format[fstr] + nbits.toFixed();
+  }
+  return [getter, big_endian, nbytes];
+}
+function isBigEndian() {
+  const array = new Uint8Array(4);
+  const view = new Uint32Array(array.buffer);
+  return !((view[0] = 1) & array[0]);
+}
+function decodeFloat16(low, high) {
+  let sign2 = (high & 128) >> 7;
+  let exponent = (high & 124) >> 2;
+  let fraction = ((high & 3) << 8) + low;
+  let magnitude;
+  if (exponent == 31) {
+    magnitude = fraction == 0 ? Infinity : NaN;
+  } else if (exponent == 0) {
+    magnitude = 2 ** -14 * (fraction / 1024);
+  } else {
+    magnitude = 2 ** (exponent - 15) * (1 + fraction / 1024);
+  }
+  return sign2 ? -magnitude : magnitude;
+}
+function bitSize(integer) {
+  return integer.toString(2).length;
+}
+function _unpack_integer(nbytes, fh, offset = 0, littleEndian = true) {
+  let bytes = new Uint8Array(fh.slice(offset, offset + nbytes));
+  if (!littleEndian) {
+    bytes.reverse();
+  }
+  let integer = bytes.reduce((accumulator, currentValue, index) => accumulator + (currentValue << index * 8), 0);
+  return integer;
+}
+function zero$1(buf) {
+  let len = buf.length;
+  while (--len >= 0) {
+    buf[len] = 0;
+  }
+}
+function StaticTreeDesc(static_tree, extra_bits, extra_base, elems, max_length) {
+  this.static_tree = static_tree;
+  this.extra_bits = extra_bits;
+  this.extra_base = extra_base;
+  this.elems = elems;
+  this.max_length = max_length;
+  this.has_stree = static_tree && static_tree.length;
+}
+function TreeDesc(dyn_tree, stat_desc) {
+  this.dyn_tree = dyn_tree;
+  this.max_code = 0;
+  this.stat_desc = stat_desc;
+}
+function Config(good_length, max_lazy, nice_length, max_chain, func) {
+  this.good_length = good_length;
+  this.max_lazy = max_lazy;
+  this.nice_length = nice_length;
+  this.max_chain = max_chain;
+  this.func = func;
+}
+function DeflateState() {
+  this.strm = null;
+  this.status = 0;
+  this.pending_buf = null;
+  this.pending_buf_size = 0;
+  this.pending_out = 0;
+  this.pending = 0;
+  this.wrap = 0;
+  this.gzhead = null;
+  this.gzindex = 0;
+  this.method = Z_DEFLATED$2;
+  this.last_flush = -1;
+  this.w_size = 0;
+  this.w_bits = 0;
+  this.w_mask = 0;
+  this.window = null;
+  this.window_size = 0;
+  this.prev = null;
+  this.head = null;
+  this.ins_h = 0;
+  this.hash_size = 0;
+  this.hash_bits = 0;
+  this.hash_mask = 0;
+  this.hash_shift = 0;
+  this.block_start = 0;
+  this.match_length = 0;
+  this.prev_match = 0;
+  this.match_available = 0;
+  this.strstart = 0;
+  this.match_start = 0;
+  this.lookahead = 0;
+  this.prev_length = 0;
+  this.max_chain_length = 0;
+  this.max_lazy_match = 0;
+  this.level = 0;
+  this.strategy = 0;
+  this.good_match = 0;
+  this.nice_match = 0;
+  this.dyn_ltree = new Uint16Array(HEAP_SIZE * 2);
+  this.dyn_dtree = new Uint16Array((2 * D_CODES + 1) * 2);
+  this.bl_tree = new Uint16Array((2 * BL_CODES + 1) * 2);
+  zero(this.dyn_ltree);
+  zero(this.dyn_dtree);
+  zero(this.bl_tree);
+  this.l_desc = null;
+  this.d_desc = null;
+  this.bl_desc = null;
+  this.bl_count = new Uint16Array(MAX_BITS + 1);
+  this.heap = new Uint16Array(2 * L_CODES + 1);
+  zero(this.heap);
+  this.heap_len = 0;
+  this.heap_max = 0;
+  this.depth = new Uint16Array(2 * L_CODES + 1);
+  zero(this.depth);
+  this.sym_buf = 0;
+  this.lit_bufsize = 0;
+  this.sym_next = 0;
+  this.sym_end = 0;
+  this.opt_len = 0;
+  this.static_len = 0;
+  this.matches = 0;
+  this.insert = 0;
+  this.bi_buf = 0;
+  this.bi_valid = 0;
+}
+function ZStream() {
+  this.input = null;
+  this.next_in = 0;
+  this.avail_in = 0;
+  this.total_in = 0;
+  this.output = null;
+  this.next_out = 0;
+  this.avail_out = 0;
+  this.total_out = 0;
+  this.msg = "";
+  this.state = null;
+  this.data_type = 2;
+  this.adler = 0;
+}
+function Deflate$1(options) {
+  this.options = common2.assign({
+    level: Z_DEFAULT_COMPRESSION,
+    method: Z_DEFLATED$1,
+    chunkSize: 16384,
+    windowBits: 15,
+    memLevel: 8,
+    strategy: Z_DEFAULT_STRATEGY
+  }, options || {});
+  let opt = this.options;
+  if (opt.raw && opt.windowBits > 0) {
+    opt.windowBits = -opt.windowBits;
+  } else if (opt.gzip && opt.windowBits > 0 && opt.windowBits < 16) {
+    opt.windowBits += 16;
+  }
+  this.err = 0;
+  this.msg = "";
+  this.ended = false;
+  this.chunks = [];
+  this.strm = new zstream();
+  this.strm.avail_out = 0;
+  let status = deflate_1$2.deflateInit2(
+    this.strm,
+    opt.level,
+    opt.method,
+    opt.windowBits,
+    opt.memLevel,
+    opt.strategy
+  );
+  if (status !== Z_OK$2) {
+    throw new Error(messages[status]);
+  }
+  if (opt.header) {
+    deflate_1$2.deflateSetHeader(this.strm, opt.header);
+  }
+  if (opt.dictionary) {
+    let dict;
+    if (typeof opt.dictionary === "string") {
+      dict = strings.string2buf(opt.dictionary);
+    } else if (toString$1.call(opt.dictionary) === "[object ArrayBuffer]") {
+      dict = new Uint8Array(opt.dictionary);
+    } else {
+      dict = opt.dictionary;
+    }
+    status = deflate_1$2.deflateSetDictionary(this.strm, dict);
+    if (status !== Z_OK$2) {
+      throw new Error(messages[status]);
+    }
+    this._dict_set = true;
+  }
+}
+function deflate$1(input, options) {
+  const deflator = new Deflate$1(options);
+  deflator.push(input, true);
+  if (deflator.err) {
+    throw deflator.msg || messages[deflator.err];
+  }
+  return deflator.result;
+}
+function deflateRaw$1(input, options) {
+  options = options || {};
+  options.raw = true;
+  return deflate$1(input, options);
+}
+function gzip$1(input, options) {
+  options = options || {};
+  options.gzip = true;
+  return deflate$1(input, options);
+}
+function InflateState() {
+  this.strm = null;
+  this.mode = 0;
+  this.last = false;
+  this.wrap = 0;
+  this.havedict = false;
+  this.flags = 0;
+  this.dmax = 0;
+  this.check = 0;
+  this.total = 0;
+  this.head = null;
+  this.wbits = 0;
+  this.wsize = 0;
+  this.whave = 0;
+  this.wnext = 0;
+  this.window = null;
+  this.hold = 0;
+  this.bits = 0;
+  this.length = 0;
+  this.offset = 0;
+  this.extra = 0;
+  this.lencode = null;
+  this.distcode = null;
+  this.lenbits = 0;
+  this.distbits = 0;
+  this.ncode = 0;
+  this.nlen = 0;
+  this.ndist = 0;
+  this.have = 0;
+  this.next = null;
+  this.lens = new Uint16Array(320);
+  this.work = new Uint16Array(288);
+  this.lendyn = null;
+  this.distdyn = null;
+  this.sane = 0;
+  this.back = 0;
+  this.was = 0;
+}
+function GZheader() {
+  this.text = 0;
+  this.time = 0;
+  this.xflags = 0;
+  this.os = 0;
+  this.extra = null;
+  this.extra_len = 0;
+  this.name = "";
+  this.comment = "";
+  this.hcrc = 0;
+  this.done = false;
+}
+function Inflate$1(options) {
+  this.options = common2.assign({
+    chunkSize: 1024 * 64,
+    windowBits: 15,
+    to: ""
+  }, options || {});
+  const opt = this.options;
+  if (opt.raw && opt.windowBits >= 0 && opt.windowBits < 16) {
+    opt.windowBits = -opt.windowBits;
+    if (opt.windowBits === 0) {
+      opt.windowBits = -15;
+    }
+  }
+  if (opt.windowBits >= 0 && opt.windowBits < 16 && !(options && options.windowBits)) {
+    opt.windowBits += 32;
+  }
+  if (opt.windowBits > 15 && opt.windowBits < 48) {
+    if ((opt.windowBits & 15) === 0) {
+      opt.windowBits |= 15;
+    }
+  }
+  this.err = 0;
+  this.msg = "";
+  this.ended = false;
+  this.chunks = [];
+  this.strm = new zstream();
+  this.strm.avail_out = 0;
+  let status = inflate_1$2.inflateInit2(
+    this.strm,
+    opt.windowBits
+  );
+  if (status !== Z_OK) {
+    throw new Error(messages[status]);
+  }
+  this.header = new gzheader();
+  inflate_1$2.inflateGetHeader(this.strm, this.header);
+  if (opt.dictionary) {
+    if (typeof opt.dictionary === "string") {
+      opt.dictionary = strings.string2buf(opt.dictionary);
+    } else if (toString2.call(opt.dictionary) === "[object ArrayBuffer]") {
+      opt.dictionary = new Uint8Array(opt.dictionary);
+    }
+    if (opt.raw) {
+      status = inflate_1$2.inflateSetDictionary(this.strm, opt.dictionary);
+      if (status !== Z_OK) {
+        throw new Error(messages[status]);
+      }
+    }
+  }
+}
+function inflate$1(input, options) {
+  const inflator = new Inflate$1(options);
+  inflator.push(input);
+  if (inflator.err) throw inflator.msg || messages[inflator.err];
+  return inflator.result;
+}
+function inflateRaw$1(input, options) {
+  options = options || {};
+  options.raw = true;
+  return inflate$1(input, options);
+}
+function _verify_fletcher32(chunk_buffer) {
+  var odd_chunk_buffer = chunk_buffer.byteLength % 2 != 0;
+  var data_length = chunk_buffer.byteLength - 4;
+  var view = new DataView(chunk_buffer);
+  var sum1 = 0;
+  var sum2 = 0;
+  for (var offset = 0; offset < data_length - 1; offset += 2) {
+    let datum = view.getUint16(offset, true);
+    sum1 = (sum1 + datum) % 65535;
+    sum2 = (sum2 + sum1) % 65535;
+  }
+  if (odd_chunk_buffer) {
+    let datum = view.getUint8(data_length - 1);
+    sum1 = (sum1 + datum) % 65535;
+    sum2 = (sum2 + sum1) % 65535;
+  }
+  var [ref_sum1, ref_sum2] = struct.unpack_from(">HH", chunk_buffer, data_length);
+  ref_sum1 = ref_sum1 % 65535;
+  ref_sum2 = ref_sum2 % 65535;
+  if (sum1 != ref_sum1 || sum2 != ref_sum2) {
+    throw 'ValueError("fletcher32 checksum invalid")';
+  }
+  return true;
+}
+function determine_data_shape(buf, offset) {
+  let version = struct.unpack_from("<B", buf, offset)[0];
+  var header;
+  if (version == 1) {
+    header = _unpack_struct_from(DATASPACE_MSG_HEADER_V1, buf, offset);
+    assert(header.get("version") == 1);
+    offset += DATASPACE_MSG_HEADER_V1_SIZE;
+  } else if (version == 2) {
+    header = _unpack_struct_from(DATASPACE_MSG_HEADER_V2, buf, offset);
+    assert(header.get("version") == 2);
+    offset += DATASPACE_MSG_HEADER_V2_SIZE;
+  } else {
+    throw "InvalidHDF5File('unknown dataspace message version')";
+  }
+  let ndims = header.get("dimensionality");
+  let dim_sizes = struct.unpack_from("<" + (ndims * 2).toFixed() + "I", buf, offset);
+  return dim_sizes.filter(function(s, i2) {
+    return i2 % 2 == 0;
+  });
+}
+function posix_dirname(p4) {
+  let sep = "/";
+  let i2 = p4.lastIndexOf(sep) + 1;
+  let head = p4.slice(0, i2);
+  let all_sep = new RegExp("^" + sep + "+$");
+  let end_sep = new RegExp(sep + "$");
+  if (head && !all_sep.test(head)) {
+    head = head.replace(end_sep, "");
+  }
+  return head;
+}
+function normpath(path) {
+  return path.replace(/\/(\/)+/g, "/");
+}
+var dtype_to_format, Struct, struct, WARN_OVERFLOW, MAX_INT64, MIN_INT64, MAX_UINT64, MIN_UINT64, DataView64, DatatypeMessage, DATATYPE_MSG, DATATYPE_MSG_SIZE, COMPOUND_PROP_DESC_V1, COMPOUND_PROP_DESC_V1_SIZE, DATATYPE_FIXED_POINT, DATATYPE_FLOATING_POINT, DATATYPE_TIME, DATATYPE_STRING, DATATYPE_BITFIELD, DATATYPE_OPAQUE, DATATYPE_COMPOUND, DATATYPE_REFERENCE, DATATYPE_ENUMERATED, DATATYPE_VARIABLE_LENGTH, DATATYPE_ARRAY, Z_FIXED$1, Z_BINARY, Z_TEXT, Z_UNKNOWN$1, STORED_BLOCK, STATIC_TREES, DYN_TREES, MIN_MATCH$1, MAX_MATCH$1, LENGTH_CODES$1, LITERALS$1, L_CODES$1, D_CODES$1, BL_CODES$1, HEAP_SIZE$1, MAX_BITS$1, Buf_size, MAX_BL_BITS, END_BLOCK, REP_3_6, REPZ_3_10, REPZ_11_138, extra_lbits, extra_dbits, extra_blbits, bl_order, DIST_CODE_LEN, static_ltree, static_dtree, _dist_code, _length_code, base_length, base_dist, static_l_desc, static_d_desc, static_bl_desc, d_code, put_short, send_bits, send_code, bi_reverse, bi_flush, gen_bitlen, gen_codes, tr_static_init, init_block, bi_windup, smaller, pqdownheap, compress_block, build_tree, scan_tree, send_tree, build_bl_tree, send_all_trees, detect_data_type, static_init_done, _tr_init$1, _tr_stored_block$1, _tr_align$1, _tr_flush_block$1, _tr_tally$1, _tr_init_1, _tr_stored_block_1, _tr_flush_block_1, _tr_tally_1, _tr_align_1, trees, adler32, adler32_1, makeTable, crcTable, crc32, crc32_1, messages, constants$2, _tr_init, _tr_stored_block, _tr_flush_block, _tr_tally, _tr_align, Z_NO_FLUSH$2, Z_PARTIAL_FLUSH, Z_FULL_FLUSH$1, Z_FINISH$3, Z_BLOCK$1, Z_OK$3, Z_STREAM_END$3, Z_STREAM_ERROR$2, Z_DATA_ERROR$2, Z_BUF_ERROR$1, Z_DEFAULT_COMPRESSION$1, Z_FILTERED, Z_HUFFMAN_ONLY, Z_RLE, Z_FIXED, Z_DEFAULT_STRATEGY$1, Z_UNKNOWN, Z_DEFLATED$2, MAX_MEM_LEVEL, MAX_WBITS$1, DEF_MEM_LEVEL, LENGTH_CODES, LITERALS, L_CODES, D_CODES, BL_CODES, HEAP_SIZE, MAX_BITS, MIN_MATCH, MAX_MATCH, MIN_LOOKAHEAD, PRESET_DICT, INIT_STATE, GZIP_STATE, EXTRA_STATE, NAME_STATE, COMMENT_STATE, HCRC_STATE, BUSY_STATE, FINISH_STATE, BS_NEED_MORE, BS_BLOCK_DONE, BS_FINISH_STARTED, BS_FINISH_DONE, OS_CODE, err, rank, zero, slide_hash, HASH_ZLIB, HASH, flush_pending, flush_block_only, put_byte, putShortMSB, read_buf, longest_match, fill_window, deflate_stored, deflate_fast, deflate_slow, deflate_rle, deflate_huff, configuration_table, lm_init, deflateStateCheck, deflateResetKeep, deflateReset, deflateSetHeader, deflateInit2, deflateInit, deflate$2, deflateEnd, deflateSetDictionary, deflateInit_1, deflateInit2_1, deflateReset_1, deflateResetKeep_1, deflateSetHeader_1, deflate_2$1, deflateEnd_1, deflateSetDictionary_1, deflateInfo, deflate_1$2, _has, assign, flattenChunks, common2, STR_APPLY_UIA_OK, _utf8len, string2buf, buf2binstring, buf2string, utf8border, strings, zstream, toString$1, Z_NO_FLUSH$1, Z_SYNC_FLUSH, Z_FULL_FLUSH, Z_FINISH$2, Z_OK$2, Z_STREAM_END$2, Z_DEFAULT_COMPRESSION, Z_DEFAULT_STRATEGY, Z_DEFLATED$1, Deflate_1$1, deflate_2, deflateRaw_1$1, gzip_1$1, constants$1, deflate_1$1, BAD$1, TYPE$1, inffast, MAXBITS, ENOUGH_LENS$1, ENOUGH_DISTS$1, CODES$1, LENS$1, DISTS$1, lbase, lext, dbase, dext, inflate_table, inftrees, CODES, LENS, DISTS, Z_FINISH$1, Z_BLOCK, Z_TREES, Z_OK$1, Z_STREAM_END$1, Z_NEED_DICT$1, Z_STREAM_ERROR$1, Z_DATA_ERROR$1, Z_MEM_ERROR$1, Z_BUF_ERROR, Z_DEFLATED, HEAD, FLAGS, TIME, OS, EXLEN, EXTRA, NAME, COMMENT, HCRC, DICTID, DICT, TYPE, TYPEDO, STORED, COPY_, COPY, TABLE, LENLENS, CODELENS, LEN_, LEN, LENEXT, DIST, DISTEXT, MATCH, LIT, CHECK, LENGTH, DONE, BAD, MEM, SYNC, ENOUGH_LENS, ENOUGH_DISTS, MAX_WBITS, DEF_WBITS, zswap32, inflateStateCheck, inflateResetKeep, inflateReset, inflateReset2, inflateInit2, inflateInit, virgin, lenfix, distfix, fixedtables, updatewindow, inflate$2, inflateEnd, inflateGetHeader, inflateSetDictionary, inflateReset_1, inflateReset2_1, inflateResetKeep_1, inflateInit_1, inflateInit2_1, inflate_2$1, inflateEnd_1, inflateGetHeader_1, inflateSetDictionary_1, inflateInfo, inflate_1$2, gzheader, toString2, Z_NO_FLUSH, Z_FINISH, Z_OK, Z_STREAM_END, Z_NEED_DICT, Z_STREAM_ERROR, Z_DATA_ERROR, Z_MEM_ERROR, Inflate_1$1, inflate_2, inflateRaw_1$1, ungzip$1, constants, inflate_1$1, Deflate, deflate, deflateRaw, gzip, Inflate, inflate, inflateRaw, ungzip, inflate_1, zlib_decompress, unshuffle, fletch32, GZIP_DEFLATE_FILTER, SHUFFLE_FILTER, FLETCH32_FILTER, Filters, AbstractBTree, BTreeV1, BTreeV1Groups, BTreeV1RawDataChunks, BTreeV2, BTreeV2GroupNames, BTreeV2GroupOrders, SuperBlock, Heap, SymbolTable, GlobalHeap, FractalHeap, FORMAT_SIGNATURE, UNDEFINED_ADDRESS, SUPERBLOCK_V0, SUPERBLOCK_V0_SIZE, SUPERBLOCK_V2_V3, SUPERBLOCK_V2_V3_SIZE, SYMBOL_TABLE_ENTRY, SYMBOL_TABLE_ENTRY_SIZE, SYMBOL_TABLE_NODE, SYMBOL_TABLE_NODE_SIZE, LOCAL_HEAP, GLOBAL_HEAP_HEADER, GLOBAL_HEAP_HEADER_SIZE, GLOBAL_HEAP_OBJECT, GLOBAL_HEAP_OBJECT_SIZE, FRACTAL_HEAP_HEADER, DataObjects, UNDEFINED_ADDRESS2, GLOBAL_HEAP_ID, GLOBAL_HEAP_ID_SIZE, ATTR_MSG_HEADER_V1, ATTR_MSG_HEADER_V1_SIZE, ATTR_MSG_HEADER_V3, ATTR_MSG_HEADER_V3_SIZE, OBJECT_HEADER_V1, OBJECT_HEADER_V2, DATASPACE_MSG_HEADER_V1, DATASPACE_MSG_HEADER_V1_SIZE, DATASPACE_MSG_HEADER_V2, DATASPACE_MSG_HEADER_V2_SIZE, HEADER_MSG_INFO_V1, HEADER_MSG_INFO_V1_SIZE, HEADER_MSG_INFO_V2, HEADER_MSG_INFO_V2_SIZE, SYMBOL_TABLE_MSG, LINK_INFO_MSG1, LINK_INFO_MSG2, FILLVAL_MSG_V1V2, FILLVAL_MSG_V1V2_SIZE, FILLVAL_MSG_V3, FILLVAL_MSG_V3_SIZE, FILTER_PIPELINE_DESCR_V1, FILTER_PIPELINE_DESCR_V1_SIZE, DATASPACE_MSG_TYPE, LINK_INFO_MSG_TYPE, DATATYPE_MSG_TYPE, FILLVALUE_MSG_TYPE, LINK_MSG_TYPE, DATA_STORAGE_MSG_TYPE, DATA_STORAGE_FILTER_PIPELINE_MSG_TYPE, ATTRIBUTE_MSG_TYPE, OBJECT_CONTINUATION_MSG_TYPE, SYMBOL_TABLE_MSG_TYPE, Group2, groupGetHandler, File, Dataset;
+var init_esm = __esm({
+  "node_modules/jsfive/dist/esm/index.mjs"() {
+    dtype_to_format = {
+      "u": "Uint",
+      "i": "Int",
+      "f": "Float"
+    };
+    Struct = class {
+      constructor() {
+        this.big_endian = isBigEndian();
+        this.getters = {
+          "s": "getUint8",
+          "b": "getInt8",
+          "B": "getUint8",
+          "h": "getInt16",
+          "H": "getUint16",
+          "i": "getInt32",
+          "I": "getUint32",
+          "l": "getInt32",
+          "L": "getUint32",
+          "q": "getInt64",
+          "Q": "getUint64",
+          "e": "getFloat16",
+          "f": "getFloat32",
+          "d": "getFloat64"
+        };
+        this.byte_lengths = {
+          "s": 1,
+          "b": 1,
+          "B": 1,
+          "h": 2,
+          "H": 2,
+          "i": 4,
+          "I": 4,
+          "l": 4,
+          "L": 4,
+          "q": 8,
+          "Q": 8,
+          "e": 2,
+          "f": 4,
+          "d": 8
+        };
+        let all_formats = Object.keys(this.byte_lengths).join("");
+        this.fmt_size_regex = "(\\d*)([" + all_formats + "])";
+      }
+      calcsize(fmt) {
+        var size = 0;
+        var match;
+        var regex = new RegExp(this.fmt_size_regex, "g");
+        while ((match = regex.exec(fmt)) !== null) {
+          let n2 = parseInt(match[1] || 1, 10);
+          let f2 = match[2];
+          let subsize = this.byte_lengths[f2];
+          size += n2 * subsize;
+        }
+        return size;
+      }
+      _is_big_endian(fmt) {
+        var big_endian;
+        if (/^</.test(fmt)) {
+          big_endian = false;
+        } else if (/^(!|>)/.test(fmt)) {
+          big_endian = true;
+        } else {
+          big_endian = this.big_endian;
+        }
+        return big_endian;
+      }
+      unpack_from(fmt, buffer, offset) {
+        var offset = Number(offset || 0);
+        var view = new DataView64(buffer, 0);
+        var output = [];
+        var big_endian = this._is_big_endian(fmt);
+        var match;
+        var regex = new RegExp(this.fmt_size_regex, "g");
+        while ((match = regex.exec(fmt)) !== null) {
+          let n2 = parseInt(match[1] || 1, 10);
+          let f2 = match[2];
+          let getter = this.getters[f2];
+          let size = this.byte_lengths[f2];
+          if (f2 == "s") {
+            output.push(new TextDecoder().decode(buffer.slice(offset, offset + n2)));
+            offset += n2;
+          } else {
+            for (var i2 = 0; i2 < n2; i2++) {
+              output.push(view[getter](offset, !big_endian));
+              offset += size;
+            }
+          }
+        }
+        return output;
+      }
+    };
+    struct = new Struct();
+    WARN_OVERFLOW = false;
+    MAX_INT64 = 1n << 63n - 1n;
+    MIN_INT64 = -1n << 63n;
+    MAX_UINT64 = 1n << 64n;
+    MIN_UINT64 = 0n;
+    DataView64 = class extends DataView {
+      getFloat16(byteOffset, littlEndian) {
+        let bytes = [this.getUint8(byteOffset), this.getUint8(byteOffset + 1)];
+        if (!littlEndian) bytes.reverse();
+        let [low, high] = bytes;
+        return decodeFloat16(low, high);
+      }
+      getUint64(byteOffset, littleEndian) {
+        const left = BigInt(this.getUint32(byteOffset, littleEndian));
+        const right = BigInt(this.getUint32(byteOffset + 4, littleEndian));
+        let combined = littleEndian ? left + (right << 32n) : (left << 32n) + right;
+        if (WARN_OVERFLOW && (combined < MIN_UINT64 || combined > MAX_UINT64)) {
+          console.warn(combined, "exceeds range of 64-bit unsigned int");
+        }
+        return Number(combined);
+      }
+      getInt64(byteOffset, littleEndian) {
+        var low, high;
+        if (littleEndian) {
+          low = this.getUint32(byteOffset, true);
+          high = this.getInt32(byteOffset + 4, true);
+        } else {
+          high = this.getInt32(byteOffset, false);
+          low = this.getUint32(byteOffset + 4, false);
+        }
+        let combined = BigInt(low) + (BigInt(high) << 32n);
+        if (WARN_OVERFLOW && (combined < MIN_INT64 || combined > MAX_INT64)) {
+          console.warn(combined, "exceeds range of 64-bit signed int");
+        }
+        return Number(combined);
+      }
+      getString(byteOffset, littleEndian, length) {
+        const str_buffer = this.buffer.slice(byteOffset, byteOffset + length);
+        const decoder4 = new TextDecoder();
+        return decoder4.decode(str_buffer);
+      }
+      getVLENStruct(byteOffset, littleEndian, length) {
+        let item_size = this.getUint32(byteOffset, littleEndian);
+        let collection_address = this.getUint64(byteOffset + 4, littleEndian);
+        let object_index = this.getUint32(byteOffset + 12, littleEndian);
+        return [item_size, collection_address, object_index];
+      }
+    };
+    DatatypeMessage = class {
+      //""" Representation of a HDF5 Datatype Message. """
+      //# Contents and layout defined in IV.A.2.d.
+      constructor(buf, offset) {
+        this.buf = buf;
+        this.offset = offset;
+        this.dtype = this.determine_dtype();
+      }
+      determine_dtype() {
+        let datatype_msg = _unpack_struct_from(DATATYPE_MSG, this.buf, this.offset);
+        this.offset += DATATYPE_MSG_SIZE;
+        let datatype_class = datatype_msg.get("class_and_version") & 15;
+        if (datatype_class == DATATYPE_FIXED_POINT) {
+          return this._determine_dtype_fixed_point(datatype_msg);
+        } else if (datatype_class == DATATYPE_FLOATING_POINT) {
+          return this._determine_dtype_floating_point(datatype_msg);
+        } else if (datatype_class == DATATYPE_TIME) {
+          throw "Time datatype class not supported.";
+        } else if (datatype_class == DATATYPE_STRING) {
+          return this._determine_dtype_string(datatype_msg);
+        } else if (datatype_class == DATATYPE_BITFIELD) {
+          throw "Bitfield datatype class not supported.";
+        } else if (datatype_class == DATATYPE_OPAQUE) {
+          throw "Opaque datatype class not supported.";
+        } else if (datatype_class == DATATYPE_COMPOUND) {
+          return this._determine_dtype_compound(datatype_msg);
+        } else if (datatype_class == DATATYPE_REFERENCE) {
+          return ["REFERENCE", datatype_msg.get("size")];
+        } else if (datatype_class == DATATYPE_ENUMERATED) {
+          return this.determine_dtype();
+        } else if (datatype_class == DATATYPE_ARRAY) {
+          throw "Array datatype class not supported.";
+        } else if (datatype_class == DATATYPE_VARIABLE_LENGTH) {
+          let vlen_type = this._determine_dtype_vlen(datatype_msg);
+          if (vlen_type[0] == "VLEN_SEQUENCE") {
+            let base_type = this.determine_dtype();
+            vlen_type = ["VLEN_SEQUENCE", base_type];
+          }
+          return vlen_type;
+        } else {
+          throw "Invalid datatype class " + datatype_class;
+        }
+      }
+      _determine_dtype_fixed_point(datatype_msg) {
+        let length_in_bytes = datatype_msg.get("size");
+        if (![1, 2, 4, 8].includes(length_in_bytes)) {
+          throw "Unsupported datatype size";
+        }
+        let signed = datatype_msg.get("class_bit_field_0") & 8;
+        var dtype_char;
+        if (signed > 0) {
+          dtype_char = "i";
+        } else {
+          dtype_char = "u";
+        }
+        let byte_order = datatype_msg.get("class_bit_field_0") & 1;
+        var byte_order_char;
+        if (byte_order == 0) {
+          byte_order_char = "<";
+        } else {
+          byte_order_char = ">";
+        }
+        this.offset += 4;
+        return byte_order_char + dtype_char + length_in_bytes.toFixed();
+      }
+      _determine_dtype_floating_point(datatype_msg) {
+        let length_in_bytes = datatype_msg.get("size");
+        if (![1, 2, 4, 8].includes(length_in_bytes)) {
+          throw "Unsupported datatype size";
+        }
+        let dtype_char = "f";
+        let byte_order = datatype_msg.get("class_bit_field_0") & 1;
+        var byte_order_char;
+        if (byte_order == 0) {
+          byte_order_char = "<";
+        } else {
+          byte_order_char = ">";
+        }
+        this.offset += 12;
+        return byte_order_char + dtype_char + length_in_bytes.toFixed();
+      }
+      _determine_dtype_string(datatype_msg) {
+        return "S" + datatype_msg.get("size").toFixed();
+      }
+      _determine_dtype_vlen(datatype_msg) {
+        let vlen_type = datatype_msg.get("class_bit_field_0") & 1;
+        if (vlen_type != 1) {
+          return ["VLEN_SEQUENCE", 0, 0];
+        }
+        let padding_type = datatype_msg.get("class_bit_field_0") >> 4;
+        let character_set = datatype_msg.get("class_bit_field_1") & 1;
+        return ["VLEN_STRING", padding_type, character_set];
+      }
+      _determine_dtype_compound(datatype_msg) {
+        throw "Compound type not yet implemented!";
+      }
+    };
+    DATATYPE_MSG = /* @__PURE__ */ new Map([
+      ["class_and_version", "B"],
+      ["class_bit_field_0", "B"],
+      ["class_bit_field_1", "B"],
+      ["class_bit_field_2", "B"],
+      ["size", "I"]
+    ]);
+    DATATYPE_MSG_SIZE = _structure_size(DATATYPE_MSG);
+    COMPOUND_PROP_DESC_V1 = /* @__PURE__ */ new Map([
+      ["offset", "I"],
+      ["dimensionality", "B"],
+      ["reserved_0", "B"],
+      ["reserved_1", "B"],
+      ["reserved_2", "B"],
+      ["permutation", "I"],
+      ["reserved_3", "I"],
+      ["dim_size_1", "I"],
+      ["dim_size_2", "I"],
+      ["dim_size_3", "I"],
+      ["dim_size_4", "I"]
+    ]);
+    COMPOUND_PROP_DESC_V1_SIZE = _structure_size(COMPOUND_PROP_DESC_V1);
+    DATATYPE_FIXED_POINT = 0;
+    DATATYPE_FLOATING_POINT = 1;
+    DATATYPE_TIME = 2;
+    DATATYPE_STRING = 3;
+    DATATYPE_BITFIELD = 4;
+    DATATYPE_OPAQUE = 5;
+    DATATYPE_COMPOUND = 6;
+    DATATYPE_REFERENCE = 7;
+    DATATYPE_ENUMERATED = 8;
+    DATATYPE_VARIABLE_LENGTH = 9;
+    DATATYPE_ARRAY = 10;
+    Z_FIXED$1 = 4;
+    Z_BINARY = 0;
+    Z_TEXT = 1;
+    Z_UNKNOWN$1 = 2;
+    STORED_BLOCK = 0;
+    STATIC_TREES = 1;
+    DYN_TREES = 2;
+    MIN_MATCH$1 = 3;
+    MAX_MATCH$1 = 258;
+    LENGTH_CODES$1 = 29;
+    LITERALS$1 = 256;
+    L_CODES$1 = LITERALS$1 + 1 + LENGTH_CODES$1;
+    D_CODES$1 = 30;
+    BL_CODES$1 = 19;
+    HEAP_SIZE$1 = 2 * L_CODES$1 + 1;
+    MAX_BITS$1 = 15;
+    Buf_size = 16;
+    MAX_BL_BITS = 7;
+    END_BLOCK = 256;
+    REP_3_6 = 16;
+    REPZ_3_10 = 17;
+    REPZ_11_138 = 18;
+    extra_lbits = /* extra bits for each length code */
+    new Uint8Array([0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0]);
+    extra_dbits = /* extra bits for each distance code */
+    new Uint8Array([0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13]);
+    extra_blbits = /* extra bits for each bit length code */
+    new Uint8Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 7]);
+    bl_order = new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
+    DIST_CODE_LEN = 512;
+    static_ltree = new Array((L_CODES$1 + 2) * 2);
+    zero$1(static_ltree);
+    static_dtree = new Array(D_CODES$1 * 2);
+    zero$1(static_dtree);
+    _dist_code = new Array(DIST_CODE_LEN);
+    zero$1(_dist_code);
+    _length_code = new Array(MAX_MATCH$1 - MIN_MATCH$1 + 1);
+    zero$1(_length_code);
+    base_length = new Array(LENGTH_CODES$1);
+    zero$1(base_length);
+    base_dist = new Array(D_CODES$1);
+    zero$1(base_dist);
+    d_code = (dist) => {
+      return dist < 256 ? _dist_code[dist] : _dist_code[256 + (dist >>> 7)];
+    };
+    put_short = (s, w) => {
+      s.pending_buf[s.pending++] = w & 255;
+      s.pending_buf[s.pending++] = w >>> 8 & 255;
+    };
+    send_bits = (s, value, length) => {
+      if (s.bi_valid > Buf_size - length) {
+        s.bi_buf |= value << s.bi_valid & 65535;
+        put_short(s, s.bi_buf);
+        s.bi_buf = value >> Buf_size - s.bi_valid;
+        s.bi_valid += length - Buf_size;
+      } else {
+        s.bi_buf |= value << s.bi_valid & 65535;
+        s.bi_valid += length;
+      }
+    };
+    send_code = (s, c2, tree) => {
+      send_bits(
+        s,
+        tree[c2 * 2],
+        tree[c2 * 2 + 1]
+        /*.Len*/
+      );
+    };
+    bi_reverse = (code, len) => {
+      let res = 0;
+      do {
+        res |= code & 1;
+        code >>>= 1;
+        res <<= 1;
+      } while (--len > 0);
+      return res >>> 1;
+    };
+    bi_flush = (s) => {
+      if (s.bi_valid === 16) {
+        put_short(s, s.bi_buf);
+        s.bi_buf = 0;
+        s.bi_valid = 0;
+      } else if (s.bi_valid >= 8) {
+        s.pending_buf[s.pending++] = s.bi_buf & 255;
+        s.bi_buf >>= 8;
+        s.bi_valid -= 8;
+      }
+    };
+    gen_bitlen = (s, desc) => {
+      const tree = desc.dyn_tree;
+      const max_code = desc.max_code;
+      const stree = desc.stat_desc.static_tree;
+      const has_stree = desc.stat_desc.has_stree;
+      const extra = desc.stat_desc.extra_bits;
+      const base = desc.stat_desc.extra_base;
+      const max_length = desc.stat_desc.max_length;
+      let h;
+      let n2, m3;
+      let bits;
+      let xbits;
+      let f2;
+      let overflow = 0;
+      for (bits = 0; bits <= MAX_BITS$1; bits++) {
+        s.bl_count[bits] = 0;
+      }
+      tree[s.heap[s.heap_max] * 2 + 1] = 0;
+      for (h = s.heap_max + 1; h < HEAP_SIZE$1; h++) {
+        n2 = s.heap[h];
+        bits = tree[tree[n2 * 2 + 1] * 2 + 1] + 1;
+        if (bits > max_length) {
+          bits = max_length;
+          overflow++;
+        }
+        tree[n2 * 2 + 1] = bits;
+        if (n2 > max_code) {
+          continue;
+        }
+        s.bl_count[bits]++;
+        xbits = 0;
+        if (n2 >= base) {
+          xbits = extra[n2 - base];
+        }
+        f2 = tree[n2 * 2];
+        s.opt_len += f2 * (bits + xbits);
+        if (has_stree) {
+          s.static_len += f2 * (stree[n2 * 2 + 1] + xbits);
+        }
+      }
+      if (overflow === 0) {
+        return;
+      }
+      do {
+        bits = max_length - 1;
+        while (s.bl_count[bits] === 0) {
+          bits--;
+        }
+        s.bl_count[bits]--;
+        s.bl_count[bits + 1] += 2;
+        s.bl_count[max_length]--;
+        overflow -= 2;
+      } while (overflow > 0);
+      for (bits = max_length; bits !== 0; bits--) {
+        n2 = s.bl_count[bits];
+        while (n2 !== 0) {
+          m3 = s.heap[--h];
+          if (m3 > max_code) {
+            continue;
+          }
+          if (tree[m3 * 2 + 1] !== bits) {
+            s.opt_len += (bits - tree[m3 * 2 + 1]) * tree[m3 * 2];
+            tree[m3 * 2 + 1] = bits;
+          }
+          n2--;
+        }
+      }
+    };
+    gen_codes = (tree, max_code, bl_count) => {
+      const next_code = new Array(MAX_BITS$1 + 1);
+      let code = 0;
+      let bits;
+      let n2;
+      for (bits = 1; bits <= MAX_BITS$1; bits++) {
+        code = code + bl_count[bits - 1] << 1;
+        next_code[bits] = code;
+      }
+      for (n2 = 0; n2 <= max_code; n2++) {
+        let len = tree[n2 * 2 + 1];
+        if (len === 0) {
+          continue;
+        }
+        tree[n2 * 2] = bi_reverse(next_code[len]++, len);
+      }
+    };
+    tr_static_init = () => {
+      let n2;
+      let bits;
+      let length;
+      let code;
+      let dist;
+      const bl_count = new Array(MAX_BITS$1 + 1);
+      length = 0;
+      for (code = 0; code < LENGTH_CODES$1 - 1; code++) {
+        base_length[code] = length;
+        for (n2 = 0; n2 < 1 << extra_lbits[code]; n2++) {
+          _length_code[length++] = code;
+        }
+      }
+      _length_code[length - 1] = code;
+      dist = 0;
+      for (code = 0; code < 16; code++) {
+        base_dist[code] = dist;
+        for (n2 = 0; n2 < 1 << extra_dbits[code]; n2++) {
+          _dist_code[dist++] = code;
+        }
+      }
+      dist >>= 7;
+      for (; code < D_CODES$1; code++) {
+        base_dist[code] = dist << 7;
+        for (n2 = 0; n2 < 1 << extra_dbits[code] - 7; n2++) {
+          _dist_code[256 + dist++] = code;
+        }
+      }
+      for (bits = 0; bits <= MAX_BITS$1; bits++) {
+        bl_count[bits] = 0;
+      }
+      n2 = 0;
+      while (n2 <= 143) {
+        static_ltree[n2 * 2 + 1] = 8;
+        n2++;
+        bl_count[8]++;
+      }
+      while (n2 <= 255) {
+        static_ltree[n2 * 2 + 1] = 9;
+        n2++;
+        bl_count[9]++;
+      }
+      while (n2 <= 279) {
+        static_ltree[n2 * 2 + 1] = 7;
+        n2++;
+        bl_count[7]++;
+      }
+      while (n2 <= 287) {
+        static_ltree[n2 * 2 + 1] = 8;
+        n2++;
+        bl_count[8]++;
+      }
+      gen_codes(static_ltree, L_CODES$1 + 1, bl_count);
+      for (n2 = 0; n2 < D_CODES$1; n2++) {
+        static_dtree[n2 * 2 + 1] = 5;
+        static_dtree[n2 * 2] = bi_reverse(n2, 5);
+      }
+      static_l_desc = new StaticTreeDesc(static_ltree, extra_lbits, LITERALS$1 + 1, L_CODES$1, MAX_BITS$1);
+      static_d_desc = new StaticTreeDesc(static_dtree, extra_dbits, 0, D_CODES$1, MAX_BITS$1);
+      static_bl_desc = new StaticTreeDesc(new Array(0), extra_blbits, 0, BL_CODES$1, MAX_BL_BITS);
+    };
+    init_block = (s) => {
+      let n2;
+      for (n2 = 0; n2 < L_CODES$1; n2++) {
+        s.dyn_ltree[n2 * 2] = 0;
+      }
+      for (n2 = 0; n2 < D_CODES$1; n2++) {
+        s.dyn_dtree[n2 * 2] = 0;
+      }
+      for (n2 = 0; n2 < BL_CODES$1; n2++) {
+        s.bl_tree[n2 * 2] = 0;
+      }
+      s.dyn_ltree[END_BLOCK * 2] = 1;
+      s.opt_len = s.static_len = 0;
+      s.sym_next = s.matches = 0;
+    };
+    bi_windup = (s) => {
+      if (s.bi_valid > 8) {
+        put_short(s, s.bi_buf);
+      } else if (s.bi_valid > 0) {
+        s.pending_buf[s.pending++] = s.bi_buf;
+      }
+      s.bi_buf = 0;
+      s.bi_valid = 0;
+    };
+    smaller = (tree, n2, m3, depth) => {
+      const _n2 = n2 * 2;
+      const _m2 = m3 * 2;
+      return tree[_n2] < tree[_m2] || tree[_n2] === tree[_m2] && depth[n2] <= depth[m3];
+    };
+    pqdownheap = (s, tree, k5) => {
+      const v3 = s.heap[k5];
+      let j5 = k5 << 1;
+      while (j5 <= s.heap_len) {
+        if (j5 < s.heap_len && smaller(tree, s.heap[j5 + 1], s.heap[j5], s.depth)) {
+          j5++;
+        }
+        if (smaller(tree, v3, s.heap[j5], s.depth)) {
+          break;
+        }
+        s.heap[k5] = s.heap[j5];
+        k5 = j5;
+        j5 <<= 1;
+      }
+      s.heap[k5] = v3;
+    };
+    compress_block = (s, ltree, dtree) => {
+      let dist;
+      let lc;
+      let sx = 0;
+      let code;
+      let extra;
+      if (s.sym_next !== 0) {
+        do {
+          dist = s.pending_buf[s.sym_buf + sx++] & 255;
+          dist += (s.pending_buf[s.sym_buf + sx++] & 255) << 8;
+          lc = s.pending_buf[s.sym_buf + sx++];
+          if (dist === 0) {
+            send_code(s, lc, ltree);
+          } else {
+            code = _length_code[lc];
+            send_code(s, code + LITERALS$1 + 1, ltree);
+            extra = extra_lbits[code];
+            if (extra !== 0) {
+              lc -= base_length[code];
+              send_bits(s, lc, extra);
+            }
+            dist--;
+            code = d_code(dist);
+            send_code(s, code, dtree);
+            extra = extra_dbits[code];
+            if (extra !== 0) {
+              dist -= base_dist[code];
+              send_bits(s, dist, extra);
+            }
+          }
+        } while (sx < s.sym_next);
+      }
+      send_code(s, END_BLOCK, ltree);
+    };
+    build_tree = (s, desc) => {
+      const tree = desc.dyn_tree;
+      const stree = desc.stat_desc.static_tree;
+      const has_stree = desc.stat_desc.has_stree;
+      const elems = desc.stat_desc.elems;
+      let n2, m3;
+      let max_code = -1;
+      let node2;
+      s.heap_len = 0;
+      s.heap_max = HEAP_SIZE$1;
+      for (n2 = 0; n2 < elems; n2++) {
+        if (tree[n2 * 2] !== 0) {
+          s.heap[++s.heap_len] = max_code = n2;
+          s.depth[n2] = 0;
+        } else {
+          tree[n2 * 2 + 1] = 0;
+        }
+      }
+      while (s.heap_len < 2) {
+        node2 = s.heap[++s.heap_len] = max_code < 2 ? ++max_code : 0;
+        tree[node2 * 2] = 1;
+        s.depth[node2] = 0;
+        s.opt_len--;
+        if (has_stree) {
+          s.static_len -= stree[node2 * 2 + 1];
+        }
+      }
+      desc.max_code = max_code;
+      for (n2 = s.heap_len >> 1; n2 >= 1; n2--) {
+        pqdownheap(s, tree, n2);
+      }
+      node2 = elems;
+      do {
+        n2 = s.heap[
+          1
+          /*SMALLEST*/
+        ];
+        s.heap[
+          1
+          /*SMALLEST*/
+        ] = s.heap[s.heap_len--];
+        pqdownheap(
+          s,
+          tree,
+          1
+          /*SMALLEST*/
+        );
+        m3 = s.heap[
+          1
+          /*SMALLEST*/
+        ];
+        s.heap[--s.heap_max] = n2;
+        s.heap[--s.heap_max] = m3;
+        tree[node2 * 2] = tree[n2 * 2] + tree[m3 * 2];
+        s.depth[node2] = (s.depth[n2] >= s.depth[m3] ? s.depth[n2] : s.depth[m3]) + 1;
+        tree[n2 * 2 + 1] = tree[m3 * 2 + 1] = node2;
+        s.heap[
+          1
+          /*SMALLEST*/
+        ] = node2++;
+        pqdownheap(
+          s,
+          tree,
+          1
+          /*SMALLEST*/
+        );
+      } while (s.heap_len >= 2);
+      s.heap[--s.heap_max] = s.heap[
+        1
+        /*SMALLEST*/
+      ];
+      gen_bitlen(s, desc);
+      gen_codes(tree, max_code, s.bl_count);
+    };
+    scan_tree = (s, tree, max_code) => {
+      let n2;
+      let prevlen = -1;
+      let curlen;
+      let nextlen = tree[0 * 2 + 1];
+      let count = 0;
+      let max_count = 7;
+      let min_count = 4;
+      if (nextlen === 0) {
+        max_count = 138;
+        min_count = 3;
+      }
+      tree[(max_code + 1) * 2 + 1] = 65535;
+      for (n2 = 0; n2 <= max_code; n2++) {
+        curlen = nextlen;
+        nextlen = tree[(n2 + 1) * 2 + 1];
+        if (++count < max_count && curlen === nextlen) {
+          continue;
+        } else if (count < min_count) {
+          s.bl_tree[curlen * 2] += count;
+        } else if (curlen !== 0) {
+          if (curlen !== prevlen) {
+            s.bl_tree[curlen * 2]++;
+          }
+          s.bl_tree[REP_3_6 * 2]++;
+        } else if (count <= 10) {
+          s.bl_tree[REPZ_3_10 * 2]++;
+        } else {
+          s.bl_tree[REPZ_11_138 * 2]++;
+        }
+        count = 0;
+        prevlen = curlen;
+        if (nextlen === 0) {
+          max_count = 138;
+          min_count = 3;
+        } else if (curlen === nextlen) {
+          max_count = 6;
+          min_count = 3;
+        } else {
+          max_count = 7;
+          min_count = 4;
+        }
+      }
+    };
+    send_tree = (s, tree, max_code) => {
+      let n2;
+      let prevlen = -1;
+      let curlen;
+      let nextlen = tree[0 * 2 + 1];
+      let count = 0;
+      let max_count = 7;
+      let min_count = 4;
+      if (nextlen === 0) {
+        max_count = 138;
+        min_count = 3;
+      }
+      for (n2 = 0; n2 <= max_code; n2++) {
+        curlen = nextlen;
+        nextlen = tree[(n2 + 1) * 2 + 1];
+        if (++count < max_count && curlen === nextlen) {
+          continue;
+        } else if (count < min_count) {
+          do {
+            send_code(s, curlen, s.bl_tree);
+          } while (--count !== 0);
+        } else if (curlen !== 0) {
+          if (curlen !== prevlen) {
+            send_code(s, curlen, s.bl_tree);
+            count--;
+          }
+          send_code(s, REP_3_6, s.bl_tree);
+          send_bits(s, count - 3, 2);
+        } else if (count <= 10) {
+          send_code(s, REPZ_3_10, s.bl_tree);
+          send_bits(s, count - 3, 3);
+        } else {
+          send_code(s, REPZ_11_138, s.bl_tree);
+          send_bits(s, count - 11, 7);
+        }
+        count = 0;
+        prevlen = curlen;
+        if (nextlen === 0) {
+          max_count = 138;
+          min_count = 3;
+        } else if (curlen === nextlen) {
+          max_count = 6;
+          min_count = 3;
+        } else {
+          max_count = 7;
+          min_count = 4;
+        }
+      }
+    };
+    build_bl_tree = (s) => {
+      let max_blindex;
+      scan_tree(s, s.dyn_ltree, s.l_desc.max_code);
+      scan_tree(s, s.dyn_dtree, s.d_desc.max_code);
+      build_tree(s, s.bl_desc);
+      for (max_blindex = BL_CODES$1 - 1; max_blindex >= 3; max_blindex--) {
+        if (s.bl_tree[bl_order[max_blindex] * 2 + 1] !== 0) {
+          break;
+        }
+      }
+      s.opt_len += 3 * (max_blindex + 1) + 5 + 5 + 4;
+      return max_blindex;
+    };
+    send_all_trees = (s, lcodes, dcodes, blcodes) => {
+      let rank2;
+      send_bits(s, lcodes - 257, 5);
+      send_bits(s, dcodes - 1, 5);
+      send_bits(s, blcodes - 4, 4);
+      for (rank2 = 0; rank2 < blcodes; rank2++) {
+        send_bits(s, s.bl_tree[bl_order[rank2] * 2 + 1], 3);
+      }
+      send_tree(s, s.dyn_ltree, lcodes - 1);
+      send_tree(s, s.dyn_dtree, dcodes - 1);
+    };
+    detect_data_type = (s) => {
+      let block_mask = 4093624447;
+      let n2;
+      for (n2 = 0; n2 <= 31; n2++, block_mask >>>= 1) {
+        if (block_mask & 1 && s.dyn_ltree[n2 * 2] !== 0) {
+          return Z_BINARY;
+        }
+      }
+      if (s.dyn_ltree[9 * 2] !== 0 || s.dyn_ltree[10 * 2] !== 0 || s.dyn_ltree[13 * 2] !== 0) {
+        return Z_TEXT;
+      }
+      for (n2 = 32; n2 < LITERALS$1; n2++) {
+        if (s.dyn_ltree[n2 * 2] !== 0) {
+          return Z_TEXT;
+        }
+      }
+      return Z_BINARY;
+    };
+    static_init_done = false;
+    _tr_init$1 = (s) => {
+      if (!static_init_done) {
+        tr_static_init();
+        static_init_done = true;
+      }
+      s.l_desc = new TreeDesc(s.dyn_ltree, static_l_desc);
+      s.d_desc = new TreeDesc(s.dyn_dtree, static_d_desc);
+      s.bl_desc = new TreeDesc(s.bl_tree, static_bl_desc);
+      s.bi_buf = 0;
+      s.bi_valid = 0;
+      init_block(s);
+    };
+    _tr_stored_block$1 = (s, buf, stored_len, last) => {
+      send_bits(s, (STORED_BLOCK << 1) + (last ? 1 : 0), 3);
+      bi_windup(s);
+      put_short(s, stored_len);
+      put_short(s, ~stored_len);
+      if (stored_len) {
+        s.pending_buf.set(s.window.subarray(buf, buf + stored_len), s.pending);
+      }
+      s.pending += stored_len;
+    };
+    _tr_align$1 = (s) => {
+      send_bits(s, STATIC_TREES << 1, 3);
+      send_code(s, END_BLOCK, static_ltree);
+      bi_flush(s);
+    };
+    _tr_flush_block$1 = (s, buf, stored_len, last) => {
+      let opt_lenb, static_lenb;
+      let max_blindex = 0;
+      if (s.level > 0) {
+        if (s.strm.data_type === Z_UNKNOWN$1) {
+          s.strm.data_type = detect_data_type(s);
+        }
+        build_tree(s, s.l_desc);
+        build_tree(s, s.d_desc);
+        max_blindex = build_bl_tree(s);
+        opt_lenb = s.opt_len + 3 + 7 >>> 3;
+        static_lenb = s.static_len + 3 + 7 >>> 3;
+        if (static_lenb <= opt_lenb) {
+          opt_lenb = static_lenb;
+        }
+      } else {
+        opt_lenb = static_lenb = stored_len + 5;
+      }
+      if (stored_len + 4 <= opt_lenb && buf !== -1) {
+        _tr_stored_block$1(s, buf, stored_len, last);
+      } else if (s.strategy === Z_FIXED$1 || static_lenb === opt_lenb) {
+        send_bits(s, (STATIC_TREES << 1) + (last ? 1 : 0), 3);
+        compress_block(s, static_ltree, static_dtree);
+      } else {
+        send_bits(s, (DYN_TREES << 1) + (last ? 1 : 0), 3);
+        send_all_trees(s, s.l_desc.max_code + 1, s.d_desc.max_code + 1, max_blindex + 1);
+        compress_block(s, s.dyn_ltree, s.dyn_dtree);
+      }
+      init_block(s);
+      if (last) {
+        bi_windup(s);
+      }
+    };
+    _tr_tally$1 = (s, dist, lc) => {
+      s.pending_buf[s.sym_buf + s.sym_next++] = dist;
+      s.pending_buf[s.sym_buf + s.sym_next++] = dist >> 8;
+      s.pending_buf[s.sym_buf + s.sym_next++] = lc;
+      if (dist === 0) {
+        s.dyn_ltree[lc * 2]++;
+      } else {
+        s.matches++;
+        dist--;
+        s.dyn_ltree[(_length_code[lc] + LITERALS$1 + 1) * 2]++;
+        s.dyn_dtree[d_code(dist) * 2]++;
+      }
+      return s.sym_next === s.sym_end;
+    };
+    _tr_init_1 = _tr_init$1;
+    _tr_stored_block_1 = _tr_stored_block$1;
+    _tr_flush_block_1 = _tr_flush_block$1;
+    _tr_tally_1 = _tr_tally$1;
+    _tr_align_1 = _tr_align$1;
+    trees = {
+      _tr_init: _tr_init_1,
+      _tr_stored_block: _tr_stored_block_1,
+      _tr_flush_block: _tr_flush_block_1,
+      _tr_tally: _tr_tally_1,
+      _tr_align: _tr_align_1
+    };
+    adler32 = (adler, buf, len, pos) => {
+      let s1 = adler & 65535 | 0, s2 = adler >>> 16 & 65535 | 0, n2 = 0;
+      while (len !== 0) {
+        n2 = len > 2e3 ? 2e3 : len;
+        len -= n2;
+        do {
+          s1 = s1 + buf[pos++] | 0;
+          s2 = s2 + s1 | 0;
+        } while (--n2);
+        s1 %= 65521;
+        s2 %= 65521;
+      }
+      return s1 | s2 << 16 | 0;
+    };
+    adler32_1 = adler32;
+    makeTable = () => {
+      let c2, table = [];
+      for (var n2 = 0; n2 < 256; n2++) {
+        c2 = n2;
+        for (var k5 = 0; k5 < 8; k5++) {
+          c2 = c2 & 1 ? 3988292384 ^ c2 >>> 1 : c2 >>> 1;
+        }
+        table[n2] = c2;
+      }
+      return table;
+    };
+    crcTable = new Uint32Array(makeTable());
+    crc32 = (crc, buf, len, pos) => {
+      const t = crcTable;
+      const end = pos + len;
+      crc ^= -1;
+      for (let i2 = pos; i2 < end; i2++) {
+        crc = crc >>> 8 ^ t[(crc ^ buf[i2]) & 255];
+      }
+      return crc ^ -1;
+    };
+    crc32_1 = crc32;
+    messages = {
+      2: "need dictionary",
+      /* Z_NEED_DICT       2  */
+      1: "stream end",
+      /* Z_STREAM_END      1  */
+      0: "",
+      /* Z_OK              0  */
+      "-1": "file error",
+      /* Z_ERRNO         (-1) */
+      "-2": "stream error",
+      /* Z_STREAM_ERROR  (-2) */
+      "-3": "data error",
+      /* Z_DATA_ERROR    (-3) */
+      "-4": "insufficient memory",
+      /* Z_MEM_ERROR     (-4) */
+      "-5": "buffer error",
+      /* Z_BUF_ERROR     (-5) */
+      "-6": "incompatible version"
+      /* Z_VERSION_ERROR (-6) */
+    };
+    constants$2 = {
+      /* Allowed flush values; see deflate() and inflate() below for details */
+      Z_NO_FLUSH: 0,
+      Z_PARTIAL_FLUSH: 1,
+      Z_SYNC_FLUSH: 2,
+      Z_FULL_FLUSH: 3,
+      Z_FINISH: 4,
+      Z_BLOCK: 5,
+      Z_TREES: 6,
+      /* Return codes for the compression/decompression functions. Negative values
+      * are errors, positive values are used for special but normal events.
+      */
+      Z_OK: 0,
+      Z_STREAM_END: 1,
+      Z_NEED_DICT: 2,
+      Z_ERRNO: -1,
+      Z_STREAM_ERROR: -2,
+      Z_DATA_ERROR: -3,
+      Z_MEM_ERROR: -4,
+      Z_BUF_ERROR: -5,
+      //Z_VERSION_ERROR: -6,
+      /* compression levels */
+      Z_NO_COMPRESSION: 0,
+      Z_BEST_SPEED: 1,
+      Z_BEST_COMPRESSION: 9,
+      Z_DEFAULT_COMPRESSION: -1,
+      Z_FILTERED: 1,
+      Z_HUFFMAN_ONLY: 2,
+      Z_RLE: 3,
+      Z_FIXED: 4,
+      Z_DEFAULT_STRATEGY: 0,
+      /* Possible values of the data_type field (though see inflate()) */
+      Z_BINARY: 0,
+      Z_TEXT: 1,
+      //Z_ASCII:                1, // = Z_TEXT (deprecated)
+      Z_UNKNOWN: 2,
+      /* The deflate compression method */
+      Z_DEFLATED: 8
+      //Z_NULL:                 null // Use -1 or null inline, depending on var type
+    };
+    ({ _tr_init, _tr_stored_block, _tr_flush_block, _tr_tally, _tr_align } = trees);
+    ({
+      Z_NO_FLUSH: Z_NO_FLUSH$2,
+      Z_PARTIAL_FLUSH,
+      Z_FULL_FLUSH: Z_FULL_FLUSH$1,
+      Z_FINISH: Z_FINISH$3,
+      Z_BLOCK: Z_BLOCK$1,
+      Z_OK: Z_OK$3,
+      Z_STREAM_END: Z_STREAM_END$3,
+      Z_STREAM_ERROR: Z_STREAM_ERROR$2,
+      Z_DATA_ERROR: Z_DATA_ERROR$2,
+      Z_BUF_ERROR: Z_BUF_ERROR$1,
+      Z_DEFAULT_COMPRESSION: Z_DEFAULT_COMPRESSION$1,
+      Z_FILTERED,
+      Z_HUFFMAN_ONLY,
+      Z_RLE,
+      Z_FIXED,
+      Z_DEFAULT_STRATEGY: Z_DEFAULT_STRATEGY$1,
+      Z_UNKNOWN,
+      Z_DEFLATED: Z_DEFLATED$2
+    } = constants$2);
+    MAX_MEM_LEVEL = 9;
+    MAX_WBITS$1 = 15;
+    DEF_MEM_LEVEL = 8;
+    LENGTH_CODES = 29;
+    LITERALS = 256;
+    L_CODES = LITERALS + 1 + LENGTH_CODES;
+    D_CODES = 30;
+    BL_CODES = 19;
+    HEAP_SIZE = 2 * L_CODES + 1;
+    MAX_BITS = 15;
+    MIN_MATCH = 3;
+    MAX_MATCH = 258;
+    MIN_LOOKAHEAD = MAX_MATCH + MIN_MATCH + 1;
+    PRESET_DICT = 32;
+    INIT_STATE = 42;
+    GZIP_STATE = 57;
+    EXTRA_STATE = 69;
+    NAME_STATE = 73;
+    COMMENT_STATE = 91;
+    HCRC_STATE = 103;
+    BUSY_STATE = 113;
+    FINISH_STATE = 666;
+    BS_NEED_MORE = 1;
+    BS_BLOCK_DONE = 2;
+    BS_FINISH_STARTED = 3;
+    BS_FINISH_DONE = 4;
+    OS_CODE = 3;
+    err = (strm, errorCode) => {
+      strm.msg = messages[errorCode];
+      return errorCode;
+    };
+    rank = (f2) => {
+      return f2 * 2 - (f2 > 4 ? 9 : 0);
+    };
+    zero = (buf) => {
+      let len = buf.length;
+      while (--len >= 0) {
+        buf[len] = 0;
+      }
+    };
+    slide_hash = (s) => {
+      let n2, m3;
+      let p4;
+      let wsize = s.w_size;
+      n2 = s.hash_size;
+      p4 = n2;
+      do {
+        m3 = s.head[--p4];
+        s.head[p4] = m3 >= wsize ? m3 - wsize : 0;
+      } while (--n2);
+      n2 = wsize;
+      p4 = n2;
+      do {
+        m3 = s.prev[--p4];
+        s.prev[p4] = m3 >= wsize ? m3 - wsize : 0;
+      } while (--n2);
+    };
+    HASH_ZLIB = (s, prev, data) => (prev << s.hash_shift ^ data) & s.hash_mask;
+    HASH = HASH_ZLIB;
+    flush_pending = (strm) => {
+      const s = strm.state;
+      let len = s.pending;
+      if (len > strm.avail_out) {
+        len = strm.avail_out;
+      }
+      if (len === 0) {
+        return;
+      }
+      strm.output.set(s.pending_buf.subarray(s.pending_out, s.pending_out + len), strm.next_out);
+      strm.next_out += len;
+      s.pending_out += len;
+      strm.total_out += len;
+      strm.avail_out -= len;
+      s.pending -= len;
+      if (s.pending === 0) {
+        s.pending_out = 0;
+      }
+    };
+    flush_block_only = (s, last) => {
+      _tr_flush_block(s, s.block_start >= 0 ? s.block_start : -1, s.strstart - s.block_start, last);
+      s.block_start = s.strstart;
+      flush_pending(s.strm);
+    };
+    put_byte = (s, b3) => {
+      s.pending_buf[s.pending++] = b3;
+    };
+    putShortMSB = (s, b3) => {
+      s.pending_buf[s.pending++] = b3 >>> 8 & 255;
+      s.pending_buf[s.pending++] = b3 & 255;
+    };
+    read_buf = (strm, buf, start, size) => {
+      let len = strm.avail_in;
+      if (len > size) {
+        len = size;
+      }
+      if (len === 0) {
+        return 0;
+      }
+      strm.avail_in -= len;
+      buf.set(strm.input.subarray(strm.next_in, strm.next_in + len), start);
+      if (strm.state.wrap === 1) {
+        strm.adler = adler32_1(strm.adler, buf, len, start);
+      } else if (strm.state.wrap === 2) {
+        strm.adler = crc32_1(strm.adler, buf, len, start);
+      }
+      strm.next_in += len;
+      strm.total_in += len;
+      return len;
+    };
+    longest_match = (s, cur_match) => {
+      let chain_length = s.max_chain_length;
+      let scan = s.strstart;
+      let match;
+      let len;
+      let best_len = s.prev_length;
+      let nice_match = s.nice_match;
+      const limit = s.strstart > s.w_size - MIN_LOOKAHEAD ? s.strstart - (s.w_size - MIN_LOOKAHEAD) : 0;
+      const _win = s.window;
+      const wmask = s.w_mask;
+      const prev = s.prev;
+      const strend = s.strstart + MAX_MATCH;
+      let scan_end1 = _win[scan + best_len - 1];
+      let scan_end = _win[scan + best_len];
+      if (s.prev_length >= s.good_match) {
+        chain_length >>= 2;
+      }
+      if (nice_match > s.lookahead) {
+        nice_match = s.lookahead;
+      }
+      do {
+        match = cur_match;
+        if (_win[match + best_len] !== scan_end || _win[match + best_len - 1] !== scan_end1 || _win[match] !== _win[scan] || _win[++match] !== _win[scan + 1]) {
+          continue;
+        }
+        scan += 2;
+        match++;
+        do {
+        } while (_win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && scan < strend);
+        len = MAX_MATCH - (strend - scan);
+        scan = strend - MAX_MATCH;
+        if (len > best_len) {
+          s.match_start = cur_match;
+          best_len = len;
+          if (len >= nice_match) {
+            break;
+          }
+          scan_end1 = _win[scan + best_len - 1];
+          scan_end = _win[scan + best_len];
+        }
+      } while ((cur_match = prev[cur_match & wmask]) > limit && --chain_length !== 0);
+      if (best_len <= s.lookahead) {
+        return best_len;
+      }
+      return s.lookahead;
+    };
+    fill_window = (s) => {
+      const _w_size = s.w_size;
+      let n2, more, str;
+      do {
+        more = s.window_size - s.lookahead - s.strstart;
+        if (s.strstart >= _w_size + (_w_size - MIN_LOOKAHEAD)) {
+          s.window.set(s.window.subarray(_w_size, _w_size + _w_size - more), 0);
+          s.match_start -= _w_size;
+          s.strstart -= _w_size;
+          s.block_start -= _w_size;
+          if (s.insert > s.strstart) {
+            s.insert = s.strstart;
+          }
+          slide_hash(s);
+          more += _w_size;
+        }
+        if (s.strm.avail_in === 0) {
+          break;
+        }
+        n2 = read_buf(s.strm, s.window, s.strstart + s.lookahead, more);
+        s.lookahead += n2;
+        if (s.lookahead + s.insert >= MIN_MATCH) {
+          str = s.strstart - s.insert;
+          s.ins_h = s.window[str];
+          s.ins_h = HASH(s, s.ins_h, s.window[str + 1]);
+          while (s.insert) {
+            s.ins_h = HASH(s, s.ins_h, s.window[str + MIN_MATCH - 1]);
+            s.prev[str & s.w_mask] = s.head[s.ins_h];
+            s.head[s.ins_h] = str;
+            str++;
+            s.insert--;
+            if (s.lookahead + s.insert < MIN_MATCH) {
+              break;
+            }
+          }
+        }
+      } while (s.lookahead < MIN_LOOKAHEAD && s.strm.avail_in !== 0);
+    };
+    deflate_stored = (s, flush) => {
+      let min_block = s.pending_buf_size - 5 > s.w_size ? s.w_size : s.pending_buf_size - 5;
+      let len, left, have, last = 0;
+      let used = s.strm.avail_in;
+      do {
+        len = 65535;
+        have = s.bi_valid + 42 >> 3;
+        if (s.strm.avail_out < have) {
+          break;
+        }
+        have = s.strm.avail_out - have;
+        left = s.strstart - s.block_start;
+        if (len > left + s.strm.avail_in) {
+          len = left + s.strm.avail_in;
+        }
+        if (len > have) {
+          len = have;
+        }
+        if (len < min_block && (len === 0 && flush !== Z_FINISH$3 || flush === Z_NO_FLUSH$2 || len !== left + s.strm.avail_in)) {
+          break;
+        }
+        last = flush === Z_FINISH$3 && len === left + s.strm.avail_in ? 1 : 0;
+        _tr_stored_block(s, 0, 0, last);
+        s.pending_buf[s.pending - 4] = len;
+        s.pending_buf[s.pending - 3] = len >> 8;
+        s.pending_buf[s.pending - 2] = ~len;
+        s.pending_buf[s.pending - 1] = ~len >> 8;
+        flush_pending(s.strm);
+        if (left) {
+          if (left > len) {
+            left = len;
+          }
+          s.strm.output.set(s.window.subarray(s.block_start, s.block_start + left), s.strm.next_out);
+          s.strm.next_out += left;
+          s.strm.avail_out -= left;
+          s.strm.total_out += left;
+          s.block_start += left;
+          len -= left;
+        }
+        if (len) {
+          read_buf(s.strm, s.strm.output, s.strm.next_out, len);
+          s.strm.next_out += len;
+          s.strm.avail_out -= len;
+          s.strm.total_out += len;
+        }
+      } while (last === 0);
+      used -= s.strm.avail_in;
+      if (used) {
+        if (used >= s.w_size) {
+          s.matches = 2;
+          s.window.set(s.strm.input.subarray(s.strm.next_in - s.w_size, s.strm.next_in), 0);
+          s.strstart = s.w_size;
+          s.insert = s.strstart;
+        } else {
+          if (s.window_size - s.strstart <= used) {
+            s.strstart -= s.w_size;
+            s.window.set(s.window.subarray(s.w_size, s.w_size + s.strstart), 0);
+            if (s.matches < 2) {
+              s.matches++;
+            }
+            if (s.insert > s.strstart) {
+              s.insert = s.strstart;
+            }
+          }
+          s.window.set(s.strm.input.subarray(s.strm.next_in - used, s.strm.next_in), s.strstart);
+          s.strstart += used;
+          s.insert += used > s.w_size - s.insert ? s.w_size - s.insert : used;
+        }
+        s.block_start = s.strstart;
+      }
+      if (s.high_water < s.strstart) {
+        s.high_water = s.strstart;
+      }
+      if (last) {
+        return BS_FINISH_DONE;
+      }
+      if (flush !== Z_NO_FLUSH$2 && flush !== Z_FINISH$3 && s.strm.avail_in === 0 && s.strstart === s.block_start) {
+        return BS_BLOCK_DONE;
+      }
+      have = s.window_size - s.strstart;
+      if (s.strm.avail_in > have && s.block_start >= s.w_size) {
+        s.block_start -= s.w_size;
+        s.strstart -= s.w_size;
+        s.window.set(s.window.subarray(s.w_size, s.w_size + s.strstart), 0);
+        if (s.matches < 2) {
+          s.matches++;
+        }
+        have += s.w_size;
+        if (s.insert > s.strstart) {
+          s.insert = s.strstart;
+        }
+      }
+      if (have > s.strm.avail_in) {
+        have = s.strm.avail_in;
+      }
+      if (have) {
+        read_buf(s.strm, s.window, s.strstart, have);
+        s.strstart += have;
+        s.insert += have > s.w_size - s.insert ? s.w_size - s.insert : have;
+      }
+      if (s.high_water < s.strstart) {
+        s.high_water = s.strstart;
+      }
+      have = s.bi_valid + 42 >> 3;
+      have = s.pending_buf_size - have > 65535 ? 65535 : s.pending_buf_size - have;
+      min_block = have > s.w_size ? s.w_size : have;
+      left = s.strstart - s.block_start;
+      if (left >= min_block || (left || flush === Z_FINISH$3) && flush !== Z_NO_FLUSH$2 && s.strm.avail_in === 0 && left <= have) {
+        len = left > have ? have : left;
+        last = flush === Z_FINISH$3 && s.strm.avail_in === 0 && len === left ? 1 : 0;
+        _tr_stored_block(s, s.block_start, len, last);
+        s.block_start += len;
+        flush_pending(s.strm);
+      }
+      return last ? BS_FINISH_STARTED : BS_NEED_MORE;
+    };
+    deflate_fast = (s, flush) => {
+      let hash_head;
+      let bflush;
+      for (; ; ) {
+        if (s.lookahead < MIN_LOOKAHEAD) {
+          fill_window(s);
+          if (s.lookahead < MIN_LOOKAHEAD && flush === Z_NO_FLUSH$2) {
+            return BS_NEED_MORE;
+          }
+          if (s.lookahead === 0) {
+            break;
+          }
+        }
+        hash_head = 0;
+        if (s.lookahead >= MIN_MATCH) {
+          s.ins_h = HASH(s, s.ins_h, s.window[s.strstart + MIN_MATCH - 1]);
+          hash_head = s.prev[s.strstart & s.w_mask] = s.head[s.ins_h];
+          s.head[s.ins_h] = s.strstart;
+        }
+        if (hash_head !== 0 && s.strstart - hash_head <= s.w_size - MIN_LOOKAHEAD) {
+          s.match_length = longest_match(s, hash_head);
+        }
+        if (s.match_length >= MIN_MATCH) {
+          bflush = _tr_tally(s, s.strstart - s.match_start, s.match_length - MIN_MATCH);
+          s.lookahead -= s.match_length;
+          if (s.match_length <= s.max_lazy_match && s.lookahead >= MIN_MATCH) {
+            s.match_length--;
+            do {
+              s.strstart++;
+              s.ins_h = HASH(s, s.ins_h, s.window[s.strstart + MIN_MATCH - 1]);
+              hash_head = s.prev[s.strstart & s.w_mask] = s.head[s.ins_h];
+              s.head[s.ins_h] = s.strstart;
+            } while (--s.match_length !== 0);
+            s.strstart++;
+          } else {
+            s.strstart += s.match_length;
+            s.match_length = 0;
+            s.ins_h = s.window[s.strstart];
+            s.ins_h = HASH(s, s.ins_h, s.window[s.strstart + 1]);
+          }
+        } else {
+          bflush = _tr_tally(s, 0, s.window[s.strstart]);
+          s.lookahead--;
+          s.strstart++;
+        }
+        if (bflush) {
+          flush_block_only(s, false);
+          if (s.strm.avail_out === 0) {
+            return BS_NEED_MORE;
+          }
+        }
+      }
+      s.insert = s.strstart < MIN_MATCH - 1 ? s.strstart : MIN_MATCH - 1;
+      if (flush === Z_FINISH$3) {
+        flush_block_only(s, true);
+        if (s.strm.avail_out === 0) {
+          return BS_FINISH_STARTED;
+        }
+        return BS_FINISH_DONE;
+      }
+      if (s.sym_next) {
+        flush_block_only(s, false);
+        if (s.strm.avail_out === 0) {
+          return BS_NEED_MORE;
+        }
+      }
+      return BS_BLOCK_DONE;
+    };
+    deflate_slow = (s, flush) => {
+      let hash_head;
+      let bflush;
+      let max_insert;
+      for (; ; ) {
+        if (s.lookahead < MIN_LOOKAHEAD) {
+          fill_window(s);
+          if (s.lookahead < MIN_LOOKAHEAD && flush === Z_NO_FLUSH$2) {
+            return BS_NEED_MORE;
+          }
+          if (s.lookahead === 0) {
+            break;
+          }
+        }
+        hash_head = 0;
+        if (s.lookahead >= MIN_MATCH) {
+          s.ins_h = HASH(s, s.ins_h, s.window[s.strstart + MIN_MATCH - 1]);
+          hash_head = s.prev[s.strstart & s.w_mask] = s.head[s.ins_h];
+          s.head[s.ins_h] = s.strstart;
+        }
+        s.prev_length = s.match_length;
+        s.prev_match = s.match_start;
+        s.match_length = MIN_MATCH - 1;
+        if (hash_head !== 0 && s.prev_length < s.max_lazy_match && s.strstart - hash_head <= s.w_size - MIN_LOOKAHEAD) {
+          s.match_length = longest_match(s, hash_head);
+          if (s.match_length <= 5 && (s.strategy === Z_FILTERED || s.match_length === MIN_MATCH && s.strstart - s.match_start > 4096)) {
+            s.match_length = MIN_MATCH - 1;
+          }
+        }
+        if (s.prev_length >= MIN_MATCH && s.match_length <= s.prev_length) {
+          max_insert = s.strstart + s.lookahead - MIN_MATCH;
+          bflush = _tr_tally(s, s.strstart - 1 - s.prev_match, s.prev_length - MIN_MATCH);
+          s.lookahead -= s.prev_length - 1;
+          s.prev_length -= 2;
+          do {
+            if (++s.strstart <= max_insert) {
+              s.ins_h = HASH(s, s.ins_h, s.window[s.strstart + MIN_MATCH - 1]);
+              hash_head = s.prev[s.strstart & s.w_mask] = s.head[s.ins_h];
+              s.head[s.ins_h] = s.strstart;
+            }
+          } while (--s.prev_length !== 0);
+          s.match_available = 0;
+          s.match_length = MIN_MATCH - 1;
+          s.strstart++;
+          if (bflush) {
+            flush_block_only(s, false);
+            if (s.strm.avail_out === 0) {
+              return BS_NEED_MORE;
+            }
+          }
+        } else if (s.match_available) {
+          bflush = _tr_tally(s, 0, s.window[s.strstart - 1]);
+          if (bflush) {
+            flush_block_only(s, false);
+          }
+          s.strstart++;
+          s.lookahead--;
+          if (s.strm.avail_out === 0) {
+            return BS_NEED_MORE;
+          }
+        } else {
+          s.match_available = 1;
+          s.strstart++;
+          s.lookahead--;
+        }
+      }
+      if (s.match_available) {
+        bflush = _tr_tally(s, 0, s.window[s.strstart - 1]);
+        s.match_available = 0;
+      }
+      s.insert = s.strstart < MIN_MATCH - 1 ? s.strstart : MIN_MATCH - 1;
+      if (flush === Z_FINISH$3) {
+        flush_block_only(s, true);
+        if (s.strm.avail_out === 0) {
+          return BS_FINISH_STARTED;
+        }
+        return BS_FINISH_DONE;
+      }
+      if (s.sym_next) {
+        flush_block_only(s, false);
+        if (s.strm.avail_out === 0) {
+          return BS_NEED_MORE;
+        }
+      }
+      return BS_BLOCK_DONE;
+    };
+    deflate_rle = (s, flush) => {
+      let bflush;
+      let prev;
+      let scan, strend;
+      const _win = s.window;
+      for (; ; ) {
+        if (s.lookahead <= MAX_MATCH) {
+          fill_window(s);
+          if (s.lookahead <= MAX_MATCH && flush === Z_NO_FLUSH$2) {
+            return BS_NEED_MORE;
+          }
+          if (s.lookahead === 0) {
+            break;
+          }
+        }
+        s.match_length = 0;
+        if (s.lookahead >= MIN_MATCH && s.strstart > 0) {
+          scan = s.strstart - 1;
+          prev = _win[scan];
+          if (prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan]) {
+            strend = s.strstart + MAX_MATCH;
+            do {
+            } while (prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && scan < strend);
+            s.match_length = MAX_MATCH - (strend - scan);
+            if (s.match_length > s.lookahead) {
+              s.match_length = s.lookahead;
+            }
+          }
+        }
+        if (s.match_length >= MIN_MATCH) {
+          bflush = _tr_tally(s, 1, s.match_length - MIN_MATCH);
+          s.lookahead -= s.match_length;
+          s.strstart += s.match_length;
+          s.match_length = 0;
+        } else {
+          bflush = _tr_tally(s, 0, s.window[s.strstart]);
+          s.lookahead--;
+          s.strstart++;
+        }
+        if (bflush) {
+          flush_block_only(s, false);
+          if (s.strm.avail_out === 0) {
+            return BS_NEED_MORE;
+          }
+        }
+      }
+      s.insert = 0;
+      if (flush === Z_FINISH$3) {
+        flush_block_only(s, true);
+        if (s.strm.avail_out === 0) {
+          return BS_FINISH_STARTED;
+        }
+        return BS_FINISH_DONE;
+      }
+      if (s.sym_next) {
+        flush_block_only(s, false);
+        if (s.strm.avail_out === 0) {
+          return BS_NEED_MORE;
+        }
+      }
+      return BS_BLOCK_DONE;
+    };
+    deflate_huff = (s, flush) => {
+      let bflush;
+      for (; ; ) {
+        if (s.lookahead === 0) {
+          fill_window(s);
+          if (s.lookahead === 0) {
+            if (flush === Z_NO_FLUSH$2) {
+              return BS_NEED_MORE;
+            }
+            break;
+          }
+        }
+        s.match_length = 0;
+        bflush = _tr_tally(s, 0, s.window[s.strstart]);
+        s.lookahead--;
+        s.strstart++;
+        if (bflush) {
+          flush_block_only(s, false);
+          if (s.strm.avail_out === 0) {
+            return BS_NEED_MORE;
+          }
+        }
+      }
+      s.insert = 0;
+      if (flush === Z_FINISH$3) {
+        flush_block_only(s, true);
+        if (s.strm.avail_out === 0) {
+          return BS_FINISH_STARTED;
+        }
+        return BS_FINISH_DONE;
+      }
+      if (s.sym_next) {
+        flush_block_only(s, false);
+        if (s.strm.avail_out === 0) {
+          return BS_NEED_MORE;
+        }
+      }
+      return BS_BLOCK_DONE;
+    };
+    configuration_table = [
+      /*      good lazy nice chain */
+      new Config(0, 0, 0, 0, deflate_stored),
+      /* 0 store only */
+      new Config(4, 4, 8, 4, deflate_fast),
+      /* 1 max speed, no lazy matches */
+      new Config(4, 5, 16, 8, deflate_fast),
+      /* 2 */
+      new Config(4, 6, 32, 32, deflate_fast),
+      /* 3 */
+      new Config(4, 4, 16, 16, deflate_slow),
+      /* 4 lazy matches */
+      new Config(8, 16, 32, 32, deflate_slow),
+      /* 5 */
+      new Config(8, 16, 128, 128, deflate_slow),
+      /* 6 */
+      new Config(8, 32, 128, 256, deflate_slow),
+      /* 7 */
+      new Config(32, 128, 258, 1024, deflate_slow),
+      /* 8 */
+      new Config(32, 258, 258, 4096, deflate_slow)
+      /* 9 max compression */
+    ];
+    lm_init = (s) => {
+      s.window_size = 2 * s.w_size;
+      zero(s.head);
+      s.max_lazy_match = configuration_table[s.level].max_lazy;
+      s.good_match = configuration_table[s.level].good_length;
+      s.nice_match = configuration_table[s.level].nice_length;
+      s.max_chain_length = configuration_table[s.level].max_chain;
+      s.strstart = 0;
+      s.block_start = 0;
+      s.lookahead = 0;
+      s.insert = 0;
+      s.match_length = s.prev_length = MIN_MATCH - 1;
+      s.match_available = 0;
+      s.ins_h = 0;
+    };
+    deflateStateCheck = (strm) => {
+      if (!strm) {
+        return 1;
+      }
+      const s = strm.state;
+      if (!s || s.strm !== strm || s.status !== INIT_STATE && //#ifdef GZIP
+      s.status !== GZIP_STATE && //#endif
+      s.status !== EXTRA_STATE && s.status !== NAME_STATE && s.status !== COMMENT_STATE && s.status !== HCRC_STATE && s.status !== BUSY_STATE && s.status !== FINISH_STATE) {
+        return 1;
+      }
+      return 0;
+    };
+    deflateResetKeep = (strm) => {
+      if (deflateStateCheck(strm)) {
+        return err(strm, Z_STREAM_ERROR$2);
+      }
+      strm.total_in = strm.total_out = 0;
+      strm.data_type = Z_UNKNOWN;
+      const s = strm.state;
+      s.pending = 0;
+      s.pending_out = 0;
+      if (s.wrap < 0) {
+        s.wrap = -s.wrap;
+      }
+      s.status = //#ifdef GZIP
+      s.wrap === 2 ? GZIP_STATE : (
+        //#endif
+        s.wrap ? INIT_STATE : BUSY_STATE
+      );
+      strm.adler = s.wrap === 2 ? 0 : 1;
+      s.last_flush = -2;
+      _tr_init(s);
+      return Z_OK$3;
+    };
+    deflateReset = (strm) => {
+      const ret = deflateResetKeep(strm);
+      if (ret === Z_OK$3) {
+        lm_init(strm.state);
+      }
+      return ret;
+    };
+    deflateSetHeader = (strm, head) => {
+      if (deflateStateCheck(strm) || strm.state.wrap !== 2) {
+        return Z_STREAM_ERROR$2;
+      }
+      strm.state.gzhead = head;
+      return Z_OK$3;
+    };
+    deflateInit2 = (strm, level, method, windowBits, memLevel, strategy) => {
+      if (!strm) {
+        return Z_STREAM_ERROR$2;
+      }
+      let wrap2 = 1;
+      if (level === Z_DEFAULT_COMPRESSION$1) {
+        level = 6;
+      }
+      if (windowBits < 0) {
+        wrap2 = 0;
+        windowBits = -windowBits;
+      } else if (windowBits > 15) {
+        wrap2 = 2;
+        windowBits -= 16;
+      }
+      if (memLevel < 1 || memLevel > MAX_MEM_LEVEL || method !== Z_DEFLATED$2 || windowBits < 8 || windowBits > 15 || level < 0 || level > 9 || strategy < 0 || strategy > Z_FIXED || windowBits === 8 && wrap2 !== 1) {
+        return err(strm, Z_STREAM_ERROR$2);
+      }
+      if (windowBits === 8) {
+        windowBits = 9;
+      }
+      const s = new DeflateState();
+      strm.state = s;
+      s.strm = strm;
+      s.status = INIT_STATE;
+      s.wrap = wrap2;
+      s.gzhead = null;
+      s.w_bits = windowBits;
+      s.w_size = 1 << s.w_bits;
+      s.w_mask = s.w_size - 1;
+      s.hash_bits = memLevel + 7;
+      s.hash_size = 1 << s.hash_bits;
+      s.hash_mask = s.hash_size - 1;
+      s.hash_shift = ~~((s.hash_bits + MIN_MATCH - 1) / MIN_MATCH);
+      s.window = new Uint8Array(s.w_size * 2);
+      s.head = new Uint16Array(s.hash_size);
+      s.prev = new Uint16Array(s.w_size);
+      s.lit_bufsize = 1 << memLevel + 6;
+      s.pending_buf_size = s.lit_bufsize * 4;
+      s.pending_buf = new Uint8Array(s.pending_buf_size);
+      s.sym_buf = s.lit_bufsize;
+      s.sym_end = (s.lit_bufsize - 1) * 3;
+      s.level = level;
+      s.strategy = strategy;
+      s.method = method;
+      return deflateReset(strm);
+    };
+    deflateInit = (strm, level) => {
+      return deflateInit2(strm, level, Z_DEFLATED$2, MAX_WBITS$1, DEF_MEM_LEVEL, Z_DEFAULT_STRATEGY$1);
+    };
+    deflate$2 = (strm, flush) => {
+      if (deflateStateCheck(strm) || flush > Z_BLOCK$1 || flush < 0) {
+        return strm ? err(strm, Z_STREAM_ERROR$2) : Z_STREAM_ERROR$2;
+      }
+      const s = strm.state;
+      if (!strm.output || strm.avail_in !== 0 && !strm.input || s.status === FINISH_STATE && flush !== Z_FINISH$3) {
+        return err(strm, strm.avail_out === 0 ? Z_BUF_ERROR$1 : Z_STREAM_ERROR$2);
+      }
+      const old_flush = s.last_flush;
+      s.last_flush = flush;
+      if (s.pending !== 0) {
+        flush_pending(strm);
+        if (strm.avail_out === 0) {
+          s.last_flush = -1;
+          return Z_OK$3;
+        }
+      } else if (strm.avail_in === 0 && rank(flush) <= rank(old_flush) && flush !== Z_FINISH$3) {
+        return err(strm, Z_BUF_ERROR$1);
+      }
+      if (s.status === FINISH_STATE && strm.avail_in !== 0) {
+        return err(strm, Z_BUF_ERROR$1);
+      }
+      if (s.status === INIT_STATE && s.wrap === 0) {
+        s.status = BUSY_STATE;
+      }
+      if (s.status === INIT_STATE) {
+        let header = Z_DEFLATED$2 + (s.w_bits - 8 << 4) << 8;
+        let level_flags = -1;
+        if (s.strategy >= Z_HUFFMAN_ONLY || s.level < 2) {
+          level_flags = 0;
+        } else if (s.level < 6) {
+          level_flags = 1;
+        } else if (s.level === 6) {
+          level_flags = 2;
+        } else {
+          level_flags = 3;
+        }
+        header |= level_flags << 6;
+        if (s.strstart !== 0) {
+          header |= PRESET_DICT;
+        }
+        header += 31 - header % 31;
+        putShortMSB(s, header);
+        if (s.strstart !== 0) {
+          putShortMSB(s, strm.adler >>> 16);
+          putShortMSB(s, strm.adler & 65535);
+        }
+        strm.adler = 1;
+        s.status = BUSY_STATE;
+        flush_pending(strm);
+        if (s.pending !== 0) {
+          s.last_flush = -1;
+          return Z_OK$3;
+        }
+      }
+      if (s.status === GZIP_STATE) {
+        strm.adler = 0;
+        put_byte(s, 31);
+        put_byte(s, 139);
+        put_byte(s, 8);
+        if (!s.gzhead) {
+          put_byte(s, 0);
+          put_byte(s, 0);
+          put_byte(s, 0);
+          put_byte(s, 0);
+          put_byte(s, 0);
+          put_byte(s, s.level === 9 ? 2 : s.strategy >= Z_HUFFMAN_ONLY || s.level < 2 ? 4 : 0);
+          put_byte(s, OS_CODE);
+          s.status = BUSY_STATE;
+          flush_pending(strm);
+          if (s.pending !== 0) {
+            s.last_flush = -1;
+            return Z_OK$3;
+          }
+        } else {
+          put_byte(
+            s,
+            (s.gzhead.text ? 1 : 0) + (s.gzhead.hcrc ? 2 : 0) + (!s.gzhead.extra ? 0 : 4) + (!s.gzhead.name ? 0 : 8) + (!s.gzhead.comment ? 0 : 16)
+          );
+          put_byte(s, s.gzhead.time & 255);
+          put_byte(s, s.gzhead.time >> 8 & 255);
+          put_byte(s, s.gzhead.time >> 16 & 255);
+          put_byte(s, s.gzhead.time >> 24 & 255);
+          put_byte(s, s.level === 9 ? 2 : s.strategy >= Z_HUFFMAN_ONLY || s.level < 2 ? 4 : 0);
+          put_byte(s, s.gzhead.os & 255);
+          if (s.gzhead.extra && s.gzhead.extra.length) {
+            put_byte(s, s.gzhead.extra.length & 255);
+            put_byte(s, s.gzhead.extra.length >> 8 & 255);
+          }
+          if (s.gzhead.hcrc) {
+            strm.adler = crc32_1(strm.adler, s.pending_buf, s.pending, 0);
+          }
+          s.gzindex = 0;
+          s.status = EXTRA_STATE;
+        }
+      }
+      if (s.status === EXTRA_STATE) {
+        if (s.gzhead.extra) {
+          let beg = s.pending;
+          let left = (s.gzhead.extra.length & 65535) - s.gzindex;
+          while (s.pending + left > s.pending_buf_size) {
+            let copy = s.pending_buf_size - s.pending;
+            s.pending_buf.set(s.gzhead.extra.subarray(s.gzindex, s.gzindex + copy), s.pending);
+            s.pending = s.pending_buf_size;
+            if (s.gzhead.hcrc && s.pending > beg) {
+              strm.adler = crc32_1(strm.adler, s.pending_buf, s.pending - beg, beg);
+            }
+            s.gzindex += copy;
+            flush_pending(strm);
+            if (s.pending !== 0) {
+              s.last_flush = -1;
+              return Z_OK$3;
+            }
+            beg = 0;
+            left -= copy;
+          }
+          let gzhead_extra = new Uint8Array(s.gzhead.extra);
+          s.pending_buf.set(gzhead_extra.subarray(s.gzindex, s.gzindex + left), s.pending);
+          s.pending += left;
+          if (s.gzhead.hcrc && s.pending > beg) {
+            strm.adler = crc32_1(strm.adler, s.pending_buf, s.pending - beg, beg);
+          }
+          s.gzindex = 0;
+        }
+        s.status = NAME_STATE;
+      }
+      if (s.status === NAME_STATE) {
+        if (s.gzhead.name) {
+          let beg = s.pending;
+          let val;
+          do {
+            if (s.pending === s.pending_buf_size) {
+              if (s.gzhead.hcrc && s.pending > beg) {
+                strm.adler = crc32_1(strm.adler, s.pending_buf, s.pending - beg, beg);
+              }
+              flush_pending(strm);
+              if (s.pending !== 0) {
+                s.last_flush = -1;
+                return Z_OK$3;
+              }
+              beg = 0;
+            }
+            if (s.gzindex < s.gzhead.name.length) {
+              val = s.gzhead.name.charCodeAt(s.gzindex++) & 255;
+            } else {
+              val = 0;
+            }
+            put_byte(s, val);
+          } while (val !== 0);
+          if (s.gzhead.hcrc && s.pending > beg) {
+            strm.adler = crc32_1(strm.adler, s.pending_buf, s.pending - beg, beg);
+          }
+          s.gzindex = 0;
+        }
+        s.status = COMMENT_STATE;
+      }
+      if (s.status === COMMENT_STATE) {
+        if (s.gzhead.comment) {
+          let beg = s.pending;
+          let val;
+          do {
+            if (s.pending === s.pending_buf_size) {
+              if (s.gzhead.hcrc && s.pending > beg) {
+                strm.adler = crc32_1(strm.adler, s.pending_buf, s.pending - beg, beg);
+              }
+              flush_pending(strm);
+              if (s.pending !== 0) {
+                s.last_flush = -1;
+                return Z_OK$3;
+              }
+              beg = 0;
+            }
+            if (s.gzindex < s.gzhead.comment.length) {
+              val = s.gzhead.comment.charCodeAt(s.gzindex++) & 255;
+            } else {
+              val = 0;
+            }
+            put_byte(s, val);
+          } while (val !== 0);
+          if (s.gzhead.hcrc && s.pending > beg) {
+            strm.adler = crc32_1(strm.adler, s.pending_buf, s.pending - beg, beg);
+          }
+        }
+        s.status = HCRC_STATE;
+      }
+      if (s.status === HCRC_STATE) {
+        if (s.gzhead.hcrc) {
+          if (s.pending + 2 > s.pending_buf_size) {
+            flush_pending(strm);
+            if (s.pending !== 0) {
+              s.last_flush = -1;
+              return Z_OK$3;
+            }
+          }
+          put_byte(s, strm.adler & 255);
+          put_byte(s, strm.adler >> 8 & 255);
+          strm.adler = 0;
+        }
+        s.status = BUSY_STATE;
+        flush_pending(strm);
+        if (s.pending !== 0) {
+          s.last_flush = -1;
+          return Z_OK$3;
+        }
+      }
+      if (strm.avail_in !== 0 || s.lookahead !== 0 || flush !== Z_NO_FLUSH$2 && s.status !== FINISH_STATE) {
+        let bstate = s.level === 0 ? deflate_stored(s, flush) : s.strategy === Z_HUFFMAN_ONLY ? deflate_huff(s, flush) : s.strategy === Z_RLE ? deflate_rle(s, flush) : configuration_table[s.level].func(s, flush);
+        if (bstate === BS_FINISH_STARTED || bstate === BS_FINISH_DONE) {
+          s.status = FINISH_STATE;
+        }
+        if (bstate === BS_NEED_MORE || bstate === BS_FINISH_STARTED) {
+          if (strm.avail_out === 0) {
+            s.last_flush = -1;
+          }
+          return Z_OK$3;
+        }
+        if (bstate === BS_BLOCK_DONE) {
+          if (flush === Z_PARTIAL_FLUSH) {
+            _tr_align(s);
+          } else if (flush !== Z_BLOCK$1) {
+            _tr_stored_block(s, 0, 0, false);
+            if (flush === Z_FULL_FLUSH$1) {
+              zero(s.head);
+              if (s.lookahead === 0) {
+                s.strstart = 0;
+                s.block_start = 0;
+                s.insert = 0;
+              }
+            }
+          }
+          flush_pending(strm);
+          if (strm.avail_out === 0) {
+            s.last_flush = -1;
+            return Z_OK$3;
+          }
+        }
+      }
+      if (flush !== Z_FINISH$3) {
+        return Z_OK$3;
+      }
+      if (s.wrap <= 0) {
+        return Z_STREAM_END$3;
+      }
+      if (s.wrap === 2) {
+        put_byte(s, strm.adler & 255);
+        put_byte(s, strm.adler >> 8 & 255);
+        put_byte(s, strm.adler >> 16 & 255);
+        put_byte(s, strm.adler >> 24 & 255);
+        put_byte(s, strm.total_in & 255);
+        put_byte(s, strm.total_in >> 8 & 255);
+        put_byte(s, strm.total_in >> 16 & 255);
+        put_byte(s, strm.total_in >> 24 & 255);
+      } else {
+        putShortMSB(s, strm.adler >>> 16);
+        putShortMSB(s, strm.adler & 65535);
+      }
+      flush_pending(strm);
+      if (s.wrap > 0) {
+        s.wrap = -s.wrap;
+      }
+      return s.pending !== 0 ? Z_OK$3 : Z_STREAM_END$3;
+    };
+    deflateEnd = (strm) => {
+      if (deflateStateCheck(strm)) {
+        return Z_STREAM_ERROR$2;
+      }
+      const status = strm.state.status;
+      strm.state = null;
+      return status === BUSY_STATE ? err(strm, Z_DATA_ERROR$2) : Z_OK$3;
+    };
+    deflateSetDictionary = (strm, dictionary) => {
+      let dictLength = dictionary.length;
+      if (deflateStateCheck(strm)) {
+        return Z_STREAM_ERROR$2;
+      }
+      const s = strm.state;
+      const wrap2 = s.wrap;
+      if (wrap2 === 2 || wrap2 === 1 && s.status !== INIT_STATE || s.lookahead) {
+        return Z_STREAM_ERROR$2;
+      }
+      if (wrap2 === 1) {
+        strm.adler = adler32_1(strm.adler, dictionary, dictLength, 0);
+      }
+      s.wrap = 0;
+      if (dictLength >= s.w_size) {
+        if (wrap2 === 0) {
+          zero(s.head);
+          s.strstart = 0;
+          s.block_start = 0;
+          s.insert = 0;
+        }
+        let tmpDict = new Uint8Array(s.w_size);
+        tmpDict.set(dictionary.subarray(dictLength - s.w_size, dictLength), 0);
+        dictionary = tmpDict;
+        dictLength = s.w_size;
+      }
+      const avail = strm.avail_in;
+      const next = strm.next_in;
+      const input = strm.input;
+      strm.avail_in = dictLength;
+      strm.next_in = 0;
+      strm.input = dictionary;
+      fill_window(s);
+      while (s.lookahead >= MIN_MATCH) {
+        let str = s.strstart;
+        let n2 = s.lookahead - (MIN_MATCH - 1);
+        do {
+          s.ins_h = HASH(s, s.ins_h, s.window[str + MIN_MATCH - 1]);
+          s.prev[str & s.w_mask] = s.head[s.ins_h];
+          s.head[s.ins_h] = str;
+          str++;
+        } while (--n2);
+        s.strstart = str;
+        s.lookahead = MIN_MATCH - 1;
+        fill_window(s);
+      }
+      s.strstart += s.lookahead;
+      s.block_start = s.strstart;
+      s.insert = s.lookahead;
+      s.lookahead = 0;
+      s.match_length = s.prev_length = MIN_MATCH - 1;
+      s.match_available = 0;
+      strm.next_in = next;
+      strm.input = input;
+      strm.avail_in = avail;
+      s.wrap = wrap2;
+      return Z_OK$3;
+    };
+    deflateInit_1 = deflateInit;
+    deflateInit2_1 = deflateInit2;
+    deflateReset_1 = deflateReset;
+    deflateResetKeep_1 = deflateResetKeep;
+    deflateSetHeader_1 = deflateSetHeader;
+    deflate_2$1 = deflate$2;
+    deflateEnd_1 = deflateEnd;
+    deflateSetDictionary_1 = deflateSetDictionary;
+    deflateInfo = "pako deflate (from Nodeca project)";
+    deflate_1$2 = {
+      deflateInit: deflateInit_1,
+      deflateInit2: deflateInit2_1,
+      deflateReset: deflateReset_1,
+      deflateResetKeep: deflateResetKeep_1,
+      deflateSetHeader: deflateSetHeader_1,
+      deflate: deflate_2$1,
+      deflateEnd: deflateEnd_1,
+      deflateSetDictionary: deflateSetDictionary_1,
+      deflateInfo
+    };
+    _has = (obj, key) => {
+      return Object.prototype.hasOwnProperty.call(obj, key);
+    };
+    assign = function(obj) {
+      const sources = Array.prototype.slice.call(arguments, 1);
+      while (sources.length) {
+        const source = sources.shift();
+        if (!source) {
+          continue;
+        }
+        if (typeof source !== "object") {
+          throw new TypeError(source + "must be non-object");
+        }
+        for (const p4 in source) {
+          if (_has(source, p4)) {
+            obj[p4] = source[p4];
+          }
+        }
+      }
+      return obj;
+    };
+    flattenChunks = (chunks) => {
+      let len = 0;
+      for (let i2 = 0, l = chunks.length; i2 < l; i2++) {
+        len += chunks[i2].length;
+      }
+      const result = new Uint8Array(len);
+      for (let i2 = 0, pos = 0, l = chunks.length; i2 < l; i2++) {
+        let chunk = chunks[i2];
+        result.set(chunk, pos);
+        pos += chunk.length;
+      }
+      return result;
+    };
+    common2 = {
+      assign,
+      flattenChunks
+    };
+    STR_APPLY_UIA_OK = true;
+    try {
+      String.fromCharCode.apply(null, new Uint8Array(1));
+    } catch (__) {
+      STR_APPLY_UIA_OK = false;
+    }
+    _utf8len = new Uint8Array(256);
+    for (let q4 = 0; q4 < 256; q4++) {
+      _utf8len[q4] = q4 >= 252 ? 6 : q4 >= 248 ? 5 : q4 >= 240 ? 4 : q4 >= 224 ? 3 : q4 >= 192 ? 2 : 1;
+    }
+    _utf8len[254] = _utf8len[254] = 1;
+    string2buf = (str) => {
+      if (typeof TextEncoder === "function" && TextEncoder.prototype.encode) {
+        return new TextEncoder().encode(str);
+      }
+      let buf, c2, c22, m_pos, i2, str_len = str.length, buf_len = 0;
+      for (m_pos = 0; m_pos < str_len; m_pos++) {
+        c2 = str.charCodeAt(m_pos);
+        if ((c2 & 64512) === 55296 && m_pos + 1 < str_len) {
+          c22 = str.charCodeAt(m_pos + 1);
+          if ((c22 & 64512) === 56320) {
+            c2 = 65536 + (c2 - 55296 << 10) + (c22 - 56320);
+            m_pos++;
+          }
+        }
+        buf_len += c2 < 128 ? 1 : c2 < 2048 ? 2 : c2 < 65536 ? 3 : 4;
+      }
+      buf = new Uint8Array(buf_len);
+      for (i2 = 0, m_pos = 0; i2 < buf_len; m_pos++) {
+        c2 = str.charCodeAt(m_pos);
+        if ((c2 & 64512) === 55296 && m_pos + 1 < str_len) {
+          c22 = str.charCodeAt(m_pos + 1);
+          if ((c22 & 64512) === 56320) {
+            c2 = 65536 + (c2 - 55296 << 10) + (c22 - 56320);
+            m_pos++;
+          }
+        }
+        if (c2 < 128) {
+          buf[i2++] = c2;
+        } else if (c2 < 2048) {
+          buf[i2++] = 192 | c2 >>> 6;
+          buf[i2++] = 128 | c2 & 63;
+        } else if (c2 < 65536) {
+          buf[i2++] = 224 | c2 >>> 12;
+          buf[i2++] = 128 | c2 >>> 6 & 63;
+          buf[i2++] = 128 | c2 & 63;
+        } else {
+          buf[i2++] = 240 | c2 >>> 18;
+          buf[i2++] = 128 | c2 >>> 12 & 63;
+          buf[i2++] = 128 | c2 >>> 6 & 63;
+          buf[i2++] = 128 | c2 & 63;
+        }
+      }
+      return buf;
+    };
+    buf2binstring = (buf, len) => {
+      if (len < 65534) {
+        if (buf.subarray && STR_APPLY_UIA_OK) {
+          return String.fromCharCode.apply(null, buf.length === len ? buf : buf.subarray(0, len));
+        }
+      }
+      let result = "";
+      for (let i2 = 0; i2 < len; i2++) {
+        result += String.fromCharCode(buf[i2]);
+      }
+      return result;
+    };
+    buf2string = (buf, max) => {
+      const len = max || buf.length;
+      if (typeof TextDecoder === "function" && TextDecoder.prototype.decode) {
+        return new TextDecoder().decode(buf.subarray(0, max));
+      }
+      let i2, out;
+      const utf16buf = new Array(len * 2);
+      for (out = 0, i2 = 0; i2 < len; ) {
+        let c2 = buf[i2++];
+        if (c2 < 128) {
+          utf16buf[out++] = c2;
+          continue;
+        }
+        let c_len = _utf8len[c2];
+        if (c_len > 4) {
+          utf16buf[out++] = 65533;
+          i2 += c_len - 1;
+          continue;
+        }
+        c2 &= c_len === 2 ? 31 : c_len === 3 ? 15 : 7;
+        while (c_len > 1 && i2 < len) {
+          c2 = c2 << 6 | buf[i2++] & 63;
+          c_len--;
+        }
+        if (c_len > 1) {
+          utf16buf[out++] = 65533;
+          continue;
+        }
+        if (c2 < 65536) {
+          utf16buf[out++] = c2;
+        } else {
+          c2 -= 65536;
+          utf16buf[out++] = 55296 | c2 >> 10 & 1023;
+          utf16buf[out++] = 56320 | c2 & 1023;
+        }
+      }
+      return buf2binstring(utf16buf, out);
+    };
+    utf8border = (buf, max) => {
+      max = max || buf.length;
+      if (max > buf.length) {
+        max = buf.length;
+      }
+      let pos = max - 1;
+      while (pos >= 0 && (buf[pos] & 192) === 128) {
+        pos--;
+      }
+      if (pos < 0) {
+        return max;
+      }
+      if (pos === 0) {
+        return max;
+      }
+      return pos + _utf8len[buf[pos]] > max ? pos : max;
+    };
+    strings = {
+      string2buf,
+      buf2string,
+      utf8border
+    };
+    zstream = ZStream;
+    toString$1 = Object.prototype.toString;
+    ({
+      Z_NO_FLUSH: Z_NO_FLUSH$1,
+      Z_SYNC_FLUSH,
+      Z_FULL_FLUSH,
+      Z_FINISH: Z_FINISH$2,
+      Z_OK: Z_OK$2,
+      Z_STREAM_END: Z_STREAM_END$2,
+      Z_DEFAULT_COMPRESSION,
+      Z_DEFAULT_STRATEGY,
+      Z_DEFLATED: Z_DEFLATED$1
+    } = constants$2);
+    Deflate$1.prototype.push = function(data, flush_mode) {
+      const strm = this.strm;
+      const chunkSize = this.options.chunkSize;
+      let status, _flush_mode;
+      if (this.ended) {
+        return false;
+      }
+      if (flush_mode === ~~flush_mode) _flush_mode = flush_mode;
+      else _flush_mode = flush_mode === true ? Z_FINISH$2 : Z_NO_FLUSH$1;
+      if (typeof data === "string") {
+        strm.input = strings.string2buf(data);
+      } else if (toString$1.call(data) === "[object ArrayBuffer]") {
+        strm.input = new Uint8Array(data);
+      } else {
+        strm.input = data;
+      }
+      strm.next_in = 0;
+      strm.avail_in = strm.input.length;
+      for (; ; ) {
+        if (strm.avail_out === 0) {
+          strm.output = new Uint8Array(chunkSize);
+          strm.next_out = 0;
+          strm.avail_out = chunkSize;
+        }
+        if ((_flush_mode === Z_SYNC_FLUSH || _flush_mode === Z_FULL_FLUSH) && strm.avail_out <= 6) {
+          this.onData(strm.output.subarray(0, strm.next_out));
+          strm.avail_out = 0;
+          continue;
+        }
+        status = deflate_1$2.deflate(strm, _flush_mode);
+        if (status === Z_STREAM_END$2) {
+          if (strm.next_out > 0) {
+            this.onData(strm.output.subarray(0, strm.next_out));
+          }
+          status = deflate_1$2.deflateEnd(this.strm);
+          this.onEnd(status);
+          this.ended = true;
+          return status === Z_OK$2;
+        }
+        if (strm.avail_out === 0) {
+          this.onData(strm.output);
+          continue;
+        }
+        if (_flush_mode > 0 && strm.next_out > 0) {
+          this.onData(strm.output.subarray(0, strm.next_out));
+          strm.avail_out = 0;
+          continue;
+        }
+        if (strm.avail_in === 0) break;
+      }
+      return true;
+    };
+    Deflate$1.prototype.onData = function(chunk) {
+      this.chunks.push(chunk);
+    };
+    Deflate$1.prototype.onEnd = function(status) {
+      if (status === Z_OK$2) {
+        this.result = common2.flattenChunks(this.chunks);
+      }
+      this.chunks = [];
+      this.err = status;
+      this.msg = this.strm.msg;
+    };
+    Deflate_1$1 = Deflate$1;
+    deflate_2 = deflate$1;
+    deflateRaw_1$1 = deflateRaw$1;
+    gzip_1$1 = gzip$1;
+    constants$1 = constants$2;
+    deflate_1$1 = {
+      Deflate: Deflate_1$1,
+      deflate: deflate_2,
+      deflateRaw: deflateRaw_1$1,
+      gzip: gzip_1$1,
+      constants: constants$1
+    };
+    BAD$1 = 16209;
+    TYPE$1 = 16191;
+    inffast = function inflate_fast(strm, start) {
+      let _in;
+      let last;
+      let _out;
+      let beg;
+      let end;
+      let dmax;
+      let wsize;
+      let whave;
+      let wnext;
+      let s_window;
+      let hold;
+      let bits;
+      let lcode;
+      let dcode;
+      let lmask;
+      let dmask;
+      let here;
+      let op;
+      let len;
+      let dist;
+      let from;
+      let from_source;
+      let input, output;
+      const state = strm.state;
+      _in = strm.next_in;
+      input = strm.input;
+      last = _in + (strm.avail_in - 5);
+      _out = strm.next_out;
+      output = strm.output;
+      beg = _out - (start - strm.avail_out);
+      end = _out + (strm.avail_out - 257);
+      dmax = state.dmax;
+      wsize = state.wsize;
+      whave = state.whave;
+      wnext = state.wnext;
+      s_window = state.window;
+      hold = state.hold;
+      bits = state.bits;
+      lcode = state.lencode;
+      dcode = state.distcode;
+      lmask = (1 << state.lenbits) - 1;
+      dmask = (1 << state.distbits) - 1;
+      top:
+        do {
+          if (bits < 15) {
+            hold += input[_in++] << bits;
+            bits += 8;
+            hold += input[_in++] << bits;
+            bits += 8;
+          }
+          here = lcode[hold & lmask];
+          dolen:
+            for (; ; ) {
+              op = here >>> 24;
+              hold >>>= op;
+              bits -= op;
+              op = here >>> 16 & 255;
+              if (op === 0) {
+                output[_out++] = here & 65535;
+              } else if (op & 16) {
+                len = here & 65535;
+                op &= 15;
+                if (op) {
+                  if (bits < op) {
+                    hold += input[_in++] << bits;
+                    bits += 8;
+                  }
+                  len += hold & (1 << op) - 1;
+                  hold >>>= op;
+                  bits -= op;
+                }
+                if (bits < 15) {
+                  hold += input[_in++] << bits;
+                  bits += 8;
+                  hold += input[_in++] << bits;
+                  bits += 8;
+                }
+                here = dcode[hold & dmask];
+                dodist:
+                  for (; ; ) {
+                    op = here >>> 24;
+                    hold >>>= op;
+                    bits -= op;
+                    op = here >>> 16 & 255;
+                    if (op & 16) {
+                      dist = here & 65535;
+                      op &= 15;
+                      if (bits < op) {
+                        hold += input[_in++] << bits;
+                        bits += 8;
+                        if (bits < op) {
+                          hold += input[_in++] << bits;
+                          bits += 8;
+                        }
+                      }
+                      dist += hold & (1 << op) - 1;
+                      if (dist > dmax) {
+                        strm.msg = "invalid distance too far back";
+                        state.mode = BAD$1;
+                        break top;
+                      }
+                      hold >>>= op;
+                      bits -= op;
+                      op = _out - beg;
+                      if (dist > op) {
+                        op = dist - op;
+                        if (op > whave) {
+                          if (state.sane) {
+                            strm.msg = "invalid distance too far back";
+                            state.mode = BAD$1;
+                            break top;
+                          }
+                        }
+                        from = 0;
+                        from_source = s_window;
+                        if (wnext === 0) {
+                          from += wsize - op;
+                          if (op < len) {
+                            len -= op;
+                            do {
+                              output[_out++] = s_window[from++];
+                            } while (--op);
+                            from = _out - dist;
+                            from_source = output;
+                          }
+                        } else if (wnext < op) {
+                          from += wsize + wnext - op;
+                          op -= wnext;
+                          if (op < len) {
+                            len -= op;
+                            do {
+                              output[_out++] = s_window[from++];
+                            } while (--op);
+                            from = 0;
+                            if (wnext < len) {
+                              op = wnext;
+                              len -= op;
+                              do {
+                                output[_out++] = s_window[from++];
+                              } while (--op);
+                              from = _out - dist;
+                              from_source = output;
+                            }
+                          }
+                        } else {
+                          from += wnext - op;
+                          if (op < len) {
+                            len -= op;
+                            do {
+                              output[_out++] = s_window[from++];
+                            } while (--op);
+                            from = _out - dist;
+                            from_source = output;
+                          }
+                        }
+                        while (len > 2) {
+                          output[_out++] = from_source[from++];
+                          output[_out++] = from_source[from++];
+                          output[_out++] = from_source[from++];
+                          len -= 3;
+                        }
+                        if (len) {
+                          output[_out++] = from_source[from++];
+                          if (len > 1) {
+                            output[_out++] = from_source[from++];
+                          }
+                        }
+                      } else {
+                        from = _out - dist;
+                        do {
+                          output[_out++] = output[from++];
+                          output[_out++] = output[from++];
+                          output[_out++] = output[from++];
+                          len -= 3;
+                        } while (len > 2);
+                        if (len) {
+                          output[_out++] = output[from++];
+                          if (len > 1) {
+                            output[_out++] = output[from++];
+                          }
+                        }
+                      }
+                    } else if ((op & 64) === 0) {
+                      here = dcode[(here & 65535) + (hold & (1 << op) - 1)];
+                      continue dodist;
+                    } else {
+                      strm.msg = "invalid distance code";
+                      state.mode = BAD$1;
+                      break top;
+                    }
+                    break;
+                  }
+              } else if ((op & 64) === 0) {
+                here = lcode[(here & 65535) + (hold & (1 << op) - 1)];
+                continue dolen;
+              } else if (op & 32) {
+                state.mode = TYPE$1;
+                break top;
+              } else {
+                strm.msg = "invalid literal/length code";
+                state.mode = BAD$1;
+                break top;
+              }
+              break;
+            }
+        } while (_in < last && _out < end);
+      len = bits >> 3;
+      _in -= len;
+      bits -= len << 3;
+      hold &= (1 << bits) - 1;
+      strm.next_in = _in;
+      strm.next_out = _out;
+      strm.avail_in = _in < last ? 5 + (last - _in) : 5 - (_in - last);
+      strm.avail_out = _out < end ? 257 + (end - _out) : 257 - (_out - end);
+      state.hold = hold;
+      state.bits = bits;
+      return;
+    };
+    MAXBITS = 15;
+    ENOUGH_LENS$1 = 852;
+    ENOUGH_DISTS$1 = 592;
+    CODES$1 = 0;
+    LENS$1 = 1;
+    DISTS$1 = 2;
+    lbase = new Uint16Array([
+      /* Length codes 257..285 base */
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      13,
+      15,
+      17,
+      19,
+      23,
+      27,
+      31,
+      35,
+      43,
+      51,
+      59,
+      67,
+      83,
+      99,
+      115,
+      131,
+      163,
+      195,
+      227,
+      258,
+      0,
+      0
+    ]);
+    lext = new Uint8Array([
+      /* Length codes 257..285 extra */
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      17,
+      17,
+      17,
+      17,
+      18,
+      18,
+      18,
+      18,
+      19,
+      19,
+      19,
+      19,
+      20,
+      20,
+      20,
+      20,
+      21,
+      21,
+      21,
+      21,
+      16,
+      72,
+      78
+    ]);
+    dbase = new Uint16Array([
+      /* Distance codes 0..29 base */
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      9,
+      13,
+      17,
+      25,
+      33,
+      49,
+      65,
+      97,
+      129,
+      193,
+      257,
+      385,
+      513,
+      769,
+      1025,
+      1537,
+      2049,
+      3073,
+      4097,
+      6145,
+      8193,
+      12289,
+      16385,
+      24577,
+      0,
+      0
+    ]);
+    dext = new Uint8Array([
+      /* Distance codes 0..29 extra */
+      16,
+      16,
+      16,
+      16,
+      17,
+      17,
+      18,
+      18,
+      19,
+      19,
+      20,
+      20,
+      21,
+      21,
+      22,
+      22,
+      23,
+      23,
+      24,
+      24,
+      25,
+      25,
+      26,
+      26,
+      27,
+      27,
+      28,
+      28,
+      29,
+      29,
+      64,
+      64
+    ]);
+    inflate_table = (type, lens, lens_index, codes, table, table_index, work, opts) => {
+      const bits = opts.bits;
+      let len = 0;
+      let sym = 0;
+      let min = 0, max = 0;
+      let root = 0;
+      let curr = 0;
+      let drop = 0;
+      let left = 0;
+      let used = 0;
+      let huff = 0;
+      let incr;
+      let fill3;
+      let low;
+      let mask;
+      let next;
+      let base = null;
+      let match;
+      const count = new Uint16Array(MAXBITS + 1);
+      const offs = new Uint16Array(MAXBITS + 1);
+      let extra = null;
+      let here_bits, here_op, here_val;
+      for (len = 0; len <= MAXBITS; len++) {
+        count[len] = 0;
+      }
+      for (sym = 0; sym < codes; sym++) {
+        count[lens[lens_index + sym]]++;
+      }
+      root = bits;
+      for (max = MAXBITS; max >= 1; max--) {
+        if (count[max] !== 0) {
+          break;
+        }
+      }
+      if (root > max) {
+        root = max;
+      }
+      if (max === 0) {
+        table[table_index++] = 1 << 24 | 64 << 16 | 0;
+        table[table_index++] = 1 << 24 | 64 << 16 | 0;
+        opts.bits = 1;
+        return 0;
+      }
+      for (min = 1; min < max; min++) {
+        if (count[min] !== 0) {
+          break;
+        }
+      }
+      if (root < min) {
+        root = min;
+      }
+      left = 1;
+      for (len = 1; len <= MAXBITS; len++) {
+        left <<= 1;
+        left -= count[len];
+        if (left < 0) {
+          return -1;
+        }
+      }
+      if (left > 0 && (type === CODES$1 || max !== 1)) {
+        return -1;
+      }
+      offs[1] = 0;
+      for (len = 1; len < MAXBITS; len++) {
+        offs[len + 1] = offs[len] + count[len];
+      }
+      for (sym = 0; sym < codes; sym++) {
+        if (lens[lens_index + sym] !== 0) {
+          work[offs[lens[lens_index + sym]]++] = sym;
+        }
+      }
+      if (type === CODES$1) {
+        base = extra = work;
+        match = 20;
+      } else if (type === LENS$1) {
+        base = lbase;
+        extra = lext;
+        match = 257;
+      } else {
+        base = dbase;
+        extra = dext;
+        match = 0;
+      }
+      huff = 0;
+      sym = 0;
+      len = min;
+      next = table_index;
+      curr = root;
+      drop = 0;
+      low = -1;
+      used = 1 << root;
+      mask = used - 1;
+      if (type === LENS$1 && used > ENOUGH_LENS$1 || type === DISTS$1 && used > ENOUGH_DISTS$1) {
+        return 1;
+      }
+      for (; ; ) {
+        here_bits = len - drop;
+        if (work[sym] + 1 < match) {
+          here_op = 0;
+          here_val = work[sym];
+        } else if (work[sym] >= match) {
+          here_op = extra[work[sym] - match];
+          here_val = base[work[sym] - match];
+        } else {
+          here_op = 32 + 64;
+          here_val = 0;
+        }
+        incr = 1 << len - drop;
+        fill3 = 1 << curr;
+        min = fill3;
+        do {
+          fill3 -= incr;
+          table[next + (huff >> drop) + fill3] = here_bits << 24 | here_op << 16 | here_val | 0;
+        } while (fill3 !== 0);
+        incr = 1 << len - 1;
+        while (huff & incr) {
+          incr >>= 1;
+        }
+        if (incr !== 0) {
+          huff &= incr - 1;
+          huff += incr;
+        } else {
+          huff = 0;
+        }
+        sym++;
+        if (--count[len] === 0) {
+          if (len === max) {
+            break;
+          }
+          len = lens[lens_index + work[sym]];
+        }
+        if (len > root && (huff & mask) !== low) {
+          if (drop === 0) {
+            drop = root;
+          }
+          next += min;
+          curr = len - drop;
+          left = 1 << curr;
+          while (curr + drop < max) {
+            left -= count[curr + drop];
+            if (left <= 0) {
+              break;
+            }
+            curr++;
+            left <<= 1;
+          }
+          used += 1 << curr;
+          if (type === LENS$1 && used > ENOUGH_LENS$1 || type === DISTS$1 && used > ENOUGH_DISTS$1) {
+            return 1;
+          }
+          low = huff & mask;
+          table[low] = root << 24 | curr << 16 | next - table_index | 0;
+        }
+      }
+      if (huff !== 0) {
+        table[next + huff] = len - drop << 24 | 64 << 16 | 0;
+      }
+      opts.bits = root;
+      return 0;
+    };
+    inftrees = inflate_table;
+    CODES = 0;
+    LENS = 1;
+    DISTS = 2;
+    ({
+      Z_FINISH: Z_FINISH$1,
+      Z_BLOCK,
+      Z_TREES,
+      Z_OK: Z_OK$1,
+      Z_STREAM_END: Z_STREAM_END$1,
+      Z_NEED_DICT: Z_NEED_DICT$1,
+      Z_STREAM_ERROR: Z_STREAM_ERROR$1,
+      Z_DATA_ERROR: Z_DATA_ERROR$1,
+      Z_MEM_ERROR: Z_MEM_ERROR$1,
+      Z_BUF_ERROR,
+      Z_DEFLATED
+    } = constants$2);
+    HEAD = 16180;
+    FLAGS = 16181;
+    TIME = 16182;
+    OS = 16183;
+    EXLEN = 16184;
+    EXTRA = 16185;
+    NAME = 16186;
+    COMMENT = 16187;
+    HCRC = 16188;
+    DICTID = 16189;
+    DICT = 16190;
+    TYPE = 16191;
+    TYPEDO = 16192;
+    STORED = 16193;
+    COPY_ = 16194;
+    COPY = 16195;
+    TABLE = 16196;
+    LENLENS = 16197;
+    CODELENS = 16198;
+    LEN_ = 16199;
+    LEN = 16200;
+    LENEXT = 16201;
+    DIST = 16202;
+    DISTEXT = 16203;
+    MATCH = 16204;
+    LIT = 16205;
+    CHECK = 16206;
+    LENGTH = 16207;
+    DONE = 16208;
+    BAD = 16209;
+    MEM = 16210;
+    SYNC = 16211;
+    ENOUGH_LENS = 852;
+    ENOUGH_DISTS = 592;
+    MAX_WBITS = 15;
+    DEF_WBITS = MAX_WBITS;
+    zswap32 = (q4) => {
+      return (q4 >>> 24 & 255) + (q4 >>> 8 & 65280) + ((q4 & 65280) << 8) + ((q4 & 255) << 24);
+    };
+    inflateStateCheck = (strm) => {
+      if (!strm) {
+        return 1;
+      }
+      const state = strm.state;
+      if (!state || state.strm !== strm || state.mode < HEAD || state.mode > SYNC) {
+        return 1;
+      }
+      return 0;
+    };
+    inflateResetKeep = (strm) => {
+      if (inflateStateCheck(strm)) {
+        return Z_STREAM_ERROR$1;
+      }
+      const state = strm.state;
+      strm.total_in = strm.total_out = state.total = 0;
+      strm.msg = "";
+      if (state.wrap) {
+        strm.adler = state.wrap & 1;
+      }
+      state.mode = HEAD;
+      state.last = 0;
+      state.havedict = 0;
+      state.flags = -1;
+      state.dmax = 32768;
+      state.head = null;
+      state.hold = 0;
+      state.bits = 0;
+      state.lencode = state.lendyn = new Int32Array(ENOUGH_LENS);
+      state.distcode = state.distdyn = new Int32Array(ENOUGH_DISTS);
+      state.sane = 1;
+      state.back = -1;
+      return Z_OK$1;
+    };
+    inflateReset = (strm) => {
+      if (inflateStateCheck(strm)) {
+        return Z_STREAM_ERROR$1;
+      }
+      const state = strm.state;
+      state.wsize = 0;
+      state.whave = 0;
+      state.wnext = 0;
+      return inflateResetKeep(strm);
+    };
+    inflateReset2 = (strm, windowBits) => {
+      let wrap2;
+      if (inflateStateCheck(strm)) {
+        return Z_STREAM_ERROR$1;
+      }
+      const state = strm.state;
+      if (windowBits < 0) {
+        wrap2 = 0;
+        windowBits = -windowBits;
+      } else {
+        wrap2 = (windowBits >> 4) + 5;
+        if (windowBits < 48) {
+          windowBits &= 15;
+        }
+      }
+      if (windowBits && (windowBits < 8 || windowBits > 15)) {
+        return Z_STREAM_ERROR$1;
+      }
+      if (state.window !== null && state.wbits !== windowBits) {
+        state.window = null;
+      }
+      state.wrap = wrap2;
+      state.wbits = windowBits;
+      return inflateReset(strm);
+    };
+    inflateInit2 = (strm, windowBits) => {
+      if (!strm) {
+        return Z_STREAM_ERROR$1;
+      }
+      const state = new InflateState();
+      strm.state = state;
+      state.strm = strm;
+      state.window = null;
+      state.mode = HEAD;
+      const ret = inflateReset2(strm, windowBits);
+      if (ret !== Z_OK$1) {
+        strm.state = null;
+      }
+      return ret;
+    };
+    inflateInit = (strm) => {
+      return inflateInit2(strm, DEF_WBITS);
+    };
+    virgin = true;
+    fixedtables = (state) => {
+      if (virgin) {
+        lenfix = new Int32Array(512);
+        distfix = new Int32Array(32);
+        let sym = 0;
+        while (sym < 144) {
+          state.lens[sym++] = 8;
+        }
+        while (sym < 256) {
+          state.lens[sym++] = 9;
+        }
+        while (sym < 280) {
+          state.lens[sym++] = 7;
+        }
+        while (sym < 288) {
+          state.lens[sym++] = 8;
+        }
+        inftrees(LENS, state.lens, 0, 288, lenfix, 0, state.work, { bits: 9 });
+        sym = 0;
+        while (sym < 32) {
+          state.lens[sym++] = 5;
+        }
+        inftrees(DISTS, state.lens, 0, 32, distfix, 0, state.work, { bits: 5 });
+        virgin = false;
+      }
+      state.lencode = lenfix;
+      state.lenbits = 9;
+      state.distcode = distfix;
+      state.distbits = 5;
+    };
+    updatewindow = (strm, src, end, copy) => {
+      let dist;
+      const state = strm.state;
+      if (state.window === null) {
+        state.wsize = 1 << state.wbits;
+        state.wnext = 0;
+        state.whave = 0;
+        state.window = new Uint8Array(state.wsize);
+      }
+      if (copy >= state.wsize) {
+        state.window.set(src.subarray(end - state.wsize, end), 0);
+        state.wnext = 0;
+        state.whave = state.wsize;
+      } else {
+        dist = state.wsize - state.wnext;
+        if (dist > copy) {
+          dist = copy;
+        }
+        state.window.set(src.subarray(end - copy, end - copy + dist), state.wnext);
+        copy -= dist;
+        if (copy) {
+          state.window.set(src.subarray(end - copy, end), 0);
+          state.wnext = copy;
+          state.whave = state.wsize;
+        } else {
+          state.wnext += dist;
+          if (state.wnext === state.wsize) {
+            state.wnext = 0;
+          }
+          if (state.whave < state.wsize) {
+            state.whave += dist;
+          }
+        }
+      }
+      return 0;
+    };
+    inflate$2 = (strm, flush) => {
+      let state;
+      let input, output;
+      let next;
+      let put;
+      let have, left;
+      let hold;
+      let bits;
+      let _in, _out;
+      let copy;
+      let from;
+      let from_source;
+      let here = 0;
+      let here_bits, here_op, here_val;
+      let last_bits, last_op, last_val;
+      let len;
+      let ret;
+      const hbuf = new Uint8Array(4);
+      let opts;
+      let n2;
+      const order = (
+        /* permutation of code lengths */
+        new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15])
+      );
+      if (inflateStateCheck(strm) || !strm.output || !strm.input && strm.avail_in !== 0) {
+        return Z_STREAM_ERROR$1;
+      }
+      state = strm.state;
+      if (state.mode === TYPE) {
+        state.mode = TYPEDO;
+      }
+      put = strm.next_out;
+      output = strm.output;
+      left = strm.avail_out;
+      next = strm.next_in;
+      input = strm.input;
+      have = strm.avail_in;
+      hold = state.hold;
+      bits = state.bits;
+      _in = have;
+      _out = left;
+      ret = Z_OK$1;
+      inf_leave:
+        for (; ; ) {
+          switch (state.mode) {
+            case HEAD:
+              if (state.wrap === 0) {
+                state.mode = TYPEDO;
+                break;
+              }
+              while (bits < 16) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next++] << bits;
+                bits += 8;
+              }
+              if (state.wrap & 2 && hold === 35615) {
+                if (state.wbits === 0) {
+                  state.wbits = 15;
+                }
+                state.check = 0;
+                hbuf[0] = hold & 255;
+                hbuf[1] = hold >>> 8 & 255;
+                state.check = crc32_1(state.check, hbuf, 2, 0);
+                hold = 0;
+                bits = 0;
+                state.mode = FLAGS;
+                break;
+              }
+              if (state.head) {
+                state.head.done = false;
+              }
+              if (!(state.wrap & 1) || /* check if zlib header allowed */
+              (((hold & 255) << 8) + (hold >> 8)) % 31) {
+                strm.msg = "incorrect header check";
+                state.mode = BAD;
+                break;
+              }
+              if ((hold & 15) !== Z_DEFLATED) {
+                strm.msg = "unknown compression method";
+                state.mode = BAD;
+                break;
+              }
+              hold >>>= 4;
+              bits -= 4;
+              len = (hold & 15) + 8;
+              if (state.wbits === 0) {
+                state.wbits = len;
+              }
+              if (len > 15 || len > state.wbits) {
+                strm.msg = "invalid window size";
+                state.mode = BAD;
+                break;
+              }
+              state.dmax = 1 << state.wbits;
+              state.flags = 0;
+              strm.adler = state.check = 1;
+              state.mode = hold & 512 ? DICTID : TYPE;
+              hold = 0;
+              bits = 0;
+              break;
+            case FLAGS:
+              while (bits < 16) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next++] << bits;
+                bits += 8;
+              }
+              state.flags = hold;
+              if ((state.flags & 255) !== Z_DEFLATED) {
+                strm.msg = "unknown compression method";
+                state.mode = BAD;
+                break;
+              }
+              if (state.flags & 57344) {
+                strm.msg = "unknown header flags set";
+                state.mode = BAD;
+                break;
+              }
+              if (state.head) {
+                state.head.text = hold >> 8 & 1;
+              }
+              if (state.flags & 512 && state.wrap & 4) {
+                hbuf[0] = hold & 255;
+                hbuf[1] = hold >>> 8 & 255;
+                state.check = crc32_1(state.check, hbuf, 2, 0);
+              }
+              hold = 0;
+              bits = 0;
+              state.mode = TIME;
+            /* falls through */
+            case TIME:
+              while (bits < 32) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next++] << bits;
+                bits += 8;
+              }
+              if (state.head) {
+                state.head.time = hold;
+              }
+              if (state.flags & 512 && state.wrap & 4) {
+                hbuf[0] = hold & 255;
+                hbuf[1] = hold >>> 8 & 255;
+                hbuf[2] = hold >>> 16 & 255;
+                hbuf[3] = hold >>> 24 & 255;
+                state.check = crc32_1(state.check, hbuf, 4, 0);
+              }
+              hold = 0;
+              bits = 0;
+              state.mode = OS;
+            /* falls through */
+            case OS:
+              while (bits < 16) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next++] << bits;
+                bits += 8;
+              }
+              if (state.head) {
+                state.head.xflags = hold & 255;
+                state.head.os = hold >> 8;
+              }
+              if (state.flags & 512 && state.wrap & 4) {
+                hbuf[0] = hold & 255;
+                hbuf[1] = hold >>> 8 & 255;
+                state.check = crc32_1(state.check, hbuf, 2, 0);
+              }
+              hold = 0;
+              bits = 0;
+              state.mode = EXLEN;
+            /* falls through */
+            case EXLEN:
+              if (state.flags & 1024) {
+                while (bits < 16) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next++] << bits;
+                  bits += 8;
+                }
+                state.length = hold;
+                if (state.head) {
+                  state.head.extra_len = hold;
+                }
+                if (state.flags & 512 && state.wrap & 4) {
+                  hbuf[0] = hold & 255;
+                  hbuf[1] = hold >>> 8 & 255;
+                  state.check = crc32_1(state.check, hbuf, 2, 0);
+                }
+                hold = 0;
+                bits = 0;
+              } else if (state.head) {
+                state.head.extra = null;
+              }
+              state.mode = EXTRA;
+            /* falls through */
+            case EXTRA:
+              if (state.flags & 1024) {
+                copy = state.length;
+                if (copy > have) {
+                  copy = have;
+                }
+                if (copy) {
+                  if (state.head) {
+                    len = state.head.extra_len - state.length;
+                    if (!state.head.extra) {
+                      state.head.extra = new Uint8Array(state.head.extra_len);
+                    }
+                    state.head.extra.set(
+                      input.subarray(
+                        next,
+                        // extra field is limited to 65536 bytes
+                        // - no need for additional size check
+                        next + copy
+                      ),
+                      /*len + copy > state.head.extra_max - len ? state.head.extra_max : copy,*/
+                      len
+                    );
+                  }
+                  if (state.flags & 512 && state.wrap & 4) {
+                    state.check = crc32_1(state.check, input, copy, next);
+                  }
+                  have -= copy;
+                  next += copy;
+                  state.length -= copy;
+                }
+                if (state.length) {
+                  break inf_leave;
+                }
+              }
+              state.length = 0;
+              state.mode = NAME;
+            /* falls through */
+            case NAME:
+              if (state.flags & 2048) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                copy = 0;
+                do {
+                  len = input[next + copy++];
+                  if (state.head && len && state.length < 65536) {
+                    state.head.name += String.fromCharCode(len);
+                  }
+                } while (len && copy < have);
+                if (state.flags & 512 && state.wrap & 4) {
+                  state.check = crc32_1(state.check, input, copy, next);
+                }
+                have -= copy;
+                next += copy;
+                if (len) {
+                  break inf_leave;
+                }
+              } else if (state.head) {
+                state.head.name = null;
+              }
+              state.length = 0;
+              state.mode = COMMENT;
+            /* falls through */
+            case COMMENT:
+              if (state.flags & 4096) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                copy = 0;
+                do {
+                  len = input[next + copy++];
+                  if (state.head && len && state.length < 65536) {
+                    state.head.comment += String.fromCharCode(len);
+                  }
+                } while (len && copy < have);
+                if (state.flags & 512 && state.wrap & 4) {
+                  state.check = crc32_1(state.check, input, copy, next);
+                }
+                have -= copy;
+                next += copy;
+                if (len) {
+                  break inf_leave;
+                }
+              } else if (state.head) {
+                state.head.comment = null;
+              }
+              state.mode = HCRC;
+            /* falls through */
+            case HCRC:
+              if (state.flags & 512) {
+                while (bits < 16) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next++] << bits;
+                  bits += 8;
+                }
+                if (state.wrap & 4 && hold !== (state.check & 65535)) {
+                  strm.msg = "header crc mismatch";
+                  state.mode = BAD;
+                  break;
+                }
+                hold = 0;
+                bits = 0;
+              }
+              if (state.head) {
+                state.head.hcrc = state.flags >> 9 & 1;
+                state.head.done = true;
+              }
+              strm.adler = state.check = 0;
+              state.mode = TYPE;
+              break;
+            case DICTID:
+              while (bits < 32) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next++] << bits;
+                bits += 8;
+              }
+              strm.adler = state.check = zswap32(hold);
+              hold = 0;
+              bits = 0;
+              state.mode = DICT;
+            /* falls through */
+            case DICT:
+              if (state.havedict === 0) {
+                strm.next_out = put;
+                strm.avail_out = left;
+                strm.next_in = next;
+                strm.avail_in = have;
+                state.hold = hold;
+                state.bits = bits;
+                return Z_NEED_DICT$1;
+              }
+              strm.adler = state.check = 1;
+              state.mode = TYPE;
+            /* falls through */
+            case TYPE:
+              if (flush === Z_BLOCK || flush === Z_TREES) {
+                break inf_leave;
+              }
+            /* falls through */
+            case TYPEDO:
+              if (state.last) {
+                hold >>>= bits & 7;
+                bits -= bits & 7;
+                state.mode = CHECK;
+                break;
+              }
+              while (bits < 3) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next++] << bits;
+                bits += 8;
+              }
+              state.last = hold & 1;
+              hold >>>= 1;
+              bits -= 1;
+              switch (hold & 3) {
+                case 0:
+                  state.mode = STORED;
+                  break;
+                case 1:
+                  fixedtables(state);
+                  state.mode = LEN_;
+                  if (flush === Z_TREES) {
+                    hold >>>= 2;
+                    bits -= 2;
+                    break inf_leave;
+                  }
+                  break;
+                case 2:
+                  state.mode = TABLE;
+                  break;
+                case 3:
+                  strm.msg = "invalid block type";
+                  state.mode = BAD;
+              }
+              hold >>>= 2;
+              bits -= 2;
+              break;
+            case STORED:
+              hold >>>= bits & 7;
+              bits -= bits & 7;
+              while (bits < 32) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next++] << bits;
+                bits += 8;
+              }
+              if ((hold & 65535) !== (hold >>> 16 ^ 65535)) {
+                strm.msg = "invalid stored block lengths";
+                state.mode = BAD;
+                break;
+              }
+              state.length = hold & 65535;
+              hold = 0;
+              bits = 0;
+              state.mode = COPY_;
+              if (flush === Z_TREES) {
+                break inf_leave;
+              }
+            /* falls through */
+            case COPY_:
+              state.mode = COPY;
+            /* falls through */
+            case COPY:
+              copy = state.length;
+              if (copy) {
+                if (copy > have) {
+                  copy = have;
+                }
+                if (copy > left) {
+                  copy = left;
+                }
+                if (copy === 0) {
+                  break inf_leave;
+                }
+                output.set(input.subarray(next, next + copy), put);
+                have -= copy;
+                next += copy;
+                left -= copy;
+                put += copy;
+                state.length -= copy;
+                break;
+              }
+              state.mode = TYPE;
+              break;
+            case TABLE:
+              while (bits < 14) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next++] << bits;
+                bits += 8;
+              }
+              state.nlen = (hold & 31) + 257;
+              hold >>>= 5;
+              bits -= 5;
+              state.ndist = (hold & 31) + 1;
+              hold >>>= 5;
+              bits -= 5;
+              state.ncode = (hold & 15) + 4;
+              hold >>>= 4;
+              bits -= 4;
+              if (state.nlen > 286 || state.ndist > 30) {
+                strm.msg = "too many length or distance symbols";
+                state.mode = BAD;
+                break;
+              }
+              state.have = 0;
+              state.mode = LENLENS;
+            /* falls through */
+            case LENLENS:
+              while (state.have < state.ncode) {
+                while (bits < 3) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next++] << bits;
+                  bits += 8;
+                }
+                state.lens[order[state.have++]] = hold & 7;
+                hold >>>= 3;
+                bits -= 3;
+              }
+              while (state.have < 19) {
+                state.lens[order[state.have++]] = 0;
+              }
+              state.lencode = state.lendyn;
+              state.lenbits = 7;
+              opts = { bits: state.lenbits };
+              ret = inftrees(CODES, state.lens, 0, 19, state.lencode, 0, state.work, opts);
+              state.lenbits = opts.bits;
+              if (ret) {
+                strm.msg = "invalid code lengths set";
+                state.mode = BAD;
+                break;
+              }
+              state.have = 0;
+              state.mode = CODELENS;
+            /* falls through */
+            case CODELENS:
+              while (state.have < state.nlen + state.ndist) {
+                for (; ; ) {
+                  here = state.lencode[hold & (1 << state.lenbits) - 1];
+                  here_bits = here >>> 24;
+                  here_op = here >>> 16 & 255;
+                  here_val = here & 65535;
+                  if (here_bits <= bits) {
+                    break;
+                  }
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next++] << bits;
+                  bits += 8;
+                }
+                if (here_val < 16) {
+                  hold >>>= here_bits;
+                  bits -= here_bits;
+                  state.lens[state.have++] = here_val;
+                } else {
+                  if (here_val === 16) {
+                    n2 = here_bits + 2;
+                    while (bits < n2) {
+                      if (have === 0) {
+                        break inf_leave;
+                      }
+                      have--;
+                      hold += input[next++] << bits;
+                      bits += 8;
+                    }
+                    hold >>>= here_bits;
+                    bits -= here_bits;
+                    if (state.have === 0) {
+                      strm.msg = "invalid bit length repeat";
+                      state.mode = BAD;
+                      break;
+                    }
+                    len = state.lens[state.have - 1];
+                    copy = 3 + (hold & 3);
+                    hold >>>= 2;
+                    bits -= 2;
+                  } else if (here_val === 17) {
+                    n2 = here_bits + 3;
+                    while (bits < n2) {
+                      if (have === 0) {
+                        break inf_leave;
+                      }
+                      have--;
+                      hold += input[next++] << bits;
+                      bits += 8;
+                    }
+                    hold >>>= here_bits;
+                    bits -= here_bits;
+                    len = 0;
+                    copy = 3 + (hold & 7);
+                    hold >>>= 3;
+                    bits -= 3;
+                  } else {
+                    n2 = here_bits + 7;
+                    while (bits < n2) {
+                      if (have === 0) {
+                        break inf_leave;
+                      }
+                      have--;
+                      hold += input[next++] << bits;
+                      bits += 8;
+                    }
+                    hold >>>= here_bits;
+                    bits -= here_bits;
+                    len = 0;
+                    copy = 11 + (hold & 127);
+                    hold >>>= 7;
+                    bits -= 7;
+                  }
+                  if (state.have + copy > state.nlen + state.ndist) {
+                    strm.msg = "invalid bit length repeat";
+                    state.mode = BAD;
+                    break;
+                  }
+                  while (copy--) {
+                    state.lens[state.have++] = len;
+                  }
+                }
+              }
+              if (state.mode === BAD) {
+                break;
+              }
+              if (state.lens[256] === 0) {
+                strm.msg = "invalid code -- missing end-of-block";
+                state.mode = BAD;
+                break;
+              }
+              state.lenbits = 9;
+              opts = { bits: state.lenbits };
+              ret = inftrees(LENS, state.lens, 0, state.nlen, state.lencode, 0, state.work, opts);
+              state.lenbits = opts.bits;
+              if (ret) {
+                strm.msg = "invalid literal/lengths set";
+                state.mode = BAD;
+                break;
+              }
+              state.distbits = 6;
+              state.distcode = state.distdyn;
+              opts = { bits: state.distbits };
+              ret = inftrees(DISTS, state.lens, state.nlen, state.ndist, state.distcode, 0, state.work, opts);
+              state.distbits = opts.bits;
+              if (ret) {
+                strm.msg = "invalid distances set";
+                state.mode = BAD;
+                break;
+              }
+              state.mode = LEN_;
+              if (flush === Z_TREES) {
+                break inf_leave;
+              }
+            /* falls through */
+            case LEN_:
+              state.mode = LEN;
+            /* falls through */
+            case LEN:
+              if (have >= 6 && left >= 258) {
+                strm.next_out = put;
+                strm.avail_out = left;
+                strm.next_in = next;
+                strm.avail_in = have;
+                state.hold = hold;
+                state.bits = bits;
+                inffast(strm, _out);
+                put = strm.next_out;
+                output = strm.output;
+                left = strm.avail_out;
+                next = strm.next_in;
+                input = strm.input;
+                have = strm.avail_in;
+                hold = state.hold;
+                bits = state.bits;
+                if (state.mode === TYPE) {
+                  state.back = -1;
+                }
+                break;
+              }
+              state.back = 0;
+              for (; ; ) {
+                here = state.lencode[hold & (1 << state.lenbits) - 1];
+                here_bits = here >>> 24;
+                here_op = here >>> 16 & 255;
+                here_val = here & 65535;
+                if (here_bits <= bits) {
+                  break;
+                }
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next++] << bits;
+                bits += 8;
+              }
+              if (here_op && (here_op & 240) === 0) {
+                last_bits = here_bits;
+                last_op = here_op;
+                last_val = here_val;
+                for (; ; ) {
+                  here = state.lencode[last_val + ((hold & (1 << last_bits + last_op) - 1) >> last_bits)];
+                  here_bits = here >>> 24;
+                  here_op = here >>> 16 & 255;
+                  here_val = here & 65535;
+                  if (last_bits + here_bits <= bits) {
+                    break;
+                  }
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next++] << bits;
+                  bits += 8;
+                }
+                hold >>>= last_bits;
+                bits -= last_bits;
+                state.back += last_bits;
+              }
+              hold >>>= here_bits;
+              bits -= here_bits;
+              state.back += here_bits;
+              state.length = here_val;
+              if (here_op === 0) {
+                state.mode = LIT;
+                break;
+              }
+              if (here_op & 32) {
+                state.back = -1;
+                state.mode = TYPE;
+                break;
+              }
+              if (here_op & 64) {
+                strm.msg = "invalid literal/length code";
+                state.mode = BAD;
+                break;
+              }
+              state.extra = here_op & 15;
+              state.mode = LENEXT;
+            /* falls through */
+            case LENEXT:
+              if (state.extra) {
+                n2 = state.extra;
+                while (bits < n2) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next++] << bits;
+                  bits += 8;
+                }
+                state.length += hold & (1 << state.extra) - 1;
+                hold >>>= state.extra;
+                bits -= state.extra;
+                state.back += state.extra;
+              }
+              state.was = state.length;
+              state.mode = DIST;
+            /* falls through */
+            case DIST:
+              for (; ; ) {
+                here = state.distcode[hold & (1 << state.distbits) - 1];
+                here_bits = here >>> 24;
+                here_op = here >>> 16 & 255;
+                here_val = here & 65535;
+                if (here_bits <= bits) {
+                  break;
+                }
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next++] << bits;
+                bits += 8;
+              }
+              if ((here_op & 240) === 0) {
+                last_bits = here_bits;
+                last_op = here_op;
+                last_val = here_val;
+                for (; ; ) {
+                  here = state.distcode[last_val + ((hold & (1 << last_bits + last_op) - 1) >> last_bits)];
+                  here_bits = here >>> 24;
+                  here_op = here >>> 16 & 255;
+                  here_val = here & 65535;
+                  if (last_bits + here_bits <= bits) {
+                    break;
+                  }
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next++] << bits;
+                  bits += 8;
+                }
+                hold >>>= last_bits;
+                bits -= last_bits;
+                state.back += last_bits;
+              }
+              hold >>>= here_bits;
+              bits -= here_bits;
+              state.back += here_bits;
+              if (here_op & 64) {
+                strm.msg = "invalid distance code";
+                state.mode = BAD;
+                break;
+              }
+              state.offset = here_val;
+              state.extra = here_op & 15;
+              state.mode = DISTEXT;
+            /* falls through */
+            case DISTEXT:
+              if (state.extra) {
+                n2 = state.extra;
+                while (bits < n2) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next++] << bits;
+                  bits += 8;
+                }
+                state.offset += hold & (1 << state.extra) - 1;
+                hold >>>= state.extra;
+                bits -= state.extra;
+                state.back += state.extra;
+              }
+              if (state.offset > state.dmax) {
+                strm.msg = "invalid distance too far back";
+                state.mode = BAD;
+                break;
+              }
+              state.mode = MATCH;
+            /* falls through */
+            case MATCH:
+              if (left === 0) {
+                break inf_leave;
+              }
+              copy = _out - left;
+              if (state.offset > copy) {
+                copy = state.offset - copy;
+                if (copy > state.whave) {
+                  if (state.sane) {
+                    strm.msg = "invalid distance too far back";
+                    state.mode = BAD;
+                    break;
+                  }
+                }
+                if (copy > state.wnext) {
+                  copy -= state.wnext;
+                  from = state.wsize - copy;
+                } else {
+                  from = state.wnext - copy;
+                }
+                if (copy > state.length) {
+                  copy = state.length;
+                }
+                from_source = state.window;
+              } else {
+                from_source = output;
+                from = put - state.offset;
+                copy = state.length;
+              }
+              if (copy > left) {
+                copy = left;
+              }
+              left -= copy;
+              state.length -= copy;
+              do {
+                output[put++] = from_source[from++];
+              } while (--copy);
+              if (state.length === 0) {
+                state.mode = LEN;
+              }
+              break;
+            case LIT:
+              if (left === 0) {
+                break inf_leave;
+              }
+              output[put++] = state.length;
+              left--;
+              state.mode = LEN;
+              break;
+            case CHECK:
+              if (state.wrap) {
+                while (bits < 32) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold |= input[next++] << bits;
+                  bits += 8;
+                }
+                _out -= left;
+                strm.total_out += _out;
+                state.total += _out;
+                if (state.wrap & 4 && _out) {
+                  strm.adler = state.check = /*UPDATE_CHECK(state.check, put - _out, _out);*/
+                  state.flags ? crc32_1(state.check, output, _out, put - _out) : adler32_1(state.check, output, _out, put - _out);
+                }
+                _out = left;
+                if (state.wrap & 4 && (state.flags ? hold : zswap32(hold)) !== state.check) {
+                  strm.msg = "incorrect data check";
+                  state.mode = BAD;
+                  break;
+                }
+                hold = 0;
+                bits = 0;
+              }
+              state.mode = LENGTH;
+            /* falls through */
+            case LENGTH:
+              if (state.wrap && state.flags) {
+                while (bits < 32) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next++] << bits;
+                  bits += 8;
+                }
+                if (state.wrap & 4 && hold !== (state.total & 4294967295)) {
+                  strm.msg = "incorrect length check";
+                  state.mode = BAD;
+                  break;
+                }
+                hold = 0;
+                bits = 0;
+              }
+              state.mode = DONE;
+            /* falls through */
+            case DONE:
+              ret = Z_STREAM_END$1;
+              break inf_leave;
+            case BAD:
+              ret = Z_DATA_ERROR$1;
+              break inf_leave;
+            case MEM:
+              return Z_MEM_ERROR$1;
+            case SYNC:
+            /* falls through */
+            default:
+              return Z_STREAM_ERROR$1;
+          }
+        }
+      strm.next_out = put;
+      strm.avail_out = left;
+      strm.next_in = next;
+      strm.avail_in = have;
+      state.hold = hold;
+      state.bits = bits;
+      if (state.wsize || _out !== strm.avail_out && state.mode < BAD && (state.mode < CHECK || flush !== Z_FINISH$1)) {
+        if (updatewindow(strm, strm.output, strm.next_out, _out - strm.avail_out)) ;
+      }
+      _in -= strm.avail_in;
+      _out -= strm.avail_out;
+      strm.total_in += _in;
+      strm.total_out += _out;
+      state.total += _out;
+      if (state.wrap & 4 && _out) {
+        strm.adler = state.check = /*UPDATE_CHECK(state.check, strm.next_out - _out, _out);*/
+        state.flags ? crc32_1(state.check, output, _out, strm.next_out - _out) : adler32_1(state.check, output, _out, strm.next_out - _out);
+      }
+      strm.data_type = state.bits + (state.last ? 64 : 0) + (state.mode === TYPE ? 128 : 0) + (state.mode === LEN_ || state.mode === COPY_ ? 256 : 0);
+      if ((_in === 0 && _out === 0 || flush === Z_FINISH$1) && ret === Z_OK$1) {
+        ret = Z_BUF_ERROR;
+      }
+      return ret;
+    };
+    inflateEnd = (strm) => {
+      if (inflateStateCheck(strm)) {
+        return Z_STREAM_ERROR$1;
+      }
+      let state = strm.state;
+      if (state.window) {
+        state.window = null;
+      }
+      strm.state = null;
+      return Z_OK$1;
+    };
+    inflateGetHeader = (strm, head) => {
+      if (inflateStateCheck(strm)) {
+        return Z_STREAM_ERROR$1;
+      }
+      const state = strm.state;
+      if ((state.wrap & 2) === 0) {
+        return Z_STREAM_ERROR$1;
+      }
+      state.head = head;
+      head.done = false;
+      return Z_OK$1;
+    };
+    inflateSetDictionary = (strm, dictionary) => {
+      const dictLength = dictionary.length;
+      let state;
+      let dictid;
+      let ret;
+      if (inflateStateCheck(strm)) {
+        return Z_STREAM_ERROR$1;
+      }
+      state = strm.state;
+      if (state.wrap !== 0 && state.mode !== DICT) {
+        return Z_STREAM_ERROR$1;
+      }
+      if (state.mode === DICT) {
+        dictid = 1;
+        dictid = adler32_1(dictid, dictionary, dictLength, 0);
+        if (dictid !== state.check) {
+          return Z_DATA_ERROR$1;
+        }
+      }
+      ret = updatewindow(strm, dictionary, dictLength, dictLength);
+      if (ret) {
+        state.mode = MEM;
+        return Z_MEM_ERROR$1;
+      }
+      state.havedict = 1;
+      return Z_OK$1;
+    };
+    inflateReset_1 = inflateReset;
+    inflateReset2_1 = inflateReset2;
+    inflateResetKeep_1 = inflateResetKeep;
+    inflateInit_1 = inflateInit;
+    inflateInit2_1 = inflateInit2;
+    inflate_2$1 = inflate$2;
+    inflateEnd_1 = inflateEnd;
+    inflateGetHeader_1 = inflateGetHeader;
+    inflateSetDictionary_1 = inflateSetDictionary;
+    inflateInfo = "pako inflate (from Nodeca project)";
+    inflate_1$2 = {
+      inflateReset: inflateReset_1,
+      inflateReset2: inflateReset2_1,
+      inflateResetKeep: inflateResetKeep_1,
+      inflateInit: inflateInit_1,
+      inflateInit2: inflateInit2_1,
+      inflate: inflate_2$1,
+      inflateEnd: inflateEnd_1,
+      inflateGetHeader: inflateGetHeader_1,
+      inflateSetDictionary: inflateSetDictionary_1,
+      inflateInfo
+    };
+    gzheader = GZheader;
+    toString2 = Object.prototype.toString;
+    ({
+      Z_NO_FLUSH,
+      Z_FINISH,
+      Z_OK,
+      Z_STREAM_END,
+      Z_NEED_DICT,
+      Z_STREAM_ERROR,
+      Z_DATA_ERROR,
+      Z_MEM_ERROR
+    } = constants$2);
+    Inflate$1.prototype.push = function(data, flush_mode) {
+      const strm = this.strm;
+      const chunkSize = this.options.chunkSize;
+      const dictionary = this.options.dictionary;
+      let status, _flush_mode, last_avail_out;
+      if (this.ended) return false;
+      if (flush_mode === ~~flush_mode) _flush_mode = flush_mode;
+      else _flush_mode = flush_mode === true ? Z_FINISH : Z_NO_FLUSH;
+      if (toString2.call(data) === "[object ArrayBuffer]") {
+        strm.input = new Uint8Array(data);
+      } else {
+        strm.input = data;
+      }
+      strm.next_in = 0;
+      strm.avail_in = strm.input.length;
+      for (; ; ) {
+        if (strm.avail_out === 0) {
+          strm.output = new Uint8Array(chunkSize);
+          strm.next_out = 0;
+          strm.avail_out = chunkSize;
+        }
+        status = inflate_1$2.inflate(strm, _flush_mode);
+        if (status === Z_NEED_DICT && dictionary) {
+          status = inflate_1$2.inflateSetDictionary(strm, dictionary);
+          if (status === Z_OK) {
+            status = inflate_1$2.inflate(strm, _flush_mode);
+          } else if (status === Z_DATA_ERROR) {
+            status = Z_NEED_DICT;
+          }
+        }
+        while (strm.avail_in > 0 && status === Z_STREAM_END && strm.state.wrap > 0 && data[strm.next_in] !== 0) {
+          inflate_1$2.inflateReset(strm);
+          status = inflate_1$2.inflate(strm, _flush_mode);
+        }
+        switch (status) {
+          case Z_STREAM_ERROR:
+          case Z_DATA_ERROR:
+          case Z_NEED_DICT:
+          case Z_MEM_ERROR:
+            this.onEnd(status);
+            this.ended = true;
+            return false;
+        }
+        last_avail_out = strm.avail_out;
+        if (strm.next_out) {
+          if (strm.avail_out === 0 || status === Z_STREAM_END) {
+            if (this.options.to === "string") {
+              let next_out_utf8 = strings.utf8border(strm.output, strm.next_out);
+              let tail = strm.next_out - next_out_utf8;
+              let utf8str = strings.buf2string(strm.output, next_out_utf8);
+              strm.next_out = tail;
+              strm.avail_out = chunkSize - tail;
+              if (tail) strm.output.set(strm.output.subarray(next_out_utf8, next_out_utf8 + tail), 0);
+              this.onData(utf8str);
+            } else {
+              this.onData(strm.output.length === strm.next_out ? strm.output : strm.output.subarray(0, strm.next_out));
+            }
+          }
+        }
+        if (status === Z_OK && last_avail_out === 0) continue;
+        if (status === Z_STREAM_END) {
+          status = inflate_1$2.inflateEnd(this.strm);
+          this.onEnd(status);
+          this.ended = true;
+          return true;
+        }
+        if (strm.avail_in === 0) break;
+      }
+      return true;
+    };
+    Inflate$1.prototype.onData = function(chunk) {
+      this.chunks.push(chunk);
+    };
+    Inflate$1.prototype.onEnd = function(status) {
+      if (status === Z_OK) {
+        if (this.options.to === "string") {
+          this.result = this.chunks.join("");
+        } else {
+          this.result = common2.flattenChunks(this.chunks);
+        }
+      }
+      this.chunks = [];
+      this.err = status;
+      this.msg = this.strm.msg;
+    };
+    Inflate_1$1 = Inflate$1;
+    inflate_2 = inflate$1;
+    inflateRaw_1$1 = inflateRaw$1;
+    ungzip$1 = inflate$1;
+    constants = constants$2;
+    inflate_1$1 = {
+      Inflate: Inflate_1$1,
+      inflate: inflate_2,
+      inflateRaw: inflateRaw_1$1,
+      ungzip: ungzip$1,
+      constants
+    };
+    ({ Deflate, deflate, deflateRaw, gzip } = deflate_1$1);
+    ({ Inflate, inflate, inflateRaw, ungzip } = inflate_1$1);
+    inflate_1 = inflate;
+    zlib_decompress = function(buf, itemsize) {
+      let input_array = new Uint8Array(buf);
+      return inflate_1(input_array).buffer;
+    };
+    unshuffle = function(buf, itemsize) {
+      let buffer_size = buf.byteLength;
+      let unshuffled_view = new Uint8Array(buffer_size);
+      let step = Math.floor(buffer_size / itemsize);
+      let shuffled_view = new DataView(buf);
+      for (var j5 = 0; j5 < itemsize; j5++) {
+        for (var i2 = 0; i2 < step; i2++) {
+          unshuffled_view[j5 + i2 * itemsize] = shuffled_view.getUint8(j5 * step + i2);
+        }
+      }
+      return unshuffled_view.buffer;
+    };
+    fletch32 = function(buf, itemsize) {
+      _verify_fletcher32(buf);
+      return buf.slice(0, -4);
+    };
+    GZIP_DEFLATE_FILTER = 1;
+    SHUFFLE_FILTER = 2;
+    FLETCH32_FILTER = 3;
+    Filters = /* @__PURE__ */ new Map([
+      [GZIP_DEFLATE_FILTER, zlib_decompress],
+      [SHUFFLE_FILTER, unshuffle],
+      [FLETCH32_FILTER, fletch32]
+    ]);
+    AbstractBTree = class {
+      //B_LINK_NODE = null;
+      //NODE_TYPE = null;
+      constructor(fh, offset) {
+        this.fh = fh;
+        this.offset = offset;
+        this.depth = null;
+      }
+      init() {
+        this.all_nodes = /* @__PURE__ */ new Map();
+        this._read_root_node();
+        this._read_children();
+      }
+      _read_children() {
+        let node_level = this.depth;
+        while (node_level > 0) {
+          for (var parent_node of this.all_nodes.get(node_level)) {
+            for (var child_addr of parent_node.get("addresses")) {
+              this._add_node(this._read_node(child_addr, node_level - 1));
+            }
+          }
+          node_level--;
+        }
+      }
+      _read_root_node() {
+        let root_node = this._read_node(this.offset, null);
+        this._add_node(root_node);
+        this.depth = root_node.get("node_level");
+      }
+      _add_node(node2) {
+        let node_level = node2.get("node_level");
+        if (this.all_nodes.has(node_level)) {
+          this.all_nodes.get(node_level).push(node2);
+        } else {
+          this.all_nodes.set(node_level, [node2]);
+        }
+      }
+      _read_node(offset, node_level) {
+        node = this._read_node_header(offset, node_level);
+        node.set("keys", []);
+        node.set("addresses", []);
+        return node;
+      }
+      _read_node_header(offset) {
+        throw "NotImplementedError: must define _read_node_header in implementation class";
+      }
+    };
+    BTreeV1 = class extends AbstractBTree {
+      /*
+      """
+      HDF5 version 1 B-Tree.
+      """
+      */
+      B_LINK_NODE = /* @__PURE__ */ new Map([
+        ["signature", "4s"],
+        ["node_type", "B"],
+        ["node_level", "B"],
+        ["entries_used", "H"],
+        ["left_sibling", "Q"],
+        // 8 byte addressing
+        ["right_sibling", "Q"]
+        // 8 byte addressing
+      ]);
+      _read_node_header(offset, node_level) {
+        let node2 = _unpack_struct_from(this.B_LINK_NODE, this.fh, offset);
+        if (node_level != null) {
+          if (node2.get("node_level") != node_level) {
+            throw "node level does not match";
+          }
+        }
+        return node2;
+      }
+    };
+    BTreeV1Groups = class extends BTreeV1 {
+      /*
+      """
+      HDF5 version 1 B-Tree storing group nodes (type 0).
+      """
+      */
+      NODE_TYPE = 0;
+      constructor(fh, offset) {
+        super(fh, offset);
+        this.init();
+      }
+      _read_node(offset, node_level) {
+        let node2 = this._read_node_header(offset, node_level);
+        offset += _structure_size(this.B_LINK_NODE);
+        let keys = [];
+        let addresses = [];
+        let entries_used = node2.get("entries_used");
+        for (var i2 = 0; i2 < entries_used; i2++) {
+          let key = struct.unpack_from("<Q", this.fh, offset)[0];
+          offset += 8;
+          let address = struct.unpack_from("<Q", this.fh, offset)[0];
+          offset += 8;
+          keys.push(key);
+          addresses.push(address);
+        }
+        keys.push(struct.unpack_from("<Q", this.fh, offset)[0]);
+        node2.set("keys", keys);
+        node2.set("addresses", addresses);
+        return node2;
+      }
+      symbol_table_addresses() {
+        var all_address = [];
+        var root_nodes = this.all_nodes.get(0);
+        for (var node2 of root_nodes) {
+          all_address = all_address.concat(node2.get("addresses"));
+        }
+        return all_address;
+      }
+    };
+    BTreeV1RawDataChunks = class extends BTreeV1 {
+      /*
+      HDF5 version 1 B-Tree storing raw data chunk nodes (type 1).
+      */
+      NODE_TYPE = 1;
+      constructor(fh, offset, dims) {
+        super(fh, offset);
+        this.dims = dims;
+        this.init();
+      }
+      _read_node(offset, node_level) {
+        let node2 = this._read_node_header(offset, node_level);
+        offset += _structure_size(this.B_LINK_NODE);
+        var keys = [];
+        var addresses = [];
+        let entries_used = node2.get("entries_used");
+        for (var i2 = 0; i2 < entries_used; i2++) {
+          let [chunk_size, filter_mask] = struct.unpack_from("<II", this.fh, offset);
+          offset += 8;
+          let fmt = "<" + this.dims.toFixed() + "Q";
+          let fmt_size = struct.calcsize(fmt);
+          let chunk_offset = struct.unpack_from(fmt, this.fh, offset);
+          offset += fmt_size;
+          let chunk_address = struct.unpack_from("<Q", this.fh, offset)[0];
+          offset += 8;
+          keys.push(/* @__PURE__ */ new Map([
+            ["chunk_size", chunk_size],
+            ["filter_mask", filter_mask],
+            ["chunk_offset", chunk_offset]
+          ]));
+          addresses.push(chunk_address);
+        }
+        node2.set("keys", keys);
+        node2.set("addresses", addresses);
+        return node2;
+      }
+      construct_data_from_chunks(chunk_shape, data_shape, dtype, filter_pipeline) {
+        var true_dtype;
+        var item_getter, item_big_endian, item_size;
+        if (dtype instanceof Array) {
+          true_dtype = dtype;
+          let dtype_class = dtype[0];
+          if (dtype_class == "REFERENCE") {
+            let size = dtype[1];
+            if (size != 8) {
+              throw "NotImplementedError('Unsupported Reference type')";
+            }
+            var dtype = "<u8";
+            item_getter = "getUint64";
+            item_big_endian = false;
+            item_size = 8;
+          } else if (dtype_class == "VLEN_STRING" || dtype_class == "VLEN_SEQUENCE") {
+            item_getter = "getVLENStruct";
+            item_big_endian = false;
+            item_size = 16;
+          } else {
+            throw "NotImplementedError('datatype not implemented')";
+          }
+        } else {
+          true_dtype = null;
+          [item_getter, item_big_endian, item_size] = dtype_getter(dtype);
+        }
+        var data_size = data_shape.reduce(function(a, b3) {
+          return a * b3;
+        }, 1);
+        var chunk_size = chunk_shape.reduce(function(a, b3) {
+          return a * b3;
+        }, 1);
+        let dims = data_shape.length;
+        var current_stride = 1;
+        var chunk_strides = chunk_shape.slice().map(function(d2) {
+          let s = current_stride;
+          current_stride *= d2;
+          return s;
+        });
+        var current_stride = 1;
+        var data_strides = data_shape.slice().reverse().map(function(d2) {
+          let s = current_stride;
+          current_stride *= d2;
+          return s;
+        }).reverse();
+        var data = new Array(data_size);
+        let chunk_buffer_size = chunk_size * item_size;
+        for (var node2 of this.all_nodes.get(0)) {
+          let node_keys = node2.get("keys");
+          let node_addresses = node2.get("addresses");
+          let nkeys = node_keys.length;
+          for (var ik = 0; ik < nkeys; ik++) {
+            let node_key = node_keys[ik];
+            let addr = node_addresses[ik];
+            var chunk_buffer;
+            if (filter_pipeline == null) {
+              chunk_buffer = this.fh.slice(addr, addr + chunk_buffer_size);
+            } else {
+              chunk_buffer = this.fh.slice(addr, addr + node_key.get("chunk_size"));
+              let filter_mask = node_key.get("filter_mask");
+              chunk_buffer = this._filter_chunk(
+                chunk_buffer,
+                filter_mask,
+                filter_pipeline,
+                item_size
+              );
+            }
+            var chunk_offset = node_key.get("chunk_offset").slice();
+            var apos = chunk_offset.slice();
+            var cpos = apos.map(function() {
+              return 0;
+            });
+            var cview = new DataView64(chunk_buffer);
+            for (var ci = 0; ci < chunk_size; ci++) {
+              for (var d = dims - 1; d >= 0; d--) {
+                if (cpos[d] >= chunk_shape[d]) {
+                  cpos[d] = 0;
+                  apos[d] = chunk_offset[d];
+                  if (d > 0) {
+                    cpos[d - 1] += 1;
+                    apos[d - 1] += 1;
+                  }
+                } else {
+                  break;
+                }
+              }
+              let inbounds = apos.slice(0, -1).every(function(p4, d2) {
+                return p4 < data_shape[d2];
+              });
+              if (inbounds) {
+                let cb_offset = ci * item_size;
+                let datum = cview[item_getter](cb_offset, !item_big_endian, item_size);
+                let ai3 = apos.slice(0, -1).reduce(function(prev, curr, index) {
+                  return curr * data_strides[index] + prev;
+                }, 0);
+                data[ai3] = datum;
+              }
+              cpos[dims - 1] += 1;
+              apos[dims - 1] += 1;
+            }
+          }
+        }
+        return data;
+      }
+      _filter_chunk(chunk_buffer, filter_mask, filter_pipeline, itemsize) {
+        let num_filters = filter_pipeline.length;
+        let buf = chunk_buffer.slice();
+        for (var filter_index = num_filters - 1; filter_index >= 0; filter_index--) {
+          if (filter_mask & 1 << filter_index) {
+            continue;
+          }
+          let pipeline_entry = filter_pipeline[filter_index];
+          let filter_id = pipeline_entry.get("filter_id");
+          let client_data = pipeline_entry.get("client_data");
+          if (Filters.has(filter_id)) {
+            buf = Filters.get(filter_id)(buf, itemsize, client_data);
+          } else {
+            throw 'NotImplementedError("Filter with id:' + filter_id.toFixed() + ' not supported")';
+          }
+        }
+        return buf;
+      }
+    };
+    BTreeV2 = class extends AbstractBTree {
+      /*
+      HDF5 version 2 B-Tree.
+      */
+      // III.A.2. Disk Format: Level 1A2 - Version 2 B-trees
+      B_TREE_HEADER = /* @__PURE__ */ new Map([
+        ["signature", "4s"],
+        ["version", "B"],
+        ["node_type", "B"],
+        ["node_size", "I"],
+        ["record_size", "H"],
+        ["depth", "H"],
+        ["split_percent", "B"],
+        ["merge_percent", "B"],
+        ["root_address", "Q"],
+        // 8 byte addressing
+        ["root_nrecords", "H"],
+        ["total_nrecords", "Q"]
+        // 8 byte addressing
+      ]);
+      B_LINK_NODE = /* @__PURE__ */ new Map([
+        ["signature", "4s"],
+        ["version", "B"],
+        ["node_type", "B"]
+      ]);
+      constructor(fh, offset) {
+        super(fh, offset);
+        this.init();
+      }
+      _read_root_node() {
+        let h = this._read_tree_header(this.offset);
+        this.address_formats = this._calculate_address_formats(h);
+        this.header = h;
+        this.depth = h.get("depth");
+        let address = [h.get("root_address"), h.get("root_nrecords"), h.get("total_nrecords")];
+        let root_node = this._read_node(address, this.depth);
+        this._add_node(root_node);
+      }
+      _read_tree_header(offset) {
+        let header = _unpack_struct_from(this.B_TREE_HEADER, this.fh, this.offset);
+        return header;
+      }
+      _calculate_address_formats(header) {
+        let node_size = header.get("node_size");
+        let record_size = header.get("record_size");
+        let nrecords_max = 0;
+        let ntotalrecords_max = 0;
+        let address_formats = /* @__PURE__ */ new Map();
+        let max_depth = header.get("depth");
+        for (var node_level = 0; node_level <= max_depth; node_level++) {
+          let offset_fmt = "";
+          let num1_fmt = "";
+          let num2_fmt = "";
+          let offset_size, num1_size, num2_size;
+          if (node_level == 0) {
+            offset_size = 0;
+            num1_size = 0;
+            num2_size = 0;
+          } else if (node_level == 1) {
+            offset_size = 8;
+            offset_fmt = "<Q";
+            num1_size = this._required_bytes(nrecords_max);
+            num1_fmt = this._int_format(num1_size);
+            num2_size = 0;
+          } else {
+            offset_size = 8;
+            offset_fmt = "<Q";
+            num1_size = this._required_bytes(nrecords_max);
+            num1_fmt = this._int_format(num1_size);
+            num2_size = this._required_bytes(ntotalrecords_max);
+            num2_fmt = this._int_format(num2_size);
+          }
+          address_formats.set(node_level, [
+            offset_size,
+            num1_size,
+            num2_size,
+            offset_fmt,
+            num1_fmt,
+            num2_fmt
+          ]);
+          if (node_level < max_depth) {
+            let addr_size = offset_size + num1_size + num2_size;
+            nrecords_max = this._nrecords_max(node_size, record_size, addr_size);
+            if (ntotalrecords_max > 0) {
+              ntotalrecords_max *= nrecords_max;
+            } else {
+              ntotalrecords_max = nrecords_max;
+            }
+          }
+        }
+        return address_formats;
+      }
+      _nrecords_max(node_size, record_size, addr_size) {
+        return Math.floor((node_size - 10 - addr_size) / (record_size + addr_size));
+      }
+      _required_bytes(integer) {
+        return Math.ceil(bitSize(integer) / 8);
+      }
+      _int_format(bytelength) {
+        return ["<B", "<H", "<I", "<Q"][bytelength - 1];
+      }
+      _read_node(address, node_level) {
+        let [offset, nrecords, ntotalrecords] = address;
+        let node2 = this._read_node_header(offset, node_level);
+        offset += _structure_size(this.B_LINK_NODE);
+        let record_size = this.header.get("record_size");
+        let keys = [];
+        for (let i2 = 0; i2 < nrecords; i2++) {
+          let record = this._parse_record(this.fh, offset, record_size);
+          offset += record_size;
+          keys.push(record);
+        }
+        let addresses = [];
+        let fmts = this.address_formats.get(node_level);
+        if (node_level != 0) {
+          let [offset_size, num1_size, num2_size, offset_fmt, num1_fmt, num2_fmt] = fmts;
+          for (let j5 = 0; j5 <= nrecords; j5++) {
+            let address_offset = struct.unpack_from(offset_fmt, this.fh, offset)[0];
+            offset += offset_size;
+            let num1 = struct.unpack_from(num1_fmt, this.fh, offset)[0];
+            offset += num1_size;
+            let num2 = num1;
+            if (num2_size > 0) {
+              num2 = struct.unpack_from(num2_fmt, this.fh, offset)[0];
+              offset += num2_size;
+            }
+            addresses.push([address_offset, num1, num2]);
+          }
+        }
+        node2.set("keys", keys);
+        node2.set("addresses", addresses);
+        return node2;
+      }
+      _read_node_header(offset, node_level) {
+        let node2 = _unpack_struct_from(this.B_LINK_NODE, this.fh, offset);
+        if (node_level > 0) {
+        } else {
+        }
+        node2.set("node_level", node_level);
+        return node2;
+      }
+      *iter_records() {
+        for (let nodelist of this.all_nodes.values()) {
+          for (let node2 of nodelist) {
+            for (let key of node2.get("keys")) {
+              yield key;
+            }
+          }
+        }
+      }
+      _parse_record(record) {
+        throw "NotImplementedError";
+      }
+    };
+    BTreeV2GroupNames = class extends BTreeV2 {
+      /*
+      HDF5 version 2 B-Tree storing group names (type 5).
+      */
+      NODE_TYPE = 5;
+      _parse_record(buf, offset, size) {
+        let namehash = struct.unpack_from("<I", buf, offset)[0];
+        offset += 4;
+        return /* @__PURE__ */ new Map([["namehash", namehash], ["heapid", buf.slice(offset, offset + 7)]]);
+      }
+    };
+    BTreeV2GroupOrders = class extends BTreeV2 {
+      /*
+      HDF5 version 2 B-Tree storing group creation orders (type 6).
+      */
+      NODE_TYPE = 6;
+      _parse_record(buf, offset, size) {
+        let creationorder = struct.unpack_from("<Q", buf, offset)[0];
+        offset += 8;
+        return /* @__PURE__ */ new Map([["creationorder", creationorder], ["heapid", buf.slice(offset, offset + 7)]]);
+      }
+    };
+    SuperBlock = class {
+      constructor(fh, offset) {
+        let version_hint = struct.unpack_from("<B", fh, offset + 8)[0];
+        var contents;
+        if (version_hint == 0) {
+          contents = _unpack_struct_from(SUPERBLOCK_V0, fh, offset);
+          this._end_of_sblock = offset + SUPERBLOCK_V0_SIZE;
+        } else if (version_hint == 2 || version_hint == 3) {
+          contents = _unpack_struct_from(SUPERBLOCK_V2_V3, fh, offset);
+          this._end_of_sblock = offset + SUPERBLOCK_V2_V3_SIZE;
+        } else {
+          throw "unsupported superblock version: " + version_hint.toFixed();
+        }
+        if (contents.get("format_signature") != FORMAT_SIGNATURE) {
+          throw "Incorrect file signature: " + contents.get("format_signature");
+        }
+        if (contents.get("offset_size") != 8 || contents.get("length_size") != 8) {
+          throw "File uses non-64-bit addressing";
+        }
+        this.version = contents.get("superblock_version");
+        this._contents = contents;
+        this._root_symbol_table = null;
+        this._fh = fh;
+      }
+      get offset_to_dataobjects() {
+        if (this.version == 0) {
+          var sym_table = new SymbolTable(this._fh, this._end_of_sblock, true);
+          this._root_symbol_table = sym_table;
+          return sym_table.group_offset;
+        } else if (this.version == 2 || this.version == 3) {
+          return this._contents.get("root_group_address");
+        } else {
+          throw "Not implemented version = " + this.version.toFixed();
+        }
+      }
+    };
+    Heap = class {
+      /*
+      """
+      HDF5 local heap.
+      """
+      */
+      constructor(fh, offset) {
+        let local_heap = _unpack_struct_from(LOCAL_HEAP, fh, offset);
+        assert(local_heap.get("signature") == "HEAP");
+        assert(local_heap.get("version") == 0);
+        let data_offset = local_heap.get("address_of_data_segment");
+        let heap_data = fh.slice(data_offset, data_offset + local_heap.get("data_segment_size"));
+        local_heap.set("heap_data", heap_data);
+        this._contents = local_heap;
+        this.data = heap_data;
+      }
+      get_object_name(offset) {
+        let end = new Uint8Array(this.data).indexOf(0, offset);
+        let name_size = end - offset;
+        let name = struct.unpack_from("<" + name_size.toFixed() + "s", this.data, offset)[0];
+        return name;
+      }
+    };
+    SymbolTable = class {
+      /*
+      """
+      HDF5 Symbol Table.
+      """
+      */
+      constructor(fh, offset, root = false) {
+        var node2;
+        if (root) {
+          node2 = /* @__PURE__ */ new Map([["symbols", 1]]);
+        } else {
+          node2 = _unpack_struct_from(SYMBOL_TABLE_NODE, fh, offset);
+          if (node2.get("signature") != "SNOD") {
+            throw "incorrect node type";
+          }
+          offset += SYMBOL_TABLE_NODE_SIZE;
+        }
+        var entries = [];
+        var n_symbols = node2.get("symbols");
+        for (var i2 = 0; i2 < n_symbols; i2++) {
+          entries.push(_unpack_struct_from(SYMBOL_TABLE_ENTRY, fh, offset));
+          offset += SYMBOL_TABLE_ENTRY_SIZE;
+        }
+        if (root) {
+          this.group_offset = entries[0].get("object_header_address");
+        }
+        this.entries = entries;
+        this._contents = node2;
+      }
+      assign_name(heap) {
+        this.entries.forEach(function(entry) {
+          let offset = entry.get("link_name_offset");
+          let link_name = heap.get_object_name(offset);
+          entry.set("link_name", link_name);
+        });
+      }
+      get_links(heap) {
+        var links = {};
+        this.entries.forEach(function(e) {
+          let cache_type = e.get("cache_type");
+          let link_name = e.get("link_name");
+          if (cache_type == 0 || cache_type == 1) {
+            links[link_name] = e.get("object_header_address");
+          } else if (cache_type == 2) {
+            let scratch = e.get("scratch");
+            let buf = new ArrayBuffer(4);
+            let bufView = new Uint8Array(buf);
+            for (var i2 = 0; i2 < 4; i2++) {
+              bufView[i2] = scratch.charCodeAt(i2);
+            }
+            let offset = struct.unpack_from("<I", buf, 0)[0];
+            links[link_name] = heap.get_object_name(offset);
+          }
+        });
+        return links;
+      }
+    };
+    GlobalHeap = class {
+      /*
+      HDF5 Global Heap collection.
+      */
+      constructor(fh, offset) {
+        let header = _unpack_struct_from(GLOBAL_HEAP_HEADER, fh, offset);
+        offset += GLOBAL_HEAP_HEADER_SIZE;
+        let heap_data_size = header.get("collection_size") - GLOBAL_HEAP_HEADER_SIZE;
+        let heap_data = fh.slice(offset, offset + heap_data_size);
+        this.heap_data = heap_data;
+        this._header = header;
+        this._objects = null;
+      }
+      get objects() {
+        if (this._objects == null) {
+          this._objects = /* @__PURE__ */ new Map();
+          var offset = 0;
+          while (offset <= this.heap_data.byteLength - GLOBAL_HEAP_OBJECT_SIZE) {
+            let info = _unpack_struct_from(
+              GLOBAL_HEAP_OBJECT,
+              this.heap_data,
+              offset
+            );
+            if (info.get("object_index") == 0) {
+              break;
+            }
+            offset += GLOBAL_HEAP_OBJECT_SIZE;
+            let obj_data = this.heap_data.slice(offset, offset + info.get("object_size"));
+            this._objects.set(info.get("object_index"), obj_data);
+            offset += _padded_size(info.get("object_size"));
+          }
+        }
+        return this._objects;
+      }
+    };
+    FractalHeap = class {
+      /*
+      HDF5 Fractal Heap.
+      */
+      constructor(fh, offset) {
+        this.fh = fh;
+        let header = _unpack_struct_from(FRACTAL_HEAP_HEADER, fh, offset);
+        offset += _structure_size(FRACTAL_HEAP_HEADER);
+        assert(header.get("signature") == "FRHP");
+        assert(header.get("version") == 0);
+        if (header.get("filter_info_size") > 0) {
+          throw "Filter info size not supported on FractalHeap";
+        }
+        if (header.get("btree_address_huge_objects") == UNDEFINED_ADDRESS) {
+          header.set("btree_address_huge_objects", null);
+        } else {
+          throw "Huge objects not implemented in FractalHeap";
+        }
+        if (header.get("root_block_address") == UNDEFINED_ADDRESS) {
+          header.set("root_block_address", null);
+        }
+        let nbits = header.get("log2_maximum_heap_size");
+        let block_offset_size = this._min_size_nbits(nbits);
+        let h = /* @__PURE__ */ new Map([
+          ["signature", "4s"],
+          ["version", "B"],
+          ["heap_header_adddress", "Q"],
+          //['block_offset', `${block_offset_size}s`]
+          ["block_offset", `${block_offset_size}B`]
+          //this._int_format(block_offset_size)]
+        ]);
+        this.indirect_block_header = new Map(h);
+        this.indirect_block_header_size = _structure_size(h);
+        if ((header.get("flags") & 2) == 2) {
+          h.set("checksum", "I");
+        }
+        this.direct_block_header = h;
+        this.direct_block_header_size = _structure_size(h);
+        let maximum_dblock_size = header.get("maximum_direct_block_size");
+        this._managed_object_offset_size = this._min_size_nbits(nbits);
+        let value = Math.min(maximum_dblock_size, header.get("max_managed_object_size"));
+        this._managed_object_length_size = this._min_size_integer(value);
+        let start_block_size = header.get("starting_block_size");
+        let table_width = header.get("table_width");
+        if (!(start_block_size > 0)) {
+          throw "Starting block size == 0 not implemented";
+        }
+        let log2_maximum_dblock_size = Number(Math.floor(Math.log2(maximum_dblock_size)));
+        assert(1n << BigInt(log2_maximum_dblock_size) == maximum_dblock_size);
+        let log2_start_block_size = Number(Math.floor(Math.log2(start_block_size)));
+        assert(1n << BigInt(log2_start_block_size) == start_block_size);
+        this._max_direct_nrows = log2_maximum_dblock_size - log2_start_block_size + 2;
+        let log2_table_width = Math.floor(Math.log2(table_width));
+        assert(1 << log2_table_width == table_width);
+        this._indirect_nrows_sub = log2_table_width + log2_start_block_size - 1;
+        this.header = header;
+        this.nobjects = header.get("managed_object_count") + header.get("huge_object_count") + header.get("tiny_object_count");
+        let managed = [];
+        let root_address = header.get("root_block_address");
+        let nrows = 0;
+        if (root_address != null) {
+          nrows = header.get("indirect_current_rows_count");
+        }
+        if (nrows > 0) {
+          for (let data of this._iter_indirect_block(fh, root_address, nrows)) {
+            managed.push(data);
+          }
+        } else {
+          let data = this._read_direct_block(fh, root_address, start_block_size);
+          managed.push(data);
+        }
+        let data_size = managed.reduce((p4, c2) => p4 + c2.byteLength, 0);
+        let combined = new Uint8Array(data_size);
+        let moffset = 0;
+        managed.forEach((m3) => {
+          combined.set(new Uint8Array(m3), moffset);
+          moffset += m3.byteLength;
+        });
+        this.managed = combined.buffer;
+      }
+      _read_direct_block(fh, offset, block_size) {
+        let data = fh.slice(offset, offset + block_size);
+        let header = _unpack_struct_from(this.direct_block_header, data);
+        assert(header.get("signature") == "FHDB");
+        return data;
+      }
+      get_data(heapid) {
+        let firstbyte = struct.unpack_from("<B", heapid, 0)[0];
+        let reserved = firstbyte & 15;
+        let idtype = firstbyte >> 4 & 3;
+        let version = firstbyte >> 6;
+        let data_offset = 1;
+        if (idtype == 0) {
+          assert(version == 0);
+          let nbytes = this._managed_object_offset_size;
+          let offset = _unpack_integer(nbytes, heapid, data_offset);
+          data_offset += nbytes;
+          nbytes = this._managed_object_length_size;
+          let size = _unpack_integer(nbytes, heapid, data_offset);
+          return this.managed.slice(offset, offset + size);
+        } else if (idtype == 1) {
+          throw "tiny objectID not supported in FractalHeap";
+        } else if (idtype == 2) {
+          throw "huge objectID not supported in FractalHeap";
+        } else {
+          throw "unknown objectID type in FractalHeap";
+        }
+      }
+      _min_size_integer(integer) {
+        return this._min_size_nbits(bitSize(integer));
+      }
+      _min_size_nbits(nbits) {
+        return Math.ceil(nbits / 8);
+      }
+      *_iter_indirect_block(fh, offset, nrows) {
+        let header = _unpack_struct_from(this.indirect_block_header, fh, offset);
+        offset += this.indirect_block_header_size;
+        assert(header.get("signature") == "FHIB");
+        let block_offset_bytes = header.get("block_offset");
+        let block_offset = block_offset_bytes.reduce((p4, c2, i2) => p4 + (c2 << i2 * 8), 0);
+        header.set("block_offset", block_offset);
+        let [ndirect, nindirect] = this._indirect_info(nrows);
+        let direct_blocks = [];
+        for (let i2 = 0; i2 < ndirect; i2++) {
+          let address = struct.unpack_from("<Q", fh, offset)[0];
+          offset += 8;
+          if (address == UNDEFINED_ADDRESS) {
+            break;
+          }
+          let block_size = this._calc_block_size(i2);
+          direct_blocks.push([address, block_size]);
+        }
+        let indirect_blocks = [];
+        for (let i2 = ndirect; i2 < ndirect + nindirect; i2++) {
+          let address = struct.unpack_from("<Q", fh, offset)[0];
+          offset += 8;
+          if (address == UNDEFINED_ADDRESS) {
+            break;
+          }
+          let block_size = this._calc_block_size(i2);
+          let nrows2 = this._iblock_nrows_from_block_size(block_size);
+          indirect_blocks.push([address, nrows2]);
+        }
+        for (let [address, block_size] of direct_blocks) {
+          let obj = this._read_direct_block(fh, address, block_size);
+          yield obj;
+        }
+        for (let [address, nrows2] of indirect_blocks) {
+          for (let obj of this._iter_indirect_block(fh, address, nrows2)) {
+            yield obj;
+          }
+        }
+      }
+      _calc_block_size(iblock) {
+        let row = Math.floor(iblock / this.header.get("table_width"));
+        return 2 ** Math.max(row - 1, 0) * this.header.get("starting_block_size");
+      }
+      _iblock_nrows_from_block_size(block_size) {
+        let log2_block_size = Math.floor(Math.log2(block_size));
+        assert(2 ** log2_block_size == block_size);
+        return log2_block_size - this._indirect_nrows_sub;
+      }
+      _indirect_info(nrows) {
+        let table_width = this.header.get("table_width");
+        let nobjects = nrows * table_width;
+        let ndirect_max = this._max_direct_nrows * table_width;
+        let ndirect, nindirect;
+        if (nrows <= ndirect_max) {
+          ndirect = nobjects;
+          nindirect = 0;
+        } else {
+          ndirect = ndirect_max;
+          nindirect = nobjects - ndirect_max;
+        }
+        return [ndirect, nindirect];
+      }
+      _int_format(bytelength) {
+        return ["B", "H", "I", "Q"][bytelength - 1];
+      }
+    };
+    FORMAT_SIGNATURE = struct.unpack_from("8s", new Uint8Array([137, 72, 68, 70, 13, 10, 26, 10]).buffer)[0];
+    UNDEFINED_ADDRESS = struct.unpack_from("<Q", new Uint8Array([255, 255, 255, 255, 255, 255, 255, 255]).buffer)[0];
+    SUPERBLOCK_V0 = /* @__PURE__ */ new Map([
+      ["format_signature", "8s"],
+      ["superblock_version", "B"],
+      ["free_storage_version", "B"],
+      ["root_group_version", "B"],
+      ["reserved_0", "B"],
+      ["shared_header_version", "B"],
+      ["offset_size", "B"],
+      // assume 8
+      ["length_size", "B"],
+      // assume 8
+      ["reserved_1", "B"],
+      ["group_leaf_node_k", "H"],
+      ["group_internal_node_k", "H"],
+      ["file_consistency_flags", "L"],
+      ["base_address_lower", "Q"],
+      // assume 8 byte addressing
+      ["free_space_address", "Q"],
+      // assume 8 byte addressing
+      ["end_of_file_address", "Q"],
+      ["driver_information_address", "Q"]
+      // assume 8 byte addressing
+    ]);
+    SUPERBLOCK_V0_SIZE = _structure_size(SUPERBLOCK_V0);
+    SUPERBLOCK_V2_V3 = /* @__PURE__ */ new Map([
+      ["format_signature", "8s"],
+      ["superblock_version", "B"],
+      ["offset_size", "B"],
+      ["length_size", "B"],
+      ["file_consistency_flags", "B"],
+      ["base_address", "Q"],
+      // assume 8 byte addressing
+      ["superblock_extension_address", "Q"],
+      // assume 8 byte addressing
+      ["end_of_file_address", "Q"],
+      // assume 8 byte addressing
+      ["root_group_address", "Q"],
+      // assume 8 byte addressing
+      ["superblock_checksum", "I"]
+    ]);
+    SUPERBLOCK_V2_V3_SIZE = _structure_size(SUPERBLOCK_V2_V3);
+    SYMBOL_TABLE_ENTRY = /* @__PURE__ */ new Map([
+      ["link_name_offset", "Q"],
+      // 8 byte address
+      ["object_header_address", "Q"],
+      ["cache_type", "I"],
+      ["reserved", "I"],
+      ["scratch", "16s"]
+    ]);
+    SYMBOL_TABLE_ENTRY_SIZE = _structure_size(SYMBOL_TABLE_ENTRY);
+    SYMBOL_TABLE_NODE = /* @__PURE__ */ new Map([
+      ["signature", "4s"],
+      ["version", "B"],
+      ["reserved_0", "B"],
+      ["symbols", "H"]
+    ]);
+    SYMBOL_TABLE_NODE_SIZE = _structure_size(SYMBOL_TABLE_NODE);
+    LOCAL_HEAP = /* @__PURE__ */ new Map([
+      ["signature", "4s"],
+      ["version", "B"],
+      ["reserved", "3s"],
+      ["data_segment_size", "Q"],
+      // 8 byte size of lengths
+      ["offset_to_free_list", "Q"],
+      // 8 bytes size of lengths
+      ["address_of_data_segment", "Q"]
+      // 8 byte addressing
+    ]);
+    GLOBAL_HEAP_HEADER = /* @__PURE__ */ new Map([
+      ["signature", "4s"],
+      ["version", "B"],
+      ["reserved", "3s"],
+      ["collection_size", "Q"]
+    ]);
+    GLOBAL_HEAP_HEADER_SIZE = _structure_size(GLOBAL_HEAP_HEADER);
+    GLOBAL_HEAP_OBJECT = /* @__PURE__ */ new Map([
+      ["object_index", "H"],
+      ["reference_count", "H"],
+      ["reserved", "I"],
+      ["object_size", "Q"]
+      // 8 byte addressing,
+    ]);
+    GLOBAL_HEAP_OBJECT_SIZE = _structure_size(GLOBAL_HEAP_OBJECT);
+    FRACTAL_HEAP_HEADER = /* @__PURE__ */ new Map([
+      ["signature", "4s"],
+      ["version", "B"],
+      ["object_index_size", "H"],
+      ["filter_info_size", "H"],
+      ["flags", "B"],
+      ["max_managed_object_size", "I"],
+      ["next_huge_object_index", "Q"],
+      // 8 byte addressing
+      ["btree_address_huge_objects", "Q"],
+      // 8 byte addressing
+      ["managed_freespace_size", "Q"],
+      // 8 byte addressing
+      ["freespace_manager_address", "Q"],
+      // 8 byte addressing
+      ["managed_space_size", "Q"],
+      // 8 byte addressing
+      ["managed_alloc_size", "Q"],
+      // 8 byte addressing
+      ["next_directblock_iterator_address", "Q"],
+      // 8 byte addressing
+      ["managed_object_count", "Q"],
+      // 8 byte addressing
+      ["huge_objects_total_size", "Q"],
+      // 8 byte addressing
+      ["huge_object_count", "Q"],
+      // 8 byte addressing
+      ["tiny_objects_total_size", "Q"],
+      // 8 byte addressing
+      ["tiny_object_count", "Q"],
+      // 8 byte addressing
+      ["table_width", "H"],
+      ["starting_block_size", "Q"],
+      // 8 byte addressing
+      ["maximum_direct_block_size", "Q"],
+      // 8 byte addressing
+      ["log2_maximum_heap_size", "H"],
+      ["indirect_starting_rows_count", "H"],
+      ["root_block_address", "Q"],
+      // 8 byte addressing
+      ["indirect_current_rows_count", "H"]
+    ]);
+    DataObjects = class {
+      /*
+      """
+      HDF5 DataObjects.
+      """
+      */
+      constructor(fh, offset) {
+        let version_hint = struct.unpack_from("<B", fh, offset)[0];
+        if (version_hint == 1) {
+          var [msgs, msg_data, header] = this._parse_v1_objects(fh, offset);
+        } else if (version_hint == "O".charCodeAt(0)) {
+          var [msgs, msg_data, header] = this._parse_v2_objects(fh, offset);
+        } else {
+          throw "InvalidHDF5File('unknown Data Object Header')";
+        }
+        this.fh = fh;
+        this.msgs = msgs;
+        this.msg_data = msg_data;
+        this.offset = offset;
+        this._global_heaps = {};
+        this._header = header;
+        this._filter_pipeline = null;
+        this._chunk_params_set = false;
+        this._chunks = null;
+        this._chunk_dims = null;
+        this._chunk_address = null;
+      }
+      get dtype() {
+        let msg = this.find_msg_type(DATATYPE_MSG_TYPE)[0];
+        let msg_offset = msg.get("offset_to_message");
+        return new DatatypeMessage(this.fh, msg_offset).dtype;
+      }
+      get chunks() {
+        this._get_chunk_params();
+        return this._chunks;
+      }
+      get shape() {
+        let msg = this.find_msg_type(DATASPACE_MSG_TYPE)[0];
+        let msg_offset = msg.get("offset_to_message");
+        return determine_data_shape(this.fh, msg_offset);
+      }
+      get filter_pipeline() {
+        if (this._filter_pipeline != null) {
+          return this._filter_pipeline;
+        }
+        let filter_msgs = this.find_msg_type(DATA_STORAGE_FILTER_PIPELINE_MSG_TYPE);
+        if (!filter_msgs.length) {
+          this._filter_pipeline = null;
+          return this._filter_pipeline;
+        }
+        var offset = filter_msgs[0].get("offset_to_message");
+        let [version, nfilters] = struct.unpack_from("<BB", this.fh, offset);
+        offset += struct.calcsize("<BB");
+        var filters = [];
+        if (version == 1) {
+          let [res0, res1] = struct.unpack_from("<HI", this.fh, offset);
+          offset += struct.calcsize("<HI");
+          for (var _2 = 0; _2 < nfilters; _2++) {
+            let filter_info = _unpack_struct_from(
+              FILTER_PIPELINE_DESCR_V1,
+              this.fh,
+              offset
+            );
+            offset += FILTER_PIPELINE_DESCR_V1_SIZE;
+            let padded_name_length = _padded_size(filter_info.get("name_length"), 8);
+            let fmt = "<" + padded_name_length.toFixed() + "s";
+            let filter_name = struct.unpack_from(fmt, this.fh, offset)[0];
+            filter_info.set("filter_name", filter_name);
+            offset += padded_name_length;
+            fmt = "<" + filter_info.get("client_data_values").toFixed() + "I";
+            let client_data = struct.unpack_from(fmt, this.fh, offset);
+            filter_info.set("client_data", client_data);
+            offset += 4 * filter_info.get("client_data_values");
+            if (filter_info.get("client_data_values") % 2) {
+              offset += 4;
+            }
+            filters.push(filter_info);
+          }
+        } else if (version == 2) {
+          for (let nf = 0; nf < nfilters; nf++) {
+            let filter_info = /* @__PURE__ */ new Map();
+            let buf = this.fh;
+            let filter_id = struct.unpack_from("<H", buf, offset)[0];
+            offset += 2;
+            filter_info.set("filter_id", filter_id);
+            let name_length = 0;
+            if (filter_id > 255) {
+              name_length = struct.unpack_from("<H", buf, offset)[0];
+              offset += 2;
+            }
+            let flags = struct.unpack_from("<H", buf, offset)[0];
+            offset += 2;
+            let optional = (flags & 1) > 0;
+            filter_info.set("optional", optional);
+            let num_client_values = struct.unpack_from("<H", buf, offset)[0];
+            offset += 2;
+            let name;
+            if (name_length > 0) {
+              name = struct.unpack_from(`${name_length}s`, buf, offset)[0];
+              offset += name_length;
+            }
+            filter_info.set("name", name);
+            let client_values = struct.unpack_from(`<${num_client_values}i`, buf, offset);
+            offset += 4 * num_client_values;
+            filter_info.set("client_data", client_values);
+            filter_info.set("client_data_values", num_client_values);
+            filters.push(filter_info);
+          }
+        } else {
+          throw `version ${version} is not supported`;
+        }
+        this._filter_pipeline = filters;
+        return this._filter_pipeline;
+      }
+      find_msg_type(msg_type) {
+        return this.msgs.filter(function(m3) {
+          return m3.get("type") == msg_type;
+        });
+      }
+      get_attributes() {
+        let attrs = {};
+        let attr_msgs = this.find_msg_type(ATTRIBUTE_MSG_TYPE);
+        for (let msg of attr_msgs) {
+          let offset = msg.get("offset_to_message");
+          let [name, value] = this.unpack_attribute(offset);
+          attrs[name] = value;
+        }
+        return attrs;
+      }
+      get fillvalue() {
+        let msg = this.find_msg_type(FILLVALUE_MSG_TYPE)[0];
+        var offset = msg.get("offset_to_message");
+        var is_defined;
+        let version = struct.unpack_from("<B", this.fh, offset)[0];
+        var info, size, fillvalue;
+        if (version == 1 || version == 2) {
+          info = _unpack_struct_from(FILLVAL_MSG_V1V2, this.fh, offset);
+          offset += FILLVAL_MSG_V1V2_SIZE;
+          is_defined = info.get("fillvalue_defined");
+        } else if (version == 3) {
+          info = _unpack_struct_from(FILLVAL_MSG_V3, this.fh, offset);
+          offset += FILLVAL_MSG_V3_SIZE;
+          is_defined = info.get("flags") & 32;
+        } else {
+          throw 'InvalidHDF5File("Unknown fillvalue msg version: "' + String(version);
+        }
+        if (is_defined) {
+          size = struct.unpack_from("<I", this.fh, offset)[0];
+          offset += 4;
+        } else {
+          size = 0;
+        }
+        if (size) {
+          let [getter, big_endian, size2] = dtype_getter(this.dtype);
+          let payload_view = new DataView64(this.fh);
+          fillvalue = payload_view[getter](offset, !big_endian, size2);
+        } else {
+          fillvalue = 0;
+        }
+        return fillvalue;
+      }
+      unpack_attribute(offset) {
+        let version = struct.unpack_from("<B", this.fh, offset)[0];
+        var attr_map, padding_multiple;
+        if (version == 1) {
+          attr_map = _unpack_struct_from(
+            ATTR_MSG_HEADER_V1,
+            this.fh,
+            offset
+          );
+          assert(attr_map.get("version") == 1);
+          offset += ATTR_MSG_HEADER_V1_SIZE;
+          padding_multiple = 8;
+        } else if (version == 3) {
+          attr_map = _unpack_struct_from(
+            ATTR_MSG_HEADER_V3,
+            this.fh,
+            offset
+          );
+          assert(attr_map.get("version") == 3);
+          offset += ATTR_MSG_HEADER_V3_SIZE;
+          padding_multiple = 1;
+        } else {
+          throw "unsupported attribute message version: " + version;
+        }
+        let name_size = attr_map.get("name_size");
+        let name = struct.unpack_from("<" + name_size.toFixed() + "s", this.fh, offset)[0];
+        name = name.replace(/\x00$/, "");
+        offset += _padded_size(name_size, padding_multiple);
+        var dtype;
+        try {
+          dtype = new DatatypeMessage(this.fh, offset).dtype;
+        } catch (e) {
+          console.warn("Attribute " + name + " type not implemented, set to null.");
+          return [name, null];
+        }
+        offset += _padded_size(attr_map.get("datatype_size"), padding_multiple);
+        let shape = this.determine_data_shape(this.fh, offset);
+        let items = shape.reduce(function(a, b3) {
+          return a * b3;
+        }, 1);
+        offset += _padded_size(attr_map.get("dataspace_size"), padding_multiple);
+        var value = this._attr_value(dtype, this.fh, items, offset);
+        if (shape.length == 0) {
+          value = value[0];
+        } else {
+        }
+        return [name, value];
+      }
+      determine_data_shape(buf, offset) {
+        let version = struct.unpack_from("<B", buf, offset)[0];
+        var header;
+        if (version == 1) {
+          header = _unpack_struct_from(DATASPACE_MSG_HEADER_V1, buf, offset);
+          assert(header.get("version") == 1);
+          offset += DATASPACE_MSG_HEADER_V1_SIZE;
+        } else if (version == 2) {
+          header = _unpack_struct_from(DATASPACE_MSG_HEADER_V2, buf, offset);
+          assert(header.get("version") == 2);
+          offset += DATASPACE_MSG_HEADER_V2_SIZE;
+        } else {
+          throw "unknown dataspace message version";
+        }
+        let ndims = header.get("dimensionality");
+        let dim_sizes = struct.unpack_from("<" + ndims.toFixed() + "Q", buf, offset);
+        return dim_sizes;
+      }
+      _attr_value(dtype, buf, count, offset) {
+        var value = new Array(count);
+        if (dtype instanceof Array) {
+          let dtype_class = dtype[0];
+          for (var i2 = 0; i2 < count; i2++) {
+            if (dtype_class == "VLEN_STRING") {
+              let character_set = dtype[2];
+              var [vlen, vlen_data] = this._vlen_size_and_data(buf, offset);
+              const encoding = character_set == 0 ? "ascii" : "utf-8";
+              const decoder4 = new TextDecoder(encoding);
+              value[i2] = decoder4.decode(vlen_data);
+              offset += 16;
+            } else if (dtype_class == "REFERENCE") {
+              var address = struct.unpack_from("<Q", buf, offset);
+              value[i2] = address;
+              offset += 8;
+            } else if (dtype_class == "VLEN_SEQUENCE") {
+              let base_dtype = dtype[1];
+              var [vlen, vlen_data] = this._vlen_size_and_data(buf, offset);
+              value[i2] = this._attr_value(base_dtype, vlen_data, vlen, 0);
+              offset += 16;
+            } else {
+              throw "NotImplementedError";
+            }
+          }
+        } else {
+          let [getter, big_endian, size] = dtype_getter(dtype);
+          let view = new DataView64(buf, 0);
+          for (var i2 = 0; i2 < count; i2++) {
+            value[i2] = view[getter](offset, !big_endian, size);
+            offset += size;
+          }
+        }
+        return value;
+      }
+      _vlen_size_and_data(buf, offset) {
+        let vlen_size = struct.unpack_from("<I", buf, offset)[0];
+        let gheap_id = _unpack_struct_from(GLOBAL_HEAP_ID, buf, offset + 4);
+        let gheap_address = gheap_id.get("collection_address");
+        assert(gheap_id.get("collection_address") < Number.MAX_SAFE_INTEGER);
+        var gheap;
+        if (!(gheap_address in this._global_heaps)) {
+          gheap = new GlobalHeap(this.fh, gheap_address);
+          this._global_heaps[gheap_address] = gheap;
+        }
+        gheap = this._global_heaps[gheap_address];
+        let vlen_data = gheap.objects.get(gheap_id.get("object_index"));
+        return [vlen_size, vlen_data];
+      }
+      _parse_v1_objects(buf, offset) {
+        let header = _unpack_struct_from(OBJECT_HEADER_V1, buf, offset);
+        assert(header.get("version") == 1);
+        let total_header_messages = header.get("total_header_messages");
+        var block_size = header.get("object_header_size");
+        var block_offset = offset + _structure_size(OBJECT_HEADER_V1);
+        var msg_data = buf.slice(block_offset, block_offset + block_size);
+        var object_header_blocks = [[block_offset, block_size]];
+        var current_block = 0;
+        var local_offset = 0;
+        var msgs = new Array(total_header_messages);
+        for (var i2 = 0; i2 < total_header_messages; i2++) {
+          if (local_offset >= block_size) {
+            [block_offset, block_size] = object_header_blocks[++current_block];
+            local_offset = 0;
+          }
+          let msg = _unpack_struct_from(HEADER_MSG_INFO_V1, buf, block_offset + local_offset);
+          let offset_to_message = block_offset + local_offset + HEADER_MSG_INFO_V1_SIZE;
+          msg.set("offset_to_message", offset_to_message);
+          if (msg.get("type") == OBJECT_CONTINUATION_MSG_TYPE) {
+            var [fh_off, size] = struct.unpack_from("<QQ", buf, offset_to_message);
+            object_header_blocks.push([fh_off, size]);
+          }
+          local_offset += HEADER_MSG_INFO_V1_SIZE + msg.get("size");
+          msgs[i2] = msg;
+        }
+        return [msgs, msg_data, header];
+      }
+      _parse_v2_objects(buf, offset) {
+        var [header, creation_order_size, block_offset] = this._parse_v2_header(buf, offset);
+        offset = block_offset;
+        var msgs = [];
+        var block_size = header.get("size_of_chunk_0");
+        var msg_data = buf.slice(offset, offset += block_size);
+        var object_header_blocks = [[block_offset, block_size]];
+        var visited_blocks = /* @__PURE__ */ new Set([block_offset]);
+        var current_block = 0;
+        var local_offset = 0;
+        while (true) {
+          if (local_offset >= block_size - HEADER_MSG_INFO_V2_SIZE) {
+            let next_block = object_header_blocks[++current_block];
+            if (next_block == null) {
+              break;
+            }
+            [block_offset, block_size] = next_block;
+            local_offset = 0;
+          }
+          let msg = _unpack_struct_from(HEADER_MSG_INFO_V2, buf, block_offset + local_offset);
+          let offset_to_message = block_offset + local_offset + HEADER_MSG_INFO_V2_SIZE + creation_order_size;
+          msg.set("offset_to_message", offset_to_message);
+          if (msg.get("type") == OBJECT_CONTINUATION_MSG_TYPE) {
+            var [fh_off, size] = struct.unpack_from("<QQ", buf, offset_to_message);
+            let next_offset = fh_off + 4;
+            if (!visited_blocks.has(next_offset)) {
+              visited_blocks.add(next_offset);
+              object_header_blocks.push([next_offset, size - 4]);
+            }
+          }
+          local_offset += HEADER_MSG_INFO_V2_SIZE + msg.get("size") + creation_order_size;
+          msgs.push(msg);
+        }
+        return [msgs, msg_data, header];
+      }
+      _parse_v2_header(buf, offset) {
+        let header = _unpack_struct_from(OBJECT_HEADER_V2, buf, offset);
+        var creation_order_size;
+        offset += _structure_size(OBJECT_HEADER_V2);
+        assert(header.get("version") == 2);
+        if (header.get("flags") & 4) {
+          creation_order_size = 2;
+        } else {
+          creation_order_size = 0;
+        }
+        assert((header.get("flags") & 16) == 0);
+        if (header.get("flags") & 32) {
+          let times2 = struct.unpack_from("<4I", buf, offset);
+          offset += 16;
+          header.set("access_time", times2[0]);
+          header.set("modification_time", times2[1]);
+          header.set("change_time", times2[2]);
+          header.set("birth_time", times2[3]);
+        }
+        let chunk_fmt = ["<B", "<H", "<I", "<Q"][header.get("flags") & 3];
+        header.set("size_of_chunk_0", struct.unpack_from(chunk_fmt, buf, offset)[0]);
+        offset += struct.calcsize(chunk_fmt);
+        return [header, creation_order_size, offset];
+      }
+      get_links() {
+        return Object.fromEntries(this.iter_links());
+      }
+      *iter_links() {
+        for (let msg of this.msgs) {
+          if (msg.get("type") == SYMBOL_TABLE_MSG_TYPE) {
+            yield* this._iter_links_from_symbol_tables(msg);
+          } else if (msg.get("type") == LINK_MSG_TYPE) {
+            yield this._get_link_from_link_msg(msg);
+          } else if (msg.get("type") == LINK_INFO_MSG_TYPE) {
+            yield* this._iter_link_from_link_info_msg(msg);
+          }
+        }
+      }
+      *_iter_links_from_symbol_tables(sym_tbl_msg) {
+        assert(sym_tbl_msg.get("size") == 16);
+        let data = _unpack_struct_from(
+          // NOTE: using this.fh instead of this.msg_data - needs to be fixed in py file?
+          SYMBOL_TABLE_MSG,
+          this.fh,
+          sym_tbl_msg.get("offset_to_message")
+        );
+        yield* this._iter_links_btree_v1(data.get("btree_address"), data.get("heap_address"));
+      }
+      *_iter_links_btree_v1(btree_address, heap_address) {
+        let btree = new BTreeV1Groups(this.fh, btree_address);
+        let heap = new Heap(this.fh, heap_address);
+        for (let symbol_table_address of btree.symbol_table_addresses()) {
+          let table = new SymbolTable(this.fh, symbol_table_address);
+          table.assign_name(heap);
+          yield* Object.entries(table.get_links(heap));
+        }
+      }
+      _get_link_from_link_msg(link_msg) {
+        let offset = link_msg.get("offset_to_message");
+        return this._decode_link_msg(this.fh, offset)[1];
+        ;
+      }
+      _decode_link_msg(data, offset) {
+        let [version, flags] = struct.unpack_from("<BB", data, offset);
+        offset += 2;
+        assert(version == 1);
+        let size_of_length_of_link_name = 2 ** (flags & 3);
+        let link_type_field_present = (flags & 2 ** 3) > 0;
+        let link_name_character_set_field_present = (flags & 2 ** 4) > 0;
+        let ordered = (flags & 2 ** 2) > 0;
+        let link_type;
+        if (link_type_field_present) {
+          link_type = struct.unpack_from("<B", data, offset)[0];
+          offset += 1;
+        } else {
+          link_type = 0;
+        }
+        assert([0, 1].includes(link_type));
+        let creationorder;
+        if (ordered) {
+          creationorder = struct.unpack_from("<Q", data, offset)[0];
+          offset += 8;
+        }
+        let link_name_character_set = 0;
+        if (link_name_character_set_field_present) {
+          link_name_character_set = struct.unpack_from("<B", data, offset)[0];
+          offset += 1;
+        }
+        let encoding = link_name_character_set == 0 ? "ascii" : "utf-8";
+        let name_size_fmt = ["<B", "<H", "<I", "<Q"][flags & 3];
+        let name_size = struct.unpack_from(name_size_fmt, data, offset)[0];
+        offset += size_of_length_of_link_name;
+        let name = new TextDecoder(encoding).decode(data.slice(offset, offset + name_size));
+        offset += name_size;
+        let address;
+        if (link_type == 0) {
+          address = struct.unpack_from("<Q", data, offset)[0];
+        } else if (link_type == 1) {
+          let length_of_soft_link_value = struct.unpack_from("<H", data, offset)[0];
+          offset += 2;
+          address = new TextDecoder(encoding).decode(data.slice(offset, offset + length_of_soft_link_value));
+        }
+        return [creationorder, [name, address]];
+      }
+      *_iter_link_from_link_info_msg(info_msg) {
+        let offset = info_msg.get("offset_to_message");
+        let data = this._decode_link_info_msg(this.fh, offset);
+        let heap_address = data.get("heap_address");
+        let name_btree_address = data.get("name_btree_address");
+        let order_btree_address = data.get("order_btree_address");
+        if (name_btree_address != null) {
+          yield* this._iter_links_btree_v2(name_btree_address, order_btree_address, heap_address);
+        }
+      }
+      *_iter_links_btree_v2(name_btree_address, order_btree_address, heap_address) {
+        let heap = new FractalHeap(this.fh, heap_address);
+        let btree;
+        const ordered = order_btree_address != null;
+        if (ordered) {
+          btree = new BTreeV2GroupOrders(this.fh, order_btree_address);
+        } else {
+          btree = new BTreeV2GroupNames(this.fh, name_btree_address);
+        }
+        let items = /* @__PURE__ */ new Map();
+        for (let record of btree.iter_records()) {
+          let data = heap.get_data(record.get("heapid"));
+          let [creationorder, item] = this._decode_link_msg(data, 0);
+          const key = ordered ? creationorder : item[0];
+          items.set(key, item);
+        }
+        let sorted_keys = Array.from(items.keys()).sort();
+        for (let key of sorted_keys) {
+          yield items.get(key);
+        }
+      }
+      _decode_link_info_msg(data, offset) {
+        let [version, flags] = struct.unpack_from("<BB", data, offset);
+        assert(version == 0);
+        offset += 2;
+        if ((flags & 1) > 0) {
+          offset += 8;
+        }
+        let fmt = (flags & 2) > 0 ? LINK_INFO_MSG2 : LINK_INFO_MSG1;
+        let link_info = _unpack_struct_from(fmt, data, offset);
+        let output = /* @__PURE__ */ new Map();
+        for (let [k5, v3] of link_info.entries()) {
+          output.set(k5, v3 == UNDEFINED_ADDRESS2 ? null : v3);
+        }
+        return output;
+      }
+      get is_dataset() {
+        return this.find_msg_type(DATASPACE_MSG_TYPE).length > 0;
+      }
+      /**
+       * Return the data pointed to in the DataObject
+       *
+       * @returns {Array}
+       * @memberof DataObjects
+       */
+      get_data() {
+        let msg = this.find_msg_type(DATA_STORAGE_MSG_TYPE)[0];
+        let msg_offset = msg.get("offset_to_message");
+        var [version, dims, layout_class, property_offset] = this._get_data_message_properties(msg_offset);
+        if (layout_class == 0) {
+          throw "Compact storage of DataObject not implemented";
+        } else if (layout_class == 1) {
+          return this._get_contiguous_data(property_offset);
+        } else if (layout_class == 2) {
+          return this._get_chunked_data(msg_offset);
+        }
+      }
+      _get_data_message_properties(msg_offset) {
+        let dims, layout_class, property_offset;
+        let [version, arg1, arg2] = struct.unpack_from(
+          "<BBB",
+          this.fh,
+          msg_offset
+        );
+        if (version == 1 || version == 2) {
+          dims = arg1;
+          layout_class = arg2;
+          property_offset = msg_offset;
+          property_offset += struct.calcsize("<BBB");
+          property_offset += struct.calcsize("<BI");
+          assert(layout_class == 1 || layout_class == 2);
+        } else if (version == 3 || version == 4) {
+          layout_class = arg1;
+          property_offset = msg_offset;
+          property_offset += struct.calcsize("<BB");
+        }
+        assert(version >= 1 && version <= 4);
+        return [version, dims, layout_class, property_offset];
+      }
+      _get_contiguous_data(property_offset) {
+        let [data_offset] = struct.unpack_from("<Q", this.fh, property_offset);
+        if (data_offset == UNDEFINED_ADDRESS2) {
+          let size = this.shape.reduce(function(a, b3) {
+            return a * b3;
+          }, 1);
+          return new Array(size);
+        }
+        var fullsize = this.shape.reduce(function(a, b3) {
+          return a * b3;
+        }, 1);
+        if (!(this.dtype instanceof Array)) {
+          let dtype = this.dtype;
+          if (/[<>=!@\|]?(i|u|f|S)(\d*)/.test(dtype)) {
+            let [item_getter, item_is_big_endian, item_size] = dtype_getter(dtype);
+            let output = new Array(fullsize);
+            let view = new DataView64(this.fh);
+            for (var i2 = 0; i2 < fullsize; i2++) {
+              output[i2] = view[item_getter](data_offset + i2 * item_size, !item_is_big_endian, item_size);
+            }
+            return output;
+          } else {
+            throw "not Implemented - no proper dtype defined";
+          }
+        } else {
+          let dtype_class = this.dtype[0];
+          if (dtype_class == "REFERENCE") {
+            let size = this.dtype[1];
+            if (size != 8) {
+              throw "NotImplementedError('Unsupported Reference type')";
+            }
+            let ref_addresses = this.fh.slice(data_offset, data_offset + fullsize);
+            return ref_addresses;
+          } else if (dtype_class == "VLEN_STRING") {
+            let character_set = this.dtype[2];
+            const encoding = character_set == 0 ? "ascii" : "utf-8";
+            const decoder4 = new TextDecoder(encoding);
+            var value = [];
+            for (var i2 = 0; i2 < fullsize; i2++) {
+              const [vlen, vlen_data] = this._vlen_size_and_data(this.fh, data_offset);
+              value[i2] = decoder4.decode(vlen_data);
+              data_offset += 16;
+            }
+            return value;
+          } else {
+            throw "NotImplementedError('datatype not implemented')";
+          }
+        }
+      }
+      _get_chunked_data(offset) {
+        this._get_chunk_params();
+        if (this._chunk_address == UNDEFINED_ADDRESS2) {
+          return [];
+        }
+        var chunk_btree = new BTreeV1RawDataChunks(
+          this.fh,
+          this._chunk_address,
+          this._chunk_dims
+        );
+        let data = chunk_btree.construct_data_from_chunks(
+          this.chunks,
+          this.shape,
+          this.dtype,
+          this.filter_pipeline
+        );
+        if (this.dtype instanceof Array && /^VLEN/.test(this.dtype[0])) {
+          let dtype_class = this.dtype[0];
+          for (var i2 = 0; i2 < data.length; i2++) {
+            let [item_size, gheap_address, object_index] = data[i2];
+            var gheap;
+            if (!(gheap_address in this._global_heaps)) {
+              gheap = new GlobalHeap(this.fh, gheap_address);
+              this._global_heaps[gheap_address] = gheap;
+            } else {
+              gheap = this._global_heaps[gheap_address];
+            }
+            let vlen_data = gheap.objects.get(object_index);
+            if (dtype_class == "VLEN_STRING") {
+              let character_set = this.dtype[2];
+              const encoding = character_set == 0 ? "ascii" : "utf-8";
+              const decoder4 = new TextDecoder(encoding);
+              data[i2] = decoder4.decode(vlen_data);
+            }
+          }
+        }
+        return data;
+      }
+      _get_chunk_params() {
+        if (this._chunk_params_set) {
+          return;
+        }
+        this._chunk_params_set = true;
+        var msg = this.find_msg_type(DATA_STORAGE_MSG_TYPE)[0];
+        var offset = msg.get("offset_to_message");
+        var [version, dims, layout_class, property_offset] = this._get_data_message_properties(offset);
+        if (layout_class != 2) {
+          return;
+        }
+        var data_offset;
+        if (version == 1 || version == 2) {
+          var address = struct.unpack_from("<Q", this.fh, property_offset)[0];
+          data_offset = property_offset + struct.calcsize("<Q");
+        } else if (version == 3) {
+          var [dims, address] = struct.unpack_from(
+            "<BQ",
+            this.fh,
+            property_offset
+          );
+          data_offset = property_offset + struct.calcsize("<BQ");
+        }
+        assert(version >= 1 && version <= 3);
+        var fmt = "<" + (dims - 1).toFixed() + "I";
+        var chunk_shape = struct.unpack_from(fmt, this.fh, data_offset);
+        this._chunks = chunk_shape;
+        this._chunk_dims = dims;
+        this._chunk_address = address;
+        return;
+      }
+    };
+    UNDEFINED_ADDRESS2 = struct.unpack_from("<Q", new Uint8Array([255, 255, 255, 255, 255, 255, 255, 255]).buffer);
+    GLOBAL_HEAP_ID = /* @__PURE__ */ new Map([
+      ["collection_address", "Q"],
+      //# 8 byte addressing,
+      ["object_index", "I"]
+    ]);
+    GLOBAL_HEAP_ID_SIZE = _structure_size(GLOBAL_HEAP_ID);
+    ATTR_MSG_HEADER_V1 = /* @__PURE__ */ new Map([
+      ["version", "B"],
+      ["reserved", "B"],
+      ["name_size", "H"],
+      ["datatype_size", "H"],
+      ["dataspace_size", "H"]
+    ]);
+    ATTR_MSG_HEADER_V1_SIZE = _structure_size(ATTR_MSG_HEADER_V1);
+    ATTR_MSG_HEADER_V3 = /* @__PURE__ */ new Map([
+      ["version", "B"],
+      ["flags", "B"],
+      ["name_size", "H"],
+      ["datatype_size", "H"],
+      ["dataspace_size", "H"],
+      ["character_set_encoding", "B"]
+    ]);
+    ATTR_MSG_HEADER_V3_SIZE = _structure_size(ATTR_MSG_HEADER_V3);
+    OBJECT_HEADER_V1 = /* @__PURE__ */ new Map([
+      ["version", "B"],
+      ["reserved", "B"],
+      ["total_header_messages", "H"],
+      ["object_reference_count", "I"],
+      ["object_header_size", "I"],
+      ["padding", "I"]
+    ]);
+    OBJECT_HEADER_V2 = /* @__PURE__ */ new Map([
+      ["signature", "4s"],
+      ["version", "B"],
+      ["flags", "B"]
+      //# Access time (optional)
+      //# Modification time (optional)
+      //# Change time (optional)
+      //# Birth time (optional)
+      //# Maximum # of compact attributes
+      //# Maximum # of dense attributes
+      //# Size of Chunk #0
+    ]);
+    DATASPACE_MSG_HEADER_V1 = /* @__PURE__ */ new Map([
+      ["version", "B"],
+      ["dimensionality", "B"],
+      ["flags", "B"],
+      ["reserved_0", "B"],
+      ["reserved_1", "I"]
+    ]);
+    DATASPACE_MSG_HEADER_V1_SIZE = _structure_size(DATASPACE_MSG_HEADER_V1);
+    DATASPACE_MSG_HEADER_V2 = /* @__PURE__ */ new Map([
+      ["version", "B"],
+      ["dimensionality", "B"],
+      ["flags", "B"],
+      ["type", "B"]
+    ]);
+    DATASPACE_MSG_HEADER_V2_SIZE = _structure_size(DATASPACE_MSG_HEADER_V2);
+    HEADER_MSG_INFO_V1 = /* @__PURE__ */ new Map([
+      ["type", "H"],
+      ["size", "H"],
+      ["flags", "B"],
+      ["reserved", "3s"]
+    ]);
+    HEADER_MSG_INFO_V1_SIZE = _structure_size(HEADER_MSG_INFO_V1);
+    HEADER_MSG_INFO_V2 = /* @__PURE__ */ new Map([
+      ["type", "B"],
+      ["size", "H"],
+      ["flags", "B"]
+    ]);
+    HEADER_MSG_INFO_V2_SIZE = _structure_size(HEADER_MSG_INFO_V2);
+    SYMBOL_TABLE_MSG = /* @__PURE__ */ new Map([
+      ["btree_address", "Q"],
+      //# 8 bytes addressing
+      ["heap_address", "Q"]
+      //# 8 byte addressing
+    ]);
+    LINK_INFO_MSG1 = /* @__PURE__ */ new Map([
+      ["heap_address", "Q"],
+      // 8 byte addressing
+      ["name_btree_address", "Q"]
+      // 8 bytes addressing
+    ]);
+    LINK_INFO_MSG2 = /* @__PURE__ */ new Map([
+      ["heap_address", "Q"],
+      // 8 byte addressing
+      ["name_btree_address", "Q"],
+      // 8 bytes addressing
+      ["order_btree_address", "Q"]
+      // 8 bytes addressing
+    ]);
+    FILLVAL_MSG_V1V2 = /* @__PURE__ */ new Map([
+      ["version", "B"],
+      ["space_allocation_time", "B"],
+      ["fillvalue_write_time", "B"],
+      ["fillvalue_defined", "B"]
+    ]);
+    FILLVAL_MSG_V1V2_SIZE = _structure_size(FILLVAL_MSG_V1V2);
+    FILLVAL_MSG_V3 = /* @__PURE__ */ new Map([
+      ["version", "B"],
+      ["flags", "B"]
+    ]);
+    FILLVAL_MSG_V3_SIZE = _structure_size(FILLVAL_MSG_V3);
+    FILTER_PIPELINE_DESCR_V1 = /* @__PURE__ */ new Map([
+      ["filter_id", "H"],
+      ["name_length", "H"],
+      ["flags", "H"],
+      ["client_data_values", "H"]
+    ]);
+    FILTER_PIPELINE_DESCR_V1_SIZE = _structure_size(FILTER_PIPELINE_DESCR_V1);
+    DATASPACE_MSG_TYPE = 1;
+    LINK_INFO_MSG_TYPE = 2;
+    DATATYPE_MSG_TYPE = 3;
+    FILLVALUE_MSG_TYPE = 5;
+    LINK_MSG_TYPE = 6;
+    DATA_STORAGE_MSG_TYPE = 8;
+    DATA_STORAGE_FILTER_PIPELINE_MSG_TYPE = 11;
+    ATTRIBUTE_MSG_TYPE = 12;
+    OBJECT_CONTINUATION_MSG_TYPE = 16;
+    SYMBOL_TABLE_MSG_TYPE = 17;
+    Group2 = class _Group {
+      /*
+        An HDF5 Group which may hold attributes, datasets, or other groups.
+        Attributes
+        ----------
+        attrs : dict
+            Attributes for this group.
+        name : str
+            Full path to this group.
+        file : File
+            File instance where this group resides.
+        parent : Group
+            Group instance containing this group.
+      */
+      /**
+       *
+       *
+       * @memberof Group
+       * @member {Group|File} parent;
+       * @member {File} file;
+       * @member {string} name;
+       * @member {DataObjects} _dataobjects;
+       * @member {Object} _attrs;
+       * @member {Array<string>} _keys;
+       */
+      // parent;
+      // file;
+      // name;
+      // _links;
+      // _dataobjects;
+      // _attrs;
+      // _keys;
+      /**
+       * 
+       * @param {string} name 
+       * @param {DataObjects} dataobjects 
+       * @param {Group} [parent] 
+       * @param {boolean} [getterProxy=false]
+       * @returns {Group}
+       */
+      constructor(name, dataobjects, parent, getterProxy = false) {
+        if (parent == null) {
+          this.parent = this;
+          this.file = this;
+        } else {
+          this.parent = parent;
+          this.file = parent.file;
+        }
+        this.name = name;
+        this._links = dataobjects.get_links();
+        this._dataobjects = dataobjects;
+        this._attrs = null;
+        this._keys = null;
+        if (getterProxy) {
+          return new Proxy(this, groupGetHandler);
+        }
+      }
+      get keys() {
+        if (this._keys == null) {
+          this._keys = Object.keys(this._links);
+        }
+        return this._keys.slice();
+      }
+      get values() {
+        return this.keys.map((k5) => this.get(k5));
+      }
+      length() {
+        return this.keys.length;
+      }
+      _dereference(ref) {
+        if (!ref) {
+          throw "cannot deference null reference";
+        }
+        let obj = this.file._get_object_by_address(ref);
+        if (obj == null) {
+          throw "reference not found in file";
+        }
+        return obj;
+      }
+      get(y) {
+        if (typeof y == "number") {
+          return this._dereference(y);
+        }
+        var path = normpath(y);
+        if (path == "/") {
+          return this.file;
+        }
+        if (path == ".") {
+          return this;
+        }
+        if (/^\//.test(path)) {
+          return this.file.get(path.slice(1));
+        }
+        if (posix_dirname(path) != "") {
+          var [next_obj, additional_obj] = path.split(/\/(.*)/);
+        } else {
+          var next_obj = path;
+          var additional_obj = ".";
+        }
+        if (!(next_obj in this._links)) {
+          throw next_obj + " not found in group";
+        }
+        var obj_name = normpath(this.name + "/" + next_obj);
+        let link_target = this._links[next_obj];
+        if (typeof link_target == "string") {
+          try {
+            return this.get(link_target);
+          } catch (error2) {
+            return null;
+          }
+        }
+        var dataobjs = new DataObjects(this.file._fh, link_target);
+        if (dataobjs.is_dataset) {
+          if (additional_obj != ".") {
+            throw obj_name + " is a dataset, not a group";
+          }
+          return new Dataset(obj_name, dataobjs, this);
+        } else {
+          var new_group = new _Group(obj_name, dataobjs, this);
+          return new_group.get(additional_obj);
+        }
+      }
+      visit(func) {
+        return this.visititems((name, obj) => func(name));
+      }
+      visititems(func) {
+        var root_name_length = this.name.length;
+        if (!/\/$/.test(this.name)) {
+          root_name_length += 1;
+        }
+        var queue = this.values.slice();
+        while (queue) {
+          let obj = queue.shift();
+          if (queue.length == 1) console.log(obj);
+          let name = obj.name.slice(root_name_length);
+          let ret = func(name, obj);
+          if (ret != null) {
+            return ret;
+          }
+          if (obj instanceof _Group) {
+            queue = queue.concat(obj.values);
+          }
+        }
+        return null;
+      }
+      get attrs() {
+        if (this._attrs == null) {
+          this._attrs = this._dataobjects.get_attributes();
+        }
+        return this._attrs;
+      }
+    };
+    groupGetHandler = {
+      get: function(target, prop, receiver) {
+        if (prop in target) {
+          return target[prop];
+        }
+        return target.get(prop);
+      }
+    };
+    File = class extends Group2 {
+      /*
+      Open a HDF5 file.
+      Note in addition to having file specific methods the File object also
+      inherit the full interface of **Group**.
+      File is also a context manager and therefore supports the with statement.
+      Files opened by the class will be closed after the with block, file-like
+      object are not closed.
+      Parameters
+      ----------
+      filename : str or file-like
+          Name of file (string or unicode) or file like object which has read
+          and seek methods which behaved like a Python file object.
+      Attributes
+      ----------
+      filename : str
+          Name of the file on disk, None if not available.
+      mode : str
+          String indicating that the file is open readonly ("r").
+      userblock_size : int
+          Size of the user block in bytes (currently always 0).
+      */
+      constructor(fh, filename) {
+        var superblock = new SuperBlock(fh, 0);
+        var offset = superblock.offset_to_dataobjects;
+        var dataobjects = new DataObjects(fh, offset);
+        super("/", dataobjects, null);
+        this.parent = this;
+        this._fh = fh;
+        this.filename = filename || "";
+        this.file = this;
+        this.mode = "r";
+        this.userblock_size = 0;
+      }
+      _get_object_by_address(obj_addr) {
+        if (this._dataobjects.offset == obj_addr) {
+          return this;
+        }
+        return this.visititems(
+          (y) => {
+            y._dataobjects.offset == obj_addr ? y : null;
+          }
+        );
+      }
+    };
+    Dataset = class extends Array {
+      /*
+      A HDF5 Dataset containing an n-dimensional array and meta-data attributes.
+      Attributes
+      ----------
+      shape : tuple
+          Dataset dimensions.
+      dtype : dtype
+          Dataset's type.
+      size : int
+          Total number of elements in the dataset.
+      chunks : tuple or None
+          Chunk shape, or NOne is chunked storage not used.
+      compression : str or None
+          Compression filter used on dataset.  None if compression is not enabled
+          for this dataset.
+      compression_opts : dict or None
+          Options for the compression filter.
+      scaleoffset : dict or None
+          Setting for the HDF5 scale-offset filter, or None if scale-offset
+          compression is not used for this dataset.
+      shuffle : bool
+          Whether the shuffle filter is applied for this dataset.
+      fletcher32 : bool
+          Whether the Fletcher32 checksumming is enabled for this dataset.
+      fillvalue : float or None
+          Value indicating uninitialized portions of the dataset. None is no fill
+          values has been defined.
+      dim : int
+          Number of dimensions.
+      dims : None
+          Dimension scales.
+      attrs : dict
+          Attributes for this dataset.
+      name : str
+          Full path to this dataset.
+      file : File
+          File instance where this dataset resides.
+      parent : Group
+          Group instance containing this dataset.
+      */
+      /**
+       *
+       *
+       * @memberof Dataset
+       * @member {Group|File} parent;
+       * @member {File} file;
+       * @member {string} name;
+       * @member {DataObjects} _dataobjects;
+       * @member {Object} _attrs;
+       * @member {string} _astype;
+       */
+      // parent;
+      // file;
+      // name;
+      // _dataobjects;
+      // _attrs;
+      // _astype;
+      constructor(name, dataobjects, parent) {
+        super();
+        this.parent = parent;
+        this.file = parent.file;
+        this.name = name;
+        this._dataobjects = dataobjects;
+        this._attrs = null;
+        this._astype = null;
+      }
+      get value() {
+        var data = this._dataobjects.get_data();
+        if (this._astype == null) {
+          return data;
+        }
+        return data.astype(this._astype);
+      }
+      get shape() {
+        return this._dataobjects.shape;
+      }
+      get attrs() {
+        return this._dataobjects.get_attributes();
+      }
+      get dtype() {
+        return this._dataobjects.dtype;
+      }
+      get fillvalue() {
+        return this._dataobjects.fillvalue;
+      }
+    };
+  }
+});
+
 // src/pane/words.ts
 var WORDS = {
   // the background
@@ -50831,6 +57400,9 @@ var WORDS = {
   compareFromTrial: { ja: "\u8A66\u9A13\u306E\u56DE", en: "Trial episode" },
   compareFromPscom: { ja: "PS.com \u306E\u8A18\u9332", en: "PS.com record" },
   compareFromDataset: { ja: "Hugging Face", en: "Hugging Face" },
+  // a LeRobot dataset in a folder and an Isaac Lab recording (HDF5) of this computer (PS.com's compare.wayFolder, compare.wayHdf5)
+  compareFromFolder: { ja: "\u30D5\u30A9\u30EB\u30C0", en: "Folder" },
+  compareFromHdf5: { ja: "HDF5", en: "HDF5" },
   compareTrialEpisodes: { ja: "\u8A66\u9A13\u306E\u56DE\u3092\u9078\u3076\u2026", en: "Choose an episode of a trial\u2026" },
   compareOwnRecords: { ja: "\u81EA\u5206\u306E PS.com \u306E\u8A18\u9332\u3092\u9078\u3076\u2026", en: "Choose one of my PS.com records\u2026" },
   comparePscom: { ja: "\u3053\u306E\u8A18\u9332\u3068\u6BD4\u3079\u308B", en: "Compare with this record" },
@@ -50894,6 +57466,38 @@ var WORDS = {
   datasetBadData: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u30D5\u30A1\u30A4\u30EB\u306F\u3001\u53D6\u5F97\u3067\u304D\u306A\u3044\u304B\u3001\u5F62\u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093\u3067\u3057\u305F", en: "This dataset's files could not be fetched or are not in the right shape" },
   datasetNoRobot: { ja: "\u3053\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u30ED\u30DC\u30C3\u30C8\uFF08{type}\uFF09\u306F\u3001\u307E\u3060\u95A2\u7BC0\u306E\u5BFE\u5FDC\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u4ECA\u5BFE\u5FDC\u3057\u3066\u3044\u308B\u30ED\u30DC\u30C3\u30C8: {robots}", en: "The robot of this dataset ({type}) has no joint mapping yet. Robots supported now: {robots}" },
   datasetNoLimits: { ja: "{product} \u306E\u95A2\u7BC0\u306E\u52D5\u304F\u7BC4\u56F2\u304C\u5206\u304B\u3089\u306A\u3044\u305F\u3081\u3001\u89D2\u5EA6\u306B\u5909\u63DB\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F", en: "The joint limits of {product} are not known, so the values could not be turned into angles" },
+  // A LeRobot dataset in a folder and an Isaac Lab recording (HDF5) of this computer (local-data.ts): PS.com's
+  // dataset.* words where they are, but 「読んで」 said as 「読み込んで」, and the hint of opening said of this stage
+  folderOpen: { ja: "LeRobot \u306E\u30D5\u30A9\u30EB\u30C0\u3092\u958B\u304F\u2026", en: "Open a LeRobot folder\u2026" },
+  folderPick: { ja: "\u30D5\u30A9\u30EB\u30C0\u3092\u9078\u3076\u2026", en: "Choose a folder\u2026" },
+  folderGo: { ja: "\u30D5\u30A9\u30EB\u30C0\u304B\u3089\u958B\u304F", en: "Open from the folder" },
+  folderCompareGo: { ja: "\u30D5\u30A9\u30EB\u30C0\u306E\u8A18\u9332\u3068\u6BD4\u3079\u308B", en: "Compare with the folder's record" },
+  folderFirst: { ja: "\u5148\u306B LeRobot \u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306E\u30D5\u30A9\u30EB\u30C0\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044", en: "Choose the folder of a LeRobot dataset first" },
+  folderReading: { ja: "\u30D5\u30A9\u30EB\u30C0 {name} \u306E\u30A8\u30D4\u30BD\u30FC\u30C9 {n} \u3092\u8AAD\u307F\u8FBC\u3093\u3067\u3044\u307E\u3059\u2026", en: "Reading episode {n} of the folder {name}\u2026" },
+  hdf5Open: { ja: "Isaac Lab \u306E HDF5 \u3092\u958B\u304F\u2026", en: "Open an Isaac Lab HDF5\u2026" },
+  hdf5Pick: { ja: "\u30D5\u30A1\u30A4\u30EB\u3092\u9078\u3076\u2026", en: "Choose a file\u2026" },
+  hdf5Demo: { ja: "\u30C7\u30E2", en: "Demo" },
+  hdf5Go: { ja: "HDF5 \u304B\u3089\u958B\u304F", en: "Open from the HDF5" },
+  hdf5CompareGo: { ja: "HDF5 \u306E\u8A18\u9332\u3068\u6BD4\u3079\u308B", en: "Compare with the HDF5 record" },
+  hdf5First: { ja: "\u5148\u306B Isaac Lab \u306E HDF5 \u306E\u30D5\u30A1\u30A4\u30EB\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044", en: "Choose an Isaac Lab HDF5 file first" },
+  hdf5Reading: { ja: "{file} \u3092\u8AAD\u307F\u8FBC\u3093\u3067\u3044\u307E\u3059\u2026", en: "Reading {file}\u2026" },
+  hdf5DemoOption: { ja: "{name}\uFF08{steps} \u30B9\u30C6\u30C3\u30D7\uFF09", en: "{name} ({steps} steps)" },
+  localHintOpen: { ja: "\u30D5\u30A1\u30A4\u30EB\u306F\u3053\u306E\u30B3\u30F3\u30D4\u30E5\u30FC\u30BF\u306E\u4E2D\u3067\u8AAD\u307F\u8FBC\u307F\u307E\u3059\u3002\u958B\u3044\u305F\u30A8\u30D4\u30BD\u30FC\u30C9\u306E\u52D5\u304D\u3060\u3051\u304C\u3001\u518D\u751F\u306E\u305F\u3081\u306B\u8A18\u9332\u3068\u3057\u3066\u3053\u306E\u30B9\u30C6\u30FC\u30B8\u306B\u6E21\u3055\u308C\u3001PS.com \u306B\u306F\u9001\u3089\u308C\u307E\u305B\u3093", en: "The files are read on this computer. Only the motion of the episode opened is handed to this stage as a record, to be played; nothing is sent to PS.com" },
+  localHintCompare: { ja: "\u30D5\u30A1\u30A4\u30EB\u306F\u3053\u306E\u30B3\u30F3\u30D4\u30E5\u30FC\u30BF\u306E\u4E2D\u3067\u8AAD\u307F\u3001\u3053\u306E\u30DA\u30FC\u30B8\u306E\u4E2D\u3060\u3051\u3067\u6BD4\u3079\u307E\u3059\u3002\u3069\u3053\u306B\u3082\u9001\u3089\u308C\u307E\u305B\u3093", en: "The files are read on this computer and compared within this page. They are sent nowhere" },
+  isaacAssumed: { ja: "\u30B5\u30F3\u30D7\u30EB\u306E\u9593\u9694\u306F {s} \u79D2\u3068\u4EEE\u5B9A\u3057\u3066\u3044\u307E\u3059\u3002Isaac Lab \u306E\u30D5\u30A1\u30A4\u30EB\u306E\u8AAD\u307F\u65B9\u306F\u3001\u307E\u3060\u5B9F\u7269\u306E\u30D5\u30A1\u30A4\u30EB\u3067\u78BA\u304B\u3081\u3066\u3044\u307E\u305B\u3093", en: "The time between samples is assumed to be {s} s. Reading Isaac Lab files has not yet been checked against a real one" },
+  localBadEpisode: { ja: "\u30A8\u30D4\u30BD\u30FC\u30C9\u306F 0 \u4EE5\u4E0A\u306E\u6574\u6570\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044", en: "Enter the episode as a whole number from 0" },
+  localNoFolder: { ja: "\u3053\u306E\u30D5\u30A9\u30EB\u30C0\u306B\u306F LeRobot \u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\uFF08meta/info.json\uFF09\u304C\u3042\u308A\u307E\u305B\u3093", en: "This folder has no LeRobot dataset (meta/info.json)" },
+  folderInfo: { ja: "\u3053\u306E\u30D5\u30A9\u30EB\u30C0\u306E meta/info.json \u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F", en: "The meta/info.json of this folder could not be read" },
+  folderBadData: { ja: "\u3053\u306E\u30D5\u30A9\u30EB\u30C0\u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u306F\u3001\u30D5\u30A1\u30A4\u30EB\u304C\u8DB3\u308A\u306A\u3044\u304B\u3001\u5F62\u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093\u3067\u3057\u305F", en: "The dataset in this folder is missing files or is not in the right shape" },
+  folderUnreadable: { ja: "\u3053\u306E\u30D5\u30A9\u30EB\u30C0\u306E\u30D5\u30A1\u30A4\u30EB\u306F\u3001\u5BFE\u5FDC\u3057\u3066\u3044\u306A\u3044\u66F8\u304D\u65B9\uFF08\u5727\u7E2E\u306E\u5F62\u5F0F\u306A\u3069\uFF09\u306E\u305F\u3081\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F", en: "The files of this folder are written in a way that is not supported (their compression, for example)" },
+  notHdf5: { ja: "{file} \u306F HDF5 \u306E\u30D5\u30A1\u30A4\u30EB\u3068\u3057\u3066\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F", en: "{file} could not be read as an HDF5 file" },
+  notIsaac: { ja: "\u3053\u306E\u30D5\u30A1\u30A4\u30EB\u306F Isaac Lab \u306E\u8A18\u9332\uFF08data/demo_N\uFF09\u3067\u306F\u3042\u308A\u307E\u305B\u3093", en: "This file is not an Isaac Lab recording (data/demo_N)" },
+  isaacNoRobot: { ja: "\u3053\u306E\u8A18\u9332\u306E\u74B0\u5883\u306E\u30ED\u30DC\u30C3\u30C8\u306F\u3001\u307E\u3060\u95A2\u7BC0\u306E\u5BFE\u5FDC\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u4ECA\u5BFE\u5FDC\u3057\u3066\u3044\u308B\u306E\u306F Franka\uFF08Panda\uFF09\u306E\u74B0\u5883\u3067\u3059", en: "The robot of this recording's environment has no joint mapping yet. Franka (Panda) environments are supported now" },
+  noDemo: { ja: "\u30C7\u30E2 {n} \u306F\u3001\u3053\u306E\u30D5\u30A1\u30A4\u30EB\u306B\u3042\u308A\u307E\u305B\u3093", en: "This file has no demo {n}" },
+  isaacRelative: { ja: "\u3053\u306E\u30D5\u30A1\u30A4\u30EB\u306B\u306F\u3001\u57FA\u6E96\u306E\u59FF\u52E2\u304B\u3089\u306E\u5DEE\uFF08obs/joint_pos\uFF09\u3057\u304B\u306A\u304F\u3001\u95A2\u7BC0\u306E\u89D2\u5EA6\uFF08states/articulation/robot/joint_position\uFF09\u304C\u306A\u3044\u305F\u3081\u3001\u8868\u793A\u3057\u307E\u305B\u3093", en: "This file has only offsets from a resting pose (obs/joint_pos), not the joint angles (states/articulation/robot/joint_position), so it is not shown" },
+  isaacBadData: { ja: "\u3053\u306E\u30C7\u30E2\u306E\u95A2\u7BC0\u306E\u5024\uFF08joint_position\uFF09\u306F\u3001\u5217\u306E\u6570\u304C\u30ED\u30DC\u30C3\u30C8\u306E\u95A2\u7BC0\u3068\u5408\u308F\u306A\u3044\u304B\u3001\u6570\u3067\u306F\u3042\u308A\u307E\u305B\u3093\u3067\u3057\u305F", en: "The joint values (joint_position) of this demo do not have a column for each joint of the robot, or are not numbers" },
+  hdf5TooLarge: { ja: "{file} \u306F {mb} MB \u3042\u308A\u3001\u4E0A\u9650\u306E {limit} MB \u3092\u8D85\u3048\u308B\u305F\u3081\u958B\u304D\u307E\u305B\u3093\uFF08HDF5 \u306F\u30D5\u30A1\u30A4\u30EB\u5168\u4F53\u3092\u30E1\u30E2\u30EA\u306B\u8AAD\u307F\u8FBC\u3080\u305F\u3081\u3001\u30DA\u30FC\u30B8\u304C\u6B62\u307E\u3089\u306A\u3044\u3088\u3046\u306B\u3057\u3066\u3044\u307E\u3059\uFF09", en: "{file} is {mb} MB, over the limit of {limit} MB, so it is not opened (an HDF5 file is read whole into memory, and this keeps the page from freezing)" },
+  localFailed: { ja: "\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F", en: "The file could not be read" },
   // the tabs: one per flow tab that has a scene (src/pane/flow-tabs.ts)
   flowTabs: { ja: "\u30D5\u30ED\u30FC\u306E\u30BF\u30D6", en: "Flow tabs" },
   flowTabShow: { ja: "\u30D5\u30ED\u30FC\u300C{label}\u300D\u306E\u30ED\u30DC\u30C3\u30C8\u3092\u8868\u793A", en: "Show the robots of flow \u201C{label}\u201D" },
@@ -50938,8 +57542,8 @@ function setLang(value) {
       tracked.delete(ref);
       continue;
     }
-    const node = element2.firstChild;
-    if (node && node.nodeType === 3) node.textContent = say(word.key, word.params);
+    const node2 = element2.firstChild;
+    if (node2 && node2.nodeType === 3) node2.textContent = say(word.key, word.params);
   }
   for (const fn2 of listeners) fn2();
 }
@@ -51000,8 +57604,8 @@ function dispatch(topic, data, handlers2) {
   }
 }
 function adminRootOf(pathname) {
-  const at3 = pathname.lastIndexOf("physical-sandbox/pane");
-  return at3 >= 0 ? pathname.slice(0, at3) : "/";
+  const at4 = pathname.lastIndexOf("physical-sandbox/pane");
+  return at4 >= 0 ? pathname.slice(0, at4) : "/";
 }
 function tokenOf(storage2, adminRoot2) {
   try {
@@ -51219,8 +57823,8 @@ function floorStep(state, action) {
     case "click": {
       if (state.step !== "corners") return state;
       if (action.point === null) return { ...state, note: say("missedBackground"), noteWord: { key: "missedBackground" } };
-      const at3 = action.point ? { u: action.at.u, v: action.at.v, point: { x: action.point.x, y: action.point.y, z: action.point.z } } : { u: action.at.u, v: action.at.v };
-      const corners = [...state.corners, at3];
+      const at4 = action.point ? { u: action.at.u, v: action.at.v, point: { x: action.point.x, y: action.point.y, z: action.point.z } } : { u: action.at.u, v: action.at.v };
+      const corners = [...state.corners, at4];
       return { step: corners.length === 4 ? "lengths" : "corners", corners, edges: state.edges, note: null, ...state.otherWays ? { otherWays: true } : {} };
     }
     case "edge": {
@@ -51423,10 +58027,10 @@ function mountFloorUi(opts) {
   return {
     click(clientX, clientY) {
       if (state.step !== "corners") return false;
-      const at3 = opts.pixelAt(clientX, clientY);
-      if (!at3) return true;
+      const at4 = opts.pixelAt(clientX, clientY);
+      if (!at4) return true;
       const point = opts.pointAt?.(clientX, clientY);
-      go2(point === void 0 ? { type: "click", at: at3 } : { type: "click", at: at3, point });
+      go2(point === void 0 ? { type: "click", at: at4 } : { type: "click", at: at4, point });
       return true;
     },
     picking: () => state.step === "corners",
@@ -51493,7 +58097,7 @@ function fitStart(siteQuad, pose, aspect2, margin = 0.08) {
   };
   const level = { ...pose, rollDeg: 0 };
   const bound = 1 - 2 * margin;
-  const at3 = (heightM) => {
+  const at4 = (heightM) => {
     const tried = { ...level, heightM };
     const middle = centreOnFloor(tried);
     const frame = { origin: { x: middle.x - centre.x, y: 0, z: middle.z - centre.z }, yaw: 0 };
@@ -51505,20 +58109,20 @@ function fitStart(siteQuad, pose, aspect2, margin = 0.08) {
   };
   const [, highest] = POSE_LIMITS.heightM;
   let low = clampPose(level).heightM;
-  if (at3(low).fits) return strip(at3(low));
+  if (at4(low).fits) return strip(at4(low));
   let high = low;
   for (let i2 = 0; i2 < FIT_STEPS && high < highest; i2++) {
     high = Math.min(highest, high * 2);
-    if (at3(high).fits) break;
+    if (at4(high).fits) break;
     low = high;
   }
-  if (!at3(high).fits) return strip(at3(highest));
+  if (!at4(high).fits) return strip(at4(highest));
   for (let i2 = 0; i2 < 40; i2++) {
     const mid = (low + high) / 2;
-    if (at3(mid).fits) high = mid;
+    if (at4(mid).fits) high = mid;
     else low = mid;
   }
-  return strip(at3(high));
+  return strip(at4(high));
 }
 var strip = ({ pose, frame }) => ({ pose, frame });
 
@@ -51877,10 +58481,10 @@ function mountEyeLineUp(o) {
     if (!p4) return { x: 0, y: 0, behind: true };
     return { x: p4.u / intr.width * rect.w, y: p4.v / intr.height * rect.h, behind: false };
   }
-  function worldOf(site, at3 = frame) {
-    const c2 = Math.cos(at3.yaw);
-    const s = Math.sin(at3.yaw);
-    return { x: at3.origin.x + site.x * c2 - site.z * s, z: at3.origin.z + site.x * s + site.z * c2 };
+  function worldOf(site, at4 = frame) {
+    const c2 = Math.cos(at4.yaw);
+    const s = Math.sin(at4.yaw);
+    return { x: at4.origin.x + site.x * c2 - site.z * s, z: at4.origin.z + site.x * s + site.z * c2 };
   }
   const toScreen = (site) => worldToScreen(worldOf(site));
   function floorAt(point) {
@@ -51918,8 +58522,8 @@ function mountEyeLineUp(o) {
     layer.classList.toggle("ps-coarse", coarse());
     const box = { left: 0, top: 0, right: rect.w, bottom: rect.h };
     const put = (kind, point) => {
-      const at3 = clampInto(point, box, ICON_MARGIN_PX);
-      Object.assign(handles[kind].style, { left: `${at3.x}px`, top: `${at3.y}px` });
+      const at4 = clampInto(point, box, ICON_MARGIN_PX);
+      Object.assign(handles[kind].style, { left: `${at4.x}px`, top: `${at4.y}px` });
     };
     let q4 = screenQuad();
     let centre = toScreen(frameCenter(quad));
@@ -52310,8 +58914,8 @@ function moveFloorPoint(points, id, { site, pixel }, raisedPixels = {}) {
     if (p4.id === id) return { ...p4, site: { x: site.x, y: site.y, z: site.z }, pixel: { u: pixel.u, v: pixel.v } };
     if (p4.kind === "raised" && p4.baseId === id) {
       const heightM = p4.site.y - base.site.y;
-      const at3 = raisedPixels[p4.id] ?? p4.pixel;
-      return { ...p4, site: { x: site.x, y: mm(site.y + heightM), z: site.z }, pixel: { u: at3.u, v: at3.v } };
+      const at4 = raisedPixels[p4.id] ?? p4.pixel;
+      return { ...p4, site: { x: site.x, y: mm(site.y + heightM), z: site.z }, pixel: { u: at4.u, v: at4.v } };
     }
     return p4;
   });
@@ -52355,9 +58959,9 @@ function pointProblems(points, minSpreadM = MIN_SPREAD_M) {
   const tooClose = anchors.filter(({ p: p4, index }) => anchors.some((o) => o.index !== index && !ownBase(p4, o.p) && Math.hypot(p4.site.x - o.p.site.x, p4.site.y - o.p.site.y, p4.site.z - o.p.site.z) < minSpreadM)).map(({ index }) => index);
   return { tooFew, collinear, tooClose, decidable: !tooFew && !collinear && tooClose.length === 0 };
 }
-function lineup({ method, residualPx, residualM, at: at3 }) {
+function lineup({ method, residualPx, residualM, at: at4 }) {
   const eye = method === "eye";
-  return { method, residualPx: eye ? null : residualPx ?? null, residualM: eye ? null : residualM ?? null, at: at3 };
+  return { method, residualPx: eye ? null : residualPx ?? null, residualM: eye ? null : residualM ?? null, at: at4 };
 }
 function lineupWords(l) {
   if (l.method === "eye") return { key: "lineup.eye" };
@@ -52512,9 +59116,9 @@ function nextFixedStep(state, event) {
     }
     case "found-click": {
       if (state.step !== "confirming-anchors") return state;
-      const at3 = event.id ? state.found.findIndex((f2) => f2.id === event.id) : state.found.findIndex((f2) => !f2.pixel);
-      if (at3 < 0) return state;
-      const found = state.found.map((f2, i2) => i2 === at3 ? { ...f2, pixel: { u: event.pixel.u, v: event.pixel.v } } : f2);
+      const at4 = event.id ? state.found.findIndex((f2) => f2.id === event.id) : state.found.findIndex((f2) => !f2.pixel);
+      if (at4 < 0) return state;
+      const found = state.found.map((f2, i2) => i2 === at4 ? { ...f2, pixel: { u: event.pixel.u, v: event.pixel.v } } : f2);
       return { ...state, found };
     }
     case "confirm":
@@ -52776,9 +59380,9 @@ function driftState(prev, results) {
     const streak = r2.found ? 0 : (before[r2.id] || 0) + 1;
     lostStreak[r2.id] = streak;
     if (streak >= LOST_AFTER) lostIds.push(r2.id);
-    const at3 = ref[r2.id];
-    if (r2.found && at3) {
-      const d = Math.hypot(r2.u - at3.u, r2.v - at3.v);
+    const at4 = ref[r2.id];
+    if (r2.found && at4) {
+      const d = Math.hypot(r2.u - at4.u, r2.v - at4.v);
       if (d > maxShiftPx) maxShiftPx = d;
     }
   }
@@ -52816,11 +59420,11 @@ function cameraEntry(c2) {
   };
 }
 function newSite({ floor: floor2, fixedPoints, lineup: lineup2, camera, now = Date.now }) {
-  const at3 = now();
+  const at4 = now();
   return {
-    id: `s-${at3}`,
-    createdAt: at3,
-    updatedAt: at3,
+    id: `s-${at4}`,
+    createdAt: at4,
+    updatedAt: at4,
     floor: parseFloor(floor2).floor,
     fixedPoints: (fixedPoints ?? []).map(pointEntry),
     lineups: lineup2 ? [lineupEntry(lineup2)] : [],
@@ -53092,10 +59696,10 @@ function mountFixedPoints(o) {
     return { u: (event.clientX - box.left) / rect.w * m3.width, v: (event.clientY - box.top) / rect.h * m3.height };
   }
   function dot(pixel, label, kind, id) {
-    const at3 = toScreen(pixel);
+    const at4 = toScreen(pixel);
     const item = Object.assign(document.createElement("span"), { className: `ps-anchor-dot ${kind}`, textContent: label });
     if (id) item.dataset.id = id;
-    Object.assign(item.style, { left: `${at3.x}px`, top: `${at3.y}px` });
+    Object.assign(item.style, { left: `${at4.x}px`, top: `${at4.y}px` });
     return item;
   }
   const picking = () => flow.step === "picking-anchors";
@@ -53111,10 +59715,10 @@ function mountFixedPoints(o) {
     const shownCamera = moved2 ?? camera;
     if (shownCamera && siteCorners && ["picking-anchors", "deciding", "tracking", "untracked"].includes(flow.step) && (picking() || showPoints)) {
       siteCorners.forEach((c2, i2) => {
-        const at3 = projectPoint(shownCamera.intr, shownCamera.extr, c2);
+        const at4 = projectPoint(shownCamera.intr, shownCamera.extr, c2);
         const id = `c${i2 + 1}`;
         const movable = cornersMovable() ? armed?.id === id ? " movable picked" : " movable" : "";
-        if (at3) out.push(dot({ u: at3.u, v: at3.v }, String(i2 + 1), `corner${movable}`, id));
+        if (at4) out.push(dot({ u: at4.u, v: at4.v }, String(i2 + 1), `corner${movable}`, id));
       });
     }
     if (["picking-anchors", "deciding", "tracking", "untracked"].includes(flow.step) && pointsShown()) {
@@ -53323,9 +59927,9 @@ function mountFixedPoints(o) {
     if (!picking() || !canDecide(flow) || !m3 || !camera) return;
     const mine = run;
     step({ type: "decide" });
-    const at3 = Date.now();
+    const at4 = Date.now();
     const scalePoints = (siteCorners ?? []).map((c2, i2) => ({ id: `c${i2 + 1}`, kind: "scale", site: c2, note: "" }));
-    const lineup2 = lineup({ method: flow.lineup?.method ?? "tracked", residualPx: flow.lineup?.residualPx, residualM: flow.lineup?.residualM, at: at3 });
+    const lineup2 = lineup({ method: flow.lineup?.method ?? "tracked", residualPx: flow.lineup?.residualPx, residualM: flow.lineup?.residualM, at: at4 });
     const site = newSite({
       floor: siteCorners ? { source: "corners", corners: siteCorners } : null,
       fixedPoints: [...scalePoints, ...flow.points],
@@ -53392,16 +59996,16 @@ function mountFixedPoints(o) {
       o.onCamera(null);
       return;
     }
-    const at3 = now();
-    if (flow.step === "tracking" && track && m3 && m3.kind !== "image" && at3 >= track.next) {
-      track.next = at3 + TRACK_EVERY_MS;
+    const at4 = now();
+    if (flow.step === "tracking" && track && m3 && m3.kind !== "image" && at4 >= track.next) {
+      track.next = at4 + TRACK_EVERY_MS;
       const frame = grab();
-      if (frame && Math.abs(frame.scale - track.scale) < 1e-9) follow(frame, at3);
+      if (frame && Math.abs(frame.scale - track.scale) < 1e-9) follow(frame, at4);
     }
-    if (flow.movedAt != null && at3 - flow.movedAt < MOVED_SHOW_MS + TRACK_EVERY_MS) renderBands();
+    if (flow.movedAt != null && at4 - flow.movedAt < MOVED_SHOW_MS + TRACK_EVERY_MS) renderBands();
     if (!layer.hidden && track) render();
   }
-  function follow(frame, at3) {
+  function follow(frame, at4) {
     if (!camera || !track) return;
     const results = trackPoints(frame.gray, frame.width, frame.height, track.items);
     const drift = driftState(track.prev, results);
@@ -53432,7 +60036,7 @@ function mountFixedPoints(o) {
     if (!solved.extr) return;
     moved2 = { intr: camera.intr, extr: solved.extr };
     track.prev = { ref: Object.fromEntries(results.filter((r2) => r2.found).map((r2) => [r2.id, { u: r2.u, v: r2.v }])), lostStreak: drift.lostStreak };
-    step({ type: "moved", residualPx: solved.residualPx, residualM: solved.residualM, at: at3 });
+    step({ type: "moved", residualPx: solved.residualPx, residualM: solved.residualM, at: at4 });
     o.onCamera(moved2);
     if (saysMoved(flow)) o.say(say("lineupMoved"));
   }
@@ -53872,8 +60476,8 @@ function standingOf(scene2, candidate) {
 }
 function chooseCandidate(list, standing, picked) {
   if (!list.length) return null;
-  const at3 = picked === null ? -1 : standing.indexOf(picked);
-  if (at3 >= 0 && at3 < list.length) return { candidate: list[at3], said: false };
+  const at4 = picked === null ? -1 : standing.indexOf(picked);
+  if (at4 >= 0 && at4 < list.length) return { candidate: list[at4], said: false };
   return { candidate: list[0], said: list.length > 1 };
 }
 var xyzOf = (v3) => Array.isArray(v3) && v3.length === 3 && v3.every(isNumber) ? [v3[0], v3[1], v3[2]] : [0, 0, 0];
@@ -53913,8 +60517,8 @@ function armsOf(d) {
 var ARM_COLOURS = ["#e8eaee", "#ff7ab6", "#b6f07a", "#c9a7ff"];
 function csvRows(d) {
   const rows = [];
-  const add = (item, value, unit, at3 = null, note = "") => {
-    rows.push({ item, value, unit, at_s: at3, note });
+  const add = (item, value, unit, at4 = null, note = "") => {
+    rows.push({ item, value, unit, at_s: at4, note });
   };
   const tool = d.tool_deviation_m;
   add("step", d.step_s, "s");
@@ -54022,13 +60626,13 @@ function moveRequest(row, to2) {
   return { id: row.id, product: row.product, xyz, yaw: (to2.yawDeg ?? row.yawDeg) * Math.PI / 180 };
 }
 var PICK_REACH_PX = 70;
-function rowAt(rows, at3, pageOf) {
+function rowAt(rows, at4, pageOf) {
   let best = null;
   let bestD = PICK_REACH_PX;
   for (const row of rows) {
     const p4 = pageOf(row.xy);
     if (!p4) continue;
-    const d = Math.hypot(p4.x - at3.x, p4.y - at3.y);
+    const d = Math.hypot(p4.x - at4.x, p4.y - at4.y);
     if (d <= bestD) {
       best = row;
       bestD = d;
@@ -54115,9 +60719,9 @@ function mountPlaceUi(opts) {
     cancel();
     stage2.focusOn?.(id);
     const where = stage2.whereIs(id);
-    const at3 = where ? opts.pagePointOf(where) : null;
+    const at4 = where ? opts.pagePointOf(where) : null;
     const box = surface.getBoundingClientRect();
-    pick(id, at3 ? { x: box.left + at3.x, y: box.top + at3.y } : { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+    pick(id, at4 ? { x: box.left + at4.x, y: box.top + at4.y } : { x: box.left + box.width / 2, y: box.top + box.height / 2 });
     opts.say(playing() ? "" : say(canMove(id) ? "picked" : "pickedStill"));
   });
   async function refresh() {
@@ -54185,7 +60789,7 @@ function mountPlaceUi(opts) {
   (opts.menuRoot ?? surface.parentElement)?.append(menu);
   const armed = () => carrying !== null || select.value !== "";
   const showArmed = () => opts.onArmed?.(armed());
-  function showMenu(at3) {
+  function showMenu(at4) {
     if (playing()) {
       menu.hidden = true;
       return;
@@ -54195,8 +60799,8 @@ function mountPlaceUi(opts) {
     palette.hidden = true;
     menu.hidden = false;
     const box = (menu.parentElement ?? surface).getBoundingClientRect();
-    const left = at3.x - box.left + 14;
-    const y = at3.y - box.top;
+    const left = at4.x - box.left + 14;
+    const y = at4.y - box.top;
     const top = y > box.height * 0.6 ? y - menu.offsetHeight - 14 : y + 14;
     menu.style.left = `${Math.max(8, Math.min(left, box.width - menu.offsetWidth - 8))}px`;
     menu.style.top = `${Math.max(8, Math.min(top, box.height - menu.offsetHeight - 8))}px`;
@@ -54210,12 +60814,12 @@ function mountPlaceUi(opts) {
   let moving = null;
   const isMoving = () => moving !== null && moving === picked;
   const canMove = (id) => rowOf(id) !== null && !isItem(id) && stage2.drives?.(id) !== false;
-  function pick(id, at3) {
+  function pick(id, at4) {
     if (id !== picked) aim(null);
     moving = null;
     picked = id;
     stage2.setPicked(id);
-    if (id && at3) showMenu(at3);
+    if (id && at4) showMenu(at4);
     else menu.hidden = true;
   }
   function dropCarry() {
@@ -54361,7 +60965,7 @@ function mountPlaceUi(opts) {
   };
   (surface.parentElement ?? surface).addEventListener("pointerdown", onDown, true);
   surface.addEventListener("pointermove", (event) => {
-    const at3 = () => opts.floorPointAt(event.clientX, event.clientY);
+    const at4 = () => opts.floorPointAt(event.clientX, event.clientY);
     if (pressed && !carrying && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > DRAG_SLOP_PX) {
       carrying = { id: pressed.id, by: "drag", at: null };
       pick(pressed.id);
@@ -54390,7 +60994,7 @@ function mountPlaceUi(opts) {
     const over = robotAt(event.clientX, event.clientY);
     stage2.setHovered(over?.id ?? null);
     const sendable = isMoving() && picked !== null && canMove(picked) && !playing() && !over && !select.value;
-    aim(sendable ? at3() : null);
+    aim(sendable ? at4() : null);
   });
   surface.addEventListener("pointerleave", () => {
     aim(null);
@@ -54681,9 +61285,9 @@ function whole(value) {
 }
 var EPISODES_PATH = "meta/episodes/chunk-{chunk_index:03d}/file-{file_index:03d}.parquet";
 var EPISODE_COLUMNS = ["episode_index", "data/chunk_index", "data/file_index", "dataset_from_index", "dataset_to_index", "length"];
-async function readEpisode({ repo, episode, key = "observation.state", revision = "main" }, { fetchImpl, parquet }) {
-  if (!REPO.test(repo ?? "")) throw refuse("not-found", "not a dataset name");
-  const base = `${HF}/datasets/${repo}/resolve/${encodeURIComponent(revision)}/`;
+async function readEpisode({ repo, episode, key = "observation.state", revision = "main", base: given = null }, { fetchImpl, parquet }) {
+  if (given === null && !REPO.test(repo ?? "")) throw refuse("not-found", "not a dataset name");
+  const base = given ?? `${HF}/datasets/${repo}/resolve/${encodeURIComponent(revision)}/`;
   let answer;
   try {
     answer = await fetchImpl(`${base}meta/info.json`);
@@ -54797,7 +61401,7 @@ function motionOf2(read, robot, limits) {
   }
   return { t: [...read.t], joints, held: [...robot.held ?? []] };
 }
-function recordOf({ motion, product, repo, episode, createdAt = null }) {
+function recordOf({ motion, product, repo, episode, createdAt = null, source = null }) {
   const id = `${product.split("/").pop().split(":")[0]}-1`;
   const names = Object.keys(motion.joints);
   return {
@@ -54811,8 +61415,30 @@ function recordOf({ motion, product, repo, episode, createdAt = null }) {
     equipment: { site: { id: "local" }, devices: [{ id, product, owner: "external", parent: "site", pose: { xyz: [0, 0, 0], rpy: [0, 0, 0] } }] },
     names: { [id]: id },
     traces: [{ deviceId: id, samples: motion.t.map((t, i2) => ({ t, joints: Object.fromEntries(names.map((n2) => [n2, motion.joints[n2][i2]])) })) }],
-    source: { huggingFace: repo, episode }
+    // where it came from: a dataset on Hugging Face, or what the caller says (an Isaac Lab file)
+    source: source ?? { huggingFace: repo, episode }
   };
+}
+var LOCAL = "local:/";
+function localDataset(files, parquet) {
+  const list = Array.from(files ?? []).filter((f2) => f2 && typeof f2.webkitRelativePath === "string");
+  const infos = list.map((f2) => f2.webkitRelativePath).filter((p4) => p4 === "meta/info.json" || p4.endsWith("/meta/info.json"));
+  if (!infos.length) return null;
+  const top = infos.sort((a, b3) => a.split("/").length - b3.split("/").length)[0].slice(0, -"meta/info.json".length);
+  const byPath = new Map(list.filter((f2) => f2.webkitRelativePath.startsWith(top)).map((f2) => [f2.webkitRelativePath.slice(top.length), f2]));
+  const name = top.replace(/\/$/, "").split("/").pop() || "dataset";
+  const fileAt = (url) => url.startsWith(LOCAL) ? byPath.get(url.slice(LOCAL.length)) : void 0;
+  const fetchImpl = async (url) => {
+    const file = fileAt(url);
+    if (!file) return { ok: false, status: 404, json: async () => ({}) };
+    return { ok: true, status: 200, json: async () => JSON.parse(await file.text()) };
+  };
+  const asyncBufferFromUrl2 = async ({ url }) => {
+    const file = fileAt(url);
+    if (!file) throw new Error(`no file ${url.slice(LOCAL.length)} in the folder`);
+    return { byteLength: file.size, slice: (start, end) => file.slice(start, end).arrayBuffer(), file, path: url.slice(LOCAL.length) };
+  };
+  return { name, ref: { repo: name, base: LOCAL }, deps: { fetchImpl, parquet: { ...parquet, asyncBufferFromUrl: asyncBufferFromUrl2 } } };
 }
 
 // src/pane/lerobot.ts
@@ -54825,8 +61451,8 @@ var DatasetRefusal = class extends Error {
   key;
   params;
 };
-var refusalText = (e) => e instanceof DatasetRefusal ? say(e.key, e.params) : say("failed");
-var REFUSALS = {
+var refusalText = (e, fallback = "failed") => e instanceof DatasetRefusal ? say(e.key, e.params) : say(fallback);
+var LEROBOT_REFUSALS = {
   offline: "datasetOffline",
   "not-found": "datasetNotFound",
   "not-public": "datasetNotPublic",
@@ -54858,6 +61484,32 @@ function heldText(got) {
   if (!held.length) return "";
   return say("datasetHeld", { names: held.length > 3 ? say("datasetHeldMany", { first: held.slice(0, 2).join(", "), n: held.length - 2 }) : held.join(", ") });
 }
+var recordFrom = recordOf;
+async function motionFor(read, o) {
+  let bundle;
+  try {
+    bundle = await o.bundleOf(o.product);
+  } catch {
+    throw new DatasetRefusal("notDrawn", { product: o.product });
+  }
+  const robot = o.robot ?? robotByNames(read.info, o.product, limitsOf(bundle));
+  if (!robot) throw o.noRobot();
+  try {
+    return { motion: motionOf2(read, robot, limitsOf(bundle)), product: robot.product };
+  } catch (e) {
+    throw new DatasetRefusal(e?.code === "units" ? "datasetUnits" : "datasetNoLimits", { product: robot.product });
+  }
+}
+function lerobotMotion(read, bundleOf) {
+  const noRobot = () => new DatasetRefusal("datasetNoRobot", {
+    type: typeof read.info?.robot_type === "string" && read.info.robot_type ? read.info.robot_type : "?",
+    robots: readableRobots().join(", ")
+  });
+  const robot = robotFor(read.info);
+  const product = robot?.product ?? catalogProductFor(read.info);
+  if (!product) return Promise.reject(noRobot());
+  return motionFor(read, { robot, product, bundleOf, noRobot });
+}
 function createDatasetReader(deps) {
   const now = deps.now ?? (() => (/* @__PURE__ */ new Date()).toISOString());
   return async (text, episodeText) => {
@@ -54868,32 +61520,12 @@ function createDatasetReader(deps) {
       read = await readEpisode(ref, { fetchImpl: deps.fetchImpl, parquet: await deps.parquet() });
     } catch (e) {
       const code = String(e?.code ?? "");
-      if (!Object.hasOwn(REFUSALS, code)) throw e;
-      throw new DatasetRefusal(REFUSALS[code], code === "no-episode" ? { n: ref.episode } : {});
+      if (!Object.hasOwn(LEROBOT_REFUSALS, code)) throw e;
+      throw new DatasetRefusal(LEROBOT_REFUSALS[code], code === "no-episode" ? { n: ref.episode } : {});
     }
-    const noRobot = () => new DatasetRefusal("datasetNoRobot", {
-      type: typeof read.info?.robot_type === "string" && read.info.robot_type ? read.info.robot_type : "?",
-      robots: readableRobots().join(", ")
-    });
-    let robot = robotFor(read.info);
-    const product = robot?.product ?? catalogProductFor(read.info);
-    if (!product) throw noRobot();
-    let bundle;
-    try {
-      bundle = await deps.bundleOf(product);
-    } catch {
-      throw new DatasetRefusal("notDrawn", { product });
-    }
-    robot ??= robotByNames(read.info, product, limitsOf(bundle));
-    if (!robot) throw noRobot();
-    let motion;
-    try {
-      motion = motionOf2(read, robot, limitsOf(bundle));
-    } catch (e) {
-      throw new DatasetRefusal(e?.code === "units" ? "datasetUnits" : "datasetNoLimits", { product: robot.product });
-    }
+    const { motion, product } = await lerobotMotion(read, deps.bundleOf);
     const held = Array.isArray(motion.held) ? motion.held : [];
-    return { record: recordOf({ motion, product: robot.product, repo: ref.repo, episode: ref.episode, createdAt: now() }), label: `${ref.repo}#${ref.episode}`, held };
+    return { record: recordFrom({ motion, product, repo: ref.repo, episode: ref.episode, createdAt: now() }), label: `${ref.repo}#${ref.episode}`, held };
   };
 }
 function datasetField(o) {
@@ -54928,6 +61560,295 @@ function datasetField(o) {
     }
   });
   return { block, text, episode };
+}
+
+// src/pscom/isaac-read.js
+var ISAAC_STEP_S = 0.05;
+var PANDA = [1, 2, 3, 4, 5, 6, 7].map((n2) => `panda_joint${n2}`).concat(["panda_finger_joint1", "panda_finger_joint2"]);
+var ROBOTS2 = [
+  { word: /franka|panda/i, product: "physical-sandbox/panda", names: PANDA }
+];
+function refuse2(code, message2) {
+  const e = new Error(message2);
+  e.code = code;
+  return e;
+}
+var has = (group, key) => Array.isArray(group?.keys) && group.keys.includes(key);
+var at = (file, path) => path.split("/").reduce((group, key) => group && has(group, key) ? group.get(key) : null, file);
+function envOf(data) {
+  try {
+    const args = JSON.parse(String(data.attrs?.env_args ?? ""));
+    return typeof args?.env_name === "string" ? args.env_name : "";
+  } catch {
+    return "";
+  }
+}
+function isaacRecording(file) {
+  let data;
+  try {
+    data = at(file, "data");
+  } catch {
+    data = null;
+  }
+  if (!data) throw refuse2("not-isaac", "this is not an Isaac Lab recording (no data group)");
+  const demos = (data.keys ?? []).map((name) => ({ name, m: /^demo_(\d+)$/.exec(name) })).filter((d) => d.m).map(({ name, m: m3 }) => ({ name, index: Number(m3[1]), steps: Number(data.get(name).attrs?.num_samples ?? NaN) })).sort((a, b3) => a.index - b3.index);
+  if (!demos.length) throw refuse2("not-isaac", "this is not an Isaac Lab recording (no demos)");
+  const env = envOf(data);
+  const table = ROBOTS2.find((r2) => r2.word.test(env));
+  if (!table) throw refuse2("no-robot", `the robot of ${env || "this recording"} has no joint table`);
+  const robot = { product: table.product, names: [...table.names], map: {}, direct: Object.fromEntries(table.names.map((n2) => [n2, [n2]])), held: [] };
+  return { env, robot, demos };
+}
+function readIsaacDemo(file, index) {
+  const { env, robot, demos } = isaacRecording(file);
+  const demo = demos.find((d) => d.index === index);
+  if (!Number.isInteger(index) || !demo) throw refuse2("no-episode", `no demo ${index}`);
+  const base = `data/${demo.name}`;
+  const positions = at(file, `${base}/states/articulation/robot/joint_position`);
+  if (!positions) {
+    if (at(file, `${base}/obs/joint_pos`)) throw refuse2("relative", "only joint positions relative to a resting pose are in this recording");
+    throw refuse2("bad-data", "no joint positions in this demo");
+  }
+  const [steps, columns] = positions.shape ?? [];
+  if (columns !== robot.names.length || !(steps > 0)) throw refuse2("bad-data", `${columns} joint columns where ${robot.names.length} were expected`);
+  const flat = Array.from(positions.value, Number);
+  if (flat.length !== steps * columns || !flat.every(Number.isFinite)) throw refuse2("bad-data", "the joint positions are not numbers");
+  const values = Array.from({ length: steps }, (_2, i2) => flat.slice(i2 * columns, (i2 + 1) * columns));
+  const t = values.map((_2, i2) => i2 * ISAAC_STEP_S);
+  return { names: [...robot.names], t, values, info: { robot_type: env, env }, assumedStep: true };
+}
+
+// src/pane/local-data.ts
+function episodeOf(text) {
+  const typed = String(text ?? "").trim();
+  if (typed === "") return 0;
+  return /^\d+$/.test(typed) ? Number(typed) : null;
+}
+var folderNameOf = (files) => localDataset(files, {})?.name ?? null;
+var FOLDER_REFUSALS = {
+  ...LEROBOT_REFUSALS,
+  offline: "folderInfo",
+  "not-found": "folderInfo",
+  "not-public": "folderInfo",
+  "bad-data": "folderBadData",
+  unreadable: "folderUnreadable"
+};
+function createFolderReader(deps) {
+  const now = deps.now ?? (() => (/* @__PURE__ */ new Date()).toISOString());
+  return async (files, episodeText) => {
+    const episode = episodeOf(episodeText);
+    if (episode === null) throw new DatasetRefusal("localBadEpisode");
+    if (!folderNameOf(files)) throw new DatasetRefusal("localNoFolder");
+    const dataset = localDataset(files, await deps.parquet());
+    let read;
+    try {
+      read = await readEpisode({ ...dataset.ref, episode }, dataset.deps);
+    } catch (e) {
+      const code = String(e?.code ?? "");
+      if (!Object.hasOwn(FOLDER_REFUSALS, code)) throw e;
+      throw new DatasetRefusal(FOLDER_REFUSALS[code], code === "no-episode" ? { n: episode } : {});
+    }
+    const { motion, product } = await lerobotMotion(read, deps.bundleOf);
+    const { name } = dataset;
+    return {
+      record: recordFrom({ motion, product, repo: name, episode, createdAt: now(), source: { folder: name, episode } }),
+      label: `${name}#${episode}`,
+      held: Array.isArray(motion.held) ? motion.held : []
+    };
+  };
+}
+var HDF5_LIMIT_MB = 512;
+var MB = 1024 * 1024;
+var ISAAC_REFUSALS = {
+  "not-isaac": "notIsaac",
+  "no-robot": "isaacNoRobot",
+  "no-episode": "noDemo",
+  relative: "isaacRelative",
+  "bad-data": "isaacBadData"
+};
+var isaacRefusal = (e, params = {}) => {
+  const code = String(e?.code ?? "");
+  if (!Object.hasOwn(ISAAC_REFUSALS, code)) return e;
+  return new DatasetRefusal(ISAAC_REFUSALS[code], code === "no-episode" ? params : {});
+};
+function createIsaacReader(deps) {
+  const now = deps.now ?? (() => (/* @__PURE__ */ new Date()).toISOString());
+  async function list(file) {
+    const name = String(file?.name ?? "");
+    const size = Number(file?.size);
+    if (!(size <= HDF5_LIMIT_MB * MB)) throw new DatasetRefusal("hdf5TooLarge", { file: name, mb: Math.ceil(size / MB), limit: HDF5_LIMIT_MB });
+    const { File: Hdf5File } = await deps.hdf5();
+    let opened;
+    try {
+      opened = new Hdf5File(await file.arrayBuffer(), name);
+    } catch {
+      throw new DatasetRefusal("notHdf5", { file: name });
+    }
+    let recording;
+    try {
+      recording = isaacRecording(opened);
+    } catch (e) {
+      throw isaacRefusal(e);
+    }
+    return { name, env: recording.env, demos: recording.demos, robot: recording.robot, file: opened };
+  }
+  async function read(listed, index) {
+    let demo;
+    try {
+      demo = readIsaacDemo(listed.file, index);
+    } catch (e) {
+      throw isaacRefusal(e, { n: index });
+    }
+    const { motion, product } = await motionFor(demo, {
+      robot: listed.robot,
+      product: listed.robot.product,
+      bundleOf: deps.bundleOf,
+      noRobot: () => new DatasetRefusal("isaacNoRobot")
+    });
+    const demoName = listed.demos.find((d) => d.index === index)?.name ?? `demo_${index}`;
+    return {
+      record: recordFrom({ motion, product, repo: listed.name, episode: index, createdAt: now(), source: { isaacLab: listed.name, demo: demoName } }),
+      label: `${listed.name}#${index}`,
+      held: Array.isArray(motion.held) ? motion.held : [],
+      assumedStep: demo.assumedStep === true
+    };
+  }
+  return { list, read };
+}
+function localNote(got) {
+  return [heldText(got), got.assumedStep ? say("isaacAssumed", { s: ISAAC_STEP_S }) : ""].filter(Boolean).join(" ");
+}
+var make = (tag, className = "") => {
+  const made = document.createElement(tag);
+  if (className) made.className = className;
+  return made;
+};
+function pickRow(key, input) {
+  const row = make("div", "ps-row ps-local-pick");
+  const pick = buttonOf(key, "ps-button ps-small");
+  pick.addEventListener("click", () => input.click());
+  const name = make("span", "ps-line ps-local-name");
+  row.append(pick, name, input);
+  return { row, name };
+}
+function folderField(o) {
+  const block = make("form", "ps-local ps-folder");
+  const input = make("input");
+  input.type = "file";
+  input.name = "folder";
+  input.setAttribute("webkitdirectory", "");
+  input.hidden = true;
+  const { row: pick, name } = pickRow("folderPick", input);
+  const row = make("div", "ps-row");
+  const number = labelOf("datasetEpisode", "label");
+  number.className = "ps-field ps-dataset-episode";
+  const episode = make("input");
+  Object.assign(episode, { name: "episode", type: "number", min: "0", step: "1", value: "0" });
+  number.append(episode);
+  const button = buttonOf(o.button);
+  button.type = "submit";
+  row.append(number, button);
+  const hint = labelOf(o.hint, "p");
+  hint.className = "ps-hint";
+  block.append(pick, row, hint);
+  let files = null;
+  input.addEventListener("change", () => {
+    const chosen = Array.from(input.files ?? []);
+    input.value = "";
+    if (!chosen.length) return;
+    const folder = folderNameOf(chosen);
+    files = folder ? chosen : null;
+    name.textContent = folder ?? "";
+    if (!folder) o.say(say("localNoFolder"));
+  });
+  block.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (button.disabled) return;
+    if (!files) {
+      o.say(say("folderFirst"));
+      return;
+    }
+    button.disabled = true;
+    try {
+      await o.go(files, episode.value);
+    } finally {
+      button.disabled = false;
+    }
+  });
+  return { block, input, episode, name };
+}
+function hdf5Field(o) {
+  const block = make("form", "ps-local ps-hdf5");
+  const input = make("input");
+  input.type = "file";
+  input.name = "hdf5";
+  input.accept = ".hdf5,.h5";
+  input.hidden = true;
+  const { row: pick, name } = pickRow("hdf5Pick", input);
+  const row = make("div", "ps-row");
+  const demos = make("select", "ps-select");
+  demos.name = "demo";
+  demos.hidden = true;
+  const button = buttonOf(o.button);
+  button.type = "submit";
+  row.append(demos, button);
+  const assumed = make("p", "ps-hint");
+  assumed.dataset.word = "isaacAssumed";
+  const hint = labelOf(o.hint, "p");
+  hint.className = "ps-hint";
+  block.append(pick, row, assumed, hint);
+  let listed = null;
+  let busy = false;
+  const fill3 = () => {
+    assumed.textContent = say("isaacAssumed", { s: ISAAC_STEP_S });
+    demos.setAttribute("aria-label", say("hdf5Demo"));
+    if (!listed) return;
+    for (const [i2, demo] of listed.demos.entries()) {
+      const option = demos.options[i2];
+      if (option) option.textContent = say("hdf5DemoOption", { name: demo.name, steps: Number.isFinite(demo.steps) ? demo.steps : "?" });
+    }
+  };
+  fill3();
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file || busy) return;
+    busy = true;
+    listed = null;
+    demos.replaceChildren();
+    demos.hidden = true;
+    name.textContent = file.name;
+    o.say(say("hdf5Reading", { file: file.name }));
+    try {
+      listed = await o.list(file);
+    } catch (e) {
+      name.textContent = "";
+      o.say(refusalText(e, "localFailed"));
+      return;
+    } finally {
+      busy = false;
+    }
+    demos.replaceChildren(...listed.demos.map((demo) => Object.assign(make("option"), { value: String(demo.index) })));
+    fill3();
+    demos.hidden = false;
+    o.say("");
+  });
+  block.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (busy || button.disabled) return;
+    if (!listed) {
+      o.say(say("hdf5First"));
+      return;
+    }
+    button.disabled = true;
+    try {
+      await o.go(listed, Number(demos.value));
+    } finally {
+      button.disabled = false;
+    }
+  });
+  onLang(fill3);
+  return { block, input, demos, name };
 }
 
 // src/pane/record-lists.ts
@@ -55128,8 +62049,8 @@ function mountRecordsUi(opts) {
     try {
       const answer = await api2.post("stream/play", { ref, ...sent });
       sayOpened(typeof answer.source === "string" ? answer.source : ref, answer);
-    } catch (err) {
-      fail(err);
+    } catch (err2) {
+      fail(err2);
     }
   }
   async function openEpisode(e) {
@@ -55140,8 +62061,8 @@ function mountRecordsUi(opts) {
     }
     try {
       sayOpened(`${e.trial} #${e.episode}`, await api2.post("stream/play", { trial: e.trial, episode: e.episode, ...sent }));
-    } catch (err) {
-      fail(err);
+    } catch (err2) {
+      fail(err2);
     }
   }
   async function openText(text, file) {
@@ -55166,28 +62087,71 @@ function mountRecordsUi(opts) {
       fail(e);
     }
   }
-  async function openDataset(read, text, episodeText) {
+  async function openRead(reading, get, fallback = "failed") {
     const sent = boxesNow();
     if (!sent.position && !sent.motion) {
       say3(say("sendNothing"));
       return;
     }
-    const ref = datasetRefOf(text, episodeText);
-    if (ref) say3(say("datasetReading", { repo: ref.repo, n: ref.episode }));
+    if (reading) say3(reading);
     let got;
     try {
-      got = await read(text, episodeText);
+      got = await get();
     } catch (e) {
-      say3(refusalText(e));
+      say3(refusalText(e, fallback));
       return;
     }
     try {
       sayOpened(got.label, await api2.post("stream/play", openBody(got.record, got.label, sent)));
-      const note = heldText(got);
+      const note = localNote(got);
       if (note && lastSaid) say3(`${lastSaid} ${note}`);
     } catch (e) {
       fail(e);
     }
+  }
+  function openDataset(read, text, episodeText) {
+    const ref = datasetRefOf(text, episodeText);
+    return openRead(ref ? say("datasetReading", { repo: ref.repo, n: ref.episode }) : null, () => read(text, episodeText));
+  }
+  function localBlock(local) {
+    const block = el("div", "ps-local-ways");
+    const row = el("div", "ps-row");
+    block.append(row);
+    const folds = [];
+    const way = (key, form) => {
+      const button = buttonOf(key, "ps-button ps-small");
+      button.setAttribute("aria-expanded", "false");
+      const fold = el("div", "ps-compare-fold");
+      fold.hidden = true;
+      fold.append(form);
+      button.addEventListener("click", () => {
+        const open = fold.hidden;
+        for (const f2 of folds) {
+          f2.fold.hidden = !(open && f2.fold === fold);
+          f2.button.setAttribute("aria-expanded", String(!f2.fold.hidden));
+        }
+      });
+      row.append(button);
+      block.append(fold);
+      folds.push({ button, fold });
+    };
+    way("folderOpen", folderField({
+      button: "folderGo",
+      hint: "localHintOpen",
+      say: say3,
+      go: (files, episodeText) => {
+        const n2 = episodeOf(episodeText);
+        return openRead(n2 === null ? null : say("folderReading", { name: folderNameOf(files), n: n2 }), () => local.folder(files, episodeText), "localFailed");
+      }
+    }).block);
+    way("hdf5Open", hdf5Field({
+      button: "hdf5Go",
+      hint: "localHintOpen",
+      say: say3,
+      list: (file) => local.isaac.list(file),
+      go: (listed, index) => openRead(null, () => local.isaac.read(listed, index), "localFailed")
+    }).block);
+    return block;
   }
   function makeOpenUi() {
     const openBlock = el("div", "ps-open");
@@ -55248,6 +62212,7 @@ function mountRecordsUi(opts) {
     openBlock.append(openRow, pscomForm);
     const reader2 = opts.dataset;
     if (reader2) openBlock.append(datasetField({ button: "datasetOpen", hint: "datasetHintOpen", go: (text, episodeText) => openDataset(reader2, text, episodeText) }).block);
+    if (opts.local) openBlock.append(localBlock(opts.local));
     openBlock.append(sendRow, sendHint, fileInput);
     const boxes = () => ({ position: positionBox.input.checked, motion: motionBox.input.checked });
     openButton.addEventListener("click", () => {
@@ -55494,9 +62459,9 @@ var Robot = class {
       freed.add(thing);
       thing.dispose();
     };
-    hand.rosRoot.traverse((node) => {
-      free(node.geometry);
-      for (const material of [node.material].flat()) {
+    hand.rosRoot.traverse((node2) => {
+      free(node2.geometry);
+      for (const material of [node2.material].flat()) {
         free(material?.map);
         free(material);
       }
@@ -56129,12 +63094,12 @@ function dragKind({ shift }) {
 var wheelFactor = (deltaY) => Math.exp(deltaY * WHEEL_ZOOM);
 var FOCUS_SIZES = 12;
 var FOCUS_MIN_M = 4;
-function focusOrbit(orbit, at3, radiusM, limits = DISTANCE_LIMITS) {
+function focusOrbit(orbit, at4, radiusM, limits = DISTANCE_LIMITS) {
   const radius = Number.isFinite(radiusM) && radiusM > 0 ? radiusM : 0;
   const wanted = clamp3(Math.max(FOCUS_MIN_M, radius * FOCUS_SIZES), limits);
   return {
     ...orbit,
-    target: { x: at3.x, y: at3.y + defaultOrbit().target.y, z: at3.z },
+    target: { x: at4.x, y: at4.y + defaultOrbit().target.y, z: at4.z },
     distance: Math.min(orbit.distance, wanted)
   };
 }
@@ -56360,7 +63325,7 @@ var ie = -1;
 var Q = 0;
 var Oe = 1;
 var Ue = 2;
-var at = 3;
+var at2 = 3;
 var z = 4;
 var _e = 6378137;
 var Na = 1 / 298.257223563;
@@ -56914,7 +63879,7 @@ var dt = class {
     if (o.add(e, (p4) => {
       u2.abort(), t ? p4.children.length = 0 : this.invokeAllPlugins((m3) => {
         m3.disposeTile && m3.disposeTile(p4);
-      }), r2.inCache--, this.cachedSinceLoadComplete.has(e) && (this.cachedSinceLoadComplete.delete(e), r2.inCacheSinceLoad--), p4.internal.loadingState === Oe ? r2.queued-- : p4.internal.loadingState === Ue ? r2.downloading-- : p4.internal.loadingState === at ? r2.parsing-- : p4.internal.loadingState === z && r2.loaded--, p4.internal.loadingState = Q, l.remove(p4), a.remove(p4), c2.delete(p4);
+      }), r2.inCache--, this.cachedSinceLoadComplete.has(e) && (this.cachedSinceLoadComplete.delete(e), r2.inCacheSinceLoad--), p4.internal.loadingState === Oe ? r2.queued-- : p4.internal.loadingState === Ue ? r2.downloading-- : p4.internal.loadingState === at2 ? r2.parsing-- : p4.internal.loadingState === z && r2.loaded--, p4.internal.loadingState = Q, l.remove(p4), a.remove(p4), c2.delete(p4);
     })) return this.isLoading || (this.isLoading = true, this.dispatchEvent({ type: "tiles-load-start" })), o.setMemoryUsage(e, this.getBytesUsed(e)), this.cachedSinceLoadComplete.add(e), r2.inCacheSinceLoad++, r2.inCache++, r2.queued++, e.internal.loadingState = Oe, c2.add(e), a.add(e, (p4) => {
       if (d.aborted) return Promise.resolve();
       e.internal.loadingState = Ue, r2.downloading++, r2.queued--;
@@ -56928,7 +63893,7 @@ var dt = class {
         throw new Error(`Failed to load model with error code ${p4.status}`);
       } else return p4;
     }).then((p4) => {
-      if (!d.aborted) return r2.downloading--, r2.parsing++, e.internal.loadingState = at, l.add(e, (m3) => d.aborted ? Promise.resolve() : h === "json" && p4.root ? (this.preprocessTileset(p4, i2, e), e.children.push(p4.root), s = p4, t = true, Promise.resolve()) : this.invokeOnePlugin((g) => g.parseTile && g.parseTile(p4, m3, h, i2, d)));
+      if (!d.aborted) return r2.downloading--, r2.parsing++, e.internal.loadingState = at2, l.add(e, (m3) => d.aborted ? Promise.resolve() : h === "json" && p4.root ? (this.preprocessTileset(p4, i2, e), e.children.push(p4.root), s = p4, t = true, Promise.resolve()) : this.invokeOnePlugin((g) => g.parseTile && g.parseTile(p4, m3, h, i2, d)));
     }).then(() => {
       if (d.aborted) return;
       r2.parsing--, r2.loaded++, e.internal.loadingState = z, c2.delete(e), o.setLoaded(e, true);
@@ -56939,7 +63904,7 @@ var dt = class {
       }
       o.setMemoryUsage(e, p4), this.dispatchEvent({ type: "needs-update" }), this.dispatchEvent({ type: "load-content" }), t && this.dispatchEvent({ type: "load-tileset", tileset: s, url: i2 }), e.engineData.scene && this.dispatchEvent({ type: "load-model", scene: e.engineData.scene, tile: e, url: i2 });
     }).catch((p4) => {
-      d.aborted || (p4.name !== "AbortError" ? (l.remove(e), a.remove(e), e.internal.loadingState === Oe ? r2.queued-- : e.internal.loadingState === Ue ? r2.downloading-- : e.internal.loadingState === at ? r2.parsing-- : e.internal.loadingState === z && r2.loaded--, r2.failed++, console.error(`TilesRenderer : Failed to load tile at url "${e.content.uri}".`), console.error(p4), e.internal.loadingState = ie, c2.delete(e), o.setLoaded(e, true), this.dispatchEvent({ type: "load-error", tile: e, error: p4, url: i2 })) : o.remove(e));
+      d.aborted || (p4.name !== "AbortError" ? (l.remove(e), a.remove(e), e.internal.loadingState === Oe ? r2.queued-- : e.internal.loadingState === Ue ? r2.downloading-- : e.internal.loadingState === at2 ? r2.parsing-- : e.internal.loadingState === z && r2.loaded--, r2.failed++, console.error(`TilesRenderer : Failed to load tile at url "${e.content.uri}".`), console.error(p4), e.internal.loadingState = ie, c2.delete(e), o.setLoaded(e, true), this.dispatchEvent({ type: "load-error", tile: e, error: p4, url: i2 })) : o.remove(e));
     });
   }
 };
@@ -60537,14 +67502,14 @@ var P2 = p((It4, U3) => {
 });
 var q2 = p((Nt4, R2) => {
   "use strict";
-  var at3 = P2();
+  var at4 = P2();
   R2.exports = ut4;
   function ut4(t, i2) {
     this.layers = t.readFields(ft2, {}, i2);
   }
   function ft2(t, i2, e) {
     if (t === 3) {
-      var r2 = new at3(e, e.readVarint() + e.pos);
+      var r2 = new at4(e, e.readVarint() + e.pos);
       r2.length && (i2[r2.name] = r2);
     }
   }
@@ -60978,9 +67943,9 @@ function finest(datasets, code, format, { preferPlain = false } = {}) {
     for (const it3 of Array.isArray(set.items) ? set.items : []) {
       const url = https(it3?.url);
       if (!url || it3.format !== format) continue;
-      const rank = (Number(it3.lod) || 0) * 2 + (preferPlain && it3.texture !== "TEXTURE" ? 1 : 0);
-      const better = !best || (Number(it3.lod) || 0) > best.lod || (Number(it3.lod) || 0) === best.lod && rank > best.rank;
-      if (better) best = { url, lod: Number(it3.lod) || 0, rank, year: Number(set.year) || null };
+      const rank2 = (Number(it3.lod) || 0) * 2 + (preferPlain && it3.texture !== "TEXTURE" ? 1 : 0);
+      const better = !best || (Number(it3.lod) || 0) > best.lod || (Number(it3.lod) || 0) === best.lod && rank2 > best.rank;
+      if (better) best = { url, lod: Number(it3.lod) || 0, rank: rank2, year: Number(set.year) || null };
     }
   }
   return best;
@@ -61793,10 +68758,10 @@ function createPaneStage(canvas2, opts) {
     if (colour) {
       const material = new MeshStandardMaterial({ color: colour, metalness: 0.1, roughness: 0.6 });
       const ownMaterials = /* @__PURE__ */ new Map();
-      h.robot.rosRoot.traverse((node) => {
-        if (!node.isMesh || !node.material) return;
-        ownMaterials.set(node, node.material);
-        node.material = Array.isArray(node.material) ? node.material.map(() => material) : material;
+      h.robot.rosRoot.traverse((node2) => {
+        if (!node2.isMesh || !node2.material) return;
+        ownMaterials.set(node2, node2.material);
+        node2.material = Array.isArray(node2.material) ? node2.material.map(() => material) : material;
       });
       h.paint = { colour, material, own: ownMaterials };
     }
@@ -61857,9 +68822,9 @@ function createPaneStage(canvas2, opts) {
     if (h.holder.parent !== to2) to2.add(h.holder);
   }
   function disposeObject(object) {
-    object.traverse?.((node) => {
-      node.geometry?.dispose?.();
-      for (const material of [node.material].flat()) {
+    object.traverse?.((node2) => {
+      node2.geometry?.dispose?.();
+      for (const material of [node2.material].flat()) {
         material?.map?.dispose?.();
         material?.dispose?.();
       }
@@ -62090,10 +69055,10 @@ function createPaneStage(canvas2, opts) {
     unmark(h);
     if (!kind) return;
     const materials = /* @__PURE__ */ new Map();
-    h.robot?.rosRoot?.traverse((node) => {
-      if (!node.isMesh || !node.material) return;
-      materials.set(node, node.material);
-      node.material = Array.isArray(node.material) ? node.material.map(() => markMaterials[kind]) : markMaterials[kind];
+    h.robot?.rosRoot?.traverse((node2) => {
+      if (!node2.isMesh || !node2.material) return;
+      materials.set(node2, node2.material);
+      node2.material = Array.isArray(node2.material) ? node2.material.map(() => markMaterials[kind]) : markMaterials[kind];
     });
     const radius = radiusOf(h);
     const ring = new Mesh(
@@ -62190,10 +69155,10 @@ function createPaneStage(canvas2, opts) {
       return bundle;
     }
     const material = new MeshStandardMaterial({ color: isColour(o.colour) ? o.colour : "#888888", transparent: true, opacity: GHOST_OPACITY, depthWrite: false, metalness: 0.1, roughness: 0.6 });
-    robot.rosRoot.traverse((node) => {
-      if (!node.isMesh || !node.material) return;
-      for (const was of [node.material].flat()) was.dispose?.();
-      node.material = material;
+    robot.rosRoot.traverse((node2) => {
+      if (!node2.isMesh || !node2.material) return;
+      for (const was of [node2.material].flat()) was.dispose?.();
+      node2.material = material;
     });
     const holder = new Group();
     holder.name = `ghost:${key}`;
@@ -62247,11 +69212,11 @@ function createPaneStage(canvas2, opts) {
     }
     if (!carried.has(id)) {
       const kept = /* @__PURE__ */ new Map();
-      h.holder.traverse((node) => {
-        if (!node.isMesh || !node.material || ["picked-ring", "hover-ring", "collision-mark"].includes(node.name)) return;
-        kept.set(node, node.material);
+      h.holder.traverse((node2) => {
+        if (!node2.isMesh || !node2.material || ["picked-ring", "hover-ring", "collision-mark"].includes(node2.name)) return;
+        kept.set(node2, node2.material);
         const see = (m3) => Object.assign(m3.clone(), { transparent: true, opacity: 0.45 });
-        node.material = Array.isArray(node.material) ? node.material.map(see) : see(node.material);
+        node2.material = Array.isArray(node2.material) ? node2.material.map(see) : see(node2.material);
       });
       carried.set(id, kept);
     }
@@ -62301,10 +69266,10 @@ function createPaneStage(canvas2, opts) {
       if (!pathsShown) continue;
       const way = (Array.isArray(mark.path) ? mark.path : []).filter(isXy);
       if (way.length >= 2) driveGroup.add(handMesh(bandOnFloor(way, DRIVE_PATH), "drive-path"));
-      for (const at3 of (Array.isArray(mark.cannot) ? mark.cannot : []).filter(isXy)) {
+      for (const at4 of (Array.isArray(mark.cannot) ? mark.cannot : []).filter(isXy)) {
         const blocked = handMesh(dashedRingOnFloor(CANNOT_RING), "drive-cannot");
         blocked.material.color.setHex(BLOCKED_COLOUR);
-        blocked.position.set(at3[0], at3[1], ABOVE_GRID * 3);
+        blocked.position.set(at4[0], at4[1], ABOVE_GRID * 3);
         driveGroup.add(blocked);
       }
     }
@@ -62352,8 +69317,8 @@ function createPaneStage(canvas2, opts) {
     const standing = [];
     for (const h of held.values()) {
       if (!h.size || !h.holder.visible) continue;
-      const at3 = h.holder.getWorldPosition(new Vector3());
-      standing.push({ id: h.device.id, at: [at3.x, at3.y, at3.z], radius: h.size.radius, height: h.size.height });
+      const at4 = h.holder.getWorldPosition(new Vector3());
+      standing.push({ id: h.device.id, at: [at4.x, at4.y, at4.z], radius: h.size.radius, height: h.size.height });
     }
     return nearestHit(ray, standing);
   }
@@ -62583,8 +69548,8 @@ function createPaneStage(canvas2, opts) {
     const h = held.get(id);
     if (!h || solved) return false;
     scene2.updateMatrixWorld(true);
-    const at3 = h.holder.getWorldPosition(new Vector3());
-    orbit = focusOrbit(orbit, { x: at3.x, y: at3.y, z: at3.z }, radiusOf(h), limits());
+    const at4 = h.holder.getWorldPosition(new Vector3());
+    orbit = focusOrbit(orbit, { x: at4.x, y: at4.y, z: at4.z }, radiusOf(h), limits());
     applyCamera();
     return true;
   }
@@ -62923,20 +69888,20 @@ async function findInData(typed, fetchImpl) {
   if (found.partial || n1 === null) return atTown();
   const ranges = town.csv_ranges ?? {};
   const fileOf = (kind) => `${ABR_BASE}/${enc(city.pref)}/${enc(`${city.file}-${kind}.txt`)}`;
-  const at3 = (row) => pointOf(row[3], row[4]);
+  const at4 = (row) => pointOf(row[3], row[4]);
   try {
     if (ranges["\u4F4F\u5C45\u8868\u793A"]) {
-      const rows = (await csvRows2(fileOf("\u4F4F\u5C45\u8868\u793A"), ranges["\u4F4F\u5C45\u8868\u793A"], fetchImpl)).filter((r2) => Number(r2[0]) === n1 && at3(r2));
+      const rows = (await csvRows2(fileOf("\u4F4F\u5C45\u8868\u793A"), ranges["\u4F4F\u5C45\u8868\u793A"], fetchImpl)).filter((r2) => Number(r2[0]) === n1 && at4(r2));
       const exact = n2 === null ? void 0 : rows.find((r2) => Number(r2[1]) === n2);
-      if (exact) return { ...at3(exact), title: `${townTitle}${n1}\u756A${n2}\u53F7`, level: "go", source: "abr", numbersTyped: true };
-      if (rows[0]) return { ...at3(rows[0]), title: `${townTitle}${n1}\u756A`, level: "ban", source: "abr", numbersTyped: true };
+      if (exact) return { ...at4(exact), title: `${townTitle}${n1}\u756A${n2}\u53F7`, level: "go", source: "abr", numbersTyped: true };
+      if (rows[0]) return { ...at4(rows[0]), title: `${townTitle}${n1}\u756A`, level: "ban", source: "abr", numbersTyped: true };
     }
     if (ranges["\u5730\u756A"]) {
-      const rows = (await csvRows2(fileOf("\u5730\u756A"), ranges["\u5730\u756A"], fetchImpl)).filter((r2) => Number(r2[0]) === n1 && at3(r2));
+      const rows = (await csvRows2(fileOf("\u5730\u756A"), ranges["\u5730\u756A"], fetchImpl)).filter((r2) => Number(r2[0]) === n1 && at4(r2));
       const exact = n2 === null ? void 0 : rows.find((r2) => Number(r2[1]) === n2);
-      if (exact) return { ...at3(exact), title: `${townTitle}${n1}\u756A\u5730${n2}`, level: "chiban", source: "abr", numbersTyped: true };
+      if (exact) return { ...at4(exact), title: `${townTitle}${n1}\u756A\u5730${n2}`, level: "chiban", source: "abr", numbersTyped: true };
       const lot = rows.find((r2) => !r2[1]) ?? rows[0];
-      if (lot) return { ...at3(lot), title: `${townTitle}${n1}\u756A\u5730`, level: "chiban", source: "abr", numbersTyped: true };
+      if (lot) return { ...at4(lot), title: `${townTitle}${n1}\u756A\u5730`, level: "chiban", source: "abr", numbersTyped: true };
     }
   } catch {
   }
@@ -63189,7 +70154,7 @@ var STAGE3 = "\u5965\u884C\u304D\u3068\u5BFE\u8C61\u7269\u306F\u6BB5 3";
 var MAX_DTW_CELLS = 3e7;
 var MIN_GRIP_FRACTION = 0.05;
 var GRIP_BAND_FRACTION = 0.1;
-function refuse2(code, message2) {
+function refuse3(code, message2) {
   const error2 = new Error(message2);
   error2.code = code;
   return error2;
@@ -63288,8 +70253,8 @@ function tipOf(chain, valueOf) {
   let rotation = [1, 0, 0, 0, 1, 0, 0, 0, 1];
   let position = [0, 0, 0];
   for (const joint of chain) {
-    const at3 = turned(rotation, joint.xyz);
-    position = [position[0] + at3[0], position[1] + at3[1], position[2] + at3[2]];
+    const at4 = turned(rotation, joint.xyz);
+    position = [position[0] + at4[0], position[1] + at4[1], position[2] + at4[2]];
     rotation = times(rotation, joint.rotation);
     if (!joint.axis || !MOVABLE.includes(joint.type)) continue;
     const value = valueOf(joint.name);
@@ -63321,7 +70286,7 @@ function chainsOf(bundle) {
   return out;
 }
 function motionOf4(given, which) {
-  const bad = (why) => refuse2("bad-motion", `motion ${which}: ${why}`);
+  const bad = (why) => refuse3("bad-motion", `motion ${which}: ${why}`);
   if (!Array.isArray(given?.t) || given.t.length < 1) throw bad("t must be a list of at least one time");
   if (!given.joints || typeof given.joints !== "object") throw bad("joints must be an object of lists");
   const names = Object.keys(given.joints);
@@ -63366,7 +70331,7 @@ function dtwMean(pa2, pb) {
   const width = 2 * w + 3;
   const cells = (n2 + 1) * width;
   if (cells > MAX_DTW_CELLS) {
-    throw refuse2("too-long", `DTW of ${n2} x ${m3} samples with a band of ${w} needs ${cells} cells, over the limit ${MAX_DTW_CELLS}; compare with a larger step`);
+    throw refuse3("too-long", `DTW of ${n2} x ${m3} samples with a band of ${w} needs ${cells} cells, over the limit ${MAX_DTW_CELLS}; compare with a larger step`);
   }
   let [acc, length] = [new Float64Array(width).fill(Infinity), new Int32Array(width)];
   let [accNext, lengthNext] = [new Float64Array(width), new Int32Array(width)];
@@ -63480,19 +70445,19 @@ function findGrasps(bundle, motions, gripThreshold) {
   }
   let threshold = gripThreshold;
   if (threshold === null) threshold = (lo + hi2) / 2;
-  else if (!Number.isFinite(threshold)) throw refuse2("bad-grip-threshold", `the grip threshold must be a finite number, got ${threshold}`);
+  else if (!Number.isFinite(threshold)) throw refuse3("bad-grip-threshold", `the grip threshold must be a finite number, got ${threshold}`);
   const band = Math.max(0, Math.min(GRIP_BAND_FRACTION * (hi2 - lo), threshold - lo, hi2 - threshold));
   const closings = motions.map((motion) => closingsOf(motion.t, motion.q[gj], threshold, band));
   const note = closings.some((times_) => times_.length) ? null : `\u3064\u304B\u3080\u77AC\u9593\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3067\u3057\u305F\uFF08\u3057\u304D\u3044\u5024 ${general(threshold)}\uFF09`;
   return { threshold, closings, note };
 }
 function compareMotions({ bundle, a, b: b3, placed, stepS = 1 / 30, gripThreshold = null, labels } = {}) {
-  if (!(stepS > 0)) throw refuse2("bad-step", `the step must be positive, got ${stepS}`);
+  if (!(stepS > 0)) throw refuse3("bad-step", `the step must be positive, got ${stepS}`);
   const ma2 = motionOf4(a, "a");
   const given = motionOf4(b3, "b");
   const names = ma2.names;
   if (names.length !== given.names.length || !names.every((name) => given.names.includes(name))) {
-    throw refuse2("different-joints", `the motions have different joints: ${JSON.stringify(names)} and ${JSON.stringify(given.names)}`);
+    throw refuse3("different-joints", `the motions have different joints: ${JSON.stringify(names)} and ${JSON.stringify(given.names)}`);
   }
   const mb = { names, t: given.t, q: names.map((name) => given.q[given.names.indexOf(name)]) };
   const durA = ma2.t[ma2.t.length - 1];
@@ -63500,12 +70465,12 @@ function compareMotions({ bundle, a, b: b3, placed, stepS = 1 / 30, gripThreshol
   const chain = chainOf(bundle);
   const place2 = placer(placed);
   const index = new Map(names.map((name, j5) => [name, j5]));
-  const at3 = (motion, time) => motion.q.map((values) => interp(time, motion.t, values));
+  const at4 = (motion, time) => motion.q.map((values) => interp(time, motion.t, values));
   const tipOfPose = (pose) => place2(tipOf(chain, (name) => index.has(name) ? pose[index.get(name)] : 0));
-  const tips = (motion, clock) => clock.map((time) => tipOfPose(at3(motion, time)));
+  const tips = (motion, clock) => clock.map((time) => tipOfPose(at4(motion, time)));
   const t = grid(Math.max(durA, durB), stepS, true);
-  const posesA = t.map((time) => at3(ma2, time));
-  const posesB = t.map((time) => at3(mb, time));
+  const posesA = t.map((time) => at4(ma2, time));
+  const posesB = t.map((time) => at4(mb, time));
   const gap = t.map((_2, i2) => distance(tipOfPose(posesA[i2]), tipOfPose(posesB[i2])));
   const k5 = argmax(gap);
   const joints = {};
@@ -63520,7 +70485,7 @@ function compareMotions({ bundle, a, b: b3, placed, stepS = 1 / 30, gripThreshol
   const [ca2, cb] = found.closings;
   const grasps = [];
   for (let i2 = 0; i2 < Math.min(ca2.length, cb.length); i2 += 1) {
-    grasps.push({ a_s: ca2[i2], b_s: cb[i2], tool_gap_m: distance(tipOfPose(at3(ma2, ca2[i2])), tipOfPose(at3(mb, cb[i2]))) });
+    grasps.push({ a_s: ca2[i2], b_s: cb[i2], tool_gap_m: distance(tipOfPose(at4(ma2, ca2[i2])), tipOfPose(at4(mb, cb[i2]))) });
   }
   const unknown = [...UNKNOWN];
   const reasons = Object.fromEntries(UNKNOWN.map((key) => [key, STAGE3]));
@@ -63626,6 +70591,20 @@ function mountCompareUi(opts) {
     }
     await take({ record: answer.record, label }, false);
   }
+  async function fromPage(reading, get, fallback = "failed") {
+    begin2();
+    if (reading) say3(reading);
+    let got;
+    try {
+      got = await get();
+    } catch (e) {
+      say3(refusalText(e, fallback));
+      return;
+    }
+    await take(got, false);
+    const note = localNote(got);
+    if (note && lastSaid) say3(`${lastSaid} ${note}`);
+  }
   function showAsk(side) {
     if (side) asking = side;
     if (!startUi) return;
@@ -63707,21 +70686,29 @@ function mountCompareUi(opts) {
       way("compareFromDataset", datasetField({
         button: "datasetCompare",
         hint: "datasetHintCompare",
-        go: async (text, episodeText) => {
-          begin2();
+        go: (text, episodeText) => {
           const ref = datasetRefOf(text, episodeText);
-          if (ref) say3(say("datasetReading", { repo: ref.repo, n: ref.episode }));
-          let got;
-          try {
-            got = await reader2(text, episodeText);
-          } catch (e) {
-            say3(refusalText(e));
-            return;
-          }
-          await take(got, false);
-          const note = heldText(got);
-          if (note && lastSaid) say3(`${lastSaid} ${note}`);
+          return fromPage(ref ? say("datasetReading", { repo: ref.repo, n: ref.episode }) : null, () => reader2(text, episodeText));
         }
+      }).block, () => true);
+    }
+    const local = opts.local;
+    if (local) {
+      way("compareFromFolder", folderField({
+        button: "folderCompareGo",
+        hint: "localHintCompare",
+        say: say3,
+        go: (files, episodeText) => {
+          const n2 = episodeOf(episodeText);
+          return fromPage(n2 === null ? null : say("folderReading", { name: folderNameOf(files), n: n2 }), () => local.folder(files, episodeText), "localFailed");
+        }
+      }).block, () => true);
+      way("compareFromHdf5", hdf5Field({
+        button: "hdf5CompareGo",
+        hint: "localHintCompare",
+        say: say3,
+        list: (file) => local.isaac.list(file),
+        go: (listed, index) => fromPage(null, () => local.isaac.read(listed, index), "localFailed")
       }).block, () => true);
     }
     input.addEventListener("change", async () => {
@@ -64155,8 +71142,8 @@ var stage = createPaneStage(canvas, {
   // A robot found in a building or street furniture of the background: the hub tells the flows and,
   // under a stopping setting, holds the robot (it has no shapes of its own). Only the name, the kind
   // and the state's at are sent: nothing of the map or the picture
-  onSolid: (name, kind, at3) => {
-    api.post("scene/solid-hit", { name, kind, at: at3 }).catch(() => {
+  onSolid: (name, kind, at4) => {
+    api.post("scene/solid-hit", { name, kind, at: at4 }).catch(() => {
     });
   }
 });
@@ -64719,17 +71706,22 @@ var place = mountPlaceUi({
   onArmed: (armed) => stageBox.classList.toggle("ps-placing", armed)
 });
 holdingRobot = () => place.holding();
+var bundleOfProduct = async (product) => {
+  const res = await fetchWithAuth((await resolveBundle(product)).bundleUrl);
+  if (!res.ok) throw new Error(String(res.status));
+  return res.json();
+};
 var readDataset = createDatasetReader({
   fetchImpl: (url, init) => globalThis.fetch(url, init),
   parquet: () => Promise.resolve().then(() => (init_src(), src_exports)),
-  bundleOf: async (product) => {
-    const res = await fetchWithAuth((await resolveBundle(product)).bundleUrl);
-    if (!res.ok) throw new Error(String(res.status));
-    return res.json();
-  }
+  bundleOf: bundleOfProduct
 });
+var readLocal = {
+  folder: createFolderReader({ parquet: () => Promise.resolve().then(() => (init_src(), src_exports)), bundleOf: bundleOfProduct }),
+  isaac: createIsaacReader({ hdf5: () => Promise.resolve().then(() => (init_esm(), esm_exports)), bundleOf: bundleOfProduct })
+};
 var saveMenu = barMenu("records");
-var records = mountRecordsUi({ saveRoot: saveMenu.items, api, say: say2, dataset: readDataset });
+var records = mountRecordsUi({ saveRoot: saveMenu.items, api, say: say2, dataset: readDataset, local: readLocal });
 var compare2 = mountCompareUi({
   menuRoot: saveMenu.items,
   panel: byId("ps-compare"),
@@ -64738,7 +71730,8 @@ var compare2 = mountCompareUi({
   scene: () => scene,
   say: say2,
   onStart: closeMenus,
-  dataset: readDataset
+  dataset: readDataset,
+  local: readLocal
 });
 var feedButton = buttonOf("feed", "ps-feed");
 feedButton.id = "ps-feed";
@@ -64841,12 +71834,12 @@ var handlers = {
   state(m3) {
     stage.applyState(m3);
   },
-  snapshot(messages) {
-    if (!messages.length) {
+  snapshot(messages2) {
+    if (!messages2.length) {
       stage.clearStates();
       return;
     }
-    for (const m3 of messages) stage.applyState(m3);
+    for (const m3 of messages2) stage.applyState(m3);
   },
   status(status) {
     sharesFrames = status.agentFrames === true;
@@ -64897,4 +71890,11 @@ three/build/three.module.js:
    * Copyright 2010-2026 Three.js Authors
    * SPDX-License-Identifier: MIT
    *)
+
+jsfive/dist/esm/index.mjs:
+  (*! Bundled license information:
+  
+  pako/dist/pako.esm.mjs:
+    (*! pako 2.1.0 https://github.com/nodeca/pako @license (MIT AND Zlib) *)
+  *)
 */

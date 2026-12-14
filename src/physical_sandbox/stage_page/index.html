@@ -193,11 +193,16 @@
     .ps-open { border-bottom: 1px solid var(--ps-line); margin-bottom: 6px; padding-bottom: 4px; }
     .ps-check { display: inline-flex; gap: 4px; align-items: center; }
     /* A LeRobot dataset's field (lerobot.ts): its name, the episode, one button */
-    .ps-dataset { margin: 4px 0; }
-    .ps-dataset .ps-row { align-items: flex-end; }
+    .ps-dataset, .ps-local { margin: 4px 0; }
+    .ps-dataset .ps-row, .ps-local .ps-row { align-items: flex-end; }
     .ps-dataset-name { flex: 1 1 12em; min-width: 0; }
     .ps-dataset-episode { flex: 0 0 6.5em; white-space: nowrap; }
     .ps-dataset-episode input { width: 100%; }
+    /* A folder's or a HDF5 file's field (local-data.ts): its chooser and the name chosen, then the episode or the demo */
+    .ps-local-pick { align-items: center; flex-wrap: nowrap; }
+    .ps-local-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ps-local .ps-select { flex: 1 1 10em; min-width: 0; }
+    .ps-local-ways { margin: 4px 0; }
     .ps-list { list-style: none; margin: 4px 0; padding: 0; }
     .ps-list li { padding: 4px 6px; border: 1px solid var(--ps-line); border-radius: 4px; background: var(--ps-paper); margin: 3px 0; }
     .ps-link { font: inherit; padding: 0; border: 0; background: none; color: var(--ps-accent); cursor: pointer; text-align: left; }

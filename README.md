@@ -74,10 +74,11 @@ the browser's language.
   gives the camera; on a 3DGS or a USD it says where the file stands.
 - **配置… (Place…)**: robots and things of the public catalog, of psbx's cache, and of `--machine DIR` (a folder
   with a `bundle.json`, or a URDF folder: its drawing is made in the work folder). Place several, move and turn
-  them, put them on a table top, remove them. Click a robot to pick it (置き直す Re-place, 移動 Move, 削除 Delete
+  them, put them on a table top, remove them. Click a robot to pick it (置き直す Re-place, 移動 Move, 色… Colour, 削除 Delete
   come up beside it; ← → turn it). 移動, for a robot that drives, starts a move mode: each click on the floor
   sends it there the way its kind moves, until Esc, a right-click or a click on it again. A click away from
-  the robots lets go.
+  the robots lets go. 色… paints the whole robot in one colour (色なし, eight swatches, or any colour), kept in
+  the record.
 - **記録 (Record)**: 記録を開く… (Open a record…) takes a record file, with 位置 (Position) and 動き (Motion): with
   its position the stage is stood as the record has it; with its motion alone what you placed stays where it is
   and moves as the record's robots did. 試験の回を開く… (Open an episode of a trial…) lists the episodes of the
@@ -102,6 +103,12 @@ the browser's language.
   recorder names them, and a Panda, a UR5, a G1 or an OpenArm whose joints the dataset names as the catalog's robot does. A dataset of
   a robot whose joints have no table, or whose values are in other units, is refused, not guessed; a gripper
   whose values are not known to be the finger's angle is left still and named.
+- **LeRobot のフォルダ** and **Isaac Lab の HDF5**, in 記録を開く and in 比べる (フォルダ, HDF5): a dataset already on
+  this computer (a LeRobot folder, v2 or v3) or an Isaac Lab recording (`.hdf5`, up to 512 MB) is read in the
+  page, the same robots as above for a folder and the Panda (a Franka environment) for HDF5; the files never
+  leave the page but as the one record opened. Isaac Lab files are read as we understand their layout (the
+  absolute joint positions under `states/articulation/robot/joint_position`, one step taken as 0.05 s): this
+  is not yet checked against a real Isaac Lab recording, and the page says so.
 
 What the stage keeps is in the work folder: `stage/scene.json` (what stands where), `stage/backgrounds/` (the
 background's file and where a 3D one stands), `stage/exports/`, `unsent/`. The page is served on 127.0.0.1
@@ -109,8 +116,7 @@ only, at an address with a random token. Pictures, videos, 3DGS and USD files ne
 network is used for the catalog (the list of robots and their drawings), for the map when you ask for a place,
 for Hugging Face when you paste a dataset, and for PS.com when you save.
 
-Not on this stage yet: the replay video, the figures that need the camera's picture, LeRobot datasets in a
-folder on this computer, exported files of other tools, messages over MQTT,
+Not on this stage yet: the replay video, the figures that need the camera's picture, messages over MQTT,
 and stopping a robot on a hit (a hit is shown: the robots turn red, and the page names the pair). A work
 folder of the earlier stage opens with its picture and its floor (decided again from the corners in its
 `site.json`); the machine placed there is not carried over.

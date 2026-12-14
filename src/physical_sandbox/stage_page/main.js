@@ -57336,7 +57336,7 @@ var WORDS = {
   playing: { ja: "\u518D\u751F\u4E2D: {source}\uFF08{d} \u79D2\uFF09", en: "Playing {source} ({d} s)" },
   // a host that opens records itself (psbx's stage: the hub's status says `can.open`); the words of the two boxes are PS.com's
   saveSignInPsbx: { ja: "PS.com \u306B\u4FDD\u5B58\u3059\u308B\u306B\u306F\u3001\u30BF\u30FC\u30DF\u30CA\u30EB\u3067 psbx login \u3092\u5B9F\u884C\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u30ED\u30B0\u30A4\u30F3\u3059\u308B\u307E\u3067\u306F\u3001\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306B\u300CPS.com \u672A\u4FDD\u5B58\u300D\u3068\u3057\u3066\u6B8B\u308A\u307E\u3059", en: "To save to PS.com, run psbx login in a terminal. Until then a save is kept on this computer as not saved to PS.com" },
-  openRecord: { ja: "\u8A18\u9332\u3092\u958B\u304F\u2026", en: "Open a record\u2026" },
+  openRecord: { ja: "\u30D5\u30A1\u30A4\u30EB\u304B\u3089\u958B\u304F", en: "Open a file" },
   sendTitle: { ja: "\u30B9\u30C6\u30FC\u30B8\u306B\u9001\u4FE1", en: "Send to the stage" },
   sendPosition: { ja: "\u4F4D\u7F6E", en: "Position" },
   sendMotion: { ja: "\u52D5\u304D", en: "Motion" },
@@ -57348,7 +57348,7 @@ var WORDS = {
   stopPlaying: { ja: "\u505C\u6B62", en: "Stop" },
   // a record of PS.com by its name, and the signed-in person's own (a host that opens them itself: `status.can.pscom`)
   openPscom: { ja: "PS.com \u306E\u8A18\u9332\u3092\u958B\u304F", en: "Open a PS.com record" },
-  ownRecords: { ja: "\u81EA\u5206\u306E PS.com \u306E\u8A18\u9332\u2026", en: "My PS.com records\u2026" },
+  ownRecords: { ja: "\u30DE\u30A4\u30AB\u30BF\u30ED\u30B0\u2026", en: "My catalog\u2026" },
   ownRecordLine: { ja: "{title}\uFF08{ref}\uFF09", en: "{title} ({ref})" },
   // the episodes of the trials run into the work folder (psbx sim trial run): the words are the ps trial node's
   trialEpisodes: { ja: "\u8A66\u9A13\u306E\u56DE\u3092\u958B\u304F\u2026", en: "Open an episode of a trial\u2026" },
@@ -57357,7 +57357,7 @@ var WORDS = {
   trialUnknown: { ja: "\u5206\u304B\u3089\u306A\u3044", en: "unknown" },
   episodeLine: { ja: "{trial} #{n}\uFF08{result}\uFF09", en: "{trial} #{n} ({result})" },
   episodeWhy: { ja: "{result}: {reason}", en: "{result}: {reason}" },
-  playAgain: { ja: "\u3082\u3046\u4E00\u5EA6\u518D\u751F", en: "Play again" },
+  playAgain: { ja: "\u518D\u751F", en: "Play" },
   // what is playing, when it is not a record of PS.com or a file (src/plugin/hub.ts)
   sourceAgent: { ja: "\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u306E\u30E1\u30C3\u30BB\u30FC\u30B8", en: "the agent's messages" },
   sourceRecord: { ja: "\u9001\u3089\u308C\u305F\u8A18\u9332", en: "a record sent to the pane" },
@@ -57394,7 +57394,8 @@ var WORDS = {
   removedUnsent: { ja: "{name} \u3092\u53D6\u308A\u9664\u304D\u307E\u3057\u305F", en: "{name} was removed" },
   // 「比べる」: two records' motions of one robot, drawn twice on the stage (src/pane/compare-ui.ts; a hub that says `can.compare`)
   compare: { ja: "\u6BD4\u3079\u308B\u2026", en: "Compare\u2026" },
-  compareChooseA: { ja: "\u6BD4\u3079\u308B\u5143\u306E\u8A18\u9332\uFF08A\uFF09\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044", en: "Choose the record to compare from (A)" },
+  // 「比べる」 compares with the opened record only (2026-12-14): with none, this is said (PS.com's compare.openFirst)
+  compareOpenFirst: { ja: "\u5148\u306B\u8A18\u9332\u3092\u958B\u3044\u3066\u304F\u3060\u3055\u3044", en: "Open a record first" },
   compareChooseB: { ja: "\u6BD4\u3079\u308B\u76F8\u624B\u306E\u8A18\u9332\uFF08B\uFF09\u3092\u9078\u3093\u3067\u304F\u3060\u3055\u3044", en: "Choose the record to compare with (B)" },
   compareNotRecord: { ja: "{file} \u306F\u8A18\u9332\uFF08\u30B9\u30AD\u30FC\u30DE\u306E\u30D0\u30FC\u30B8\u30E7\u30F3 3\uFF09\u3068\u3057\u3066\u958B\u3051\u307E\u305B\u3093\u3067\u3057\u305F", en: "{file} could not be opened as a record (schema version 3)" },
   compareNoRobot: { ja: "2 \u3064\u306E\u8A18\u9332\u306E\u4E21\u65B9\u306B\u95A2\u7BC0\u306E\u52D5\u304D\u304C\u3042\u308B\u3001\u540C\u3058\u7A2E\u985E\u306E\u30ED\u30DC\u30C3\u30C8\u304C\u3042\u308A\u307E\u305B\u3093", en: "No robot of the same product moves its joints in both records" },
@@ -62348,8 +62349,10 @@ function mountRecordsUi(opts) {
     return block;
   }
   function makeOpenUi() {
-    const openBlock = el("div", "ps-open");
+    const openBlock = el("div", "ps-open-ways");
     const openRow = el("div", "ps-row");
+    const playRow = el("div", "ps-row ps-play");
+    const extra = el("div", "ps-open-extra");
     const openButton = buttonOf("openRecord");
     const stopButton = buttonOf("stopPlaying");
     const againButton = buttonOf("playAgain");
@@ -62359,7 +62362,7 @@ function mountRecordsUi(opts) {
     episodeSelect.name = "episode";
     episodeSelect.hidden = true;
     onChosen(episodeSelect, () => episodes, openEpisode);
-    openRow.append(openButton, episodeSelect, stopButton, againButton);
+    playRow.append(againButton, stopButton);
     const pscomForm = el("form", "ps-row");
     pscomForm.dataset.form = "pscom";
     pscomForm.hidden = true;
@@ -62373,7 +62376,7 @@ function mountRecordsUi(opts) {
     const ownSelect = el("select", "ps-select");
     ownSelect.name = "own";
     ownSelect.hidden = true;
-    pscomForm.append(refInput, pscomButton, ownSelect);
+    pscomForm.append(refInput, pscomButton);
     pscomForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       const ref = refInput.value.trim();
@@ -62403,11 +62406,13 @@ function mountRecordsUi(opts) {
     fileInput.type = "file";
     fileInput.accept = ".json,application/json";
     fileInput.hidden = true;
+    openRow.append(ownSelect, openButton);
     openBlock.append(openRow, pscomForm);
     const reader2 = opts.dataset;
     if (reader2) openBlock.append(datasetField({ button: "datasetOpen", hint: "datasetHintOpen", go: (text, episodeText) => openDataset(reader2, text, episodeText) }).block);
     if (opts.local) openBlock.append(localBlock(opts.local));
-    openBlock.append(sendRow, sendHint, fileInput);
+    openBlock.append(fileInput);
+    extra.append(episodeSelect, sendRow, sendHint);
     const boxes = () => ({ position: positionBox.input.checked, motion: motionBox.input.checked });
     openButton.addEventListener("click", () => {
       fileInput.click();
@@ -62432,9 +62437,22 @@ function mountRecordsUi(opts) {
         fail(e);
       }
     });
-    return { block: openBlock, stop: stopButton, again: againButton, episodes: episodeSelect, pscom: pscomForm, own: ownSelect, boxes };
+    return { play: playRow, block: openBlock, extra, stop: stopButton, again: againButton, episodes: episodeSelect, pscom: pscomForm, own: ownSelect, boxes };
   }
-  opts.saveRoot.append(openedText, recordingRow, fullText, saveRow, saveSignIn, newForm, unsentList, resendButton);
+  saveRow.append(overButton, newButton);
+  const playSlot = el("div", "ps-play-slot");
+  const openSlot = el("div", "ps-open");
+  const rule = el("hr", "ps-rule");
+  const extraSlot = el("div", "ps-extra-slot");
+  const exportRow = el("div", "ps-row");
+  exportRow.append(exportButton);
+  if (opts.barRoot) {
+    newForm.classList.add("ps-save-name");
+    opts.barRoot.append(saveRow, newForm);
+    opts.saveRoot.append(openedText, playSlot, openSlot, rule, extraSlot, recordingRow, fullText, exportRow, saveSignIn, unsentList, resendButton);
+  } else {
+    opts.saveRoot.append(openedText, playSlot, openSlot, saveRow, saveSignIn, newForm, rule, extraSlot, recordingRow, fullText, exportRow, unsentList, resendButton);
+  }
   clearButton.addEventListener("click", () => {
     api2.post("stream/clear").catch(fail);
   });
@@ -62514,15 +62532,18 @@ function mountRecordsUi(opts) {
     if (saveSignInPsbx) saveSignInPsbx.hidden = signedIn || status.host !== "psbx";
     if (openOffered(status) && !openUi) {
       openUi = makeOpenUi();
-      opts.saveRoot.prepend(openUi.block);
+      playSlot.append(openUi.play);
+      openSlot.append(openUi.block);
+      extraSlot.append(openUi.extra);
     }
     if (openUi) {
-      openUi.block.hidden = !openOffered(status);
+      for (const part of [openUi.play, openUi.block, openUi.extra]) part.hidden = !openOffered(status);
       openUi.stop.hidden = !status.playing;
       openUi.again.hidden = Boolean(status.playing) || !status.opened;
       if (!trialsOffered(status)) openUi.episodes.hidden = true;
       else if (Date.now() - episodesAsked > EPISODES_EVERY_MS) void refreshEpisodes();
       openUi.pscom.hidden = !pscomOffered(status);
+      if (!pscomOffered(status)) openUi.own.hidden = true;
       if (pscomOffered(status) && Date.now() - ownAsked > OWN_EVERY_MS) void refreshOwn();
     }
   }
@@ -70789,8 +70810,6 @@ function mountCompareUi(opts) {
     return made;
   };
   let status = null;
-  let pendingA = null;
-  let asking = "b";
   const colours = { ...DEFAULT_COLOURS };
   let startUi = null;
   function unfold(which) {
@@ -70832,11 +70851,10 @@ function mountCompareUi(opts) {
     const note = localNote(got);
     if (note && lastSaid) say3(`${lastSaid} ${note}`);
   }
-  function showAsk(side) {
-    if (side) asking = side;
+  function showAsk(what) {
     if (!startUi) return;
-    startUi.ask.hidden = side === null;
-    startUi.ask.textContent = side === null ? "" : say(side === "a" ? "compareChooseA" : "compareChooseB");
+    startUi.ask.hidden = what === null;
+    startUi.ask.textContent = what === null ? "" : say(what === "b" ? "compareChooseB" : "compareOpenFirst");
   }
   function makeStartUi() {
     const block = el("div", "ps-compare-start");
@@ -70946,8 +70964,7 @@ function mountCompareUi(opts) {
     return { block, ask, input, folds };
   }
   function begin2() {
-    if (status?.opened) pendingA = null;
-    showAsk(status?.opened || pendingA ? "b" : "a");
+    showAsk(status?.opened ? "b" : "openFirst");
   }
   async function chosen(text, file) {
     let record;
@@ -70962,34 +70979,28 @@ function mountCompareUi(opts) {
     }
     await take({ record, label: file }, true);
   }
-  async function take(given, fromFile) {
-    let a = asking === "a" ? null : pendingA;
-    if (asking !== "a" && !a) {
-      let answer = {};
-      try {
-        answer = await api2.get("record/opened");
-      } catch {
-        answer = {};
+  async function take(given, _fromFile) {
+    let a = null;
+    let answer = {};
+    try {
+      answer = await api2.get("record/opened");
+    } catch {
+      answer = {};
+    }
+    if (answer.record !== void 0 && answer.record !== null) {
+      const label = labelOfSource(answer.source) || "A";
+      if (!isRecord(answer.record)) {
+        say3(say("compareNotRecord", { file: label }));
+        return;
       }
-      if (answer.record !== void 0 && answer.record !== null) {
-        const label = labelOfSource(answer.source) || "A";
-        if (!isRecord(answer.record)) {
-          say3(say("compareNotRecord", { file: label }));
-          return;
-        }
-        a = { record: answer.record, label };
-      }
+      a = { record: answer.record, label };
     }
     if (!a) {
-      pendingA = given;
-      showAsk("b");
-      say3(say("compareChooseB"));
-      if (fromFile) startUi?.input.click();
+      showAsk("openFirst");
+      say3(say("compareOpenFirst"));
       return;
     }
-    pendingA = null;
     showAsk(null);
-    asking = "b";
     await start(a, given);
   }
   let shown2 = null;
@@ -71312,7 +71323,7 @@ function mountCompareUi(opts) {
     }
   }
   onLang(() => {
-    if (startUi && !startUi.ask.hidden) showAsk(asking);
+    if (startUi && !startUi.ask.hidden) showAsk(status?.opened ? "b" : "openFirst");
     drawPanel();
   });
   return { setStatus, chosen, comparing: () => shown2 !== null, result: () => shown2?.result ?? null, stop };
@@ -71956,7 +71967,9 @@ var readLocal = {
   isaac: createIsaacReader({ hdf5: () => Promise.resolve().then(() => (init_esm(), esm_exports)), bundleOf: bundleOfProduct })
 };
 var saveMenu = barMenu("records");
-var records = mountRecordsUi({ saveRoot: saveMenu.items, api, say: say2, dataset: readDataset, local: readLocal });
+var saveBar = document.createElement("span");
+saveBar.className = "ps-save-bar";
+var records = mountRecordsUi({ saveRoot: saveMenu.items, barRoot: saveBar, api, say: say2, dataset: readDataset, local: readLocal });
 var compare2 = mountCompareUi({
   menuRoot: saveMenu.items,
   panel: byId("ps-compare"),
@@ -72003,7 +72016,7 @@ feedButton.addEventListener("click", () => {
   feed.setOn(!feed.on());
   if (feed.on()) say2(say("feedOn"));
 });
-bar.append(backgroundMenu.menu, cameraSelect, playback, floorStart, placeWrap, devicesSelect, saveMenu.menu, feedButton);
+bar.append(backgroundMenu.menu, cameraSelect, playback, floorStart, placeWrap, devicesSelect, saveBar, saveMenu.menu, feedButton);
 onLang(() => {
   drawPlayButton();
   cameraAria();

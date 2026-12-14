@@ -54,6 +54,17 @@
     #ps-bar #ps-place-button { max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #ps-bar #ps-place-button::after { content: ' ▾'; font-size: 11px; }
     #ps-bar .ps-place-wrap > select[hidden] { display: none; }
+    /* The two saves on the bar, before 記録 ▾ (PS.com's), and the new record's name floating under them */
+    #ps-bar > .ps-save-bar { position: relative; display: flex; gap: 6px; align-items: center; }
+    #ps-bar > .ps-save-bar > .ps-row { display: flex; gap: 6px; }
+    #ps-bar > .ps-save-bar > .ps-row > button { flex: none; white-space: nowrap; font: inherit; padding: 5px 10px; border-radius: 8px;
+      border: 1px solid var(--ps-bar-line); background: var(--ps-bar-button); color: var(--ps-bar-ink); cursor: pointer; }
+    #ps-bar > .ps-save-bar > .ps-row > button[hidden] { display: none; }
+    #ps-bar .ps-save-name { position: absolute; top: calc(100% + 4px); left: 0; z-index: 40; min-width: 16em; padding: 8px;
+      border-radius: 10px; background: #1d222c; border: 1px solid #4a5160; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+    #ps-bar .ps-save-name[hidden] { display: none; }
+    /* 記録 ▾: the line under 比べる…, above what only psbx and Node-RED have */
+    .ps-rule { border: 0; border-top: 1px solid var(--ps-line); margin: 6px 0; }
     .place-menu { position: absolute; top: calc(100% + 4px); left: 0; z-index: 40; min-width: 15em; max-width: min(22em, 90vw);
                   max-height: 60vh; overflow-y: auto; padding: 6px; border-radius: 10px; background: #1d222c;
                   border: 1px solid #4a5160; box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
@@ -159,7 +170,8 @@
     @media (max-width: 640px) {
       #ps-compare { position: static; flex: none; width: auto; max-height: 45%; border-radius: 0; }
     }
-    .ps-compare-start { border-bottom: 1px solid var(--ps-line); margin-bottom: 6px; padding-bottom: 4px; }
+    /* The line under 比べる… is 記録 ▾'s own (.ps-rule): none of its own */
+    .ps-compare-start { margin-bottom: 2px; padding-bottom: 4px; }
     .ps-compare-fold { margin: 2px 0 4px; padding-left: 8px; border-left: 2px solid var(--ps-line); }
     .ps-compare-start .ps-small[aria-expanded="true"] { border-color: var(--ps-accent); color: var(--ps-accent); }
     .ps-compare-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -205,6 +217,8 @@
     .ps-hint { color: var(--ps-muted); }
     /* 「記録を開く」 and its two boxes (a host that opens records itself: psbx) */
     .ps-open { border-bottom: 1px solid var(--ps-line); margin-bottom: 6px; padding-bottom: 4px; }
+    /* Node-RED opens records with its ps play nodes: the place stays, with no line */
+    .ps-open:empty { border: 0; margin: 0; padding: 0; }
     .ps-check { display: inline-flex; gap: 4px; align-items: center; }
     /* A LeRobot dataset's field (lerobot.ts): its name, the episode, one button */
     .ps-dataset, .ps-local { margin: 4px 0; }

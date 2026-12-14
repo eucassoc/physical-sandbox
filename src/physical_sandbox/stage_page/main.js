@@ -57302,7 +57302,7 @@ var WORDS = {
   placePrompt: { ja: "\u914D\u7F6E\u2026", en: "Place\u2026" },
   placeBackToLists: { ja: "\u2190 \u30EA\u30B9\u30C8", en: "\u2190 Lists" },
   // 配置's lists (2026-12-14, PS.com stage-lists.js): the account's PS.com lists, then the pane's own two
-  listDefault: { ja: "\u30C7\u30D5\u30A9\u30EB\u30C8\u306E\u30EA\u30B9\u30C8", en: "Default list" },
+  listDefault: { ja: "\u516C\u5F0F\u306E\u6A5F\u5668\u3068\u7269", en: "Official machines and objects" },
   listRecords: { ja: "\u8A18\u9332\u3067\u4F7F\u3063\u305F\u7269", en: "Used in my records" },
   listLocal: { ja: "\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306E\u30D5\u30A9\u30EB\u30C0", en: "Folders on this computer" },
   listUnreadable: { ja: "\u30EA\u30B9\u30C8\u3092\u8AAD\u3081\u307E\u305B\u3093\u3067\u3057\u305F", en: "The list could not be read" },

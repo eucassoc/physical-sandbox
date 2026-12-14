@@ -54,7 +54,7 @@ def find_list(lists: list[dict], name: str) -> dict:
 def label(lst: dict) -> str:
     if lst["id"] == "auto:records":
         return "records"
-    return lst.get("name") or "default list"
+    return lst.get("name") or "Official machines and objects"
 
 
 def show(base: str, token: str, list_id: str) -> dict:

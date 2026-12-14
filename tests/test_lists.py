@@ -102,7 +102,7 @@ def test_the_cli_lists_and_shows(server, monkeypatch, capsys):
     monkeypatch.setattr(lists, "signed_in_token", lambda base: "tok")
     assert cli.main(["lists"]) == 0
     out = capsys.readouterr().out
-    assert "* default list" in out and "倉庫" in out and "(records, automatic)" in out
+    assert "* Official machines and objects" in out and "倉庫" in out and "(records, automatic)" in out
     assert cli.main(["list", "show", "倉庫"]) == 0
     assert "taro/cart:4" in capsys.readouterr().out
 

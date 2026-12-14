@@ -60932,7 +60932,7 @@ function mountPlaceUi(opts) {
     const xy = stage2.whereIs(r2.id);
     return xy ? { ...r2, xy } : r2;
   });
-  const robotAt = (x, y) => rowOf(stage2.robotAt?.(x, y) ?? null) ?? rowAt(drawnRows(), { x, y }, opts.pagePointOf);
+  const robotAt = (x, y) => stage2.robotAt ? rowOf(stage2.robotAt(x, y)) : rowAt(drawnRows(), { x, y }, opts.pagePointOf);
   function nowOf(row) {
     const xy = stage2.whereIs(row.id) ?? row.xy;
     const heading = stage2.headingOf(row.id);
@@ -62870,48 +62870,6 @@ function dashes(length, dash, gap) {
 }
 
 // src/pane/hand-marks.ts
-function cylinderDistance(ray, s) {
-  const [ox, oy, oz] = ray.origin;
-  const [dx, dy, dz] = ray.direction;
-  const px = ox - s.at[0];
-  const pz = oz - s.at[2];
-  const a = dx * dx + dz * dz;
-  const b3 = 2 * (px * dx + pz * dz);
-  const c2 = px * px + pz * pz - s.radius * s.radius;
-  let near;
-  let far;
-  if (a < 1e-9) {
-    if (c2 > 0) return null;
-    near = 0;
-    far = Infinity;
-  } else {
-    const discriminant = b3 * b3 - 4 * a * c2;
-    if (discriminant < 0) return null;
-    const root = Math.sqrt(discriminant);
-    near = (-b3 - root) / (2 * a);
-    far = (-b3 + root) / (2 * a);
-  }
-  if (far < 0) return null;
-  near = Math.max(near, 0);
-  const yMin = s.at[1];
-  const yMax = yMin + s.height;
-  const yNear = oy + dy * near;
-  const yFar = Number.isFinite(far) ? oy + dy * far : oy + dy * 1e4;
-  if (Math.max(yNear, yFar) < yMin || Math.min(yNear, yFar) > yMax) return null;
-  return near;
-}
-function nearestHit(ray, standing) {
-  let best = null;
-  let bestDistance = Infinity;
-  for (const s of standing) {
-    const distance2 = cylinderDistance(ray, s);
-    if (distance2 !== null && distance2 < bestDistance) {
-      best = s.id;
-      bestDistance = distance2;
-    }
-  }
-  return best;
-}
 function dashedRingOnFloor({ radius = 1, width = 0.12, dashes: dashes2 = 16 } = {}) {
   const inner = radius - width;
   const positions = [];
@@ -69571,13 +69529,21 @@ function createPaneStage(canvas2, opts) {
     const ray = rayAt(clientX, clientY);
     if (!ray) return null;
     scene2.updateMatrixWorld(true);
-    const standing = [];
+    const caster = new Raycaster(new Vector3(...ray.origin), new Vector3(...ray.direction).normalize());
+    const owners = /* @__PURE__ */ new Map();
+    const holders = [];
     for (const h of held.values()) {
-      if (!h.size || !h.holder.visible) continue;
-      const at4 = h.holder.getWorldPosition(new Vector3());
-      standing.push({ id: h.device.id, at: [at4.x, at4.y, at4.z], radius: h.size.radius, height: h.size.height });
+      if (!h.holder.visible) continue;
+      owners.set(h.holder, h.device.id);
+      holders.push(h.holder);
     }
-    return nearestHit(ray, standing);
+    for (const hit of caster.intersectObjects(holders, true)) {
+      if (!hit.object.visible) continue;
+      for (let node2 = hit.object; node2; node2 = node2.parent) {
+        if (owners.has(node2)) return owners.get(node2);
+      }
+    }
+    return null;
   }
   function setCollision(marks) {
     const next = /* @__PURE__ */ new Map();

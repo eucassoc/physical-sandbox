@@ -57289,6 +57289,7 @@ var WORDS = {
   colourNone: { ja: "\u8272\u306A\u3057", en: "No colour" },
   // 色あり (design §14): the product's own colours from its bundle, or why they cannot be shown
   colourProduct: { ja: "\u8272\u3042\u308A", en: "Product colours" },
+  unsizedItems: { ja: "\u5927\u304D\u3055\u306E\u66F8\u304B\u308C\u3066\u3044\u306A\u3044\u7269\uFF08{n} \u500B: {ids}\uFF09\u306F\u8868\u793A\u3057\u3066\u3044\u307E\u305B\u3093\u3002\u4FDD\u5B58\u3059\u308B\u3068\u66F8\u304B\u308C\u3066\u3044\u305F\u3068\u304A\u308A\u306B\u6B8B\u308A\u307E\u3059", en: "Things with no size ({n}: {ids}) are not shown. Saved, they are kept as written" },
   colourNoProduct: { ja: "\u3053\u306E\u88FD\u54C1\u306B\u306F\u914D\u8272\u306E\u30C7\u30FC\u30BF\u304C\u3042\u308A\u307E\u305B\u3093", en: "This product has no colour data" },
   // PS.com video.picked / video.pickedStill / video.moving (2026-12-13: sending is 「移動」's; a click away from the robots lets go)
   picked: { ja: "\u300C\u79FB\u52D5\u300D\u3067\u884C\u304D\u5148\u3092\u6307\u5B9A\u3001\u300C\u7F6E\u304D\u76F4\u3059\u300D\u3067\u7F6E\u304D\u5834\u6240\u3092\u5909\u3048\u307E\u3059\u3002\u2190 \u2192 \u3067\u5411\u304D\u3092\u5909\u3048\u307E\u3059\u3002\u30ED\u30DC\u30C3\u30C8\u306E\u306A\u3044\u6240\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u9078\u629E\u3092\u5916\u3057\u307E\u3059", en: "Move sends it somewhere, Re-place puts it somewhere else. \u2190 \u2192 turn it. Click away from the robots to let go" },
@@ -68773,6 +68774,7 @@ function createPaneStage(canvas2, opts) {
   renderer.setPixelRatio?.(Math.min(globalThis.devicePixelRatio ?? 1, 2));
   let current = { site: "local", devices: [], names: {} };
   const held = /* @__PURE__ */ new Map();
+  const unsized = [];
   const store = newStore();
   const missingList = [];
   let generation = 0;
@@ -69022,7 +69024,13 @@ function createPaneStage(canvas2, opts) {
     }
     for (let i2 = missingList.length - 1; i2 >= 0; i2 -= 1) if (!held.has(missingList[i2].deviceId)) missingList.splice(i2, 1);
     const waits = [];
+    unsized.length = 0;
     for (const device of current.devices) {
+      if (device.type === "item" && !(isXyz(device.shape?.sizeM) && device.shape.sizeM.every((n2) => n2 > 0))) {
+        unsized.push(device.id);
+        if (held.has(device.id)) drop(device.id);
+        continue;
+      }
       let h = held.get(device.id);
       if (!h) {
         const holder = new Group();
@@ -69833,6 +69841,7 @@ function createPaneStage(canvas2, opts) {
       const h = held.get(id);
       return h?.robot ? hasProductColours(h.robot.data) : null;
     },
+    unsizedItems: () => [...unsized],
     whereIs,
     headingOf,
     missing: () => missingList.map((m3) => ({ ...m3 })),
@@ -71898,6 +71907,7 @@ function drawBands(status) {
 }
 var scene = null;
 var deviceIds = "";
+var unsizedSaid = "[]";
 var shownTown = "";
 var page = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 var sharesFrames = false;
@@ -71924,6 +71934,11 @@ var handlers = {
     void stage.setScene(floorTools?.sceneSeen(shown2) ?? shown2).then(() => {
       if (scene !== shown2) return;
       place.setScene(shown2, stage.missing());
+      const unsized = stage.unsizedItems();
+      if (JSON.stringify(unsized) !== unsizedSaid) {
+        unsizedSaid = JSON.stringify(unsized);
+        if (unsized.length) say2(say("unsizedItems", { n: unsized.length, ids: unsized.join(", ") }));
+      }
       if (ids !== deviceIds && !shown2.camera && shown2.background?.kind !== "geo") stage.fit();
       const town = shown2.background?.kind === "geo" ? JSON.stringify(shown2.background) : "";
       if (town && shown2.devices.length && (ids !== deviceIds || town !== shownTown)) stage.focusOn(shown2.devices[0].id);

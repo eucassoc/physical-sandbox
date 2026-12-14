@@ -1,10 +1,10 @@
 {
   "what": "the built page of the Node-RED pane (dist/pane), copied as it is",
   "repository": "https://github.com/eucassoc/node-red-contrib-physical-sandbox",
-  "commit": "140d387ecabc7160a08bb0f7d5d9e10223d78023",
+  "commit": "95ef56ddf75cc378965c4cf21731a1c7625921a9",
   "files": {
     "index.html": "60f77b522f149dbcc7b70ac478894340bfd2b8809d87a836f1cb951932b37616",
-    "main.js": "13c5206484aaad418153277f0e9921cf41f5597b5e6d155821444feda180e981",
+    "main.js": "30fa3321ef33fde16ee7ea8f6ad554cae94d302d0bb9df598f0a9c90ff5897e8",
     "draco/draco_decoder.js": "8625489da79a805f4f2a7d511c3e52d8b4085608a9d2a4d5f4f9de5db0aea04f",
     "draco/draco_decoder.wasm": "a680d927bed9cb864ddbd63521868891af2bfbe755092761b4837487618df8ac",
     "draco/draco_wasm_wrapper.js": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6"

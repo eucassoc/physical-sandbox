@@ -57410,8 +57410,8 @@ var WORDS = {
   compareFromPscom: { ja: "PS.com \u306E\u8A18\u9332", en: "PS.com record" },
   compareFromDataset: { ja: "Hugging Face", en: "Hugging Face" },
   // a LeRobot dataset in a folder and an Isaac Lab recording (HDF5) of this computer (PS.com's compare.wayFolder, compare.wayHdf5)
-  compareFromFolder: { ja: "\u30D5\u30A9\u30EB\u30C0", en: "Folder" },
-  compareFromHdf5: { ja: "HDF5", en: "HDF5" },
+  compareFromFolder: { ja: "LeRobot\uFF08\u30D5\u30A9\u30EB\u30C0\uFF09", en: "LeRobot (folder)" },
+  compareFromHdf5: { ja: "Isaac Lab\uFF08HDF5\uFF09", en: "Isaac Lab (HDF5)" },
   compareTrialEpisodes: { ja: "\u8A66\u9A13\u306E\u56DE\u3092\u9078\u3076\u2026", en: "Choose an episode of a trial\u2026" },
   compareOwnRecords: { ja: "\u81EA\u5206\u306E PS.com \u306E\u8A18\u9332\u3092\u9078\u3076\u2026", en: "Choose one of my PS.com records\u2026" },
   comparePscom: { ja: "\u3053\u306E\u8A18\u9332\u3068\u6BD4\u3079\u308B", en: "Compare with this record" },

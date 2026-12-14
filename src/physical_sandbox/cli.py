@@ -561,14 +561,14 @@ def _cmd_sim_run(args) -> int:
     from .sim.events import make_judge
     from .sim.field import field_named
     from .sim.heads import make_head
-    from .sim.record import RecordWriter
+    from .sim.record import RecordWriter, item_sizes
     from .sim.run import Loop, run_over_mqtt
 
     say = lambda text: print(text, flush=True)  # noqa: E731
     spec = field_named(args.field, args.fields)
     field = _reading(f"the field {spec.id!r}", make_field, spec, say)
     head = _reading(f"the policy {args.policy!r}", make_head, args.policy, field, args.device)
-    writer = RecordWriter(spec, args.site) if args.record else None
+    writer = RecordWriter(spec, args.site, item_sizes(field)) if args.record else None
     loop = Loop(field, head, make_judge(spec.judge or "tray"), Link(None, args.site), lambda: int(time.time() * 1000),
                 log=say, writer=writer)
     print("ready " + json.dumps({"field": spec.id, "engine": spec.engine, "policy": args.policy}), flush=True)

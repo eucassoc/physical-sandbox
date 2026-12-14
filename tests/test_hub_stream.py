@@ -173,6 +173,18 @@ def test_saving_over_an_opened_record_changes_only_the_trace_new_states_came_for
     assert merge_stream_into(base, opened["scene"], []) == kept
 
 
+def test_saving_over_takes_the_colour_the_scene_gives_a_device_and_takes_it_away_when_the_scene_has_none():
+    base = {"schemaVersion": 3, "equipment": {"site": {"id": "yard"}, "devices": [ARM, ROVER]}, "names": {"left": "so101-1", "scout-1": "scout-1"},
+            "traces": []}
+    kept = copy.deepcopy(base)
+    opened = record_to_messages(base)
+    scene = {**opened["scene"], "devices": [{**ARM, "render": {"colorHex": "#e5484d"}}, ROVER]}
+    coloured = merge_stream_into(base, scene, [])
+    assert coloured["equipment"]["devices"][0]["render"] == {"colorHex": "#e5484d"} and base == kept
+    assert "render" not in merge_stream_into(coloured, opened["scene"], [])["equipment"]["devices"][0]
+    assert merge_stream_into(base, opened["scene"], []) == kept
+
+
 def test_a_version_2_record_opens_with_its_placed_robot_as_a_device_and_a_version_3_record_is_used_as_it_is():
     v2 = {"schemaVersion": 2, "equipment": {"site": {"id": "yard"}, "devices": [{"id": "cam-1", "product": "mycam", "parent": "site"}]},
           "placements": [{"assetId": "a1", "robotId": "mybot", "x": 1, "y": 0, "z": -2, "yaw": 0}],

@@ -50715,6 +50715,9 @@ var WORDS = {
   replace: { ja: "\u7F6E\u304D\u76F4\u3059", en: "Re-place" },
   moveTo: { ja: "\u79FB\u52D5", en: "Move" },
   removePlaced: { ja: "\u524A\u9664", en: "Delete" },
+  // 色… (2e, 2026-12-14): the picked robot in one colour, or as it is
+  colourMenu: { ja: "\u8272\u2026", en: "Colour\u2026" },
+  colourNone: { ja: "\u8272\u306A\u3057", en: "No colour" },
   // PS.com video.picked / video.pickedStill / video.moving (2026-12-13: sending is 「移動」's; a click away from the robots lets go)
   picked: { ja: "\u300C\u79FB\u52D5\u300D\u3067\u884C\u304D\u5148\u3092\u6307\u5B9A\u3001\u300C\u7F6E\u304D\u76F4\u3059\u300D\u3067\u7F6E\u304D\u5834\u6240\u3092\u5909\u3048\u307E\u3059\u3002\u2190 \u2192 \u3067\u5411\u304D\u3092\u5909\u3048\u307E\u3059\u3002\u30ED\u30DC\u30C3\u30C8\u306E\u306A\u3044\u6240\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u9078\u629E\u3092\u5916\u3057\u307E\u3059", en: "Move sends it somewhere, Re-place puts it somewhere else. \u2190 \u2192 turn it. Click away from the robots to let go" },
   pickedStill: { ja: "\u300C\u7F6E\u304D\u76F4\u3059\u300D\u3067\u7F6E\u304D\u5834\u6240\u3092\u5909\u3048\u307E\u3059\u3002\u2190 \u2192 \u3067\u5411\u304D\u3092\u5909\u3048\u307E\u3059\u3002\u30ED\u30DC\u30C3\u30C8\u306E\u306A\u3044\u6240\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u9078\u629E\u3092\u5916\u3057\u307E\u3059", en: "Re-place puts it somewhere else. \u2190 \u2192 turn it. Click away from the robots to let go" },
@@ -53787,6 +53790,166 @@ function mountFlowTabs(o) {
   };
 }
 
+// src/pane/compare-rules.ts
+var isNumber = (v3) => typeof v3 === "number" && Number.isFinite(v3);
+var isObject = (v3) => typeof v3 === "object" && v3 !== null && !Array.isArray(v3);
+var bare = (product) => String(product ?? "").replace(/:[^/:]*$/, "");
+function isRecord(record) {
+  return isObject(record) && record.schemaVersion === 3 && Array.isArray(record.equipment?.devices) && Array.isArray(record.traces);
+}
+var devicesOf = (record) => Array.isArray(record?.equipment?.devices) ? record.equipment.devices.filter((d) => isObject(d) && typeof d.id === "string") : [];
+function motionOf(record, deviceId) {
+  const samples = [];
+  for (const trace of Array.isArray(record?.traces) ? record.traces : []) {
+    if (trace?.deviceId !== deviceId || !Array.isArray(trace.samples)) continue;
+    for (const sample of trace.samples) {
+      if (!isNumber(sample?.t) || !isObject(sample.joints)) continue;
+      const joints2 = Object.fromEntries(Object.entries(sample.joints).filter(([, v3]) => isNumber(v3)));
+      if (Object.keys(joints2).length) samples.push({ t: sample.t, joints: joints2 });
+    }
+  }
+  samples.sort((p4, q4) => p4.t - q4.t);
+  const kept = samples.filter((sample, i2) => i2 === 0 || sample.t > samples[i2 - 1].t);
+  if (!kept.length) return null;
+  const names = [...new Set(kept.flatMap((sample) => Object.keys(sample.joints)))];
+  const joints = {};
+  for (const name of names) {
+    let last = kept.find((sample) => name in sample.joints).joints[name];
+    joints[name] = kept.map((sample) => {
+      if (name in sample.joints) last = sample.joints[name];
+      return last;
+    });
+  }
+  return { t: kept.map((sample) => sample.t - kept[0].t), joints };
+}
+var durationOf = (motion) => motion.t[motion.t.length - 1] - motion.t[0];
+function jointsAt(motion, t) {
+  const times2 = motion.t;
+  const last = times2.length - 1;
+  let lo = 0;
+  while (lo < last && times2[lo + 1] <= t) lo += 1;
+  const share = t <= times2[0] || lo === last ? 0 : (t - times2[lo]) / (times2[lo + 1] - times2[lo]);
+  const out = {};
+  for (const [name, values] of Object.entries(motion.joints)) {
+    out[name] = share > 0 ? values[lo] + (values[lo + 1] - values[lo]) * share : values[lo];
+  }
+  return out;
+}
+function namesOf(record) {
+  const nameOf = new Map(devicesOf(record).map((device) => [device.id, device.id]));
+  for (const [name, id] of Object.entries(record?.names ?? {})) if (typeof id === "string" && nameOf.has(id)) nameOf.set(id, name);
+  return nameOf;
+}
+function candidates(a, b3) {
+  const moving = (record) => devicesOf(record).filter((device) => typeof device.product === "string" && motionOf(record, device.id) !== null);
+  const [movers, others] = [moving(a), moving(b3)];
+  const [nameA, nameB] = [namesOf(a), namesOf(b3)];
+  const taken = /* @__PURE__ */ new Set();
+  const partnerOf = /* @__PURE__ */ new Map();
+  const same = (p4, q4) => bare(p4.product) === bare(q4.product);
+  for (const device of movers) {
+    const named = others.find((o) => !taken.has(o.id) && same(o, device) && (nameB.get(o.id) === nameA.get(device.id) || o.id === device.id));
+    if (named) {
+      partnerOf.set(device.id, named);
+      taken.add(named.id);
+    }
+  }
+  for (const device of movers) {
+    if (partnerOf.has(device.id)) continue;
+    const next = others.find((o) => !taken.has(o.id) && same(o, device));
+    if (next) {
+      partnerOf.set(device.id, next);
+      taken.add(next.id);
+    }
+  }
+  return movers.filter((device) => partnerOf.has(device.id)).map((device) => ({ a: device.id, b: partnerOf.get(device.id).id, name: nameA.get(device.id), product: device.product }));
+}
+function standingOf(scene2, candidate) {
+  const robots = (scene2?.devices ?? []).filter((d) => d && d.type !== "item" && typeof d.id === "string" && bare(d.product) === bare(candidate.product));
+  const names = scene2?.names ?? {};
+  const named = Object.hasOwn(names, candidate.name) ? names[candidate.name] : void 0;
+  return (robots.find((d) => d.id === candidate.a) ?? robots.find((d) => d.id === named) ?? robots[0])?.id ?? null;
+}
+function chooseCandidate(list, standing, picked) {
+  if (!list.length) return null;
+  const at3 = picked === null ? -1 : standing.indexOf(picked);
+  if (at3 >= 0 && at3 < list.length) return { candidate: list[at3], said: false };
+  return { candidate: list[0], said: list.length > 1 };
+}
+var xyzOf = (v3) => Array.isArray(v3) && v3.length === 3 && v3.every(isNumber) ? [v3[0], v3[1], v3[2]] : [0, 0, 0];
+function poseOfDevice(record, deviceId) {
+  const pose = devicesOf(record).find((device) => device.id === deviceId)?.pose;
+  return { xyz: xyzOf(pose?.xyz), rpy: xyzOf(pose?.rpy) };
+}
+function poseOfStanding(scene2, id) {
+  const pose = id === null ? null : (scene2?.devices ?? []).find((d) => d && d.id === id)?.pose;
+  return pose && Array.isArray(pose.xyz) ? { xyz: xyzOf(pose.xyz), rpy: xyzOf(pose.rpy) } : null;
+}
+var placedOf = (pose) => ({ x: pose.xyz[0], y: pose.xyz[1], yaw: pose.rpy[2] });
+function labelOfSource(source) {
+  if (typeof source?.file === "string") return source.file;
+  if (typeof source?.ref === "string") return source.version === void 0 || source.version === null ? source.ref : `${source.ref}:${source.version}`;
+  return "";
+}
+var PALETTE = ["#ff8a3d", "#3d8bff", "#2fbf71", "#e5484d", "#a25ddc", "#f2c037", "#17b8be", "#8a8f98"];
+var DEFAULT_COLOURS = { a: "#ff8a3d", b: "#3d8bff" };
+var isColour = (v3) => typeof v3 === "string" && /^#[0-9a-f]{6}$/i.test(v3);
+function shownNumber(value) {
+  if (!isNumber(value)) return "\u2014";
+  const text = String(Number(value.toPrecision(3)));
+  return text.includes("e") ? Number(value.toPrecision(3)).toFixed(20).replace(/0+$/, "").replace(/\.$/, "") : text;
+}
+function chartPath(series, width, height, scale2) {
+  const { t, tool_gap_m: gap } = series;
+  if (!Array.isArray(t) || t.length < 2) return "";
+  const span = t[t.length - 1] - t[0] || 1;
+  const top = (scale2 ?? Math.max(...gap)) || 1;
+  const round2 = (v3) => Math.round(v3 * 100) / 100;
+  return t.map((time, i2) => `${i2 ? "L" : "M"}${round2((time - t[0]) / span * width)},${round2(height - gap[i2] / top * height)}`).join(" ");
+}
+function armsOf(d) {
+  return Object.entries(d?.chains ?? {}).map(([name, c2]) => ({ name, ...c2 }));
+}
+var ARM_COLOURS = ["#e8eaee", "#ff7ab6", "#b6f07a", "#c9a7ff"];
+function csvRows(d) {
+  const rows = [];
+  const add = (item, value, unit, at3 = null, note = "") => {
+    rows.push({ item, value, unit, at_s: at3, note });
+  };
+  const tool = d.tool_deviation_m;
+  add("step", d.step_s, "s");
+  add("tool_deviation.max", tool.max, "m", tool.at_s);
+  add("tool_deviation.mean", tool.mean, "m");
+  add("shape_deviation", d.shape_deviation_m, "m");
+  for (const [name, j5] of Object.entries(d.joints)) {
+    add(`joints.${name}.max`, j5.max_rad, "rad", j5.at_s);
+    add(`joints.${name}.mean`, j5.mean_rad, "rad");
+  }
+  for (const [k5, v3] of Object.entries(d.duration_s)) add(`duration.${k5}`, v3, "s");
+  for (const [k5, v3] of Object.entries(d.jerk)) add(`jerk.${k5}`, v3, "m/s^3");
+  if (d.grip_threshold !== null && d.grip_threshold !== void 0) add("grip_threshold", d.grip_threshold, "rad", null, "\u30B0\u30EA\u30C3\u30D1\u30FC\u304C\u3053\u306E\u5024\u3092\u4E0B\u56DE\u3063\u305F\u3068\u304D\u3092\u3001\u3064\u304B\u3080\u77AC\u9593\u3068\u3059\u308B");
+  const foundNone = d.unknown.includes("grasps");
+  for (const [k5, v3] of Object.entries(d.grasp_counts)) add(`grasp_count.${k5}`, v3, "count", null, foundNone ? d.unknown_reasons.grasps ?? "" : "");
+  d.grasps.forEach((g, i2) => {
+    add(`grasps.${i2}.tool_gap`, g.tool_gap_m, "m", g.a_s);
+    add(`grasps.${i2}.b_s`, g.b_s, "s");
+  });
+  for (const name of d.unknown) add(`unknown.${name}`, null, "", null, d.unknown_reasons[name] ?? "");
+  for (const arm of armsOf(d)) {
+    add(`chains.${arm.name}.tool_deviation.max`, arm.max, "m", arm.at_s, arm.tip_link);
+    add(`chains.${arm.name}.tool_deviation.mean`, arm.mean, "m");
+  }
+  return rows;
+}
+function csvText(rows) {
+  const field = (v3) => {
+    const text = typeof v3 === "number" ? Number.isFinite(v3) ? String(v3) : "" : v3 === null || v3 === void 0 ? "" : String(v3);
+    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  };
+  const lines = [["item", "value", "unit", "at_s", "note"], ...rows.map((r2) => [r2.item, r2.value, r2.unit, r2.at_s, r2.note])];
+  return lines.map((line) => line.map(field).join(",")).join("\r\n") + "\r\n";
+}
+
 // src/pane/place-ui.ts
 function nameIn(row, language) {
   return row.display?.[language] || row.label;
@@ -53994,7 +54157,31 @@ function mountPlaceUi(opts) {
   const menuReplace = buttonOf("replace", "ps-button");
   const menuMove = buttonOf("moveTo", "ps-button");
   const menuRemove = buttonOf("removePlaced", "ps-button ps-danger");
-  menu.append(menuReplace, menuMove, menuRemove);
+  const menuColour = buttonOf("colourMenu", "ps-button");
+  const palette = document.createElement("div");
+  palette.className = "ps-pick-palette";
+  palette.hidden = true;
+  const colourNone = buttonOf("colourNone", "ps-button ps-small");
+  const swatches = PALETTE.map((colour) => {
+    const swatch = document.createElement("button");
+    swatch.type = "button";
+    swatch.className = "ps-compare-swatch";
+    swatch.dataset.colour = colour;
+    swatch.style.background = colour;
+    swatch.setAttribute("aria-label", colour);
+    swatch.title = colour;
+    return swatch;
+  });
+  const freeColour = document.createElement("input");
+  freeColour.type = "color";
+  function drawFreeColour() {
+    freeColour.setAttribute("aria-label", say("compareFreeColour"));
+    freeColour.title = say("compareFreeColour");
+  }
+  drawFreeColour();
+  onLang(drawFreeColour);
+  palette.append(colourNone, ...swatches, freeColour);
+  menu.append(menuReplace, menuMove, menuColour, menuRemove, palette);
   (opts.menuRoot ?? surface.parentElement)?.append(menu);
   const armed = () => carrying !== null || select.value !== "";
   const showArmed = () => opts.onArmed?.(armed());
@@ -54004,6 +54191,8 @@ function mountPlaceUi(opts) {
       return;
     }
     menuMove.hidden = !(picked && canMove(picked));
+    menuColour.hidden = !(picked && !isItem(picked));
+    palette.hidden = true;
     menu.hidden = false;
     const box = (menu.parentElement ?? surface).getBoundingClientRect();
     const left = at3.x - box.left + 14;
@@ -54113,6 +54302,38 @@ function mountPlaceUi(opts) {
     if (!id || playing() || !canMove(id)) return;
     moving = id;
     opts.say(say("moving"));
+  });
+  function drawPalette() {
+    const colour = picked ? colourOfDevice.get(picked) ?? null : null;
+    colourNone.setAttribute("aria-pressed", String(colour === null));
+    for (const swatch of swatches) swatch.setAttribute("aria-pressed", String(swatch.dataset.colour === colour));
+    if (colour) freeColour.value = colour;
+  }
+  async function paintPicked(colour) {
+    const id = picked;
+    if (!id || playing() || isItem(id) || colour !== null && !isColour(colour)) return;
+    const chosen = colour === null ? null : colour.toLowerCase();
+    colourNone.setAttribute("aria-pressed", String(chosen === null));
+    for (const swatch of swatches) swatch.setAttribute("aria-pressed", String(swatch.dataset.colour === chosen));
+    try {
+      await api2.post("scene/render", { id, colorHex: chosen });
+    } catch (e) {
+      fail(e);
+    }
+  }
+  menuColour.addEventListener("click", () => {
+    if (!picked || playing()) return;
+    drawPalette();
+    palette.hidden = !palette.hidden;
+  });
+  colourNone.addEventListener("click", () => {
+    void paintPicked(null);
+  });
+  for (const swatch of swatches) swatch.addEventListener("click", () => {
+    void paintPicked(swatch.dataset.colour ?? null);
+  });
+  freeColour.addEventListener("change", () => {
+    void paintPicked(freeColour.value);
   });
   menuRemove.addEventListener("click", () => {
     menu.hidden = true;
@@ -54280,10 +54501,12 @@ function mountPlaceUi(opts) {
   });
   let items = /* @__PURE__ */ new Set();
   const isItem = (id) => items.has(id);
+  let colourOfDevice = /* @__PURE__ */ new Map();
   function setScene(scene2, missing) {
     rows = placedRows(scene2, missing);
     drawDevices();
     items = new Set(scene2.devices.filter((d) => d.type === "item").map((d) => d.id));
+    colourOfDevice = new Map(scene2.devices.filter((d) => isColour(d.render?.colorHex)).map((d) => [d.id, String(d.render.colorHex).toLowerCase()]));
     if (picked !== null && !rowOf(picked)) pick(null);
     if (carrying && !rowOf(carrying.id)) {
       carrying = null;
@@ -54549,7 +54772,7 @@ async function readEpisode({ repo, episode, key = "observation.state", revision 
   if (rows.length !== to2 - from) throw refuse("bad-data", "the episode's rows are not where the dataset says");
   return finish(rows);
 }
-function motionOf(read, robot, limits) {
+function motionOf2(read, robot, limits) {
   const direct = robot.direct ?? {};
   const ranged = read.names.filter((n2) => robot.map[n2]);
   const column = (name) => read.names.indexOf(name);
@@ -54665,7 +54888,7 @@ function createDatasetReader(deps) {
     if (!robot) throw noRobot();
     let motion;
     try {
-      motion = motionOf(read, robot, limitsOf(bundle));
+      motion = motionOf2(read, robot, limitsOf(bundle));
     } catch (e) {
       throw new DatasetRefusal(e?.code === "units" ? "datasetUnits" : "datasetNoLimits", { product: robot.product });
     }
@@ -55796,7 +56019,7 @@ var GAP_S = 1;
 var SETTLE_S = 1;
 var FRAME_MAX_S = 0.1;
 var wrap = (rad) => Math.atan2(Math.sin(rad), Math.cos(rad));
-function motionOf2(product, bundle) {
+function motionOf3(product, bundle) {
   const data = bundle && typeof bundle === "object" ? bundle : {};
   if (typeof data.locomotion === "string" && data.locomotion && !Object.hasOwn(DEFAULTS, data.locomotion)) return null;
   const robotId = machineKey(product);
@@ -61444,168 +61667,6 @@ function sizeOf(bundle) {
 
 // src/pane/stage.ts
 init_solids();
-
-// src/pane/compare-rules.ts
-var isNumber = (v3) => typeof v3 === "number" && Number.isFinite(v3);
-var isObject = (v3) => typeof v3 === "object" && v3 !== null && !Array.isArray(v3);
-var bare = (product) => String(product ?? "").replace(/:[^/:]*$/, "");
-function isRecord(record) {
-  return isObject(record) && record.schemaVersion === 3 && Array.isArray(record.equipment?.devices) && Array.isArray(record.traces);
-}
-var devicesOf = (record) => Array.isArray(record?.equipment?.devices) ? record.equipment.devices.filter((d) => isObject(d) && typeof d.id === "string") : [];
-function motionOf3(record, deviceId) {
-  const samples = [];
-  for (const trace of Array.isArray(record?.traces) ? record.traces : []) {
-    if (trace?.deviceId !== deviceId || !Array.isArray(trace.samples)) continue;
-    for (const sample of trace.samples) {
-      if (!isNumber(sample?.t) || !isObject(sample.joints)) continue;
-      const joints2 = Object.fromEntries(Object.entries(sample.joints).filter(([, v3]) => isNumber(v3)));
-      if (Object.keys(joints2).length) samples.push({ t: sample.t, joints: joints2 });
-    }
-  }
-  samples.sort((p4, q4) => p4.t - q4.t);
-  const kept = samples.filter((sample, i2) => i2 === 0 || sample.t > samples[i2 - 1].t);
-  if (!kept.length) return null;
-  const names = [...new Set(kept.flatMap((sample) => Object.keys(sample.joints)))];
-  const joints = {};
-  for (const name of names) {
-    let last = kept.find((sample) => name in sample.joints).joints[name];
-    joints[name] = kept.map((sample) => {
-      if (name in sample.joints) last = sample.joints[name];
-      return last;
-    });
-  }
-  return { t: kept.map((sample) => sample.t - kept[0].t), joints };
-}
-var durationOf = (motion) => motion.t[motion.t.length - 1] - motion.t[0];
-function jointsAt(motion, t) {
-  const times2 = motion.t;
-  const last = times2.length - 1;
-  let lo = 0;
-  while (lo < last && times2[lo + 1] <= t) lo += 1;
-  const share = t <= times2[0] || lo === last ? 0 : (t - times2[lo]) / (times2[lo + 1] - times2[lo]);
-  const out = {};
-  for (const [name, values] of Object.entries(motion.joints)) {
-    out[name] = share > 0 ? values[lo] + (values[lo + 1] - values[lo]) * share : values[lo];
-  }
-  return out;
-}
-function namesOf(record) {
-  const nameOf = new Map(devicesOf(record).map((device) => [device.id, device.id]));
-  for (const [name, id] of Object.entries(record?.names ?? {})) if (typeof id === "string" && nameOf.has(id)) nameOf.set(id, name);
-  return nameOf;
-}
-function candidates(a, b3) {
-  const moving = (record) => devicesOf(record).filter((device) => typeof device.product === "string" && motionOf3(record, device.id) !== null);
-  const [movers, others] = [moving(a), moving(b3)];
-  const [nameA, nameB] = [namesOf(a), namesOf(b3)];
-  const taken = /* @__PURE__ */ new Set();
-  const partnerOf = /* @__PURE__ */ new Map();
-  const same = (p4, q4) => bare(p4.product) === bare(q4.product);
-  for (const device of movers) {
-    const named = others.find((o) => !taken.has(o.id) && same(o, device) && (nameB.get(o.id) === nameA.get(device.id) || o.id === device.id));
-    if (named) {
-      partnerOf.set(device.id, named);
-      taken.add(named.id);
-    }
-  }
-  for (const device of movers) {
-    if (partnerOf.has(device.id)) continue;
-    const next = others.find((o) => !taken.has(o.id) && same(o, device));
-    if (next) {
-      partnerOf.set(device.id, next);
-      taken.add(next.id);
-    }
-  }
-  return movers.filter((device) => partnerOf.has(device.id)).map((device) => ({ a: device.id, b: partnerOf.get(device.id).id, name: nameA.get(device.id), product: device.product }));
-}
-function standingOf(scene2, candidate) {
-  const robots = (scene2?.devices ?? []).filter((d) => d && d.type !== "item" && typeof d.id === "string" && bare(d.product) === bare(candidate.product));
-  const names = scene2?.names ?? {};
-  const named = Object.hasOwn(names, candidate.name) ? names[candidate.name] : void 0;
-  return (robots.find((d) => d.id === candidate.a) ?? robots.find((d) => d.id === named) ?? robots[0])?.id ?? null;
-}
-function chooseCandidate(list, standing, picked) {
-  if (!list.length) return null;
-  const at3 = picked === null ? -1 : standing.indexOf(picked);
-  if (at3 >= 0 && at3 < list.length) return { candidate: list[at3], said: false };
-  return { candidate: list[0], said: list.length > 1 };
-}
-var xyzOf = (v3) => Array.isArray(v3) && v3.length === 3 && v3.every(isNumber) ? [v3[0], v3[1], v3[2]] : [0, 0, 0];
-function poseOfDevice(record, deviceId) {
-  const pose = devicesOf(record).find((device) => device.id === deviceId)?.pose;
-  return { xyz: xyzOf(pose?.xyz), rpy: xyzOf(pose?.rpy) };
-}
-function poseOfStanding(scene2, id) {
-  const pose = id === null ? null : (scene2?.devices ?? []).find((d) => d && d.id === id)?.pose;
-  return pose && Array.isArray(pose.xyz) ? { xyz: xyzOf(pose.xyz), rpy: xyzOf(pose.rpy) } : null;
-}
-var placedOf = (pose) => ({ x: pose.xyz[0], y: pose.xyz[1], yaw: pose.rpy[2] });
-function labelOfSource(source) {
-  if (typeof source?.file === "string") return source.file;
-  if (typeof source?.ref === "string") return source.version === void 0 || source.version === null ? source.ref : `${source.ref}:${source.version}`;
-  return "";
-}
-var PALETTE = ["#ff8a3d", "#3d8bff", "#2fbf71", "#e5484d", "#a25ddc", "#f2c037", "#17b8be", "#8a8f98"];
-var DEFAULT_COLOURS = { a: "#ff8a3d", b: "#3d8bff" };
-var isColour = (v3) => typeof v3 === "string" && /^#[0-9a-f]{6}$/i.test(v3);
-function shownNumber(value) {
-  if (!isNumber(value)) return "\u2014";
-  const text = String(Number(value.toPrecision(3)));
-  return text.includes("e") ? Number(value.toPrecision(3)).toFixed(20).replace(/0+$/, "").replace(/\.$/, "") : text;
-}
-function chartPath(series, width, height, scale2) {
-  const { t, tool_gap_m: gap } = series;
-  if (!Array.isArray(t) || t.length < 2) return "";
-  const span = t[t.length - 1] - t[0] || 1;
-  const top = (scale2 ?? Math.max(...gap)) || 1;
-  const round2 = (v3) => Math.round(v3 * 100) / 100;
-  return t.map((time, i2) => `${i2 ? "L" : "M"}${round2((time - t[0]) / span * width)},${round2(height - gap[i2] / top * height)}`).join(" ");
-}
-function armsOf(d) {
-  return Object.entries(d?.chains ?? {}).map(([name, c2]) => ({ name, ...c2 }));
-}
-var ARM_COLOURS = ["#e8eaee", "#ff7ab6", "#b6f07a", "#c9a7ff"];
-function csvRows(d) {
-  const rows = [];
-  const add = (item, value, unit, at3 = null, note = "") => {
-    rows.push({ item, value, unit, at_s: at3, note });
-  };
-  const tool = d.tool_deviation_m;
-  add("step", d.step_s, "s");
-  add("tool_deviation.max", tool.max, "m", tool.at_s);
-  add("tool_deviation.mean", tool.mean, "m");
-  add("shape_deviation", d.shape_deviation_m, "m");
-  for (const [name, j5] of Object.entries(d.joints)) {
-    add(`joints.${name}.max`, j5.max_rad, "rad", j5.at_s);
-    add(`joints.${name}.mean`, j5.mean_rad, "rad");
-  }
-  for (const [k5, v3] of Object.entries(d.duration_s)) add(`duration.${k5}`, v3, "s");
-  for (const [k5, v3] of Object.entries(d.jerk)) add(`jerk.${k5}`, v3, "m/s^3");
-  if (d.grip_threshold !== null && d.grip_threshold !== void 0) add("grip_threshold", d.grip_threshold, "rad", null, "\u30B0\u30EA\u30C3\u30D1\u30FC\u304C\u3053\u306E\u5024\u3092\u4E0B\u56DE\u3063\u305F\u3068\u304D\u3092\u3001\u3064\u304B\u3080\u77AC\u9593\u3068\u3059\u308B");
-  const foundNone = d.unknown.includes("grasps");
-  for (const [k5, v3] of Object.entries(d.grasp_counts)) add(`grasp_count.${k5}`, v3, "count", null, foundNone ? d.unknown_reasons.grasps ?? "" : "");
-  d.grasps.forEach((g, i2) => {
-    add(`grasps.${i2}.tool_gap`, g.tool_gap_m, "m", g.a_s);
-    add(`grasps.${i2}.b_s`, g.b_s, "s");
-  });
-  for (const name of d.unknown) add(`unknown.${name}`, null, "", null, d.unknown_reasons[name] ?? "");
-  for (const arm of armsOf(d)) {
-    add(`chains.${arm.name}.tool_deviation.max`, arm.max, "m", arm.at_s, arm.tip_link);
-    add(`chains.${arm.name}.tool_deviation.mean`, arm.mean, "m");
-  }
-  return rows;
-}
-function csvText(rows) {
-  const field = (v3) => {
-    const text = typeof v3 === "number" ? Number.isFinite(v3) ? String(v3) : "" : v3 === null || v3 === void 0 ? "" : String(v3);
-    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-  };
-  const lines = [["item", "value", "unit", "at_s", "note"], ...rows.map((r2) => [r2.item, r2.value, r2.unit, r2.at_s, r2.note])];
-  return lines.map((line) => line.map(field).join(",")).join("\r\n") + "\r\n";
-}
-
-// src/pane/stage.ts
 var COLOURS = { sky: 15199991, gridMajor: 10135739, grid: 12832476, floor: 16751164 };
 var ABOVE_GRID = 4e-3;
 var HAND_COLOUR = 16751164;
@@ -61619,6 +61680,7 @@ var DEFAULT_BOX_COLOUR = "#8a8a8a";
 var FREE_ELEVATION = 1.45;
 var GHOST_OPACITY = 0.55;
 var isNumber2 = (v3) => typeof v3 === "number" && Number.isFinite(v3);
+var isObject2 = (v3) => typeof v3 === "object" && v3 !== null && !Array.isArray(v3);
 var isXyz = (v3) => Array.isArray(v3) && v3.length === 3 && v3.every(isNumber2);
 var own = (table, key) => table && Object.hasOwn(table, key) ? table[key] : void 0;
 var siteToRos = ({ x, y, z: z3 }) => [x, 0 - z3, y];
@@ -61700,7 +61762,50 @@ function createPaneStage(canvas2, opts) {
   const make3D = opts.make3D ?? lazy3D;
   const limits = () => geo || bg3d ? WIDE_DISTANCE_LIMITS : DISTANCE_LIMITS;
   function lookOf(device) {
-    return JSON.stringify([device.product ?? null, device.type ?? null, device.shape ?? null, device.render ?? null]);
+    let render = device.render ?? null;
+    if (device.type !== "item" && isObject2(render)) {
+      const { colorHex: _colour, ...rest } = render;
+      render = Object.keys(rest).length ? rest : null;
+    }
+    return JSON.stringify([device.product ?? null, device.type ?? null, device.shape ?? null, render]);
+  }
+  function colourOf(h) {
+    const colour = h.isItem ? null : h.device.render?.colorHex;
+    return isColour(colour) ? colour.toLowerCase() : null;
+  }
+  function unpaint(h) {
+    if (!h.paint) return;
+    for (const [mesh, material] of h.paint.own) mesh.material = material;
+    h.paint.material.dispose();
+    h.paint = null;
+  }
+  function paint(h) {
+    const colour = h.robot ? colourOf(h) : null;
+    if ((h.paint?.colour ?? null) === colour || carried.has(h.device.id)) return;
+    if (h.paint && colour) {
+      h.paint.material.color.set(colour);
+      h.paint.colour = colour;
+      return;
+    }
+    const mark = h.mark;
+    if (mark) for (const [mesh, material] of mark.materials) mesh.material = material;
+    unpaint(h);
+    if (colour) {
+      const material = new MeshStandardMaterial({ color: colour, metalness: 0.1, roughness: 0.6 });
+      const ownMaterials = /* @__PURE__ */ new Map();
+      h.robot.rosRoot.traverse((node) => {
+        if (!node.isMesh || !node.material) return;
+        ownMaterials.set(node, node.material);
+        node.material = Array.isArray(node.material) ? node.material.map(() => material) : material;
+      });
+      h.paint = { colour, material, own: ownMaterials };
+    }
+    if (mark) {
+      for (const mesh of mark.materials.keys()) {
+        mark.materials.set(mesh, mesh.material);
+        mesh.material = Array.isArray(mesh.material) ? mesh.material.map(() => markMaterials[mark.kind]) : markMaterials[mark.kind];
+      }
+    }
   }
   function setPose(h) {
     const xyz = isXyz(h.device.pose?.xyz) ? h.device.pose.xyz : [0, 0, 0];
@@ -61764,6 +61869,7 @@ function createPaneStage(canvas2, opts) {
     const h = held.get(id);
     if (!h) return;
     unmark(h);
+    unpaint(h);
     h.holder.parent?.remove(h.holder);
     disposeObject(h.holder);
     held.delete(id);
@@ -61799,12 +61905,13 @@ function createPaneStage(canvas2, opts) {
       h.holder.add(lift);
       h.robot = robot;
       h.legs = (() => {
-        const motion = motionOf2(product, robot.data);
+        const motion = motionOf3(product, robot.data);
         return motion ? createLegMotion(motion) : null;
       })();
       h.legs?.stand(robot, store.get(h.device.id)?.joints);
       measure(h);
       showState(h);
+      paint(h);
       showMark(h);
     } catch (error2) {
       if (builds.get(h.device.id) !== mine) return;
@@ -61862,7 +61969,7 @@ function createPaneStage(canvas2, opts) {
         holder.rotation.order = "ZYX";
         const isItem = device.type === "item";
         holder.visible = device.id !== hiddenId;
-        h = { device, look: lookOf(device), pose: "", holder, robot: null, isItem, mark: null, legs: null, size: null };
+        h = { device, look: lookOf(device), pose: "", holder, robot: null, isItem, mark: null, legs: null, size: null, paint: null };
         held.set(device.id, h);
         if (isItem) {
           holder.add(boxOf(device));
@@ -61871,6 +61978,7 @@ function createPaneStage(canvas2, opts) {
         } else if (typeof device.product === "string" && device.product) waits.push(buildInto(h, device.product));
       }
       h.device = device;
+      paint(h);
       const pose = JSON.stringify(device.pose ?? null);
       if (pose !== h.pose) {
         h.pose = pose;
@@ -62132,6 +62240,7 @@ function createPaneStage(canvas2, opts) {
         mesh.material = material;
       }
       carried.delete(id);
+      paint(h);
       setPose(h);
       showState(h);
       return;
@@ -63696,7 +63805,7 @@ function mountCompareUi(opts) {
       return;
     }
     const { candidate } = chose;
-    const motions = { a: motionOf3(a.record, candidate.a), b: motionOf3(b3.record, candidate.b) };
+    const motions = { a: motionOf(a.record, candidate.a), b: motionOf(b3.record, candidate.b) };
     const pose = poseOfStanding(scene2, standing[list.indexOf(candidate)]) ?? poseOfDevice(a.record, candidate.a);
     stop();
     const run = runs;

@@ -173,7 +173,7 @@ def run_trial(field_id: str, policy: str, *, episodes: int, out, seed: int = 0, 
     from .engines import make_field
     from .field import field_named
     from .heads import make_head
-    from .record import RecordWriter
+    from .record import RecordWriter, item_sizes
 
     out = Path(out)
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
@@ -202,7 +202,7 @@ def run_trial(field_id: str, policy: str, *, episodes: int, out, seed: int = 0, 
         for n in range(episodes):
             rng = np.random.default_rng(seed + n)  # episode n is its own seed: the same seed is the same start
             where = placement(vary, n, rng)
-            writer = RecordWriter(spec)
+            writer = RecordWriter(spec, sizes=item_sizes(field))
             got = run_episode(field, head, where, seconds=seconds, writer=writer)
             record = writer.record(f"{out.name} #{n}")
             rel = f"episodes/{n:04d}.record.json"

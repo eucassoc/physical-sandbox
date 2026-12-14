@@ -91,6 +91,20 @@ def test_an_episodes_record_is_read_by_the_stage_and_holds_the_cube_as_an_item(t
 
 
 @pytest.mark.sim_assets
+def test_every_item_of_every_written_record_has_its_size_three_numbers_more_than_zero(trial):
+    out, _ = trial
+    for line in trial_episodes(out):
+        record = json.loads((out / line["record"]).read_text())
+        items = [d for d in record["equipment"]["devices"] if d.get("type") == "item"]
+        assert sorted(d["id"] for d in items) == ["box-1", "table-1", "tray-1"]
+        for item in items:
+            size = item["shape"]["sizeM"]
+            assert isinstance(size, list) and len(size) == 3 and all(isinstance(v, float) and v > 0 for v in size), item
+        sizes = {d["id"]: d["shape"]["sizeM"] for d in items}
+        assert sizes["box-1"] == pytest.approx([0.04, 0.04, 0.04]) and sizes["tray-1"] == pytest.approx([0.14, 0.14, 0.04])
+
+
+@pytest.mark.sim_assets
 def test_the_same_seed_gives_the_same_starts_and_results(trial, tmp_path):
     out, _ = trial
     again = tmp_path / "again"

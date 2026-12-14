@@ -98,6 +98,29 @@ def test_placing_moving_and_removing_over_http(app):
     assert status == 200 and body["site"] == "local" and body["status"]["recorded"] == 1   # the move by hand is a state kept
 
 
+def test_a_placed_robot_is_given_a_colour_and_none_over_http_and_keeps_it_when_moved_written_and_opened(app):
+    ask(app, "scene/place", {"product": "cart", "xyz": [1, 1]})
+    status, body = ask(app, "scene/render", {"id": "cart-1", "colorHex": "#2FBF71"})
+    assert status == 200 and body["device"]["render"] == {"colorHex": "#2fbf71"}
+    assert ask(app, "scene")[1]["devices"][0]["render"] == {"colorHex": "#2fbf71"}
+    ask(app, "scene/place", {"id": "cart-1", "product": "cart", "xyz": [2, 2], "yaw": 1})
+    assert ask(app, "scene")[1]["devices"][0]["render"] == {"colorHex": "#2fbf71"}  # moved: the colour stays
+    record = json.loads(open(ask(app, "record/export", {})[1]["file"]).read())
+    assert record["equipment"]["devices"][0]["render"] == {"colorHex": "#2fbf71"}
+    assert json.loads(open(app.hub._scene_file).read())["devices"][0]["render"] == {"colorHex": "#2fbf71"}
+    status, body = ask(app, "scene/render", {"id": "cart-1", "colorHex": None})
+    assert status == 200 and "render" not in body["device"] and "render" not in ask(app, "scene")[1]["devices"][0]
+    assert ask(app, "stream/play", {"record": record, "file": "coloured.record.json"})[0] == 200
+    assert ask(app, "scene")[1]["devices"][0]["render"] == {"colorHex": "#2fbf71"}  # opened again: coloured
+    for bad in ({"id": "cart-1", "colorHex": "green"}, {"id": "cart-1", "colorHex": "#12345"}, {"id": "cart-1"}, {"id": "cart-1", "colorHex": 5}):
+        status, body = ask(app, "scene/render", bad)
+        assert (status, body["reason"], body["error"], body["message"]["en"]) == (
+            400, "bad-render", "色は #rrggbb の形（例: #ff8a3d）か、色なし（null）で指定してください",
+            "Give the colour as #rrggbb (for example #ff8a3d), or null for no colour"), bad
+    status, body = ask(app, "scene/render", {"id": "nobody", "colorHex": "#000000"})
+    assert (status, body["reason"]) == (404, "no-device")
+
+
 def test_the_site_is_set_by_name(app):
     assert ask(app, "scene/site", {"site": "tokyo"})[1]["site"] == "tokyo"
     assert ask(app, "scene/site", {"site": "a/b"})[1]["reason"] == "bad-site"

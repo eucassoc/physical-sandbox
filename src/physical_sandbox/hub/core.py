@@ -33,6 +33,8 @@ WORDS = {
     "bad-place": {"ja": "ロボットと置く位置（x, y）を指定してください", "en": "Give a robot and where to place it (x, y)"},
     "id-taken": {"ja": "その名前はもう使われています。別の名前を指定してください", "en": "That name is already in use. Give another name"},
     "no-device": {"ja": "その名前のロボットはありません", "en": "There is no robot of that name"},
+    "bad-render": {"ja": "色は #rrggbb の形（例: #ff8a3d）か、色なし（null）で指定してください",
+                   "en": "Give the colour as #rrggbb (for example #ff8a3d), or null for no colour"},
     "no-product": {"ja": "そのロボットは見つかりませんでした", "en": "That robot was not found"},
     "bad-goto": {"ja": "ロボットと行き先（x, y）を指定してください", "en": "Give a robot and where it goes (x, y)"},
     "playing": {"ja": "再生中は、床をクリックしてロボットを動かせません。再生を停止してから操作してください",
@@ -49,6 +51,7 @@ def refuse(status: int, reason: str, extra: dict | None = None, words: dict | No
 
 # ---- names, topics, states (PS.com's devices/state.js) ----
 
+_COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
 _NOT_IN_A_NAME = re.compile(r"[/+#\x00-\x1f\x7f]")
 _KINDS = ("state", "command", "event")
 
@@ -869,6 +872,27 @@ class Hub:
     def hand_stop_all(self) -> None:
         for name in list(self._runs):
             self.hand_stop(name)
+
+    def render(self, body: dict) -> dict:
+        """「色…」: ``{id, colorHex: "#rrggbb"}`` draws a placed device in that one colour, kept in its ``render.colorHex``;
+        ``colorHex: null`` takes the colour away (and ``render`` with it when nothing else is left in it). ``{device}``."""
+        device_id, colour = body.get("id"), body.get("colorHex", False)
+        if not (colour is None or (isinstance(colour, str) and _COLOUR.fullmatch(colour))):
+            raise refuse(400, "bad-render")
+        with self.lock:
+            devices = copy.deepcopy(self._scene["devices"])
+            at = next((i for i, d in enumerate(devices) if d["id"] == device_id), -1) if isinstance(device_id, str) else -1
+            if at < 0:
+                raise refuse(404, "no-device")
+            device = devices[at]
+            kept = {k: v for k, v in device["render"].items() if k != "colorHex"} if _is_object(device.get("render")) else {}
+            if colour is not None:
+                kept["colorHex"] = colour.lower()
+            device.pop("render", None)
+            if kept:
+                device["render"] = kept
+            self.set_scene({"devices": devices})
+            return {"device": copy.deepcopy(device)}
 
     def remove(self, body: dict) -> dict:
         device_id = body.get("id")

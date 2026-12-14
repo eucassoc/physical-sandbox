@@ -523,6 +523,7 @@ def merge_stream_into(base_record: dict, scene: dict, messages: list) -> dict:
       is the scene's when the scene stands it above the floor (a table top), and the record's when the scene has
       it on the floor (z 0: an arm standing on a table the scene does not show stays up there); a device with no
       pose takes the scene's;
+    - each device takes the scene's ``render`` (its colour, 「色…」), or loses it when the scene has none;
     - a device the scene has and the base does not is added, with the outside names the scene gives it;
 
     and everything else (every other top-level key, device, trace and field) stays as it was. A record older
@@ -547,6 +548,11 @@ def merge_stream_into(base_record: dict, scene: dict, messages: list) -> dict:
                         out["names"][name] = device_id
                 out["names"] = _ordered(out["names"])
             continue
+        # Its colour (「色…」, render) is the scene's: given there, written; taken away there, taken away
+        if "render" in wanted:
+            held["render"] = _clone(wanted["render"])
+        else:
+            held.pop("render", None)
         wanted_pose = wanted.get("pose")
         if not _is_object(wanted_pose) or not _is_xyz(wanted_pose.get("xyz")) or not _is_xyz(wanted_pose.get("rpy")):
             continue

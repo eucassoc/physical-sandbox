@@ -247,6 +247,26 @@ class MujocoField:
             raise ValueError(f"item '{item_id}' is not a box")
         return np.array(self.data.geom_xpos[geom]), np.array(self.model.geom_size[geom], dtype=np.float64) * 2.0
 
+    def item_size(self, item_id: str) -> list:
+        """``[x, y, z]`` (m): the box round all of an item's geoms, in the frame of the body they hang on (a body
+        item's own body; a geom item's body, the world for a table), so a turned item is no bigger. What a
+        recording writes as the item's ``shape.sizeM``."""
+        item = self._item(item_id)
+        model = self.model
+        lo, hi = np.full(3, np.inf), np.full(3, -np.inf)
+        for geom in item.geoms:
+            geom = int(geom)
+            centre, half = model.geom_aabb[geom][:3], model.geom_aabb[geom][3:]
+            turn = np.empty(9)
+            mujoco.mju_quat2Mat(turn, model.geom_quat[geom])
+            turn = turn.reshape(3, 3)
+            middle = model.geom_pos[geom] + turn @ centre
+            reach = np.abs(turn) @ half  # the half sizes of the geom's box, turned into the body's frame
+            lo, hi = np.minimum(lo, middle - reach), np.maximum(hi, middle + reach)
+        if not np.all(np.isfinite(lo)):
+            raise ValueError(f"item '{item_id}' has no geom")
+        return [float(v) for v in hi - lo]
+
     def touching(self, item_id: str) -> int:
         """How many finger bodies are in contact with the item."""
         geoms = {int(g) for g in self._item(item_id).geoms}

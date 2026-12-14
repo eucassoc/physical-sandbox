@@ -28,6 +28,16 @@ def test_the_cell_starts_at_its_rest_pose_with_the_cube_resting_on_the_table(fie
     assert field.dt == pytest.approx(1 / 30)
 
 
+def test_an_items_size_is_its_own_box_in_metres_whatever_way_it_faces(field):
+    assert np.allclose(field.item_size("box-1"), [0.04, 0.04, 0.04])     # a 4 cm cube
+    assert np.allclose(field.item_size("tray-1"), [0.14, 0.14, 0.04])    # the tray's floor and its four walls
+    _, table = field.item_box("table-1")
+    assert np.allclose(field.item_size("table-1"), table)
+    field.place_item("box-1", 0.0, 0.0, 45.0)
+    assert np.allclose(field.item_size("box-1"), [0.04, 0.04, 0.04])     # turned, it is no bigger
+    assert all(v > 0 for v in field.item_size("table-1"))
+
+
 def test_targets_move_the_arm_and_only_the_arm(field):
     cube = field.item_xyz("box-1").copy()
     q = field.joints()

@@ -10,7 +10,7 @@ from physical_sandbox.errors import InputError
 
 LISTS = {
     "lists": [{"id": "a1", "name": "", "default": True, "count": 2}, {"id": "b2", "name": "倉庫", "default": False, "count": 1}],
-    "auto": [{"id": "auto:own", "count": 1}, {"id": "auto:records", "count": 0}],
+    "auto": [{"id": "auto:records", "count": 0}],
 }
 ITEMS = {
     "a1": [{"item": "physical-sandbox/ur5", "version": "2", "status": "ok", "ref": "physical-sandbox/ur5:2",
@@ -39,7 +39,7 @@ def server(monkeypatch):
 
 def test_the_lists_are_read_with_the_automatic_ones_after(server):
     got = lists.all_lists("https://x", "tok")
-    assert [l["id"] for l in got] == ["a1", "b2", "auto:own", "auto:records"]
+    assert [l["id"] for l in got] == ["a1", "b2", "auto:records"]
     assert got[2]["auto"] is True
 
 
@@ -48,7 +48,6 @@ def test_a_list_is_named_by_its_id_its_name_default_own_or_records(server):
     assert lists.find_list(got, "b2")["id"] == "b2"
     assert lists.find_list(got, "倉庫")["id"] == "b2"
     assert lists.find_list(got, "default")["id"] == "a1"
-    assert lists.find_list(got, "own")["id"] == "auto:own"
     assert lists.find_list(got, "records")["id"] == "auto:records"
     with pytest.raises(InputError, match="no list"):
         lists.find_list(got, "nope")
@@ -73,7 +72,7 @@ def test_putting_in_sends_the_version_given_or_none(server):
 
 def test_an_automatic_list_is_not_changed_by_hand(server):
     with pytest.raises(InputError, match="automatic"):
-        lists.add("https://x", "tok", "auto:own", "a/b")
+        lists.add("https://x", "tok", "auto:records", "a/b")
     with pytest.raises(InputError, match="automatic"):
         lists.remove("https://x", "tok", "auto:records", "a/b")
 
@@ -103,7 +102,7 @@ def test_the_cli_lists_and_shows(server, monkeypatch, capsys):
     monkeypatch.setattr(lists, "signed_in_token", lambda base: "tok")
     assert cli.main(["lists"]) == 0
     out = capsys.readouterr().out
-    assert "* default list" in out and "倉庫" in out and "(own, automatic)" in out
+    assert "* default list" in out and "倉庫" in out and "(records, automatic)" in out
     assert cli.main(["list", "show", "倉庫"]) == 0
     assert "taro/cart:4" in capsys.readouterr().out
 
@@ -113,7 +112,7 @@ def test_the_mcp_tools_answer_and_say_signin_without_a_kept_token(server, monkey
 
     monkeypatch.setattr(mcp_server, "_list_token", lambda: "tok")
     got = json.loads(mcp_server.ps_lists())
-    assert [l["id"] for l in got["lists"]] == ["a1", "b2", "auto:own", "auto:records"]
+    assert [l["id"] for l in got["lists"]] == ["a1", "b2", "auto:records"]
     shown = json.loads(mcp_server.ps_list_show("倉庫"))
     assert shown["items"][0]["ref"] == "taro/cart:4"
     assert json.loads(mcp_server.ps_list_add("default", "taro/cart:4")) == {"ok": True, "list": "a1", "ref": "taro/cart:4"}

@@ -307,15 +307,15 @@ PS.com keeps lists of catalog items for your account; the stage's Place opens yo
 The same lists from here (signed in as `psbx push` is):
 
 ```sh
-psbx lists                                      # * marks the default; own and records are automatic
+psbx lists                                      # * marks the default; records is automatic
 psbx list show default                          # reference, name, size in mm
 psbx list add default physical-sandbox/so101    # held at the latest version now (:latest follows the newest)
 psbx list remove default physical-sandbox/so101
 psbx list pull default                          # every item into the cache, at the versions the list holds
 ```
 
-A list is named by its id, its name, `default`, `own` (what you registered) or `records` (what your records
-name); the last two are worked out by PS.com. A push also writes the item's outside size at its starting pose
+A list is named by its id, its name, `default` or `records` (what your records name); the last is worked out
+by PS.com. A push also writes the item's outside size at its starting pose
 (`sizeMm`) and a 256 x 256 `thumbnail.png` into the manifest, which the lists show; when one cannot be worked
 out, the push goes on without it and says so.
 

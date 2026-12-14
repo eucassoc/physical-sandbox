@@ -612,15 +612,15 @@ server.tool(description="Upload a machine folder, an object (one mesh and object
                         "base, only with over, is the version the record was made from: when the latest is "
                         "another one, nothing is saved and the error names the latest.")(ps_catalog_push)
 server.tool(description="The signed-in account's PS.com lists of catalog items: id, name, default, count; then the "
-                        "two automatic lists (own: what the account registered; records: what its records "
+                        "automatic list (records: what its records "
                         "name). The stage's Place opens the default list first.")(ps_lists)
 server.tool(description="One PS.com list's items: for each, the item (handle/name), the version held (or latest), "
                         "ref (handle/name:version to pull or place), status (ok, missing, private), names, "
-                        "sizeMm (length, width, height in mm) when known. list is an id, a name, default, own "
-                        "or records.")(ps_list_show)
+                        "sizeMm (length, width, height in mm) when known. list is an id, a name, default or "
+                        "records.")(ps_list_show)
 server.tool(description="Put a catalog item in a PS.com list: ref is handle/name[:version] (no version: the "
                         "latest as it is now; :latest: always the newest). Only when the person asked for it: "
-                        "the list is theirs. own and records cannot be changed.")(ps_list_add)
+                        "the list is theirs. records cannot be changed.")(ps_list_add)
 server.tool(description="Take an item (handle/name) out of a PS.com list; it stays in the catalog. Only when the "
                         "person asked for it.")(ps_list_remove)
 server.tool(description="Download every usable item of a PS.com list into the local cache, at the versions the list "

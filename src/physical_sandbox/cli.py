@@ -840,7 +840,7 @@ def _parser() -> argparse.ArgumentParser:
     li.set_defaults(run=_cmd_lists)
     lt = sub.add_parser("list", help="one PS.com list: show it, put an item in, take one out, pull its items")
     lsub = lt.add_subparsers(dest="list_command", required=True)
-    _LIST_HELP = "a list: its id, its name, default, own or records"
+    _LIST_HELP = "a list: its id, its name, default or records"
     lsh = lsub.add_parser("show", help="the list's items: reference, name, size")
     lsh.add_argument("list", help=_LIST_HELP)
     lsh.add_argument("--json", action="store_true", help="print the list as received")

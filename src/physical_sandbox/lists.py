@@ -2,9 +2,8 @@
 §7): read the account's lists, show one, put an item in or take it out, and pull a list's items into
 the cache.
 
-A list is named by its id, its name, ``default`` (the account's default list), ``own`` (the items
-the account registered) or ``records`` (the items its records name). The last two are worked out by
-PS.com and are not changed by hand.
+A list is named by its id, its name, ``default`` (the account's default list) or ``records`` (the
+items its records name). The last is worked out by PS.com and is not changed by hand.
 
 The API is PS.com's ``/api/lists`` (functions/api/lists/ there), signed in as ``psbx push`` is.
 """
@@ -17,7 +16,7 @@ from . import catalog
 from .errors import InputError
 from .push import PushError, _call, _signed_in
 
-AUTO = {"own": "auto:own", "records": "auto:records"}
+AUTO = {"records": "auto:records"}
 
 
 def signed_in_token(base: str) -> str:
@@ -35,7 +34,7 @@ def all_lists(base: str, token: str) -> list[dict]:
 
 
 def find_list(lists: list[dict], name: str) -> dict:
-    """The list ``name`` names: an id, a name, ``default``, ``own`` or ``records``."""
+    """The list ``name`` names: an id, a name, ``default`` or ``records``."""
     if name == "default":
         for l in lists:
             if l.get("default") and not l.get("auto"):
@@ -53,8 +52,6 @@ def find_list(lists: list[dict], name: str) -> dict:
 
 
 def label(lst: dict) -> str:
-    if lst["id"] == "auto:own":
-        return "own"
     if lst["id"] == "auto:records":
         return "records"
     return lst.get("name") or "default list"
@@ -67,7 +64,7 @@ def show(base: str, token: str, list_id: str) -> dict:
 
 def _refuse_auto(list_id: str) -> None:
     if list_id.startswith("auto:"):
-        raise InputError("an automatic list (own, records) is worked out by PS.com and not changed by hand")
+        raise InputError("the automatic list (records) is worked out by PS.com and not changed by hand")
 
 
 _REFUSED = {

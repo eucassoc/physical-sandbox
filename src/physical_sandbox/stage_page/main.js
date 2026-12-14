@@ -57303,7 +57303,6 @@ var WORDS = {
   placeBackToLists: { ja: "\u2190 \u30EA\u30B9\u30C8", en: "\u2190 Lists" },
   // 配置's lists (2026-12-14, PS.com stage-lists.js): the account's PS.com lists, then the pane's own two
   listDefault: { ja: "\u30C7\u30D5\u30A9\u30EB\u30C8\u306E\u30EA\u30B9\u30C8", en: "Default list" },
-  listOwn: { ja: "\u81EA\u5206\u306E\u767B\u9332", en: "My registrations" },
   listRecords: { ja: "\u8A18\u9332\u3067\u4F7F\u3063\u305F\u7269", en: "Used in my records" },
   listLocal: { ja: "\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306E\u30D5\u30A9\u30EB\u30C0", en: "Folders on this computer" },
   listUnreadable: { ja: "\u30EA\u30B9\u30C8\u3092\u8AAD\u3081\u307E\u305B\u3093\u3067\u3057\u305F", en: "The list could not be read" },
@@ -60575,8 +60574,7 @@ function listLabelsOf(answer, words) {
   }
   for (const l of Array.isArray(answer.auto) ? answer.auto : []) {
     const id = idOf(l);
-    if (id === "auto:own") out.push({ id, label: words.own });
-    else if (id === "auto:records") out.push({ id, label: words.records });
+    if (id === "auto:records") out.push({ id, label: words.records });
   }
   return out;
 }
@@ -60704,7 +60702,7 @@ function mountPlaceMenu({ button, groupsOf, onPick, words, doc = globalThis.docu
 }
 
 // src/pane/place-ui.ts
-var listWords = () => ({ defaultName: say("listDefault"), own: say("listOwn"), records: say("listRecords"), local: say("listLocal") });
+var listWords = () => ({ defaultName: say("listDefault"), records: say("listRecords"), local: say("listLocal") });
 function nameIn(row, language) {
   return row.display?.[language] || row.label;
 }
@@ -60858,7 +60856,6 @@ function mountPlaceUi(opts) {
   }) : null;
   function relabel(l) {
     const w = listWords();
-    if (l.id === "auto:own") return w.own;
     if (l.id === "auto:records") return w.records;
     return l.label === listWords().defaultName || !l.label ? w.defaultName : l.label;
   }

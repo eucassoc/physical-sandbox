@@ -35,6 +35,8 @@ WORDS = {
     "no-device": {"ja": "その名前のロボットはありません", "en": "There is no robot of that name"},
     "bad-render": {"ja": "色は #rrggbb の形（例: #ff8a3d）か、色なし（null）で指定してください",
                    "en": "Give the colour as #rrggbb (for example #ff8a3d), or null for no colour"},
+    "bad-render-kind": {"ja": "見た目は kind に \"plain\"（色なし）か \"product\"（色あり）、または colorHex に色を指定してください",
+                        "en": 'Give kind as "plain" (no colour) or "product" (product colours), or a colour in colorHex'},
     "no-product": {"ja": "そのロボットは見つかりませんでした", "en": "That robot was not found"},
     "bad-goto": {"ja": "ロボットと行き先（x, y）を指定してください", "en": "Give a robot and where it goes (x, y)"},
     "playing": {"ja": "再生中は、床をクリックしてロボットを動かせません。再生を停止してから操作してください",
@@ -874,10 +876,16 @@ class Hub:
             self.hand_stop(name)
 
     def render(self, body: dict) -> dict:
-        """「色…」: ``{id, colorHex: "#rrggbb"}`` draws a placed device in that one colour, kept in its ``render.colorHex``;
-        ``colorHex: null`` takes the colour away (and ``render`` with it when nothing else is left in it). ``{device}``."""
+        """「色…」: how a placed device is drawn, kept in its ``render``. ``{id, colorHex: "#rrggbb"}``: in that one colour
+        (``render.colorHex``; a ``kind`` of plain or product goes); ``colorHex: null`` takes the colour only away (and
+        ``render`` with it when nothing else is left in it). ``{id, kind: "plain"}``: 色なし, ``render`` is ``{kind: "plain"}``;
+        ``{id, kind: "product"}``: 色あり, ``render`` is taken away (no render is drawn in the product's colours). ``{device}``."""
         device_id, colour = body.get("id"), body.get("colorHex", False)
-        if not (colour is None or (isinstance(colour, str) and _COLOUR.fullmatch(colour))):
+        kind = body.get("kind")
+        if "kind" in body:
+            if kind not in ("plain", "product") or "colorHex" in body:
+                raise refuse(400, "bad-render-kind")
+        elif not (colour is None or (isinstance(colour, str) and _COLOUR.fullmatch(colour))):
             raise refuse(400, "bad-render")
         with self.lock:
             devices = copy.deepcopy(self._scene["devices"])
@@ -885,9 +893,16 @@ class Hub:
             if at < 0:
                 raise refuse(404, "no-device")
             device = devices[at]
-            kept = {k: v for k, v in device["render"].items() if k != "colorHex"} if _is_object(device.get("render")) else {}
-            if colour is not None:
-                kept["colorHex"] = colour.lower()
+            if kind == "plain":
+                kept = {"kind": "plain"}
+            elif kind == "product":
+                kept = {}
+            else:
+                was = device["render"] if _is_object(device.get("render")) else {}
+                # A colour takes the place of a kind of look; null takes the colour only
+                kept = {k: v for k, v in was.items() if k != "colorHex" and not (colour is not None and k == "kind" and v in ("plain", "product"))}
+                if colour is not None:
+                    kept["colorHex"] = colour.lower()
             device.pop("render", None)
             if kept:
                 device["render"] = kept

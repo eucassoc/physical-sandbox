@@ -77,8 +77,8 @@ the browser's language.
   them, put them on a table top, remove them. Click a robot to pick it (置き直す Re-place, 移動 Move, 色… Colour, 削除 Delete
   come up beside it; ← → turn it). 移動, for a robot that drives, starts a move mode: each click on the floor
   sends it there the way its kind moves, until Esc, a right-click or a click on it again. A click away from
-  the robots lets go. 色… paints the whole robot in one colour (色なし, eight swatches, or any colour), kept in
-  the record.
+  the robots lets go. 色… gives 色なし (plain), 色あり (the product's colours, from its URDF; a robot is placed
+  so) or any colour (eight swatches or a colour of your own), kept in the record.
 - **記録 (Record)**: 記録を開く… (Open a record…) takes a record file, with 位置 (Position) and 動き (Motion): with
   its position the stage is stood as the record has it; with its motion alone what you placed stays where it is
   and moves as the record's robots did. 試験の回を開く… (Open an episode of a trial…) lists the episodes of the

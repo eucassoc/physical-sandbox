@@ -185,6 +185,16 @@ def test_saving_over_takes_the_colour_the_scene_gives_a_device_and_takes_it_away
     assert merge_stream_into(base, opened["scene"], []) == kept
 
 
+def test_saving_over_keeps_a_device_drawn_plain_and_takes_it_away_when_the_scene_has_no_render():
+    base = {"schemaVersion": 3, "equipment": {"site": {"id": "yard"}, "devices": [ARM, ROVER]}, "names": {"left": "so101-1", "scout-1": "scout-1"},
+            "traces": []}
+    opened = record_to_messages(base)
+    plain = merge_stream_into(base, {**opened["scene"], "devices": [{**ARM, "render": {"kind": "plain"}}, ROVER]}, [])
+    assert plain["equipment"]["devices"][0]["render"] == {"kind": "plain"}
+    assert record_to_messages(plain)["scene"]["devices"][0]["render"] == {"kind": "plain"}
+    assert "render" not in merge_stream_into(plain, opened["scene"], [])["equipment"]["devices"][0]
+
+
 def test_a_version_2_record_opens_with_its_placed_robot_as_a_device_and_a_version_3_record_is_used_as_it_is():
     v2 = {"schemaVersion": 2, "equipment": {"site": {"id": "yard"}, "devices": [{"id": "cam-1", "product": "mycam", "parent": "site"}]},
           "placements": [{"assetId": "a1", "robotId": "mybot", "x": 1, "y": 0, "z": -2, "yaw": 0}],

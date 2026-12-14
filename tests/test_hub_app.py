@@ -121,6 +121,31 @@ def test_a_placed_robot_is_given_a_colour_and_none_over_http_and_keeps_it_when_m
     assert (status, body["reason"]) == (404, "no-device")
 
 
+def test_a_placed_robot_is_drawn_plain_or_in_its_product_colours_by_kind_over_http_and_plain_is_kept_when_written_and_opened(app):
+    ask(app, "scene/place", {"product": "cart", "xyz": [1, 1]})
+    assert "render" not in ask(app, "scene")[1]["devices"][0]  # placed: no render, the product colours
+    status, body = ask(app, "scene/render", {"id": "cart-1", "kind": "plain"})
+    assert status == 200 and body["device"]["render"] == {"kind": "plain"}
+    assert ask(app, "scene")[1]["devices"][0]["render"] == {"kind": "plain"}
+    record = json.loads(open(ask(app, "record/export", {})[1]["file"]).read())
+    assert record["equipment"]["devices"][0]["render"] == {"kind": "plain"}
+    assert json.loads(open(app.hub._scene_file).read())["devices"][0]["render"] == {"kind": "plain"}
+    assert ask(app, "scene/render", {"id": "cart-1", "colorHex": "#E5484D"})[1]["device"]["render"] == {"colorHex": "#e5484d"}  # a colour replaces the kind
+    assert ask(app, "scene/render", {"id": "cart-1", "kind": "plain"})[1]["device"]["render"] == {"kind": "plain"}  # plain replaces the colour
+    status, body = ask(app, "scene/render", {"id": "cart-1", "kind": "product"})
+    assert status == 200 and "render" not in body["device"] and "render" not in ask(app, "scene")[1]["devices"][0]
+    assert ask(app, "stream/play", {"record": record, "file": "plain.record.json"})[0] == 200
+    assert ask(app, "scene")[1]["devices"][0]["render"] == {"kind": "plain"}  # opened again: plain
+    for bad in ({"id": "cart-1", "kind": "surface"}, {"id": "cart-1", "kind": 5}, {"id": "cart-1", "kind": None},
+                {"id": "cart-1", "kind": "plain", "colorHex": "#000000"}):
+        status, body = ask(app, "scene/render", bad)
+        assert (status, body["reason"], body["error"], body["message"]["en"]) == (
+            400, "bad-render-kind", "見た目は kind に \"plain\"（色なし）か \"product\"（色あり）、または colorHex に色を指定してください",
+            'Give kind as "plain" (no colour) or "product" (product colours), or a colour in colorHex'), bad
+    status, body = ask(app, "scene/render", {"id": "nobody", "kind": "plain"})
+    assert (status, body["reason"]) == (404, "no-device")
+
+
 def test_the_site_is_set_by_name(app):
     assert ask(app, "scene/site", {"site": "tokyo"})[1]["site"] == "tokyo"
     assert ask(app, "scene/site", {"site": "a/b"})[1]["reason"] == "bad-site"

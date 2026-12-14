@@ -57284,9 +57284,12 @@ var WORDS = {
   replace: { ja: "\u7F6E\u304D\u76F4\u3059", en: "Re-place" },
   moveTo: { ja: "\u79FB\u52D5", en: "Move" },
   removePlaced: { ja: "\u524A\u9664", en: "Delete" },
-  // 色… (2e, 2026-12-14): the picked robot in one colour, or as it is
+  // 色… (2e, 2026-12-14): the picked robot plain, in its product's colours, or in one colour
   colourMenu: { ja: "\u8272\u2026", en: "Colour\u2026" },
   colourNone: { ja: "\u8272\u306A\u3057", en: "No colour" },
+  // 色あり (design §14): the product's own colours from its bundle, or why they cannot be shown
+  colourProduct: { ja: "\u8272\u3042\u308A", en: "Product colours" },
+  colourNoProduct: { ja: "\u3053\u306E\u88FD\u54C1\u306B\u306F\u914D\u8272\u306E\u30C7\u30FC\u30BF\u304C\u3042\u308A\u307E\u305B\u3093", en: "This product has no colour data" },
   // PS.com video.picked / video.pickedStill / video.moving (2026-12-13: sending is 「移動」's; a click away from the robots lets go)
   picked: { ja: "\u300C\u79FB\u52D5\u300D\u3067\u884C\u304D\u5148\u3092\u6307\u5B9A\u3001\u300C\u7F6E\u304D\u76F4\u3059\u300D\u3067\u7F6E\u304D\u5834\u6240\u3092\u5909\u3048\u307E\u3059\u3002\u2190 \u2192 \u3067\u5411\u304D\u3092\u5909\u3048\u307E\u3059\u3002\u30ED\u30DC\u30C3\u30C8\u306E\u306A\u3044\u6240\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u9078\u629E\u3092\u5916\u3057\u307E\u3059", en: "Move sends it somewhere, Re-place puts it somewhere else. \u2190 \u2192 turn it. Click away from the robots to let go" },
   pickedStill: { ja: "\u300C\u7F6E\u304D\u76F4\u3059\u300D\u3067\u7F6E\u304D\u5834\u6240\u3092\u5909\u3048\u307E\u3059\u3002\u2190 \u2192 \u3067\u5411\u304D\u3092\u5909\u3048\u307E\u3059\u3002\u30ED\u30DC\u30C3\u30C8\u306E\u306A\u3044\u6240\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u9078\u629E\u3092\u5916\u3057\u307E\u3059", en: "Re-place puts it somewhere else. \u2190 \u2192 turn it. Click away from the robots to let go" },
@@ -60651,6 +60654,11 @@ function clickPlan({ hit, selected, moving, floor: floor2 }) {
   if (moving) return floor2 ? "send" : "none";
   return "clear";
 }
+function choiceOf(render) {
+  const r2 = render;
+  if (isColour(r2?.colorHex)) return String(r2.colorHex).toLowerCase();
+  return r2?.kind === "plain" ? "plain" : "product";
+}
 function mountPlaceUi(opts) {
   const { api: api2, select, surface, stage: stage2 } = opts;
   const playing = () => opts.playing?.() === true;
@@ -60766,6 +60774,10 @@ function mountPlaceUi(opts) {
   palette.className = "ps-pick-palette";
   palette.hidden = true;
   const colourNone = buttonOf("colourNone", "ps-button ps-small");
+  const colourProduct = buttonOf("colourProduct", "ps-button ps-small");
+  const colourNote = document.createElement("span");
+  colourNote.className = "ps-pick-note";
+  colourNote.hidden = true;
   const swatches = PALETTE.map((colour) => {
     const swatch = document.createElement("button");
     swatch.type = "button";
@@ -60784,7 +60796,7 @@ function mountPlaceUi(opts) {
   }
   drawFreeColour();
   onLang(drawFreeColour);
-  palette.append(colourNone, ...swatches, freeColour);
+  palette.append(colourNone, colourProduct, ...swatches, freeColour, colourNote);
   menu.append(menuReplace, menuMove, menuColour, menuRemove, palette);
   (opts.menuRoot ?? surface.parentElement)?.append(menu);
   const armed = () => carrying !== null || select.value !== "";
@@ -60907,20 +60919,38 @@ function mountPlaceUi(opts) {
     moving = id;
     opts.say(say("moving"));
   });
-  function drawPalette() {
-    const colour = picked ? colourOfDevice.get(picked) ?? null : null;
-    colourNone.setAttribute("aria-pressed", String(colour === null));
-    for (const swatch of swatches) swatch.setAttribute("aria-pressed", String(swatch.dataset.colour === colour));
-    if (colour) freeColour.value = colour;
+  const canProduct = () => !(picked && stage2.hasProductLook?.(picked) === false);
+  function pressChoice(choice) {
+    const shown2 = choice === "product" && !canProduct() ? "plain" : choice;
+    colourNone.setAttribute("aria-pressed", String(shown2 === "plain"));
+    colourProduct.setAttribute("aria-pressed", String(shown2 === "product"));
+    for (const swatch of swatches) swatch.setAttribute("aria-pressed", String(swatch.dataset.colour === shown2));
   }
-  async function paintPicked(colour) {
+  function drawProduct() {
+    const can = canProduct();
+    colourProduct.disabled = !can;
+    colourProduct.title = can ? "" : say("colourNoProduct");
+    if (can) colourProduct.removeAttribute("aria-label");
+    else colourProduct.setAttribute("aria-label", lang() === "ja" ? `${say("colourProduct")}\uFF08${say("colourNoProduct")}\uFF09` : `${say("colourProduct")} (${say("colourNoProduct")})`);
+    colourNote.textContent = say("colourNoProduct");
+    colourNote.hidden = can;
+  }
+  onLang(drawProduct);
+  function drawPalette() {
+    const choice = picked ? choiceOfDevice.get(picked) ?? "product" : "product";
+    drawProduct();
+    pressChoice(choice);
+    if (isColour(choice)) freeColour.value = choice;
+  }
+  async function choose(choice) {
     const id = picked;
-    if (!id || playing() || isItem(id) || colour !== null && !isColour(colour)) return;
-    const chosen = colour === null ? null : colour.toLowerCase();
-    colourNone.setAttribute("aria-pressed", String(chosen === null));
-    for (const swatch of swatches) swatch.setAttribute("aria-pressed", String(swatch.dataset.colour === chosen));
+    if (!id || playing() || isItem(id)) return;
+    if (choice === "product" && !canProduct()) return;
+    if (choice !== "plain" && choice !== "product" && !isColour(choice)) return;
+    const chosen = choice === "plain" || choice === "product" ? choice : choice.toLowerCase();
+    pressChoice(chosen);
     try {
-      await api2.post("scene/render", { id, colorHex: chosen });
+      await api2.post("scene/render", chosen === "plain" || chosen === "product" ? { id, kind: chosen } : { id, colorHex: chosen });
     } catch (e) {
       fail(e);
     }
@@ -60931,13 +60961,16 @@ function mountPlaceUi(opts) {
     palette.hidden = !palette.hidden;
   });
   colourNone.addEventListener("click", () => {
-    void paintPicked(null);
+    void choose("plain");
+  });
+  colourProduct.addEventListener("click", () => {
+    void choose("product");
   });
   for (const swatch of swatches) swatch.addEventListener("click", () => {
-    void paintPicked(swatch.dataset.colour ?? null);
+    if (swatch.dataset.colour) void choose(swatch.dataset.colour);
   });
   freeColour.addEventListener("change", () => {
-    void paintPicked(freeColour.value);
+    void choose(freeColour.value);
   });
   menuRemove.addEventListener("click", () => {
     menu.hidden = true;
@@ -61105,12 +61138,12 @@ function mountPlaceUi(opts) {
   });
   let items = /* @__PURE__ */ new Set();
   const isItem = (id) => items.has(id);
-  let colourOfDevice = /* @__PURE__ */ new Map();
+  let choiceOfDevice = /* @__PURE__ */ new Map();
   function setScene(scene2, missing) {
     rows = placedRows(scene2, missing);
     drawDevices();
     items = new Set(scene2.devices.filter((d) => d.type === "item").map((d) => d.id));
-    colourOfDevice = new Map(scene2.devices.filter((d) => isColour(d.render?.colorHex)).map((d) => [d.id, String(d.render.colorHex).toLowerCase()]));
+    choiceOfDevice = new Map(scene2.devices.map((d) => [d.id, choiceOf(d.render)]));
     if (picked !== null && !rowOf(picked)) pick(null);
     if (carrying && !rowOf(carrying.id)) {
       carrying = null;
@@ -68691,6 +68724,33 @@ var lazy3D = (kind, args) => {
     }
   };
 };
+var PLAIN_LOOK = { color: 13028048, metalness: 0.15, roughness: 0.62 };
+var isOpacity = (v3) => isNumber2(v3) && v3 >= 0 && v3 < 1;
+function hasProductColours(bundle) {
+  const links = bundle?.links;
+  if (!isObject2(links)) return false;
+  return Object.values(links).some((link) => Array.isArray(link?.visuals) && link.visuals.some((v3) => isColour(v3?.colorHex) || typeof v3?.texture === "string" && v3.texture !== ""));
+}
+function visualsOf(robot) {
+  const found = /* @__PURE__ */ new Map();
+  for (const [name, link] of Object.entries(robot?.data?.links ?? {})) {
+    const group = robot.linkGroups?.get(name);
+    const visuals = Array.isArray(link?.visuals) ? link.visuals : [];
+    if (!group || visuals.length === 0) continue;
+    const meshes = group.children.filter((c2) => c2.isMesh);
+    const short = meshes.length < visuals.length;
+    let i2 = 0;
+    for (const visual of visuals) {
+      const mesh = meshes[i2];
+      if (!mesh) break;
+      const xyz = isXyz(visual?.origin?.xyz) ? visual.origin.xyz : [0, 0, 0];
+      if (short && mesh.position.distanceTo(new Vector3(xyz[0], xyz[1], xyz[2])) > 1e-6) continue;
+      found.set(mesh, visual);
+      i2 += 1;
+    }
+  }
+  return found;
+}
 function createPaneStage(canvas2, opts) {
   const build = opts.robotBuild ?? robot_build_exports;
   const fetchImpl = opts.fetchImpl ?? ((url, init) => fetch(url, init));
@@ -68730,41 +68790,77 @@ function createPaneStage(canvas2, opts) {
     let render = device.render ?? null;
     if (device.type !== "item" && isObject2(render)) {
       const { colorHex: _colour, ...rest } = render;
+      if (rest.kind === "plain" || rest.kind === "product") delete rest.kind;
       render = Object.keys(rest).length ? rest : null;
     }
     return JSON.stringify([device.product ?? null, device.type ?? null, device.shape ?? null, render]);
   }
-  function colourOf(h) {
-    const colour = h.isItem ? null : h.device.render?.colorHex;
-    return isColour(colour) ? colour.toLowerCase() : null;
+  function skinOf(h) {
+    const render = h.device.render;
+    if (isColour(render?.colorHex)) return render.colorHex.toLowerCase();
+    return render?.kind === "plain" ? "plain" : "product";
   }
-  function unpaint(h) {
-    if (!h.paint) return;
-    for (const [mesh, material] of h.paint.own) mesh.material = material;
-    h.paint.material.dispose();
-    h.paint = null;
+  function unskin(h) {
+    if (!h.skin) return;
+    for (const [mesh, material] of h.skin.own) mesh.material = material;
+    for (const material of h.skin.made) material.dispose();
+    h.skin = null;
+  }
+  function materialsOf(h, key, own2) {
+    const of = /* @__PURE__ */ new Map();
+    const made = [];
+    if (key !== "product") {
+      const material = key === "plain" ? new MeshStandardMaterial(PLAIN_LOOK) : new MeshStandardMaterial({ color: key, metalness: 0.1, roughness: 0.6 });
+      made.push(material);
+      for (const mesh of own2.keys()) of.set(mesh, material);
+      return { of, made };
+    }
+    const visuals = visualsOf(h.robot);
+    const byColour = /* @__PURE__ */ new Map();
+    for (const [mesh, material] of own2) {
+      const visual = visuals.get(mesh);
+      if (!isColour(visual?.colorHex) || typeof visual?.texture === "string" && visual.texture !== "") {
+        of.set(mesh, material);
+        continue;
+      }
+      const opacity = isOpacity(visual.opacity) ? visual.opacity : 1;
+      const name = `${visual.colorHex.toLowerCase()} ${opacity}`;
+      let coloured = byColour.get(name);
+      if (!coloured) {
+        coloured = new MeshStandardMaterial({
+          color: visual.colorHex.toLowerCase(),
+          metalness: PLAIN_LOOK.metalness,
+          roughness: PLAIN_LOOK.roughness,
+          ...opacity < 1 ? { transparent: true, opacity, depthWrite: false } : {}
+        });
+        byColour.set(name, coloured);
+        made.push(coloured);
+      }
+      of.set(mesh, coloured);
+    }
+    return { of, made };
   }
   function paint(h) {
-    const colour = h.robot ? colourOf(h) : null;
-    if ((h.paint?.colour ?? null) === colour || carried.has(h.device.id)) return;
-    if (h.paint && colour) {
-      h.paint.material.color.set(colour);
-      h.paint.colour = colour;
+    if (!h.robot || carried.has(h.device.id)) return;
+    const key = skinOf(h);
+    if (h.skin?.key === key) return;
+    if (h.skin && isColour(h.skin.key) && isColour(key)) {
+      h.skin.made[0].color.set(key);
+      h.skin.key = key;
       return;
     }
     const mark = h.mark;
     if (mark) for (const [mesh, material] of mark.materials) mesh.material = material;
-    unpaint(h);
-    if (colour) {
-      const material = new MeshStandardMaterial({ color: colour, metalness: 0.1, roughness: 0.6 });
-      const ownMaterials = /* @__PURE__ */ new Map();
-      h.robot.rosRoot.traverse((node2) => {
-        if (!node2.isMesh || !node2.material) return;
-        ownMaterials.set(node2, node2.material);
-        node2.material = Array.isArray(node2.material) ? node2.material.map(() => material) : material;
-      });
-      h.paint = { colour, material, own: ownMaterials };
+    unskin(h);
+    const own2 = /* @__PURE__ */ new Map();
+    h.robot.rosRoot.traverse((node2) => {
+      if (node2.isMesh && node2.material) own2.set(node2, node2.material);
+    });
+    const { of, made } = materialsOf(h, key, own2);
+    for (const [mesh, material] of of) {
+      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(() => material) : material;
     }
+    h.skin = { key, made, own: own2 };
     if (mark) {
       for (const mesh of mark.materials.keys()) {
         mark.materials.set(mesh, mesh.material);
@@ -68834,7 +68930,7 @@ function createPaneStage(canvas2, opts) {
     const h = held.get(id);
     if (!h) return;
     unmark(h);
-    unpaint(h);
+    unskin(h);
     h.holder.parent?.remove(h.holder);
     disposeObject(h.holder);
     held.delete(id);
@@ -68934,7 +69030,7 @@ function createPaneStage(canvas2, opts) {
         holder.rotation.order = "ZYX";
         const isItem = device.type === "item";
         holder.visible = device.id !== hiddenId;
-        h = { device, look: lookOf(device), pose: "", holder, robot: null, isItem, mark: null, legs: null, size: null, paint: null };
+        h = { device, look: lookOf(device), pose: "", holder, robot: null, isItem, mark: null, legs: null, size: null, skin: null };
         held.set(device.id, h);
         if (isItem) {
           holder.add(boxOf(device));
@@ -69733,6 +69829,10 @@ function createPaneStage(canvas2, opts) {
     carry,
     footprintOf,
     drives,
+    hasProductLook: (id) => {
+      const h = held.get(id);
+      return h?.robot ? hasProductColours(h.robot.data) : null;
+    },
     whereIs,
     headingOf,
     missing: () => missingList.map((m3) => ({ ...m3 })),

@@ -1,6 +1,7 @@
 """The display bundle: what the browser draws a machine from, made from its URDF.
 
-The browser never reads URDF. It assembles ``bundle.json`` (links with their visual meshes, joints, chains)
+The browser never reads URDF. It assembles ``bundle.json`` (links with their visual meshes, each with its URDF colour
+``colorHex`` and ``opacity`` when the URDF gives one, joints, chains)
 and fetches each mesh as an RBM1 binary from ``assets/``. Ported from the old open build's
 ``tools/web_mesh.py`` and ``tools/export-web-robots.py`` (the bundle's keys are those of ``app/data/<id>.json``)
 and ``robots/mesh_convert.py`` / ``robots/mesh_bake.py`` (reading STL, DAE and OBJ; baking a mesh scale).
@@ -426,6 +427,38 @@ def parse_origin(element) -> dict:
             "rpy": [float(v) for v in (element.get("rpy") or "0 0 0").split()]}
 
 
+def _channel(value: float) -> int:
+    """0..1 -> 0..255, halves rounded up (0.7 -> 179) after rounding away float noise."""
+    return int(math.floor(round(min(max(value, 0.0), 1.0) * 255, 6) + 0.5))
+
+
+def visual_colour(visual, named: dict) -> dict:
+    """A visual's product colour from its <material>: ``{"colorHex": "#rrggbb"}``, with ``"opacity"`` only below 1.
+
+    The colour inside the visual's own <material> wins; otherwise that of the robot's top-level <material> of the
+    same name. No colour (no material, a texture only, an rgba that is not 3 or 4 numbers) gives {}: no field.
+    """
+    material = visual.find("material")
+    if material is None:
+        return {}
+    colour = material.find("color")
+    if colour is None and material.get("name") in named:
+        colour = named[material.get("name")].find("color")
+    if colour is None or not colour.get("rgba"):
+        return {}
+    try:
+        rgba = [float(v) for v in colour.get("rgba").split()]
+    except ValueError:
+        return {}
+    if len(rgba) not in (3, 4) or not all(math.isfinite(v) for v in rgba):
+        return {}
+    out = {"colorHex": "#" + "".join(f"{_channel(v):02x}" for v in rgba[:3])}
+    alpha = min(max(rgba[3], 0.0), 1.0) if len(rgba) == 4 else 1.0
+    if alpha < 1.0:
+        out["opacity"] = round(alpha, 4)
+    return out
+
+
 def parse_mimic(joint) -> dict | None:
     """<mimic joint multiplier offset>; None for a joint that follows nothing."""
     mimic = joint.find("mimic")
@@ -591,6 +624,7 @@ def make_bundle(urdf_path: Path, *, product: dict, profile: dict | None, name: s
     meshes: dict[str, Mesh] = {}
     taken: set[str] = set()
     links: dict[str, dict] = {}
+    named = {m.get("name"): m for m in root.findall("material") if m.get("name")}
     for link in root.findall("link"):
         visuals = []
         for visual in link.findall("visual"):
@@ -633,6 +667,7 @@ def make_bundle(urdf_path: Path, *, product: dict, profile: dict | None, name: s
             texture = meshes[names[key]].texture
             if texture is not None:
                 entry["texture"] = str(PurePosixPath(names[key]).parent / texture.name)
+            entry.update(visual_colour(visual, named))  # the product colour, when the URDF gives one
             visuals.append(entry)
         links[link.get("name")] = {"visuals": visuals}
 

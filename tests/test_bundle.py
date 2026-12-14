@@ -223,6 +223,53 @@ def test_so101_matches_the_old_export(tmp_path):
     result = make_bundle(PROTO / "robots/so101/so101.urdf", product=product, profile=profile, name="so101",
                          out_dir=tmp_path)
     ours, theirs = _json(result.bundle_path), _json(PROTO / "app/data/so101.json")
+    for link in ours["links"].values():  # the old export wrote no colours
+        for visual in link["visuals"]:
+            visual.pop("colorHex", None)
+            visual.pop("opacity", None)
     assert ours["links"] == theirs["links"]
     assert ours["joints"] == theirs["joints"]
     assert ours["rootLink"] == theirs["rootLink"] and ours["chains"] == theirs["chains"]
+
+
+def coloured_urdf(folder: Path) -> Path:
+    """Four links on the mini robot's box: a named top-level colour, an inline one that is see-through, an inline
+    one over a named one, and none at all."""
+    (folder / "meshes").mkdir()
+    shutil.copyfile(MINI / "meshes" / "box.stl", folder / "meshes" / "box.stl")
+    box = '<geometry><mesh filename="meshes/box.stl"/></geometry>'
+    path = folder / "colours.urdf"
+    path.write_text(f"""<?xml version="1.0"?>
+<robot name="colours">
+  <material name="yellow"><color rgba="1.0 0.82 0.12 1.0"/></material>
+  <material name="black"><color rgba="0.1 0.1 0.1 1"/></material>
+  <link name="a"><visual>{box}<material name="yellow"/></visual></link>
+  <link name="b"><visual>{box}<material name="glass"><color rgba="0 0.5 1 0.25"/></material></visual></link>
+  <link name="c"><visual>{box}<material name="black"><color rgba="0.7 0.7 0.7 1"/></material></visual></link>
+  <link name="d"><visual>{box}</visual><visual>{box}<material name="undefined"/></visual></link>
+  <joint name="ab" type="fixed"><parent link="a"/><child link="b"/></joint>
+  <joint name="ac" type="fixed"><parent link="a"/><child link="c"/></joint>
+  <joint name="ad" type="fixed"><parent link="a"/><child link="d"/></joint>
+</robot>
+""")
+    return path
+
+
+def test_a_visual_carries_the_urdf_colour_as_lower_case_hex_and_opacity_only_below_one(tmp_path):
+    result = make_bundle(coloured_urdf(tmp_path), product={}, profile=None, name="colours", out_dir=tmp_path / "out")
+    links = _json(result.bundle_path)["links"]
+    colour = {name: [{k: v[k] for k in ("colorHex", "opacity") if k in v} for v in link["visuals"]]
+              for name, link in links.items()}
+    assert colour == {
+        "a": [{"colorHex": "#ffd11f"}],                     # named, at the top level
+        "b": [{"colorHex": "#0080ff", "opacity": 0.25}],    # inline, see-through
+        "c": [{"colorHex": "#b3b3b3"}],                     # inline wins over the name; 0.7 -> 179 (halves up)
+        "d": [{}, {}],                                      # no material; a name defined nowhere
+    }
+    # nothing else on a visual changes
+    assert set(links["a"]["visuals"][0]) == {"mesh", "origin", "colorHex"}
+
+
+def test_the_mini_robot_without_materials_gets_no_colour_fields(tmp_path):
+    links = _json(_mini(tmp_path).bundle_path)["links"]
+    assert all(set(v) == {"mesh", "origin"} for link in links.values() for v in link["visuals"])

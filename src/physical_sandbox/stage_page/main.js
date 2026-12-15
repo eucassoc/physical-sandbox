@@ -57354,16 +57354,15 @@ var WORDS = {
   openNotRecord: { ja: "{file} \u306F\u8A18\u9332\u3068\u3057\u3066\u958B\u3051\u307E\u305B\u3093\u3067\u3057\u305F", en: "{file} could not be opened as a record" },
   stopPlaying: { ja: "\u505C\u6B62", en: "Stop" },
   // a record of PS.com by its name, and the signed-in person's own (a host that opens them itself: `status.can.pscom`)
-  openPscom: { ja: "PS.com \u306E\u8A18\u9332\u3092\u958B\u304F", en: "Open a PS.com record" },
   // 記録 ▾'s rows, as PS.com's (2026-12-14): each unfolds its field under it
   myCatalog: { ja: "\u30DE\u30A4\u30AB\u30BF\u30ED\u30B0", en: "My catalog" },
   ownNone: { ja: "PS.com \u306B\u4FDD\u5B58\u3057\u305F\u81EA\u5206\u306E\u8A18\u9332\u304C\u3001\u3053\u3053\u306B\u4E26\u3073\u307E\u3059\uFF08PS.com \u3078\u306E\u30ED\u30B0\u30A4\u30F3\u304C\u8981\u308A\u307E\u3059\uFF09", en: "Your records saved on PS.com are listed here (signed in to PS.com)" },
   // PS.com's public records, a row of its own (2026-12-15, the owner): found by a name, or opened by handle/name
   publicRecords: { ja: "PS.com \u306E\u516C\u958B\u8A18\u9332", en: "PS.com public records" },
   publicPlaceholder: { ja: "\u540D\u524D \u307E\u305F\u306F handle/name", en: "Name or handle/name" },
-  publicFound: { ja: "\u898B\u3064\u304B\u3063\u305F\u8A18\u9332\uFF08{n} \u4EF6\uFF09\u304B\u3089\u9078\u3076\u2026", en: "Choose one of the {n} found\u2026" },
+  ownPlaceholder: { ja: "\u81EA\u5206\u306E\u8A18\u9332\u3092\u540D\u524D\u3067\u63A2\u3059", en: "Find one of my records by name" },
+  suggestNone: { ja: "\u898B\u3064\u304B\u308A\u307E\u305B\u3093", en: "Nothing found" },
   publicLine: { ja: "{title}\uFF08{ref}\u30FB\u30D0\u30FC\u30B8\u30E7\u30F3 {version}\u30FB{date}\uFF09", en: "{title} ({ref}, version {version}, {date})" },
-  publicNone: { ja: "\u300C{q}\u300D\u306B\u5F53\u305F\u308B\u516C\u958B\u8A18\u9332\u306F\u898B\u3064\u304B\u308A\u307E\u305B\u3093", en: 'No public record matches "{q}"' },
   publicOffline: { ja: "PS.com \u306B\u3064\u306A\u304C\u3089\u306A\u3044\u305F\u3081\u3001\u63A2\u305B\u307E\u305B\u3093\u3067\u3057\u305F", en: "PS.com could not be reached, so nothing was looked for" },
   // What only psbx and Node-RED have, folded in 記録 ▾'s last row
   // 「PS.com ログイン」 at the end of the bar (login-ui.ts; psbx login's words for where the code goes)
@@ -57379,7 +57378,6 @@ var WORDS = {
   // 再生 with no record open (PS.com compare.openFirst's words)
   playOpenFirst: { ja: "\u5148\u306B\u8A18\u9332\u3092\u958B\u3044\u3066\u304F\u3060\u3055\u3044", en: "Open a record first" },
   datasetRow: { ja: "Hugging Face \u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u3092\u958B\u304F", en: "Open a Hugging Face dataset" },
-  ownRecords: { ja: "\u30DE\u30A4\u30AB\u30BF\u30ED\u30B0\u2026", en: "My catalog\u2026" },
   ownRecordLine: { ja: "{title}\uFF08{ref}\uFF09", en: "{title} ({ref})" },
   // the episodes of the trials run into the work folder (psbx sim trial run): the words are the ps trial node's
   trialEpisodes: { ja: "\u8A66\u9A13\u306E\u56DE\u3092\u958B\u304F\u2026", en: "Open an episode of a trial\u2026" },
@@ -57456,8 +57454,6 @@ var WORDS = {
   compareFromFolder: { ja: "LeRobot\uFF08\u30D5\u30A9\u30EB\u30C0\uFF09", en: "LeRobot (folder)" },
   compareFromHdf5: { ja: "Isaac Lab\uFF08HDF5\uFF09", en: "Isaac Lab (HDF5)" },
   compareTrialEpisodes: { ja: "\u8A66\u9A13\u306E\u56DE\u3092\u9078\u3076\u2026", en: "Choose an episode of a trial\u2026" },
-  compareOwnRecords: { ja: "\u81EA\u5206\u306E PS.com \u306E\u8A18\u9332\u3092\u9078\u3076\u2026", en: "Choose one of my PS.com records\u2026" },
-  comparePscom: { ja: "\u3053\u306E\u8A18\u9332\u3068\u6BD4\u3079\u308B", en: "Compare with this record" },
   compareReading: { ja: "{name} \u3092\u53D6\u5F97\u3057\u3066\u3044\u307E\u3059\u2026", en: "Fetching {name}\u2026" },
   compareStop: { ja: "\u6BD4\u3079\u308B\u306E\u3092\u3084\u3081\u308B", en: "Stop comparing" },
   compareExport: { ja: "\u6BD4\u8F03\u3092\u66F8\u304D\u51FA\u3059", en: "Export the comparison" },
@@ -62256,54 +62252,145 @@ function onChosen(select, rows, pick) {
 }
 var foundLine = (r2) => say("publicLine", { title: r2.title || r2.ref, ref: r2.ref, version: r2.version, date: r2.updated || "" });
 var isRecordName = (text) => /^[^\s/:]+\/[^\s/:]+(:[^\s/:]+)?$/.test(text);
-function publicRecordField(api2, say3, button, open) {
-  const form = document.createElement("form");
-  form.className = "ps-row ps-public";
-  form.dataset.form = "pscom";
+function recordSuggest(o) {
+  const root = document.createElement("div");
+  root.className = "ps-suggest";
   const input = document.createElement("input");
-  Object.assign(input, { name: "ref", type: "text", autocomplete: "off", placeholder: say("publicPlaceholder") });
+  Object.assign(input, { name: o.name, type: "text", autocomplete: "off", placeholder: say(o.placeholder) });
+  input.setAttribute("role", "combobox");
+  input.setAttribute("aria-autocomplete", "list");
   onLang(() => {
-    input.placeholder = say("publicPlaceholder");
+    input.placeholder = say(o.placeholder);
   });
-  const go2 = buttonOf(button);
-  go2.type = "submit";
-  const found = document.createElement("select");
-  found.className = "ps-select";
-  found.name = "found";
-  found.hidden = true;
+  const list = document.createElement("div");
+  list.className = "ps-suggest-list";
+  list.setAttribute("role", "listbox");
+  root.append(input, list);
   let rows = [];
-  form.append(input, go2, found);
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const text = input.value.trim();
-    if (!text) return;
+  let marked = -1;
+  let asked = 0;
+  let timer = null;
+  const clear = () => {
     rows = [];
-    found.hidden = true;
-    if (isRecordName(text)) {
-      input.value = "";
-      await open(text);
-      return;
-    }
-    let answer;
-    try {
-      answer = await api2.get(`records/search?q=${encodeURIComponent(text)}`);
-    } catch {
-      answer = { offline: true };
-    }
-    rows = (Array.isArray(answer?.rows) ? answer.rows : []).filter((r2) => typeof r2?.ref === "string" && typeof r2?.version === "string");
+    marked = -1;
+    list.replaceChildren();
+  };
+  const choose = async (row) => {
+    clear();
+    input.value = "";
+    await o.pick(row);
+  };
+  function draw(offline) {
     if (rows.length === 0) {
-      say3(say(answer?.offline ? "publicOffline" : "publicNone", { q: text }));
+      const none = document.createElement("p");
+      none.className = "ps-hint ps-suggest-none";
+      none.textContent = say(offline ? "publicOffline" : "suggestNone");
+      list.replaceChildren(none);
       return;
     }
-    const head = document.createElement("option");
-    head.value = "";
-    head.textContent = say("publicFound", { n: rows.length });
-    found.replaceChildren(head, ...rows.map((r2, i2) => Object.assign(document.createElement("option"), { value: String(i2), textContent: foundLine(r2) })));
-    found.selectedIndex = 0;
-    found.hidden = false;
+    list.replaceChildren(...rows.map((row, i2) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "ps-suggest-item";
+      item.setAttribute("role", "option");
+      item.setAttribute("aria-selected", String(i2 === marked));
+      item.textContent = o.line(row);
+      item.addEventListener("mousedown", (event) => event.preventDefault());
+      item.addEventListener("click", () => {
+        void choose(row);
+      });
+      return item;
+    }));
+  }
+  async function ask() {
+    const n2 = ++asked;
+    let got;
+    try {
+      got = await o.find(input.value.trim());
+    } catch {
+      got = { rows: [], offline: true };
+    }
+    if (n2 !== asked) return;
+    rows = Array.isArray(got.rows) ? got.rows.slice(0, 20) : [];
+    marked = -1;
+    if (!rows.length && !input.value.trim() && got.offline !== true) {
+      clear();
+      return;
+    }
+    draw(got.offline === true);
+  }
+  input.addEventListener("input", () => {
+    if (timer !== null) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      void ask();
+    }, o.waitMs ?? 250);
   });
-  onChosen(found, () => rows, (r2) => open(`${r2.ref}:${r2.version}`));
-  return form;
+  input.addEventListener("focus", () => {
+    if (!list.childElementCount) void ask();
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      if (!rows.length) return;
+      event.preventDefault();
+      marked = event.key === "ArrowDown" ? (marked + 1) % rows.length : (marked <= 0 ? rows.length : marked) - 1;
+      draw(false);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (text && o.direct?.(text)) {
+        clear();
+        input.value = "";
+        return;
+      }
+      const row = rows[marked >= 0 ? marked : 0];
+      if (row) void choose(row);
+    } else if (event.key === "Escape") {
+      clear();
+    }
+  });
+  return root;
+}
+function publicRecordField(api2, open) {
+  const field = recordSuggest({
+    name: "ref",
+    placeholder: "publicPlaceholder",
+    async find(q4) {
+      if (!q4 || isRecordName(q4)) return { rows: [] };
+      let answer;
+      try {
+        answer = await api2.get(`records/search?q=${encodeURIComponent(q4)}`);
+      } catch {
+        return { rows: [], offline: true };
+      }
+      const rows = (Array.isArray(answer?.rows) ? answer.rows : []).filter((r2) => typeof r2?.ref === "string" && typeof r2?.version === "string");
+      return { rows, offline: answer?.offline === true };
+    },
+    line: foundLine,
+    pick: (r2) => open(`${r2.ref}:${r2.version}`),
+    direct: (text) => {
+      if (!isRecordName(text)) return false;
+      void open(text);
+      return true;
+    }
+  });
+  field.classList.add("ps-public");
+  field.dataset.form = "pscom";
+  return field;
+}
+function ownRecordField(rows, open) {
+  const field = recordSuggest({
+    name: "own",
+    placeholder: "ownPlaceholder",
+    async find(q4) {
+      const words = q4.toLowerCase();
+      return { rows: rows().filter((r2) => !words || `${r2.title ?? ""} ${r2.ref}`.toLowerCase().includes(words)) };
+    },
+    line: ownRecordLine,
+    pick: (r2) => open(r2.ref)
+  });
+  field.classList.add("ps-own");
+  return field;
 }
 
 // src/pane/records-ui.ts
@@ -62526,7 +62613,7 @@ function mountRecordsUi(opts) {
     if (!openUi || !pscomOffered(status)) return;
     ownAsked = Date.now();
     ownRows = await listOwn(api2);
-    fillList(openUi.own, "ownRecords", ownRows, ownRecordLine);
+    openUi.own.hidden = ownRows.length === 0;
     openUi.ownNone.hidden = ownRows.length > 0;
   }
   async function openRef(ref) {
@@ -62645,20 +62732,18 @@ function mountRecordsUi(opts) {
   function makeOpenUi() {
     const openBlock = el("div", "ps-open-ways");
     const openButton = buttonOf("openRecord", "ps-menu-item");
-    const ownSelect = el("select", "ps-select");
-    ownSelect.name = "own";
-    ownSelect.hidden = true;
+    const ownField = ownRecordField(() => ownRows, openRef);
+    ownField.hidden = true;
     const ownNone = el("p", "ps-hint");
     ownNone.append(labelOf("ownNone"));
-    const publicForm = publicRecordField(api2, say3, "openPscom", openRef);
-    onChosen(ownSelect, () => ownRows, (chosen) => openRef(chosen.ref));
+    const publicForm = publicRecordField(api2, openRef);
     const fileInput = el("input");
     fileInput.type = "file";
     fileInput.accept = ".json,application/json";
     fileInput.hidden = true;
     const way = foldRows(openBlock);
     const mine = el("div", "ps-mine");
-    mine.append(ownSelect, ownNone);
+    mine.append(ownField, ownNone);
     const ownRow = way("myCatalog", mine);
     const pscomRow = way("publicRecords", publicForm);
     openBlock.append(openButton);
@@ -62674,7 +62759,7 @@ function mountRecordsUi(opts) {
       fileInput.value = "";
       if (file) await openText(await file.text(), file.name);
     });
-    return { block: openBlock, pscom: pscomRow, ownRow, own: ownSelect, ownNone };
+    return { block: openBlock, pscom: pscomRow, ownRow, own: ownField, ownNone };
   }
   saveRow.append(overButton, newButton);
   const playSlot = el("div", "ps-play-slot");
@@ -71197,25 +71282,23 @@ function mountCompareUi(opts) {
       folds.push(made);
     };
     let ownRows = [];
-    const ownSelect = el("select", "ps-select");
-    ownSelect.name = "own";
-    ownSelect.hidden = true;
-    const ownNone = el("p", "ps-hint");
-    ownNone.append(labelOf("ownNone"));
-    const mine = el("div", "ps-mine");
-    mine.append(ownSelect, ownNone);
     const readRef = (ref) => fromHub(
       `records/get?ref=${encodeURIComponent(ref)}`,
       ref,
       (answer) => typeof answer.ref === "string" && answer.version !== void 0 && answer.version !== null ? `${answer.ref}:${answer.version}` : ref
     );
-    onChosen(ownSelect, () => ownRows, (r2) => readRef(r2.ref));
+    const ownField = ownRecordField(() => ownRows, readRef);
+    ownField.hidden = true;
+    const ownNone = el("p", "ps-hint");
+    ownNone.append(labelOf("ownNone"));
+    const mine = el("div", "ps-mine");
+    mine.append(ownField, ownNone);
     way("compareFromPscom", mine, () => status?.can?.pscom === true, async () => {
       ownRows = await listOwn(api2);
-      fillList(ownSelect, "compareOwnRecords", ownRows, ownRecordLine);
+      ownField.hidden = ownRows.length === 0;
       ownNone.hidden = ownRows.length > 0;
     });
-    way("compareFromPublic", publicRecordField(api2, say3, "comparePscom", readRef), () => status?.can?.pscom === true);
+    way("compareFromPublic", publicRecordField(api2, readRef), () => status?.can?.pscom === true);
     const reader2 = opts.dataset;
     if (reader2) {
       way("compareFromDataset", datasetField({

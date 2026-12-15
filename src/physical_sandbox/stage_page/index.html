@@ -285,6 +285,18 @@
     .ps-menu-items .ps-hint, .ps-menu-items .ps-line { margin: 0; font-size: 12px; line-height: 1.4; }
     .ps-menu-items .ps-line { font-size: 13px; }
     .ps-menu-items .ps-mine > select { display: block; width: 100%; margin: 0; }
+    /* A search field with its candidates under it as one types (record-lists.ts recordSuggest; PS.com's #video-records-*
+       the same, 2026-12-15, the owner: 「文字入力とともにリアルタイムにサジェスト」): pick one with a click */
+    .ps-suggest { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+    .ps-suggest[hidden] { display: none; }
+    .ps-suggest > input { width: 100%; box-sizing: border-box; }
+    /* a long candidate is cut with … and does not widen the menu */
+    .ps-suggest-list { display: flex; flex-direction: column; max-height: 14em; overflow: auto; contain: inline-size; }
+    .ps-suggest-list:empty { display: none; }
+    .ps-suggest-item { font: inherit; font-size: 13px; line-height: 20px; text-align: left; padding: 4px 8px; margin: 0; border: 0; border-radius: 6px;
+      background: transparent; color: inherit; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ps-suggest-item:hover, .ps-suggest-item[aria-selected="true"] { background: #3a4150; }
+    .ps-suggest-none { margin: 0; padding: 2px 8px; color: var(--ps-muted); }
 
     /* ---- the dialogs (PS.com #video-geo, #video-measure) ---- */
     dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; border: 1px solid var(--ps-line);

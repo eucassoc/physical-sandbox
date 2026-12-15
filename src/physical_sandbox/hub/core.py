@@ -370,7 +370,11 @@ class Hub:
 
     def replace_scene(self, new) -> dict:
         with self.lock:
+            before = self._scene["site"] if getattr(self, "_scene", None) else None
             self._scene = normalize_scene(new, self.default_site)
+            # Another site (set on the page, or a record's own): a broker's listening follows it
+            if before is not None and self._scene["site"] != before and getattr(self, "on_site", None) is not None:
+                self.on_site(self._scene["site"])
             os.makedirs(self.root, exist_ok=True)
             try:
                 write_text_atomic(self._scene_file, json.dumps(self._scene, ensure_ascii=False, indent=1) + "\n")
@@ -414,8 +418,6 @@ class Hub:
             self._publish(SNAPSHOT_TOPIC, [], True)
             self._last_tick = self.clock.now()
             self.publish_status()
-            if self.on_site is not None:
-                self.on_site(new)
             return shown
 
     # ---- the states ----

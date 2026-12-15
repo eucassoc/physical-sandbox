@@ -256,3 +256,16 @@ def test_the_mqtt_client_comes_with_psbx_itself():
     assert any(d.startswith("paho-mqtt") for d in project["dependencies"])
     with pytest.raises(InputError):
         mqtt.MqttBridge(None, "ftp://x", make_client=Clients())
+
+
+def test_a_record_opened_with_another_site_is_followed_too(tmp_path):
+    """A record brings its own site (its equipment's): the stage listens on it, as it sends on it."""
+    hub, _ = make_hub(tmp_path)
+    clients = Clients()
+    bridge = mqtt.MqttBridge(hub, "mqtt://b", make_client=clients, say=lambda w: None, sync=True)
+    bridge.start()
+    client = clients.made[0]
+    client.connected()
+    assert topics_of(client.subs[-1]) == ["ps/local/+/event", "ps/local/+/state"]
+    hub.replace_scene({**hub.scene(), "site": "site"})
+    assert topics_of(client.subs[-1]) == ["ps/site/+/event", "ps/site/+/state"]

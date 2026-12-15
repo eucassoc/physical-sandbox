@@ -155,3 +155,50 @@ def test_a_floor_that_cannot_be_carried_over_is_left_and_the_stage_opens(tmp_pat
         assert app.hub.scene()["floor"] is None and app.hub.scene()["background"]["name"] == "photo.jpg"
     finally:
         app.close()
+
+
+def test_a_picture_given_whose_work_folder_has_a_site_fit_for_it_opens_with_that_floor(tmp_path):
+    """2026-12-15: `psbx site fit photo.jpg --out photo/site.json`, then `psbx stage photo.jpg`: the floor fitted
+    there is decided on the stage from its corners, the first time only (what is decided on the stage stays)."""
+    (tmp_path / "photo.jpg").write_bytes(JPEG)
+    (tmp_path / "photo").mkdir()
+    site = {"format": "physical-sandbox.site/1", "id": "desk", "cameras": {"camera": {"width": 640, "height": 480, "K": [], "dist": [], "R": [], "t": []}},
+            "floor": {"camera": "camera", "corners_px": DESK_PX, "edges_m": [1, 0.6], "corners_m": []}}
+    (tmp_path / "photo" / "site.json").write_text(json.dumps(site))
+    app = open_stage(tmp_path / "photo.jpg")
+    try:
+        scene = app.hub.scene()
+        assert scene["background"]["name"] == "photo.jpg" and scene["floor"]["edgesM"] == [1, 0.6]
+        app.hub.set_scene({"floor": None, "camera": None})
+    finally:
+        app.close()
+    again = open_stage(tmp_path / "photo.jpg")
+    try:
+        assert again.hub.scene()["floor"] is None
+    finally:
+        again.close()
+
+
+def test_a_fitted_site_with_its_camera_is_used_as_it_is_not_solved_again(tmp_path):
+    """2026-12-15: a site.json that holds the camera `psbx site fit` solved (K, R, t) gives the stage that camera,
+    turned into the stage's frame (three's y up: site x, z, -y), so a robot placed at the site's x, y stands where
+    `psbx compare` draws it. Solving again from the corners gave another lens on a small floor (an L of tape)."""
+    import numpy as np
+    site = json.loads((Path(__file__).parent / "fixtures" / "site-fit-so101-side.json").read_text())
+    (tmp_path / "side.png").write_bytes(JPEG)
+    (tmp_path / "side").mkdir()
+    (tmp_path / "side" / "site.json").write_text(json.dumps(site))
+    app = open_stage(tmp_path / "side.png")
+    try:
+        scene = app.hub.scene()
+        cam = site["cameras"]["side"]
+        K = np.array(cam["K"])
+        assert scene["camera"]["intr"]["fx"] == pytest.approx(K[0, 0]) and scene["camera"]["intr"]["width"] == cam["width"]
+        R = np.array(scene["camera"]["extr"]["R"]).reshape(3, 3)
+        t = np.array(scene["camera"]["extr"]["t"])
+        for corner, px in zip(scene["floor"]["corners"], site["floor"]["corners_px"]):
+            uv = K @ (R @ np.array([corner["x"], corner["y"], corner["z"]]) + t)
+            assert uv[:2] / uv[2] == pytest.approx(px, abs=0.5)
+        assert scene["floor"]["edgesM"] == site["floor"]["edges_m"]
+    finally:
+        app.close()

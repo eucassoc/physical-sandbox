@@ -62570,8 +62570,10 @@ function mountRecordsUi(opts) {
       say3(say("openNotRecord", { file }));
       return;
     }
+    const named = record.name;
+    const label = typeof named === "string" && episodes.some((e) => `${e.trial} #${e.episode}` === named) ? named : file;
     try {
-      sayOpened(file, await api2.post("stream/play", openBody(record, file, sent)));
+      sayOpened(label, await api2.post("stream/play", openBody(record, label, sent)));
     } catch (e) {
       fail(e);
     }

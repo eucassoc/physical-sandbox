@@ -38,6 +38,7 @@ The steps are described under [The earlier stage](#the-earlier-stage).
 uv tool install physical-sandbox            # the psbx command, in its own environment
 pip install physical-sandbox                # or into a virtualenv of yours (python3 -m venv .venv first)
 pip install 'physical-sandbox[sam,mcp]'     # plus SAM 2.1 (cut out objects) and the MCP server (screens in the chat)
+psbx --version                              # the version installed
 ```
 
 From a checkout of this repository:
@@ -109,6 +110,10 @@ the browser's language.
   leave the page but as the one record opened. Isaac Lab files are read as we understand their layout (the
   absolute joint positions under `states/articulation/robot/joint_position`, one step taken as 0.05 s): this
   is not yet checked against a real Isaac Lab recording, and the page says so.
+
+A picture whose work folder already has a site fitted on it (`psbx site fit photo.jpg --out photo/site.json`, or
+the earlier stage's) opens with that floor and that camera, as they are, the first time: a robot placed at the
+site's x and y stands where `psbx compare` draws it.
 
 What the stage keeps is in the work folder: `stage/scene.json` (what stands where), `stage/backgrounds/` (the
 background's file and where a 3D one stands), `stage/exports/`, `unsent/`. The page is served on 127.0.0.1
@@ -483,7 +488,8 @@ the site from one frame, the arm placed on it, two episodes compared.
 
 ### In a notebook
 
-The same comparison, on the work folder the stage left, as a Python call: `physical_sandbox.compare(folder, a, b)`
+The same comparison, on the work folder the stage left (or a folder with a `site.json` and a `scene.json` alone,
+as `psbx site fit` and `save_scene` write them), as a Python call: `physical_sandbox.compare(folder, a, b)`
 (the motions are written as on the stage, `file.record.json`, `file.record.json#label` or `lerobot:<dataset>#<n>`,
 and `grip_threshold=` is the stage's threshold). Its result shows the stage's table when it is the last thing in a
 cell, and gives the numbers in the forms a notebook wants:
@@ -504,7 +510,9 @@ table = pd.DataFrame(ps.compare("~/Desktop/desk", f"lerobot:{D}#0", f"lerobot:{D
 table[["b", "tool_deviation.max", "shape_deviation", "duration.b"]]
 ```
 
-`row()` is flat (`a`, `b`, then `item -> value` in metres, radians and seconds). A comparison takes about a
+`row()` is flat (`a`, `b`, then `item -> value` in metres, radians and seconds). A LeRobot episode is named
+`<dataset> ep<N>` (a dataset `hf download` fetched is named by its name, not its snapshot folder), and printing a
+comparison gives one line of its main gaps. A comparison takes about a
 second; the stage's video is not made here (export it on the stage, or run `psbx compare`).
 
 ### In Claude Desktop

@@ -134,6 +134,16 @@ def dataset_joint_names(dataset_dir, key: str = "observation.state") -> list[str
     return [n[:-4] if n.endswith(".pos") else n for n in (feat.get("names") or [])]
 
 
+def dataset_name(folder) -> str:
+    """A dataset's name: ``owner/name`` for a hub snapshot (``datasets--owner--name/snapshots/<hash>``, as
+    ``hf download`` leaves it), else the folder's."""
+    folder = Path(folder).expanduser()
+    hub = folder.parent.parent.name
+    if folder.parent.name == "snapshots" and hub.startswith("datasets--"):
+        return hub[len("datasets--"):].replace("--", "/")
+    return folder.name
+
+
 def read_episode(dataset_dir, episode: int, *, machine, key: str, label, machine_name: str) -> Motion:
     dataset_dir = Path(dataset_dir).expanduser()
     info = _info(dataset_dir)
@@ -153,7 +163,8 @@ def read_episode(dataset_dir, episode: int, *, machine, key: str, label, machine
     return Motion(
         machine=machine_name, joint_names=list(machine.joint_names), t=ts - ts[0],
         q=map_joints(vals, machine.joint_names, machine.limits),
-        source="lerobot", label=label if label is not None else f"{dataset_dir.name} episode {episode}")
+        source="lerobot",
+        label=label if label is not None else f"{dataset_name(dataset_dir).rsplit('/', 1)[-1]} ep{episode}")
 
 
 _IMAGES = "observation.images."

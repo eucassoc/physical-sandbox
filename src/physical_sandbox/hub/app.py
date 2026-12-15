@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+import math
 import os
 import sys
 import threading
@@ -723,6 +724,36 @@ def _earlier_floor(work: Path) -> dict | None:
     return {"pixels": pixels, "edgesM": edges, "width": width, "height": height} if len(pixels) == 4 else None
 
 
+def _fitted_camera(work: Path) -> dict | None:
+    """The camera and the floor of a site whose camera was solved already (``psbx site fit``, the earlier stage: its
+    K, R and t), in the stage's frame, as ``set_scene`` takes them (2026-12-15): the stage's world is three's, y up,
+    and the site's x, y, z is three's x, z, -y (the ROS frame the stage places robots in is the site's). None when the
+    site has no such camera."""
+    site = _read_json(work / "site.json")
+    try:
+        floor = site["floor"]
+        camera = site["cameras"][floor["camera"]]
+        K = [[float(v) for v in row] for row in camera["K"]]
+        R = [[float(v) for v in row] for row in camera["R"]]
+        t = [float(v) for v in camera["t"]]
+        dist = [float(v) for v in camera.get("dist") or [0, 0, 0, 0, 0]]
+        corners = [[float(v) for v in c] for c in floor["corners_m"]]
+        edges = [float(floor["edges_m"][0]), float(floor["edges_m"][1])]
+        width, height = float(camera["width"]), float(camera["height"])
+    except (KeyError, TypeError, ValueError, IndexError):
+        return None
+    if len(K) != 3 or len(R) != 3 or any(len(r) != 3 for r in K + R) or len(t) != 3 or len(corners) != 4 \
+            or any(len(c) != 3 for c in corners) or not all(math.isfinite(v) for v in [*sum(K + R, []), *t, *dist, width, height]):
+        return None
+    # site -> three: (x, y, z) -> (x, z, -y); a point p_three is the site's M^T p_three, so R_three = R M^T
+    r3 = [[row[0], row[2], -row[1]] for row in R]
+    return {
+        "camera": {"intr": {"fx": K[0][0], "fy": K[1][1], "cx": K[0][2], "cy": K[1][2], "width": width, "height": height, "dist": dist},
+                   "extr": {"R": [v for row in r3 for v in row], "t": t}},
+        "floor": {"corners": [{"x": c[0], "y": c[2], "z": -c[1]} for c in corners], "edgesM": edges},
+    }
+
+
 def open_stage(target=None, work=None, machine_dirs=(), port: int = 0) -> StageApp:
     """The stage of the ``psbx stage`` command. ``target``: a file to show as the background (a picture, a video, a
     3DGS, a USD; its work folder is next to it, named after it, unless ``work`` says), a work folder, or nothing
@@ -745,13 +776,22 @@ def open_stage(target=None, work=None, machine_dirs=(), port: int = 0) -> StageA
         background = target
     app = StageApp(str(folder), machine_dirs=[str(d) for d in machine_dirs], port=port)
     try:
-        if background is None and app.hub.scene()["background"] is None and not os.path.isfile(app.hub._scene_file):
+        fresh = not os.path.isfile(app.hub._scene_file)
+        if background is None and app.hub.scene()["background"] is None and fresh:
             earlier = _earlier_picture(folder)  # a work folder of the earlier stage: its picture, to begin with
             background = earlier if earlier and earlier.is_file() else None
             carried = _earlier_floor(folder) if background else None
+        elif background is not None and fresh:
+            # A picture whose work folder has a site fitted on it (`psbx site fit photo.jpg --out photo/site.json`,
+            # 2026-12-15): its floor, the first time the stage opens there
+            carried = _earlier_floor(folder)
         if background is not None:
             app.use_background(background)
-        if carried and app.hub.scene()["background"] and app.hub.scene()["floor"] is None:
+        fitted = _fitted_camera(folder) if carried else None
+        if fitted and app.hub.scene()["background"] and app.hub.scene()["floor"] is None:
+            # The camera the site was fitted with, as it is (solving again from the corners can give another lens)
+            app.hub.set_scene({**fitted, "siteFrameId": None, "fixedSite": None})
+        elif carried and app.hub.scene()["background"] and app.hub.scene()["floor"] is None:
             # Its floor, decided again here from the corners it was decided with (the other way round when this
             # stage would have them the other way); one that cannot be decided is left for the person
             for pixels in (carried["pixels"], carried["pixels"][::-1]):

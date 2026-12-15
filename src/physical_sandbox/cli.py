@@ -781,6 +781,12 @@ def _cmd_mcp(args) -> int:
 
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="psbx", description="Compare two robot motions on a real site.")
+    try:
+        from importlib.metadata import PackageNotFoundError, version
+        installed = version("physical-sandbox")
+    except PackageNotFoundError:  # a source tree not installed
+        installed = "unknown"
+    p.add_argument("--version", action="version", version=f"psbx {installed}")
     sub = p.add_subparsers(dest="command", required=True)
 
     c = sub.add_parser("compare", help="gap numbers, a graph and a replay video for two motions")

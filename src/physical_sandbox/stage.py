@@ -121,10 +121,9 @@ def _hub_roots() -> list[Path]:
 
 def _dataset_name(folder: Path) -> str:
     """A dataset's name: ``owner/name`` for a hub snapshot (``datasets--owner--name/snapshots/<hash>``), else the folder's."""
-    hub = folder.parent.parent.name
-    if folder.parent.name == "snapshots" and hub.startswith("datasets--"):
-        return hub[len("datasets--"):].replace("--", "/")
-    return folder.name
+    from .lerobot import dataset_name
+
+    return dataset_name(folder)
 
 
 def _number(args: dict, key: str) -> float:

@@ -44,6 +44,15 @@ class Gaps:
     site: Site
     notes: list[str] = field(default_factory=list)  # what was assumed when reading the motions (read-overs)
 
+    def __repr__(self) -> str:
+        """One short line (2026-12-15): what was compared and the main gaps, not every number of the series."""
+        c = self.comparison
+        t = c.tool_deviation_m
+        grasps = "" if "grasps" in c.unknown else f"; grasps A {c.grasp_counts['a']}, B {c.grasp_counts['b']}"
+        return (f"Gaps({c.labels['a']} vs {c.labels['b']}: tool gap max {t['max'] * 1000:.1f} mm at {t['at_s']:.2f} s, "
+                f"mean {t['mean'] * 1000:.1f} mm; path shape {c.shape_deviation_m * 1000:.1f} mm; "
+                f"durations A {c.duration_s['a']:.2f} s, B {c.duration_s['b']:.2f} s{grasps})")
+
     def to_dict(self) -> dict:
         """``header`` (the site's quality) and the comparison, plain JSON types: the content of ``gaps.json``."""
         return {"header": report._header(self.site), **self.comparison.to_dict()}
@@ -122,17 +131,50 @@ class Gaps:
 
 
 def compare(folder, a: str, b: str, *, grip_threshold: float | None = None, step_s: float = 1 / 30) -> Gaps:
-    """The gaps between motions ``a`` and ``b`` on the work folder ``folder`` (the folder ``psbx stage`` left:
-    its decided floor and placed robot). A motion is a record file (``path`` or ``path#label``, relative to the
-    folder or absolute) or a LeRobot episode (``lerobot:<dataset_dir>#<episode>``). ``grip_threshold`` is the
-    gripper value a grasp closes through (None: the middle of the range the gripper went through). Bad input
-    raises ``InputError`` or ``ValueError`` saying what to fix."""
+    """The gaps between motions ``a`` and ``b`` on the work folder ``folder``: the folder ``psbx stage`` left
+    (its decided floor and placed robot), or a folder with a ``site.json`` and a ``scene.json`` alone, as
+    ``psbx site fit`` and ``physical_sandbox.scene.save_scene`` write them (2026-12-15). A motion is a record
+    file (``path`` or ``path#label``, relative to the folder or absolute) or a LeRobot episode
+    (``lerobot:<dataset_dir>#<episode>``). ``grip_threshold`` is the gripper value a grasp closes through (None:
+    the middle of the range the gripper went through). Bad input raises ``InputError`` or ``ValueError`` saying
+    what to fix."""
     from .comparison import compare as _compare
-    from .stage import Stage
+    from .stage import Stage, _picture_named_in
 
     folder = Path(folder).expanduser()
     if not folder.is_dir():
         raise InputError(f"{str(folder)!r}: no such work folder")
+    if _picture_named_in(folder) is None:
+        return _compare_files(folder, a, b, grip_threshold=grip_threshold, step_s=step_s)
     stage = Stage(work=folder)
     scene, ma, mb, _, notes, _ = stage._two_motions({"a": a, "b": b})
     return Gaps(_compare(scene, ma, mb, step_s=step_s, grip_threshold=grip_threshold), stage._decided_site(), notes)
+
+
+def _compare_files(folder: Path, a: str, b: str, *, grip_threshold, step_s) -> Gaps:
+    """``compare`` on a folder of a site file and a scene file, as ``psbx compare --site --scene`` reads them."""
+    from .cli import _check_motions, _load_motion
+    from .comparison import compare as _compare
+    from .scene import load_scene
+    from .site import load_site
+
+    site_file, scene_file = folder / "site.json", folder / "scene.json"
+    if not site_file.is_file() or not scene_file.is_file():
+        raise InputError(f"{str(folder)!r}: neither a stage's work folder nor a folder with site.json and scene.json")
+    site = load_site(site_file)
+    scene = load_scene(scene_file, site)
+
+    def spec(text: str) -> str:
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError("a motion must be a record file or lerobot:<dir>#<episode>")
+        text = text.strip()
+        if text.startswith("lerobot:"):
+            return text
+        path, sep, label = text.partition("#")
+        given = Path(path).expanduser()
+        return str(given if given.is_absolute() else folder / given) + sep + label
+
+    ma, _ = _load_motion(spec(a), scene)
+    mb, _ = _load_motion(spec(b), scene)
+    _check_motions(scene, ma, mb)
+    return Gaps(_compare(scene, ma, mb, step_s=step_s, grip_threshold=grip_threshold), site, [])

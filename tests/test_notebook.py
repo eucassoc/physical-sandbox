@@ -92,3 +92,55 @@ def test_a_folder_without_a_placed_machine_or_a_bad_spec_says_so(decided, tmp_pa
     with pytest.raises((InputError, ValueError)) as e:
         physical_sandbox.compare(tmp_path / "nowhere", *two)
     assert "nowhere" in str(e.value)
+
+
+def test_a_folder_of_a_site_and_a_scene_file_alone_compares_as_psbx_compare_does(folder, two, tmp_path):
+    """2026-12-15: the folder `psbx site fit` and a scene file make (as examples/so101-pickplace writes), with no
+    picture and no stage.json, compares the same; a record named relative to it is read from it."""
+    import shutil
+    from physical_sandbox.scene import load_scene
+    from physical_sandbox.site import load_site
+
+    files = tmp_path / "files"
+    files.mkdir()
+    site = load_site(next(folder.glob("**/site.json")))
+    scene_file = next(p for p in folder.glob("**/scene.json") if json.loads(p.read_text()).get("machines"))
+    load_scene(scene_file, site)  # the stage's own scene file is one psbx compare reads
+    shutil.copy(next(folder.glob("**/site.json")), files / "site.json")
+    scene = json.loads(scene_file.read_text())
+    scene.pop("picture", None)  # save_scene names no picture
+    for m in scene["machines"].values():  # the URDF named from where the scene file stands
+        m["urdf"] = str((scene_file.parent / m["urdf"]).resolve())
+    (files / "scene.json").write_text(json.dumps(scene))
+    shutil.copy(two[1], files / "policy.record.json")
+    gaps = physical_sandbox.compare(files, two[0], "policy.record.json")
+    same = physical_sandbox.compare(folder, *two)
+    assert gaps.row()["tool_deviation.max"] == pytest.approx(same.row()["tool_deviation.max"])
+    assert gaps.site.id == same.site.id and gaps.notes == []
+    with pytest.raises(InputError, match="site.json"):
+        physical_sandbox.compare(tmp_path / "files" / "..", *two)
+
+
+def test_a_hub_snapshot_is_named_by_its_dataset_and_print_gives_a_short_summary(folder, monkeypatch):
+    """2026-12-15: a dataset fetched by `hf download` is named owner/name's name, not its snapshot hash, as on the
+    stage (`<dataset> ep<N>`); printing a comparison gives one short line, not every number of its series."""
+    from physical_sandbox import lerobot
+
+    monkeypatch.setitem(lerobot.JOINT_MAP, "turn", (-100.0, 100.0, 1))
+    snap = folder.parent / "hub" / "datasets--lerobot--svla_mini" / "snapshots" / "f641879e22172be7"
+    ds = make_dataset(snap, ["turn"], [np.linspace(0, 1, 8).reshape(-1, 1), np.linspace(0, 0.8, 8).reshape(-1, 1)])
+    assert lerobot.dataset_name(ds) == "lerobot/svla_mini" and lerobot.dataset_name(folder) == folder.name
+    files = folder.parent / "files"
+    files.mkdir()
+    for name in ("site.json", "scene.json"):
+        src = next(p for p in folder.glob(f"**/{name}") if name == "site.json" or json.loads(p.read_text()).get("machines"))
+        data = json.loads(src.read_text())
+        data.pop("picture", None)
+        for m in data.get("machines", {}).values():
+            m["urdf"] = str((src.parent / m["urdf"]).resolve())
+        (files / name).write_text(json.dumps(data))
+    gaps = physical_sandbox.compare(files, f"lerobot:{ds}#0", f"lerobot:{ds}#1")
+    assert gaps.to_dict()["labels"] == {"a": "svla_mini ep0", "b": "svla_mini ep1"}
+    text = repr(gaps)
+    assert text.startswith("Gaps(svla_mini ep0 vs svla_mini ep1: tool gap max ") and "mm" in text
+    assert len(text) < 400 and "series" not in text

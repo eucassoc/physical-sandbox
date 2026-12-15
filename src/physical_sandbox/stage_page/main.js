@@ -63319,6 +63319,33 @@ function focusOrbit(orbit, at4, radiusM, limits = DISTANCE_LIMITS) {
     distance: Math.min(orbit.distance, wanted)
   };
 }
+var finite = (v3) => typeof v3 === "number" && Number.isFinite(v3);
+function orbitFromCamera(camera, floorY = 0, limits = DISTANCE_LIMITS) {
+  const R2 = camera?.extr?.R;
+  const t = camera?.extr?.t;
+  if (!Array.isArray(R2) || R2.length !== 9 || !Array.isArray(t) || t.length !== 3 || ![...R2, ...t].every(finite)) return null;
+  const eye = [0, 1, 2].map((i2) => -(R2[i2] * t[0] + R2[3 + i2] * t[1] + R2[6 + i2] * t[2]));
+  const ahead = [R2[6], R2[7], R2[8]];
+  const along = ahead[1] < -1e-6 ? (floorY - eye[1]) / ahead[1] : -1;
+  const reach = along > 0 ? along : 3;
+  const target = { x: eye[0] + ahead[0] * reach, y: eye[1] + ahead[1] * reach, z: eye[2] + ahead[2] * reach };
+  const dx = eye[0] - target.x;
+  const dy = eye[1] - target.y;
+  const dz = eye[2] - target.z;
+  const span = Math.hypot(dx, dy, dz);
+  return {
+    target,
+    azimuth: Math.atan2(dx, dz),
+    elevation: clamp3(Math.asin(span > 0 ? dy / span : 0), ELEVATION_LIMITS),
+    distance: clamp3(span, limits)
+  };
+}
+function cameraFits(camera, size) {
+  const w = camera?.intr?.width;
+  const h = camera?.intr?.height;
+  if (!finite(w) || !finite(h) || !(w > 0 && h > 0) || !size || !(size.width > 0 && size.height > 0)) return false;
+  return Math.abs(w / h / (size.width / size.height) - 1) <= 0.01;
+}
 
 // src/pscom/geo-background.js
 init_three_module();
@@ -69665,14 +69692,37 @@ function createPaneStage(canvas2, opts) {
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld(true);
   }
+  let given = null;
+  let orbitFrom = "";
   function setCamera(next) {
     const usable = next && next.intr && next.extr && Array.isArray(next.extr.R) && next.extr.R.length === 9 && Array.isArray(next.extr.t) ? next : null;
-    solved = usable;
+    given = usable;
+    fitCamera();
     layout();
+  }
+  function fitCamera() {
+    if (!given) {
+      solved = null;
+      return;
+    }
+    if (mediaSize) {
+      solved = cameraFits(given, mediaSize) ? given : null;
+      return;
+    }
+    solved = null;
+    if (media || geo || bg3d) return;
+    const key = JSON.stringify(given);
+    if (key === orbitFrom) return;
+    const start = orbitFromCamera(given);
+    if (start) {
+      orbit = start;
+      orbitFrom = key;
+    }
   }
   function setBackground(next, size) {
     media = next;
     mediaSize = next && size && size.width > 0 && size.height > 0 ? size : null;
+    fitCamera();
     if (media) dropBackground3D();
     if (!geo) scene2.background = media ? null : new Color(COLOURS.sky);
     grid2.visible = !media && !geo && !bg3d;

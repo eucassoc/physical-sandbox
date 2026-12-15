@@ -236,6 +236,54 @@ def background_of_anchor(raw) -> dict | None:
     return {"kind": "geo", **anchor} if anchor else None
 
 
+# ---- the camera the floor was decided with ----
+
+# The backgrounds a camera is decided over: a picture, a video, the camera. A 3D or public background and an
+# empty stage are looked at from anywhere, so no camera is kept for them.
+_CAMERA_BACKGROUNDS = ("still", "video", "camera")
+
+
+def _numbers(v, n: int | None = None) -> bool:
+    return isinstance(v, list) and (n is None or len(v) == n) and all(finite(x) for x in v)
+
+
+def parse_camera(raw) -> dict | None:
+    """A camera read strictly, ``{intr: {fx, fy, cx, cy, width, height, dist}, extr: {R: [9], t: [3]}}`` (only
+    those numbers; width and height above 0), or None. ``dist`` is ``[]`` when it is missing or not numbers, as
+    Node-RED's ``cameraOf`` and PS.com's record.js write it."""
+    if not _is_object(raw) or not _is_object(raw.get("intr")) or not _is_object(raw.get("extr")):
+        return None
+    intr, extr = raw["intr"], raw["extr"]
+    if not all(finite(intr.get(k)) for k in ("fx", "fy", "cx", "cy", "width", "height")) or intr["width"] <= 0 or intr["height"] <= 0:
+        return None
+    if not _numbers(extr.get("R"), 9) or not _numbers(extr.get("t"), 3):
+        return None
+    out_intr = {k: intr[k] for k in ("fx", "fy", "cx", "cy", "width", "height")}
+    out_intr["dist"] = list(intr["dist"]) if _numbers(intr.get("dist")) else []
+    return {"intr": out_intr, "extr": {"R": list(extr["R"]), "t": list(extr["t"])}}
+
+
+def camera_of_scene(scene: dict) -> dict | None:
+    """A scene's camera as a record's ``camera``: only over a picture, a video or the camera, or None."""
+    bg = _get(scene, "background")
+    if not _is_object(bg) or _get(bg, "kind") not in _CAMERA_BACKGROUNDS:
+        return None
+    return parse_camera(_get(scene, "camera"))
+
+
+def camera_to_site(camera: dict, frame: dict) -> dict:
+    """A camera of the stage's world as the record's site sees it (Node-RED's ``cameraToSite``): the world is the
+    frame's (``_from_site``: world = W·site + origin, the yaw turning +x towards +z), so site→camera is R·W and
+    R·origin + t. The lens stays as it is."""
+    c, s = math.cos(frame["yaw"]), math.sin(frame["yaw"])
+    w = [c, 0, -s, 0, 1, 0, s, 0, c]
+    r = camera["extr"]["R"]
+    o = [frame["origin"]["x"], frame["origin"]["y"], frame["origin"]["z"]]
+    turned = [r[3 * i] * w[j] + r[3 * i + 1] * w[3 + j] + r[3 * i + 2] * w[6 + j] for i in range(3) for j in range(3)]
+    t = [r[3 * i] * o[0] + r[3 * i + 1] * o[1] + r[3 * i + 2] * o[2] + camera["extr"]["t"][i] for i in range(3)]
+    return {"intr": _clone(camera["intr"]), "extr": {"R": turned, "t": t}}
+
+
 # ---- the floor's frame (PS.com's roundtrip.js and floor-frame.js) ----
 
 def _site_frame(a: dict, b: dict) -> dict:
@@ -386,6 +434,10 @@ def messages_to_record(scene: dict, messages: list, opts: dict | None = None) ->
     record["markers"] = markers
     if floor:
         record["floor"] = floor
+    camera = camera_of_scene(scene)
+    if camera:
+        # In the record's site, as its floor is: through the frame its floor's corners make
+        record["camera"] = camera_to_site(camera, frame) if floor else camera
     if _truthy(scene.get("siteFrameId")):
         record["siteFrameId"] = scene["siteFrameId"]
     anchor = anchor_of_scene(scene)
@@ -422,8 +474,8 @@ def record_to_messages(record, opts: dict | None = None) -> dict:
     The site is ``opts["site"]``, else the record's ``equipment.site.id``, else ``local``. The names are the
     record's (every device to itself when it has none); a device with a trace but no outside name answers to its
     own id in ``scene["streamNames"]``, so every trace can be streamed without the record that is saved later
-    gaining a name it did not have. A record carries no picture or camera; a record with an ``anchor`` brings
-    its public background."""
+    gaining a name it did not have. A record carries no picture; a record with an ``anchor`` brings its public
+    background, and one without brings the camera its floor was decided with (its ``camera``, when well formed)."""
     opts = opts or {}
     rec = as_version3(record)
     equipment = _get(rec, "equipment")
@@ -472,11 +524,12 @@ def record_to_messages(record, opts: dict | None = None) -> dict:
     messages.sort(key=lambda m: m["at"])  # stable: devices keep their order at the same time
 
     frame_id = _get(rec, "siteFrameId")
+    background = background_of_anchor(_get(rec, "anchor"))
     scene = {
         "site": site,
         "siteFrameId": frame_id if isinstance(frame_id, str) and frame_id else None,
-        "background": background_of_anchor(_get(rec, "anchor")),
-        "camera": None,
+        "background": background,
+        "camera": None if background else parse_camera(_get(rec, "camera")),
         "floor": _scene_floor(_get(rec, "floor")),
         "devices": devices,
         "names": names,
@@ -572,8 +625,11 @@ def merge_stream_into(base_record: dict, scene: dict, messages: list) -> dict:
     anchor = anchor_of_scene(scene)
     if anchor:
         out["anchor"] = anchor
-
     streamed = messages_to_record(scene, messages)["record"]
+    # Over a picture, a video or the camera, the camera of now (in the site's frame) is the one kept; else the
+    # record's stays
+    if "camera" in streamed:
+        out["camera"] = streamed["camera"]
     if not isinstance(out.get("traces"), list):
         out["traces"] = []
     for trace in streamed["traces"]:

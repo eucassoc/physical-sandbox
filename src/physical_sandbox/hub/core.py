@@ -522,13 +522,17 @@ class Hub:
             # A camera (and the fixed points decided on it) fitted to another floor or background no longer fits
             moved = bool(new["background"] or (new["floor"] and not same_floor) or kept_background != scene["background"] or kept_floor != scene["floor"])
             from_record = (["background"] if new["background"] else []) + (["floor"] if new["floor"] else [])
+            # The camera the record's floor was decided with (none over a public background) is the one now; the
+            # fixed points decided on the camera of before do not go with it
+            camera = new["camera"] if not new["background"] else None
+            kept_camera = not camera and not moved
             shown = {
                 "site": new["site"],
                 "siteFrameId": new["siteFrameId"] or (None if new["floor"] or kept_floor != scene["floor"] else scene["siteFrameId"]),
                 "background": new["background"] or kept_background,
-                "camera": None if moved else scene["camera"],
+                "camera": camera or (scene["camera"] if kept_camera else None),
                 "floor": new["floor"] or kept_floor,
-                **({"fixedSite": scene["fixedSite"]} if scene.get("fixedSite") and not moved else {}),
+                **({"fixedSite": scene["fixedSite"]} if scene.get("fixedSite") and kept_camera else {}),
                 "devices": new["devices"], "names": new["names"],
                 **({"streamNames": new["streamNames"]} if new.get("streamNames") else {}),
                 **({"fromRecord": from_record} if from_record else {}),

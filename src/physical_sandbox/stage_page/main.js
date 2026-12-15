@@ -57164,9 +57164,9 @@ var WORDS = {
   backgroundLost: { ja: "\u80CC\u666F\u306E\u6620\u50CF\u3092\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F", en: "The background could not be fetched" },
   // this computer's camera as the background (PS.com 「カメラを使う」, 2026-12-12)
   openCamera: { ja: "\u30AB\u30E1\u30E9\u3092\u4F7F\u3046", en: "Use a camera" },
-  cameraHint: { ja: "\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306B\u3064\u306A\u3044\u3060\u30AB\u30E1\u30E9\u306E\u6620\u50CF\u3092\u80CC\u666F\u306B\u3057\u307E\u3059\u3002\u6620\u50CF\u306F PS.com \u306B\u306F\u9001\u3089\u308C\u307E\u305B\u3093\u3002\u3053\u306E Node-RED \u306B\u9001\u3089\u308C\u308B\u306E\u3082\u3001\u300C\u3053\u306E\u6620\u50CF\u3092\u30D5\u30ED\u30FC\u306B\u6D41\u3059\u300D\u3092\u62BC\u3057\u3066\u3044\u308B\u9593\u3060\u3051\u3067\u3059", en: 'A camera connected to this computer as the background. The picture is never sent to PS.com, and goes to this Node-RED only while "Send this picture to the flow" is pressed' },
+  cameraHint: { ja: "\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306B\u3064\u306A\u3044\u3060\u30AB\u30E1\u30E9\u306E\u6620\u50CF\u3092\u80CC\u666F\u306B\u3057\u307E\u3059\u3002\u6620\u50CF\u306F PS.com \u306B\u306F\u9001\u3089\u308C\u307E\u305B\u3093\u3002\u3053\u306E Node-RED \u306B\u9001\u3089\u308C\u308B\u306E\u3082\u3001\u300C\u3053\u306E\u6620\u50CF\u3092\u30D5\u30ED\u30FC\u306B\u6D41\u3059\u300D\u3092\u62BC\u3057\u3066\u3044\u308B\u9593\u3060\u3051\u3067\u3059\u3002\u300C\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u306B\u6620\u50CF\u3092\u6E21\u3059\u300D\u3092\u5165\u308C\u3066\u3044\u308B\u9593\u306F\u3001\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\uFF08\u3068\u305D\u306E AI \u306E\u4F1A\u793E\uFF09\u306B\u3082\u6E21\u308A\u307E\u3059", en: 'A camera connected to this computer as the background. The picture is never sent to PS.com, and goes to this Node-RED only while "Send this picture to the flow" is pressed. While "Give the agent the picture" is on, it also goes to the agent (and its AI company)' },
   // the same, where the pane is not Node-RED's (psbx's stage): there is no flow to send the picture to
-  cameraHintAlone: { ja: "\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306B\u3064\u306A\u3044\u3060\u30AB\u30E1\u30E9\u306E\u6620\u50CF\u3092\u80CC\u666F\u306B\u3057\u307E\u3059\u3002\u6620\u50CF\u306F\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306E\u4E2D\u3060\u3051\u3067\u4F7F\u308F\u308C\u3001PS.com \u306B\u306F\u9001\u3089\u308C\u307E\u305B\u3093", en: "A camera connected to this computer as the background. The picture is used on this computer only and is never sent to PS.com" },
+  cameraHintAlone: { ja: "\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306B\u3064\u306A\u3044\u3060\u30AB\u30E1\u30E9\u306E\u6620\u50CF\u3092\u80CC\u666F\u306B\u3057\u307E\u3059\u3002\u6620\u50CF\u306F\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306E\u4E2D\u3060\u3051\u3067\u4F7F\u308F\u308C\u3001PS.com \u306B\u306F\u9001\u3089\u308C\u307E\u305B\u3093\u3002\u300C\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u306B\u6620\u50CF\u3092\u6E21\u3059\u300D\u3092\u5165\u308C\u3066\u3044\u308B\u9593\u306F\u3001\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\uFF08\u3068\u305D\u306E AI \u306E\u4F1A\u793E\uFF09\u306B\u3082\u6E21\u308A\u307E\u3059", en: 'A camera connected to this computer as the background. The picture is used on this computer only and is never sent to PS.com. While "Give the agent the picture" is on, it also goes to the agent (and its AI company)' },
   camera: { ja: "\u30AB\u30E1\u30E9", en: "Camera" },
   cameraN: { ja: "\u30AB\u30E1\u30E9 {n}", en: "Camera {n}" },
   cameraShown: { ja: "\u30AB\u30E1\u30E9\u306E\u6620\u50CF\u3092\u80CC\u666F\u306B\u3057\u307E\u3057\u305F", en: "The camera is now the background" },
@@ -57176,6 +57176,11 @@ var WORDS = {
   feed: { ja: "\u3053\u306E\u6620\u50CF\u3092\u30D5\u30ED\u30FC\u306B\u6D41\u3059", en: "Send this picture to the flow" },
   feedHint: { ja: "\u3053\u306E\u753B\u9762\u306E\u6620\u50CF\uFF08\u80CC\u666F\u3068\u30ED\u30DC\u30C3\u30C8\u3002\u30AB\u30E1\u30E9\u306E\u6620\u50CF\u3082\u542B\u307F\u307E\u3059\uFF09\u3092\u3001\u62BC\u3057\u3066\u3044\u308B\u9593\u3001\u3053\u306E Node-RED \u306E ps frames \u30CE\u30FC\u30C9\u306B JPEG \u3067\u6D41\u3057\u307E\u3059\u3002\u307B\u304B\u306B\u306F\u9001\u3089\u308C\u307E\u305B\u3093\u3002\u3082\u3046\u4E00\u5EA6\u62BC\u3059\u3068\u6B62\u307E\u308A\u307E\u3059", en: "While pressed, this screen's picture (the background and the robots, a camera's too) goes as JPEG to the ps frames nodes of this Node-RED only. Press again to stop" },
   feedOn: { ja: "\u30D5\u30ED\u30FC\u306B\u6D41\u3057\u3066\u3044\u307E\u3059", en: "Sending to the flow" },
+  // 「エージェントに映像を渡す」 after 映像配信 (agent-frames-ui.ts, 2026-12-15; was the ps account node's switch; PS.com 「コマを渡す」)
+  agentFrames: { ja: "\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u306B\u6620\u50CF\u3092\u6E21\u3059", en: "Give the agent the picture" },
+  agentFramesHint: { ja: "\u30AA\u30F3\u306E\u9593\u3001MCP \u3067\u3064\u306A\u3044\u3060\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u304C\u3053\u306E\u753B\u9762\u306E\u6620\u50CF\uFF08\u80CC\u666F\u306E\u5199\u771F\u30FB\u52D5\u753B\u30FB\u30AB\u30E1\u30E9\u306E\u6620\u50CF\u3092\u542B\u307F\u307E\u3059\uFF09\u3092\u53D6\u5F97\u3067\u304D\u307E\u3059\u3002\u6620\u50CF\u306F\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u3092\u901A\u3058\u3066\u3001\u305D\u306E\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u306E AI \u306E\u4F1A\u793E\u306B\u3082\u6E21\u308A\u307E\u3059\u3002PS.com \u306B\u306F\u9001\u3089\u308C\u307E\u305B\u3093\u3002\u65E2\u5B9A\u306F\u30AA\u30D5\u3067\u3059", en: "While on, the agent connected over MCP can take this screen's picture (the background photo, video or camera included). Through the agent it also goes to the agent's AI company. It is never sent to PS.com. Off by default" },
+  agentFramesOn: { ja: "\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u304C\u6620\u50CF\u3092\u53D6\u5F97\u3067\u304D\u308B\u3088\u3046\u306B\u3057\u307E\u3057\u305F", en: "The agent can now take the picture" },
+  agentFramesOff: { ja: "\u30A8\u30FC\u30B8\u30A7\u30F3\u30C8\u306B\u6620\u50CF\u3092\u6E21\u3059\u306E\u3092\u3084\u3081\u307E\u3057\u305F", en: "The agent no longer gets the picture" },
   // a video's playback (PS.com #video-playback)
   play: { ja: "\u518D\u751F", en: "Play" },
   pause: { ja: "\u4E00\u6642\u505C\u6B62", en: "Pause" },
@@ -57361,6 +57366,8 @@ var WORDS = {
   loginDone: { ja: "PS.com \u306B @{handle} \u3067\u30ED\u30B0\u30A4\u30F3\u3057\u307E\u3057\u305F", en: "Signed in to PS.com as @{handle}" },
   loginExpired: { ja: "\u30B3\u30FC\u30C9\u306E\u671F\u9650\u304C\u5207\u308C\u307E\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u300CPS.com \u30ED\u30B0\u30A4\u30F3\u300D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044", en: 'The code expired. Press "Sign in to PS.com" again' },
   loggedOut: { ja: "PS.com \u304B\u3089\u30ED\u30B0\u30A2\u30A6\u30C8\u3057\u307E\u3057\u305F", en: "Signed out of PS.com" },
+  // 再生 after a hit paused the play (PS.com video.resume)
+  playResume: { ja: "\u518D\u958B", en: "Resume" },
   // 再生 with no record open (PS.com compare.openFirst's words)
   playOpenFirst: { ja: "\u5148\u306B\u8A18\u9332\u3092\u958B\u3044\u3066\u304F\u3060\u3055\u3044", en: "Open a record first" },
   datasetRow: { ja: "Hugging Face \u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u3092\u958B\u304F", en: "Open a Hugging Face dataset" },
@@ -57839,6 +57846,42 @@ function createPaneAnswers(api2, page2, source) {
     cancel(id) {
       cancels.add(id);
       if (cancels.size > CANCELS_KEPT) cancels.delete(cancels.values().next().value);
+    }
+  };
+}
+
+// src/pane/agent-frames-ui.ts
+function mountAgentFramesUi(o) {
+  const button = buttonOf("agentFrames");
+  button.id = "ps-agent-frames";
+  button.hidden = true;
+  o.after.after(button);
+  let on2 = false;
+  const title = () => {
+    button.title = say("agentFramesHint");
+  };
+  title();
+  onLang(title);
+  function show() {
+    button.setAttribute("aria-pressed", String(on2));
+  }
+  button.addEventListener("click", async () => {
+    const next = !on2;
+    try {
+      const answer = await o.api.post("agent-frames", { on: next });
+      on2 = answer.status?.agentFrames === true;
+      show();
+      o.say(say(on2 ? "agentFramesOn" : "agentFramesOff"));
+    } catch (e) {
+      o.say(e instanceof PaneError ? e.message : say("failed"));
+    }
+  });
+  show();
+  return {
+    setStatus(status) {
+      button.hidden = status.can?.agent !== true;
+      on2 = status.agentFrames === true;
+      show();
     }
   };
 }
@@ -62293,6 +62336,10 @@ function mountRecordsUi(opts) {
     api2.post("stream/stop").catch(fail);
   });
   againButton.addEventListener("click", async () => {
+    if (againButton.dataset.word === "playResume") {
+      api2.post("stream/resume").catch(fail);
+      return;
+    }
     if (!status?.opened) {
       say3(say("playOpenFirst"));
       return;
@@ -62583,8 +62630,10 @@ function mountRecordsUi(opts) {
     }
     resendButton.hidden = unsent.length === 0;
     const opened = Boolean(status.opened);
+    const paused = Boolean(status.playing && status.collision?.paused);
     stopButton.hidden = !status.playing;
-    againButton.hidden = Boolean(status.playing);
+    againButton.hidden = Boolean(status.playing) && !paused;
+    relabel(againButton, paused ? "playResume" : "playAgain");
     openedText.hidden = !opened;
     sendBlock.hidden = !opened;
     collisionRow.hidden = !opened || !status.collision;
@@ -72238,6 +72287,7 @@ floorTools = mountFloorTools({
   media: () => background && backgroundSize && !shown3D ? { element: background, ...backgroundSize, kind: backgroundKey === "camera" ? "camera" : background instanceof HTMLVideoElement ? "video" : "image" } : null
 });
 feedButton.before(floorTools.barItem);
+var agentFrames = mountAgentFramesUi({ after: feedButton, api, say: say2 });
 var login = mountLoginUi({ bar, api, say: say2 });
 byId("ps-bands").prepend(...floorTools.bands);
 var bands = byId("ps-bands");
@@ -72307,6 +72357,7 @@ var handlers = {
     feed.setFeed(status.feed);
     records.setStatus(status);
     login.setStatus(status);
+    agentFrames.setStatus(status);
     compare2.setStatus(status);
     setCameraHint(status);
     flowTabs.setStatus(status);

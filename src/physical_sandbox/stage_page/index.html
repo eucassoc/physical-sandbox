@@ -90,6 +90,10 @@
     #ps-bar > #ps-feed[aria-pressed="true"], #ps-bar > #ps-feed[aria-pressed="true"]:hover { background: #c62828; border-color: #ff4d4d; color: #fff; }
     #ps-bar > #ps-feed[aria-pressed="true"]::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px;
       border-radius: 50%; background: #fff; vertical-align: middle; }
+    /* エージェントに映像を渡す: amber the whole time the agent may take the picture (PS.com's 「コマを渡す」, #ffd166), a dot before it */
+    #ps-bar > #ps-agent-frames[aria-pressed="true"], #ps-bar > #ps-agent-frames[aria-pressed="true"]:hover { background: #b26a00; border-color: #ffd166; color: #fff; }
+    #ps-bar > #ps-agent-frames[aria-pressed="true"]::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px;
+      border-radius: 50%; background: #ffd166; vertical-align: middle; }
     .ps-menu { flex: none; position: relative; }
     .ps-menu > summary { list-style: none; user-select: none; }
     .ps-menu > summary::-webkit-details-marker { display: none; }

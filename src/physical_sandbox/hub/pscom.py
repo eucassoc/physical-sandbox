@@ -3,6 +3,8 @@ own, listed. A record is pulled into psbx's cache as any catalog item is (checke
 before opens again with PS.com away."""
 from __future__ import annotations
 
+import re
+
 import http.client
 import json
 import threading
@@ -54,6 +56,37 @@ def own_records(base: str) -> dict:
         title = display.get("ja") or display.get("en")
         rows.append({"ref": ref, "version": version, **({"title": title} if isinstance(title, str) and title else {})})
     return {"signedIn": True, "rows": rows}
+
+
+def public_records(q: str, base: str) -> dict:
+    """``{rows: [{ref, version, title?, updated}]}``: PS.com's public records found by ``q`` (a name, a title, a tag),
+    newest first, 20 at most (2026-12-15, the owner: PS.com の公開記録 takes a name as well as handle/name). Asked as
+    no one in particular, so one's own private records are not among them; no words, PS.com is not asked; PS.com
+    away: none, ``offline``."""
+    q = (q or "").strip()[:100]
+    if not q:
+        return {"rows": []}
+    try:
+        items = catalog.search(q, kind="record", limit=20, base=base, token=None, timeout=QUICK_S)
+    except CatalogError:
+        return {"rows": [], "offline": True}
+    except InputError:
+        return {"rows": []}
+    rows = []
+    for item in items:
+        ref, version = f"{item.get('handle')}/{item.get('name')}", item.get("latest_version")
+        if item.get("kind") != "record" or not isinstance(version, str):
+            continue
+        try:
+            catalog.parse_ref(f"{ref}:{version}")
+        except InputError:
+            continue
+        display = item.get("display") if isinstance(item.get("display"), dict) else {}
+        title = display.get("ja") or display.get("en")
+        updated = str(item.get("updated_at") or "")
+        rows.append({"ref": ref, "version": version, **({"title": title} if isinstance(title, str) and title else {}),
+                     "updated": updated[:10] if re.match(r"\d{4}-\d{2}-\d{2}", updated) else ""})
+    return {"rows": rows}
 
 
 # PS.com's API, as push calls it (the tests put a stand-in here)

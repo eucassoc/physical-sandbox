@@ -144,8 +144,12 @@ class FakeCatalog:
                 continue
             if (mine or item["visibility"] != "public") and not self.signed_in_as(handle):
                 continue
+            # As PS.com's: each word a prefix of a word of the name or the title
+            text = " ".join([name, *(item.get("display") or {}).values()]).lower()
+            if not all(any(t.startswith(w) for t in re.split(r"[\s/_-]+", text)) for w in q.get("q", "").lower().split()):
+                continue
             found.append({"handle": handle, "name": name, "kind": item["kind"], "visibility": item["visibility"],
-                          "display": item.get("display") or {},
+                          "display": item.get("display") or {}, "updated_at": item.get("updated_at", "2026-11-01T00:00:00Z"),
                           "latest_version": item.get("latest") or max(finished, key=_version_key)})
         limit = int(q["limit"]) if q.get("limit", "").isdigit() else 50
         return self.reply(200, {"items": found[:limit]})

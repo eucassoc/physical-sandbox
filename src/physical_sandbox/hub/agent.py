@@ -154,7 +154,7 @@ class AgentCalls:
         # The person's switch: from the page only, never with the agent key
         s.page_only("agent-frames")
         # What psbx's MCP may reach with its agent key: the calls its tools make, and reads
-        s.allow_agent("GET", "pane/status", "scene", "machines", "records/mine", "records/get", "record/opened",
+        s.allow_agent("GET", "pane/status", "scene", "machines", "records/mine", "records/search", "records/get", "record/opened",
                       "agent/presence", "agent/collisions")
         s.allow_agent("POST", "scene/place", "scene/remove", "scene/background-geo", "collision/mode",
                       "stream/play", "stream/stop", "stream/resume", "stream/clear", "record/save",

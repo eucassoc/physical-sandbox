@@ -460,6 +460,38 @@ def test_a_record_of_ps_com_is_opened_by_its_name_and_ones_own_are_listed(app, c
     assert ask(app, "pane/status")[1]["status"]["can"]["pscom"] is True
 
 
+def test_ps_com_public_records_are_found_by_a_name_as_well_as_opened_by_handle_name(app, catalog_server):
+    # 2026-12-15 (the owner): PS.com の公開記録, a row of its own, takes a name as well as handle/name
+    from physical_sandbox import push
+    raw = json.dumps({**RECORD, "name": "a walk"}).encode()
+    catalog_server.put_record("physical-sandbox", "rec-a", "1", raw, "public")
+    catalog_server.items[("physical-sandbox", "rec-a")].update(display={"ja": "G1_Node-RED_Test"}, updated=1, updated_at="2026-12-10T00:00:00Z")
+    catalog_server.put_record("physical-sandbox", "rec-b", "2", raw, "public")
+    catalog_server.items[("physical-sandbox", "rec-b")].update(display={"ja": "G1 walk"}, updated=2, updated_at="2026-12-11T00:00:00Z")
+    catalog_server.put_record("ada", "g1-private", "1", raw, "private")
+    push._keep(f"http://127.0.0.1:{catalog_server.port}", "tok-1", 3600, handle="ada")
+    assert ask(app, "records/search?q=g1") == (200, {"rows": [
+        {"ref": "physical-sandbox/rec-b", "version": "2", "title": "G1 walk", "updated": "2026-12-11"},
+        {"ref": "physical-sandbox/rec-a", "version": "1", "title": "G1_Node-RED_Test", "updated": "2026-12-10"},
+    ]})
+    assert catalog_server.auth is None                       # asked as anyone: public records alone
+    assert "q=g1" in catalog_server.paths[-1] and "limit=20" in catalog_server.paths[-1] and "kind=record" in catalog_server.paths[-1]
+    asked = len(catalog_server.paths)
+    assert ask(app, "records/search?q=%20") == (200, {"rows": []})
+    assert len(catalog_server.paths) == asked                # no words: PS.com is not asked
+
+
+def test_with_ps_com_away_the_public_records_are_not_found(tmp_path, monkeypatch):
+    monkeypatch.setenv("PS_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setenv("PS_CATALOG_URL", "http://127.0.0.1:9")
+    a = StageApp(str(tmp_path / "work"))
+    threading.Thread(target=a.serve_forever, daemon=True).start()
+    try:
+        assert ask(a, "records/search?q=g1") == (200, {"rows": [], "offline": True})
+    finally:
+        a.shutdown()
+
+
 def test_with_ps_com_away_a_record_not_pulled_before_is_said_to_be_out_of_reach(tmp_path, monkeypatch):
     monkeypatch.setenv("PS_CACHE_DIR", str(tmp_path / "cache"))
     monkeypatch.setenv("PS_CATALOG_URL", "http://127.0.0.1:9")

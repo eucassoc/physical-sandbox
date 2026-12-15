@@ -57357,6 +57357,14 @@ var WORDS = {
   openPscom: { ja: "PS.com \u306E\u8A18\u9332\u3092\u958B\u304F", en: "Open a PS.com record" },
   // 記録 ▾'s rows, as PS.com's (2026-12-14): each unfolds its field under it
   myCatalog: { ja: "\u30DE\u30A4\u30AB\u30BF\u30ED\u30B0", en: "My catalog" },
+  ownNone: { ja: "PS.com \u306B\u4FDD\u5B58\u3057\u305F\u81EA\u5206\u306E\u8A18\u9332\u304C\u3001\u3053\u3053\u306B\u4E26\u3073\u307E\u3059\uFF08PS.com \u3078\u306E\u30ED\u30B0\u30A4\u30F3\u304C\u8981\u308A\u307E\u3059\uFF09", en: "Your records saved on PS.com are listed here (signed in to PS.com)" },
+  // PS.com's public records, a row of its own (2026-12-15, the owner): found by a name, or opened by handle/name
+  publicRecords: { ja: "PS.com \u306E\u516C\u958B\u8A18\u9332", en: "PS.com public records" },
+  publicPlaceholder: { ja: "\u540D\u524D \u307E\u305F\u306F handle/name", en: "Name or handle/name" },
+  publicFound: { ja: "\u898B\u3064\u304B\u3063\u305F\u8A18\u9332\uFF08{n} \u4EF6\uFF09\u304B\u3089\u9078\u3076\u2026", en: "Choose one of the {n} found\u2026" },
+  publicLine: { ja: "{title}\uFF08{ref}\u30FB\u30D0\u30FC\u30B8\u30E7\u30F3 {version}\u30FB{date}\uFF09", en: "{title} ({ref}, version {version}, {date})" },
+  publicNone: { ja: "\u300C{q}\u300D\u306B\u5F53\u305F\u308B\u516C\u958B\u8A18\u9332\u306F\u898B\u3064\u304B\u308A\u307E\u305B\u3093", en: 'No public record matches "{q}"' },
+  publicOffline: { ja: "PS.com \u306B\u3064\u306A\u304C\u3089\u306A\u3044\u305F\u3081\u3001\u63A2\u305B\u307E\u305B\u3093\u3067\u3057\u305F", en: "PS.com could not be reached, so nothing was looked for" },
   // What only psbx and Node-RED have, folded in 記録 ▾'s last row
   // 「PS.com ログイン」 at the end of the bar (login-ui.ts; psbx login's words for where the code goes)
   login: { ja: "PS.com \u30ED\u30B0\u30A4\u30F3", en: "Sign in to PS.com" },
@@ -57442,6 +57450,7 @@ var WORDS = {
   compareFromFile: { ja: "PS \u306E\u8A18\u9332\uFF08.json\uFF09", en: "PS record (.json)" },
   compareFromTrial: { ja: "\u8A66\u9A13\u306E\u56DE", en: "Trial episode" },
   compareFromPscom: { ja: "\u30DE\u30A4\u30AB\u30BF\u30ED\u30B0", en: "My catalog" },
+  compareFromPublic: { ja: "PS.com \u306E\u516C\u958B\u8A18\u9332", en: "PS.com public records" },
   compareFromDataset: { ja: "Hugging Face", en: "Hugging Face" },
   // a LeRobot dataset in a folder and an Isaac Lab recording (HDF5) of this computer (PS.com's compare.wayFolder, compare.wayHdf5)
   compareFromFolder: { ja: "LeRobot\uFF08\u30D5\u30A9\u30EB\u30C0\uFF09", en: "LeRobot (folder)" },
@@ -60947,7 +60956,7 @@ function mountPlaceUi(opts) {
   function drawDevices() {
     if (!devicesSelect2) return;
     const option = (value, text, disabled = false) => Object.assign(document.createElement("option"), { value, textContent: text, disabled });
-    const labelOf3 = (row) => {
+    const labelOf2 = (row) => {
       const bare2 = (ref) => ref.replace(/:\d+$/, "");
       const listed = machines.find((m3) => m3.ref === row.product || bare2(m3.ref) === bare2(row.product));
       const name = listed ? nameIn(listed, lang()) : void 0;
@@ -60955,7 +60964,7 @@ function mountPlaceUi(opts) {
     };
     devicesSelect2.replaceChildren(
       option("", say("devicesPrompt")),
-      ...rows.length ? rows.map((row) => option(row.id, labelOf3(row))) : [option("", say("devicesNone"), true)]
+      ...rows.length ? rows.map((row) => option(row.id, labelOf2(row))) : [option("", say("devicesNone"), true)]
     );
     devicesSelect2.value = "";
     devicesSelect2.setAttribute("aria-label", say("devices"));
@@ -62176,6 +62185,57 @@ function onChosen(select, rows, pick) {
     if (picked) await pick(chosen);
   });
 }
+var foundLine = (r2) => say("publicLine", { title: r2.title || r2.ref, ref: r2.ref, version: r2.version, date: r2.updated || "" });
+var isRecordName = (text) => /^[^\s/:]+\/[^\s/:]+(:[^\s/:]+)?$/.test(text);
+function publicRecordField(api2, say3, button, open) {
+  const form = document.createElement("form");
+  form.className = "ps-row ps-public";
+  form.dataset.form = "pscom";
+  const input = document.createElement("input");
+  Object.assign(input, { name: "ref", type: "text", autocomplete: "off", placeholder: say("publicPlaceholder") });
+  onLang(() => {
+    input.placeholder = say("publicPlaceholder");
+  });
+  const go2 = buttonOf(button);
+  go2.type = "submit";
+  const found = document.createElement("select");
+  found.className = "ps-select";
+  found.name = "found";
+  found.hidden = true;
+  let rows = [];
+  form.append(input, go2, found);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    rows = [];
+    found.hidden = true;
+    if (isRecordName(text)) {
+      input.value = "";
+      await open(text);
+      return;
+    }
+    let answer;
+    try {
+      answer = await api2.get(`records/search?q=${encodeURIComponent(text)}`);
+    } catch {
+      answer = { offline: true };
+    }
+    rows = (Array.isArray(answer?.rows) ? answer.rows : []).filter((r2) => typeof r2?.ref === "string" && typeof r2?.version === "string");
+    if (rows.length === 0) {
+      say3(say(answer?.offline ? "publicOffline" : "publicNone", { q: text }));
+      return;
+    }
+    const head = document.createElement("option");
+    head.value = "";
+    head.textContent = say("publicFound", { n: rows.length });
+    found.replaceChildren(head, ...rows.map((r2, i2) => Object.assign(document.createElement("option"), { value: String(i2), textContent: foundLine(r2) })));
+    found.selectedIndex = 0;
+    found.hidden = false;
+  });
+  onChosen(found, () => rows, (r2) => open(`${r2.ref}:${r2.version}`));
+  return form;
+}
 
 // src/pane/records-ui.ts
 function collisionLines(status) {
@@ -62398,6 +62458,7 @@ function mountRecordsUi(opts) {
     ownAsked = Date.now();
     ownRows = await listOwn(api2);
     fillList(openUi.own, "ownRecords", ownRows, ownRecordLine);
+    openUi.ownNone.hidden = ownRows.length > 0;
   }
   async function openRef(ref) {
     const sent = boxesNow();
@@ -62513,26 +62574,12 @@ function mountRecordsUi(opts) {
   function makeOpenUi() {
     const openBlock = el("div", "ps-open-ways");
     const openButton = buttonOf("openRecord", "ps-menu-item");
-    const pscomForm = el("form", "ps-row");
-    pscomForm.dataset.form = "pscom";
-    const refInput = el("input");
-    refInput.name = "ref";
-    refInput.type = "text";
-    refInput.autocomplete = "off";
-    refInput.placeholder = "handle/name";
-    const pscomButton = buttonOf("openPscom");
-    pscomButton.type = "submit";
     const ownSelect = el("select", "ps-select");
     ownSelect.name = "own";
     ownSelect.hidden = true;
-    pscomForm.append(refInput, pscomButton);
-    pscomForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const ref = refInput.value.trim();
-      if (!ref) return;
-      refInput.value = "";
-      await openRef(ref);
-    });
+    const ownNone = el("p", "ps-hint");
+    ownNone.append(labelOf("ownNone"));
+    const publicForm = publicRecordField(api2, say3, "openPscom", openRef);
     onChosen(ownSelect, () => ownRows, (chosen) => openRef(chosen.ref));
     const fileInput = el("input");
     fileInput.type = "file";
@@ -62540,10 +62587,10 @@ function mountRecordsUi(opts) {
     fileInput.hidden = true;
     const way = foldRows(openBlock);
     const mine = el("div", "ps-mine");
-    mine.append(ownSelect, pscomForm);
+    mine.append(ownSelect, ownNone);
     const ownRow = way("myCatalog", mine);
+    const pscomRow = way("publicRecords", publicForm);
     openBlock.append(openButton);
-    const pscomRow = ownRow;
     const reader2 = opts.dataset;
     if (reader2) way("datasetRow", datasetField({ button: "datasetOpen", hint: "datasetHintOpen", go: (text, episodeText) => openDataset(reader2, text, episodeText) }).block);
     if (opts.local) localBlock(opts.local, way);
@@ -62556,7 +62603,7 @@ function mountRecordsUi(opts) {
       fileInput.value = "";
       if (file) await openText(await file.text(), file.name);
     });
-    return { block: openBlock, pscom: pscomRow, ownRow, own: ownSelect };
+    return { block: openBlock, pscom: pscomRow, ownRow, own: ownSelect, ownNone };
   }
   saveRow.append(overButton, newButton);
   const playSlot = el("div", "ps-play-slot");
@@ -62667,6 +62714,11 @@ function mountRecordsUi(opts) {
     if (openUi) {
       openUi.block.hidden = !openOffered(status);
       openUi.pscom.hidden = !pscomOffered(status);
+      openUi.ownRow.hidden = !pscomOffered(status);
+      if (!pscomOffered(status)) for (const row of [openUi.pscom, openUi.ownRow]) {
+        row.nextElementSibling.hidden = true;
+        row.setAttribute("aria-expanded", "false");
+      }
       if (pscomOffered(status) && Date.now() - ownAsked > OWN_EVERY_MS) void refreshOwn();
     }
   }
@@ -71074,33 +71126,25 @@ function mountCompareUi(opts) {
       folds.push(made);
     };
     let ownRows = [];
-    const pscomForm = el("form", "ps-row");
-    pscomForm.dataset.form = "pscom";
-    const refInput = el("input");
-    Object.assign(refInput, { name: "ref", type: "text", autocomplete: "off", placeholder: "handle/name" });
-    const pscomButton = buttonOf("comparePscom");
-    pscomButton.type = "submit";
     const ownSelect = el("select", "ps-select");
     ownSelect.name = "own";
     ownSelect.hidden = true;
-    pscomForm.append(refInput, pscomButton, ownSelect);
+    const ownNone = el("p", "ps-hint");
+    ownNone.append(labelOf("ownNone"));
+    const mine = el("div", "ps-mine");
+    mine.append(ownSelect, ownNone);
     const readRef = (ref) => fromHub(
       `records/get?ref=${encodeURIComponent(ref)}`,
       ref,
       (answer) => typeof answer.ref === "string" && answer.version !== void 0 && answer.version !== null ? `${answer.ref}:${answer.version}` : ref
     );
-    pscomForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const ref = refInput.value.trim();
-      if (!ref) return;
-      refInput.value = "";
-      await readRef(ref);
-    });
     onChosen(ownSelect, () => ownRows, (r2) => readRef(r2.ref));
-    way("compareFromPscom", pscomForm, () => status?.can?.pscom === true, async () => {
+    way("compareFromPscom", mine, () => status?.can?.pscom === true, async () => {
       ownRows = await listOwn(api2);
       fillList(ownSelect, "compareOwnRecords", ownRows, ownRecordLine);
+      ownNone.hidden = ownRows.length > 0;
     });
+    way("compareFromPublic", publicRecordField(api2, say3, "comparePscom", readRef), () => status?.can?.pscom === true);
     const reader2 = opts.dataset;
     if (reader2) {
       way("compareFromDataset", datasetField({

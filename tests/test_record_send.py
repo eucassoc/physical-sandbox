@@ -112,3 +112,24 @@ def test_motion_alone_a_motion_whose_first_sample_says_no_place_sets_out_from_wh
 ])
 def test_the_steps_a_list_takes_for_the_two_boxes(position, motion, same, steps):
     assert send_steps(position=position, motion=motion, same=same) == steps
+
+
+# 2026-12-15 (the owner, case A): a record read from a dataset says no place (PS.com's saysNoPlace and boxesFor)
+DATASET = {
+    "schemaVersion": 3, "name": "lerobot/demo #3", "device": "lerobot", "siteFrameId": "local",
+    "equipment": {"site": {"id": "local"}, "devices": [{"id": "so101-1", "product": "physical-sandbox/so101:1", "owner": "external",
+                                                        "parent": "site", "pose": {"xyz": [0, 0, 0], "rpy": [0, 0, 0]}}]},
+    "names": {"so101-1": "so101-1"},
+    "traces": [{"deviceId": "so101-1", "samples": [{"t": 0, "joints": {"shoulder": 0}}, {"t": 1, "joints": {"shoulder": 0.5}}]}],
+}
+
+
+def test_a_dataset_record_says_no_place_and_goes_with_its_motion_alone_onto_a_robot_of_its_product_standing():
+    from physical_sandbox.record_send import boxes_for, says_no_place
+    assert says_no_place(DATASET) and not says_no_place(RECORD) and not says_no_place(None)
+    placed = [arm("so101-9", [0.2, 0.3, 0], 0.5, "physical-sandbox/so101")]
+    assert boxes_for(DATASET, placed, position=True, motion=True) == {"position": False, "motion": True}
+    assert boxes_for(DATASET, [arm("scout-1", [0, 0, 0], 0, "physical-sandbox/scout:1")], position=True, motion=True) == {"position": True, "motion": True}
+    assert boxes_for(DATASET, [], position=True, motion=True) == {"position": True, "motion": True}
+    assert boxes_for(DATASET, placed, position=True, motion=False) == {"position": True, "motion": False}
+    assert boxes_for(RECORD, placed, position=True, motion=True) == {"position": True, "motion": True}

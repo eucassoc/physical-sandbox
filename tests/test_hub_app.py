@@ -576,3 +576,17 @@ def test_the_lists_of_ps_com_are_read_through_the_stage_signed_in_and_none_signe
     assert status == 200 and body["items"][0]["ref"] == "t/mini:1"
     assert asked[-1] == ("GET", "lists/a1", "tok-1")
     assert ask(app, "lists/..%2Fx")[0] == 400
+
+
+def test_a_datasets_episode_with_both_boxes_goes_onto_a_robot_of_its_product_standing_which_stays_where_it_was_put(app, tmp_path):
+    """2026-12-15 (the owner, case A), as PS.com and the Node-RED pane do."""
+    from test_record_send import DATASET
+    put_bundle(tmp_path / "cache" / "catalog" / "physical-sandbox" / "so101" / "1", {"kind": "machine", "links": {}})
+    ask(app, "scene/place", {"id": "arm", "product": "physical-sandbox/so101:1", "xyz": [0.3, 0.4], "yaw": 0.5})
+    status, body = ask(app, "stream/play", {"record": DATASET, "file": "lerobot/demo#3", "position": True, "motion": True})
+    assert status == 200 and body["unmatched"] == [] and body["count"] == 2 and body["status"]["opened"] is None
+    scene = ask(app, "scene")[1]
+    assert [(d["id"], d["pose"]["xyz"]) for d in scene["devices"]] == [("arm", [0.3, 0.4, 0])]
+    ask(app, "scene/remove", {"id": "arm"})
+    status, body = ask(app, "stream/play", {"record": DATASET, "file": "lerobot/demo#3"})
+    assert body["status"]["opened"] == {"file": "lerobot/demo#3"} and [d["id"] for d in ask(app, "scene")[1]["devices"]] == ["so101-1"]

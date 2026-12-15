@@ -1,7 +1,7 @@
 {
   "what": "the built page of the Node-RED pane (dist/pane), copied as it is",
   "repository": "https://github.com/eucassoc/node-red-contrib-physical-sandbox",
-  "commit": "8f8f23b12dd990506fa8932622168fed916144fe",
+  "commit": "22ac54c686ba8688d1b589ce4fbdaee25f76a436",
   "files": {
     "index.html": "4939ac286bb1a601bb1c2d621328e625d64fef43e32539c7eeacfec54e86431f",
     "main.js": "3b57d6a18391f5682b693669d6201a306c3d2795a6dd4626c35c6cee74cbcc2e",

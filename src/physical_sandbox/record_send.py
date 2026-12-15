@@ -168,6 +168,26 @@ def send_plan(record: dict, placed: list, *, position: bool = True, motion: bool
             "unmatched": [name_of[d["id"]] for d in movers if d["id"] not in partner_of]}
 
 
+def says_no_place(record) -> bool:
+    """A record read from a dataset (Hugging Face, a LeRobot folder, an Isaac Lab file: PS.com's lerobot-read.js
+    ``recordOf``, ``device: "lerobot"``) says no place: its robot stands at the middle of the floor only because it
+    has to stand somewhere."""
+    return isinstance(record, dict) and record.get("device") == "lerobot"
+
+
+def boxes_for(record: dict, placed: list, *, position: bool = True, motion: bool = True) -> dict:
+    """The two boxes as they apply to ``record`` on what stands (2026-12-15, the owner, case A; PS.com's
+    ``boxesFor``): a record that says no place, chosen with both boxes while a robot of its product stands, goes with
+    its motion alone, so the robot put by hand moves where it stands; else the boxes are as they were asked."""
+    if not position or not motion or not says_no_place(record):
+        return {"position": position, "motion": motion}
+    devices = (record.get("equipment") or {}).get("devices") or []
+    standing = {_bare(d.get("product")) for d in placed if isinstance(d, dict)}
+    if any(isinstance(d, dict) and _bare(d.get("product")) in standing for d in devices):
+        return {"position": False, "motion": True}
+    return {"position": position, "motion": motion}
+
+
 def send_steps(*, position: bool, motion: bool, same: bool) -> dict:
     """What a list of records does when one is chosen: whether it stands the record in place of what stands, and
     what it then replays — the record (``"record"``), its motion on what stands (``"standing"``) or nothing.

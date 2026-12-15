@@ -522,7 +522,10 @@ class StageApp:
             if not position and not motion:
                 raise Answer(400, "nothing", WORDS["nothing-sent"])
             record, source = played["record"], played["file"]
-            steps = record_send.send_steps(position=position, motion=motion, same=same)
+            # A dataset's episode says no place: with a robot of its product standing, its motion alone (case A, 2026-12-15)
+            standing = [d for d in hub.scene()["devices"] if d.get("type") != "item"]
+            boxes = record_send.boxes_for(record, standing, position=position, motion=motion)
+            steps = record_send.send_steps(position=boxes["position"], motion=boxes["motion"], same=same)
             unmatched, result = [], {"count": 0, "duration": 0}
             try:
                 if steps["stand"]:

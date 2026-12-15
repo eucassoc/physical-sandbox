@@ -70,6 +70,7 @@ class FakeCatalog:
         self.handle = "ada"
         self.token = "tok-1"
         self.vr_starts = 0
+        self.vr_answers = []  # what the next polls answer, first to last (then: approved)
         self.items = {}  # (handle, name) -> {kind, visibility, versions: {version: {...}}}
         self.calls = []
         self.updates = 0
@@ -217,6 +218,8 @@ class FakeCatalog:
             return self.reply(200, {"deviceCode": "dev-1", "userCode": "123456"})
         if path == "/api/vr/poll" and method == "POST":
             ok = json.loads(body or b"{}").get("deviceCode") == "dev-1"
+            if ok and self.vr_answers:
+                return self.reply(200, self.vr_answers.pop(0))
             return self.reply(200, {"status": "approved", "token": self.token, "expiresIn": 3600} if ok
                               else {"status": "expired"})
         denied = self.need_auth()

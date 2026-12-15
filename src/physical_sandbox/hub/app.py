@@ -10,9 +10,10 @@ import itertools
 import json
 import os
 import sys
+import threading
 from pathlib import Path
 
-from .. import catalog, push, record_send
+from .. import catalog, push, record_send, unsent
 from ..errors import InputError
 from . import backgrounds as bg
 from . import floor_solve, machines, pscom, site_checks, trials
@@ -76,6 +77,7 @@ class StageApp:
         self.hub = Hub(work, publish=self.server.comms.publish, clock=clock, bundle_of=self._bundle_of,
                        login_status=lambda: push.login_status(self.base), threaded=True)
         self.saves = Saves(self.hub, self.base)
+        self.login = pscom.Login(self.base)
         self.hub.unsent_shown = self.saves.shown
         self.hub.publish_status()
         self._played = None  # the record played last: {record, file}
@@ -143,6 +145,34 @@ class StageApp:
         s.post("scene/background-geo", self._background_geo)
         s.post("scene/background-camera", self._background_camera)
         s.post("scene/background-off", self._background_off)
+        # Signing in to PS.com from the page (the pane's 「PS.com ログイン」)
+        s.post("login/start", lambda req: self.login.start())
+        s.get("login/poll", self._login_poll)
+        s.get("login/status", lambda req: self.login.status())
+        s.post("login/logout", self._logout)
+
+    def _login_poll(self, req: Request) -> dict:
+        """``{status: pending | approved | expired, login}``. A GET that keeps a token when the login is approved: it
+        only finishes a login started from the page with a POST, and nothing answers without the address's token."""
+        before = self.login.status()["signedIn"]
+        status = self.login.poll()
+        if status != "pending":
+            self.hub.publish_status()
+        if status == "approved" and not before and unsent.pending(self.hub.work):
+            threading.Thread(target=self._send_after_login, daemon=True).start()
+        return {"status": status, "login": self.login.status()}
+
+    def _send_after_login(self) -> None:
+        """The copies kept while signed out go, now that someone is signed in (as the pane does)."""
+        try:
+            self.saves.send_pending()
+        except Exception as e:  # noqa: BLE001 - they stay kept, to be sent again by hand
+            print(f"psbx stage: the records kept on this computer were not sent ({e})", file=sys.stderr)
+
+    def _logout(self, req: Request) -> dict:
+        self.login.logout()
+        self.hub.publish_status()
+        return {"login": self.login.status()}
 
     def _collision_mode(self, req: Request) -> dict:
         """What the hub does on a hit (off, notify, stopRobot, stopAll), kept in ``collision.json``."""

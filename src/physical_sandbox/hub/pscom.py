@@ -3,7 +3,10 @@ own, listed. A record is pulled into psbx's cache as any catalog item is (checke
 before opens again with PS.com away."""
 from __future__ import annotations
 
+import http.client
 import json
+import threading
+import time
 import urllib.error
 from pathlib import Path
 
@@ -20,6 +23,7 @@ WORDS = {
     "not-a-record": {"ja": "{ref} は記録ではありません", "en": "{ref} is not a record"},
     "bad-ref": {"ja": "記録は handle/name で指定してください", "en": "Give the record as handle/name"},
     "refused": {"ja": "PS.com から記録を取得できませんでした（{ref}）", "en": "The record could not be had from PS.com ({ref})"},
+    "login-refused": {"ja": "PS.com がログインを受け付けませんでした", "en": "PS.com did not take the sign-in"},
 }
 
 
@@ -122,3 +126,69 @@ def open_record(ref, base: str) -> dict:
     read = Path(folder).name
     return {"record": record, "ref": f"{handle}/{name}", "version": read, "latest": read if version == "latest" else read,
             "own": bool(login["signedIn"]) and login["handle"] == handle}
+
+
+class Login:
+    """Signing in from the stage's page, as the Node-RED pane's: ``start`` asks PS.com for a code, ``poll`` asks
+    again whether it was approved (sooner than ``push.POLL_S`` after the start or the previous poll it answers
+    ``pending`` without a request; after ``push.GIVE_UP_S`` the login is over), ``logout`` forgets the token. The
+    token is kept where ``psbx login`` keeps it. PS.com away is a 503 ``offline``; a refusal a 502 ``refused``."""
+
+    def __init__(self, base: str, now=time.monotonic):
+        self.base, self.now = base.rstrip("/"), now
+        self._lock = threading.Lock()  # one poll at a time
+        self._login = None  # the login under way: {deviceCode, startedAt, lastPollAt}
+
+    def status(self) -> dict:
+        return push.login_status(self.base)
+
+    def start(self) -> dict:
+        got = self._asked(push.login_start, self.base)
+        now = self.now()
+        with self._lock:
+            self._login = {"deviceCode": got["deviceCode"], "startedAt": now, "lastPollAt": now}
+        return {"userCode": got["userCode"], "url": got["url"]}
+
+    def poll(self) -> str:
+        with self._lock:
+            login = self._login
+            if login is None:
+                return "approved" if self.status()["signedIn"] else "expired"
+            if self.now() - login["startedAt"] >= push.GIVE_UP_S:
+                self._login = None
+                return "expired"
+            if self.now() - login["lastPollAt"] < push.POLL_S:
+                return "pending"  # too soon: answered without a request
+            login["lastPollAt"] = self.now()
+            status = self._asked(push.login_poll, self.base, login["deviceCode"])
+            if status != "pending":
+                self._login = None
+        if status == "approved":
+            self._remember_handle()
+        return status
+
+    def logout(self) -> None:
+        with self._lock:
+            self._login = None
+        push._forget(self.base)
+
+    def _remember_handle(self) -> None:
+        """The account's handle beside the token (the status shows it); asked again when it is needed if not had."""
+        token = push.kept_token(self.base)
+        try:
+            handle = _call("GET", f"{self.base}/api/handle", token=token).get("handle") if token else None
+        except CatalogError:
+            return
+        if isinstance(handle, str) and handle:
+            push.remember_handle(self.base, handle)
+
+    @staticmethod
+    def _asked(fn, *args):
+        try:
+            return fn(*args)
+        except push.PushError as e:
+            raise Answer(502, "refused", WORDS["login-refused"], {"detail": str(e)}) from None
+        except CatalogError as e:
+            if isinstance(e.__cause__, (urllib.error.URLError, OSError, http.client.HTTPException)):
+                raise Answer(503, "offline", WORDS["offline"], {"detail": str(e)}) from None
+            raise Answer(502, "refused", WORDS["login-refused"], {"detail": str(e)}) from None

@@ -185,30 +185,52 @@ def login_status(base: str) -> dict:
     return {"signedIn": True, "handle": handle if isinstance(handle, str) and handle else None}
 
 
-def login(base: str, *, log=print) -> str:
-    """base -> token. Reuses the kept token while it is valid; otherwise shows a code to enter in the PS.com app
-    (``{base}/app/?new``, "Connect a VR headset": a bare ``/app/`` is sent on to the catalog; ``/vr`` only shows a headset's own code)."""
+def login_start(base: str) -> dict:
+    """The first step of signing in: ``{deviceCode, userCode, url}``, the code to enter at ``url`` (the PS.com app,
+    ``{base}/app/?new``, "Connect a VR headset": a bare ``/app/`` is sent on to the catalog; ``/vr`` only shows a
+    headset's own code). Nothing is kept yet."""
     base = base.rstrip("/")
-    token = kept_token(base)
-    if token:
-        return token
     start = _call("POST", f"{base}/api/vr/start")
     try:
         device_code, user_code = start["deviceCode"], start["userCode"]
     except (KeyError, TypeError) as e:
         raise CatalogError(f"{base}/api/vr/start: unexpected answer") from e
+    return {"deviceCode": device_code, "userCode": user_code, "url": f"{base}/app/?new"}
+
+
+def login_poll(base: str, device_code: str) -> str:
+    """One poll of a login started by ``login_start``: ``pending``, ``approved`` (the token is kept, where ``psbx
+    login`` keeps it) or ``expired``."""
+    return _poll(base.rstrip("/"), device_code)[0]
+
+
+def _poll(base: str, device_code: str) -> tuple[str, str | None]:
+    body = _call("POST", f"{base}/api/vr/poll", body=json.dumps({"deviceCode": device_code}).encode(),
+                 content_type="application/json")
+    status = body.get("status") if isinstance(body, dict) else None
+    if status == "approved" and body.get("token"):
+        _keep(base, body["token"], body.get("expiresIn"))
+        return "approved", body["token"]
+    return ("expired" if status == "expired" else "pending"), None
+
+
+def login(base: str, *, log=print) -> str:
+    """base -> token. Reuses the kept token while it is valid; otherwise shows a code to enter in the PS.com app
+    and waits for it to be approved (``login_start``, then ``login_poll`` every few seconds)."""
+    base = base.rstrip("/")
+    token = kept_token(base)
+    if token:
+        return token
+    start = login_start(base)
     # The address stands alone between spaces: a terminal that opens addresses on a click takes just it
-    log(f'Open {base}/app/?new and sign in. Then choose "Connect a VR headset" from the icon at the top right, '
-        f'enter the code {user_code} and press "Allow".')
+    log(f'Open {start["url"]} and sign in. Then choose "Connect a VR headset" from the icon at the top right, '
+        f'enter the code {start["userCode"]} and press "Allow".')
     deadline = time.monotonic() + GIVE_UP_S
     while time.monotonic() < deadline:
         time.sleep(POLL_S)
-        body = _call("POST", f"{base}/api/vr/poll", body=json.dumps({"deviceCode": device_code}).encode(),
-                     content_type="application/json")
-        status = body.get("status") if isinstance(body, dict) else None
-        if status == "approved" and body.get("token"):
-            _keep(base, body["token"], body.get("expiresIn"))
-            return body["token"]
+        status, token = _poll(base, start["deviceCode"])
+        if status == "approved":
+            return token
         if status == "expired":
             raise CatalogError("the code expired before it was approved; run again")
     raise CatalogError("gave up waiting for approval after 10 minutes; run again")

@@ -116,10 +116,34 @@ only, at an address with a random token. Pictures, videos, 3DGS and USD files ne
 network is used for the catalog (the list of robots and their drawings), for the map when you ask for a place,
 for Hugging Face when you paste a dataset, and for PS.com when you save.
 
-Not on this stage yet: the replay video, the figures that need the camera's picture, messages over MQTT,
+Not on this stage yet: the replay video, the figures that need the camera's picture,
 and stopping a robot on a hit (a hit is shown: the robots turn red, and the page names the pair). A work
 folder of the earlier stage opens with its picture and its floor (decided again from the corners in its
 `site.json`); the machine placed there is not carried over.
+
+### Signing in from the stage
+
+The stage can sign in to PS.com itself, the way the Node-RED pane does (its PS.com ログイン button, once the page
+has it): it asks PS.com for a code, the page shows it with the address to enter it at (`https://physicalsandbox.com/app/?new`:
+sign in, choose "Connect a VR headset" from the icon at the top right, enter the code, press "Allow"), and the page
+asks again until it is allowed. The token is kept where `psbx login` keeps it
+(`~/.config/physical-sandbox/ps-com-token.json`), so the terminal and the stage share one sign-in; PS.com
+ログアウト forgets it. The calls are `POST login/start`, `GET login/poll` and `POST login/logout`, as the pane's.
+
+### On an MQTT broker
+
+```sh
+psbx stage --broker mqtt://localhost:1883
+psbx stage --broker mqtts://broker.example:8883 --site yard --username ada   # TLS, and a user
+```
+
+With `--broker` the stage takes the site's states and events (`ps/<site>/+/state`, `ps/<site>/+/event`) from
+the broker as live messages, and sends out its own: what you move or turn by hand, and the states of a record
+it plays (a state is retained). It does not take back what it sent (MQTT 5's "no local"; on a broker that speaks
+only 3.1.1, a message it sent is dropped when it comes back within a few seconds). The site is the stage's own
+unless `--site` says; the terminal says when the broker is connected and when it is lost, and paho connects
+again by itself. With `--username`, the password is read from `PSBX_MQTT_PASSWORD`, else asked in the terminal
+(nothing shown); it is not written anywhere. The MQTT client (`paho-mqtt`) comes with the core.
 
 ## The earlier stage
 
@@ -509,7 +533,7 @@ implementation has to answer the same.
 commands with the machine's joints and the items' places, in the same messages the screens replay.
 
 ```sh
-pip install 'physical-sandbox[sim]'
+pip install physical-sandbox                        # [sim] is still accepted; its MQTT client is in the core now
 psbx sim check                                      # downloads the cell's scene the first time (about 21 MB)
 psbx sim run --broker mqtt://localhost:1883         # live: pick, place, reset, put, slide over MQTT
 psbx sim trial run --episodes 20 --out trials/pick-1   # episode after episode, each judged and recorded

@@ -18,6 +18,7 @@ dependencies = [
   "matplotlib",
   "fast-simplification",
   "huggingface_hub>=0.34",
+  "paho-mqtt>=2",
 ]
 keywords = ["robotics", "lerobot", "sim-to-real", "augmented-reality", "urdf", "mujoco", "evaluation", "simulation", "mqtt"]
 classifiers = [
@@ -44,7 +45,7 @@ Issues = "https://github.com/eucassoc/physical-sandbox/issues"
 sam = ["ultralytics"]
 mcp = ["mcp>=2.3"]
 dev = ["pytest", "pillow", "jsonschema", "pandas"]
-sim = ["paho-mqtt>=2"]
+sim = []  # paho-mqtt is in the core now (psbx stage --broker); kept so that physical-sandbox[sim] still installs
 lerobot = ["physical-sandbox[sim]", "lerobot[dataset]==0.6.1; python_version >= '3.12'"]
 
 [project.scripts]

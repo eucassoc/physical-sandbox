@@ -324,21 +324,46 @@ def _cmd_stage(args) -> int:
     import webbrowser
 
     if args.classic:
+        if args.broker or args.site or args.username:
+            raise InputError("--broker, --site and --username belong to the new stage: leave out --classic")
         return _cmd_stage_classic(args)
     if args.camera or args.lerobot:
         raise InputError("--camera and --lerobot belong to the earlier stage: add --classic")
     from .hub.app import open_stage
 
+    bridge = None
+    if args.broker is None:
+        if args.site is not None or args.username is not None:
+            raise InputError("--site and --username go with --broker")
+    else:
+        import getpass
+
+        from .hub import mqtt
+        from .hub.core import is_topic_name
+        from .sim.link import broker_address
+
+        _reading("--broker", broker_address, args.broker)
+        if args.site is not None and not is_topic_name(args.site):
+            raise InputError(f"--site {args.site!r}: a site is one name with no / + # in it")
+        # Asked in the terminal (nothing shown) or read from the environment: never written down or printed
+        password = mqtt.password_for(args.username, os.environ, getpass.getpass)
     app = open_stage(args.target, work=Path(args.dir) if args.dir else None, machine_dirs=args.machine, port=args.port)
-    print(f"Stage at {app.url}: choose a background, decide the floor, place robots and send them by a click. "
-          f"Work folder {app.hub.work}. Ctrl-C here when done.", flush=True)  # flushed: the command then waits
-    if not args.no_browser:
-        webbrowser.open(app.url)
     try:
+        if args.broker is not None:
+            bridge = mqtt.MqttBridge(app.hub, args.broker, site=args.site, username=args.username, password=password,
+                                     make_client=mqtt.paho_client, say=lambda text: print(f"psbx stage: {text}", flush=True))
+            bridge.start()
+            print(f"Connecting to the broker {args.broker} (site '{bridge.site}').", flush=True)
+        print(f"Stage at {app.url}: choose a background, decide the floor, place robots and send them by a click. "
+              f"Work folder {app.hub.work}. Ctrl-C here when done.", flush=True)  # flushed: the command then waits
+        if not args.no_browser:
+            webbrowser.open(app.url)
         app.serve_forever()
     except KeyboardInterrupt:
         print()
     finally:
+        if bridge is not None:
+            bridge.stop()
         app.close()
     return 0
 
@@ -802,6 +827,12 @@ def _parser() -> argparse.ArgumentParser:
                     help="with --classic: a LeRobot dataset folder to offer as a motion (repeatable)")
     st.add_argument("--port", type=int, default=0, help="the stage's port on 127.0.0.1 (default: any free)")
     st.add_argument("--no-browser", action="store_true", help="print the stage's address instead of opening it")
+    st.add_argument("--broker", default=None, metavar="URL",
+                    help="an MQTT broker, mqtt://host[:port] or mqtts://host[:port]: the stage takes the site's states and "
+                         "events from it and sends out what is moved by hand and what a record plays")
+    st.add_argument("--site", default=None, help="with --broker: the site (ps/<site>/...; default: the stage's own)")
+    st.add_argument("--username", default=None, help="with --broker: the user name; the password is read from "
+                                                     "PSBX_MQTT_PASSWORD, else asked in the terminal")
     st.set_defaults(run=_cmd_stage)
 
     w = sub.add_parser("fetch-sam", help="download the SAM weights ahead of time")

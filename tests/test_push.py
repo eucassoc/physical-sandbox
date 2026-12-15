@@ -607,3 +607,37 @@ def test_the_mcp_tool_saves_a_record_over_a_base(tmp_path, catalog_server, monke
     assert out["ref"] == "ada/run:2" and out["version"] == "2" and out["unchanged"] is False
     assert record_puts(catalog_server)[-1] == "/api/catalog/ada/run/record?base=1&visibility=private"
     assert json.loads(ps_catalog_push("ada/run", str(rec), over=True))["unchanged"] is True
+
+
+# ---- signing in, in two steps (the stage's page starts it and asks again) ----
+
+def test_login_start_gives_the_code_and_where_to_enter_it(home, catalog_server):
+    got = push_mod.login_start(catalog_server.url + "/")
+    assert got == {"deviceCode": "dev-1", "userCode": "123456", "url": f"{catalog_server.url}/app/?new"}
+    assert catalog_server.vr_starts == 1 and push_mod.kept_token(catalog_server.url) is None
+
+
+def test_login_poll_answers_pending_until_approved_then_keeps_the_token(home, catalog_server):
+    catalog_server.vr_answers = [{"status": "pending"}]
+    assert push_mod.login_poll(catalog_server.url, "dev-1") == "pending"
+    assert push_mod.kept_token(catalog_server.url) is None
+    assert push_mod.login_poll(catalog_server.url, "dev-1") == "approved"
+    assert push_mod.kept_token(catalog_server.url) == "tok-1"
+
+
+def test_login_poll_answers_expired_when_the_code_expired(home, catalog_server):
+    catalog_server.vr_answers = [{"status": "expired"}]
+    assert push_mod.login_poll(catalog_server.url, "dev-1") == "expired"
+    assert push_mod.kept_token(catalog_server.url) is None
+
+
+def test_the_waiting_login_is_the_two_steps_and_says_the_same(home, catalog_server):
+    catalog_server.vr_answers = [{"status": "pending"}, {"status": "pending"}]
+    said = []
+    assert login(catalog_server.url, log=said.append) == "tok-1"
+    assert len(said) == 1 and f"Open {catalog_server.url}/app/?new and sign in" in said[0]
+    assert [p for m, p in catalog_server.calls if p.startswith("/api/vr/")] == ["/api/vr/start"] + ["/api/vr/poll"] * 3
+    catalog_server.vr_answers = [{"status": "expired"}]
+    push_mod._forget(catalog_server.url)
+    with pytest.raises(CatalogError, match="expired"):
+        login(catalog_server.url, log=quiet)

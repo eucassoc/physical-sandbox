@@ -5,16 +5,26 @@ import json
 from urllib.parse import urlparse
 
 
+def broker_address(text: str) -> tuple:
+    """``mqtt://host[:port]`` or ``mqtts://host[:port]`` (TLS) → (host, port, tls); the port is 1883, or 8883 with
+    TLS, unless given. Anything else is a ValueError that says so."""
+    url = urlparse(text)
+    if url.scheme not in ("mqtt", "mqtts"):
+        raise ValueError(f"'{text}' is not mqtt://host[:port] or mqtts://host[:port]")
+    tls = url.scheme == "mqtts"
+    try:
+        port = url.port or (8883 if tls else 1883)
+    except ValueError:
+        raise ValueError(f"'{text}' is not {url.scheme}://host[:port]: its port is not a number") from None
+    return url.hostname or "localhost", port, tls
+
+
 def parse_broker(text: str) -> tuple:
     """``mqtt://host[:port]`` → (host, port). Anything else is a ValueError that says so."""
-    url = urlparse(text)
-    if url.scheme != "mqtt":
+    if urlparse(text).scheme != "mqtt":
         raise ValueError(f"'{text}' is not mqtt://host[:port]")
-    try:
-        port = url.port or 1883
-    except ValueError:
-        raise ValueError(f"'{text}' is not mqtt://host[:port]: its port is not a number") from None
-    return url.hostname or "localhost", port
+    host, port, _ = broker_address(text)
+    return host, port
 
 
 def parse_topic(site: str, topic: str):

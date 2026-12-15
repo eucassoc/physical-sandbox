@@ -280,6 +280,9 @@ class Hub:
         self._stopped: dict = {}    # name -> {with, kind}: the robots a hit stopped, in the order they stopped
         self._paused = False        # a stopAll hit paused the play (until resume, or the stops are freed)
         self.unsent_shown = None    # the kept copies as the page lists them (set by what saves)
+        self.on_out = None          # given each message the stage gives out (the hand's, a played record's): {topic, payload}
+        self.on_site = None         # told the site when it changes
+        self.mqtt = False           # connected to a broker (psbx stage --broker)
         self._runs: dict = {}       # name -> a robot on its way by hand: {startedAt, plan | face}
         self._marks: dict = {}      # name -> what the page draws of its way
         self._hand_timer = None
@@ -313,7 +316,7 @@ class Hub:
                               "solid": [{"name": n, "kind": k} for n, k in self._solid.items()], "stops": self._stops()},
                 "full": len(self._live) >= self._stream_max,
                 # What this stage is and can do: the page shows nothing of what it cannot
-                "host": "psbx", "can": {"open": True, "trials": True, "pscom": True, "compare": True, "flows": False, "frames": False, "agent": False, "mqtt": False},
+                "host": "psbx", "can": {"open": True, "trials": True, "pscom": True, "compare": True, "flows": False, "frames": False, "agent": False, "mqtt": self.mqtt},
             }
 
     def publish_status(self) -> None:
@@ -411,6 +414,8 @@ class Hub:
             self._publish(SNAPSHOT_TOPIC, [], True)
             self._last_tick = self.clock.now()
             self.publish_status()
+            if self.on_site is not None:
+                self.on_site(new)
             return shown
 
     # ---- the states ----
@@ -468,6 +473,8 @@ class Hub:
             self._publish(STATE_TOPIC, {**message, "from": source}, False)
             if topic["kind"] == "state":
                 self._schedule_tick()
+            if source in ("hand", "record") and self.on_out is not None:
+                self.on_out({"topic": message["topic"], "payload": copy.deepcopy(message["payload"])})
             return True
 
     def _device_key(self, topic: str) -> str:

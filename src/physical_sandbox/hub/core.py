@@ -26,6 +26,7 @@ from .server import Answer
 
 SCENE_TOPIC, STATE_TOPIC, SNAPSHOT_TOPIC, STATUS_TOPIC, DRIVE_TOPIC = (f"ps-pane/{t}" for t in ("scene", "state", "snapshot", "status", "drive"))
 SNAPSHOT_MS = 100
+OTHER_SITE_MS = 30_000  # another site's motion not shown is told at most this often per site
 # What the hub does on a hit (the Node-RED hub's collisionMode): check nothing, only tell, stop the robot that
 # would go into another, or stop it and pause the play too
 COLLISION_MODES = ("off", "notify", "stopRobot", "stopAll")
@@ -297,6 +298,8 @@ class Hub:
         self.on_out = None          # given each message the stage gives out (the hand's, a played record's): {topic, payload}
         self.on_site = None         # told the site when it changes
         self.mqtt = False           # connected to a broker (psbx stage --broker)
+        self._other_site = None     # the latest live message not shown for its other site: {site, at}
+        self._other_told: dict = {}  # site -> when the status last told of it (at most once per site per 30 s)
         self._runs: dict = {}       # name -> a robot on its way by hand: {startedAt, plan | face}
         self._marks: dict = {}      # name -> what the page draws of its way
         self._hand_timer = None
@@ -323,7 +326,8 @@ class Hub:
                 "playing": {"source": self._run["source"], "t": self._run["player"].t(), "duration": self._run["player"].duration} if self._run else None,
                 "agentFrames": self._agent_frames, "recorded": len(self._loaded) + len(self._live),
                 "opened": {k: v for k, v in self._opened.items() if k in ("file", "ref", "version", "own")} if self._opened else None,
-                "defaultSite": self.default_site,
+                "defaultSite": self.default_site, "site": self._scene["site"],
+                "otherSite": copy.deepcopy(self._other_site),
                 # Hits are told (the robots red on the stage); under stopRobot and stopAll a played robot stops
                 "collision": {"mode": self._mode, "pairs": copy.deepcopy(self._pairs),
                               "stopped": [{"name": n, **s} for n, s in self._stopped.items()], "paused": self._paused,
@@ -406,9 +410,12 @@ class Hub:
         with self.lock:
             before = self._scene["site"] if getattr(self, "_scene", None) else None
             self._scene = normalize_scene(new, self.default_site)
-            # Another site (set on the page, or a record's own): a broker's listening follows it
-            if before is not None and self._scene["site"] != before and getattr(self, "on_site", None) is not None:
-                self.on_site(self._scene["site"])
+            if before is not None and self._scene["site"] != before:
+                # What came from the new site was another site's a moment ago: it is no longer told
+                self._other_site, self._other_told = None, {}
+                # Another site (set on the page, or a record's own): a broker's listening follows it
+                if getattr(self, "on_site", None) is not None:
+                    self.on_site(self._scene["site"])
             os.makedirs(self.root, exist_ok=True)
             try:
                 write_text_atomic(self._scene_file, json.dumps(self._scene, ensure_ascii=False, indent=1) + "\n")
@@ -481,6 +488,14 @@ class Hub:
         device = next((d for d in self._scene["devices"] if d["id"] == device_id), None) if device_id is not None else None
         return device.get("type") == "item" if device else payload.get("type") == "item"
 
+    def _told_other_site(self, site: str) -> None:
+        """A message of another site was not shown: the status says so, for each site at most once per 30 s."""
+        now = self.clock.now()
+        self._other_site = {"site": site, "at": now}
+        if now - self._other_told.get(site, -math.inf) >= OTHER_SITE_MS:
+            self._other_told[site] = now
+            self.publish_status()
+
     def push(self, raw, source: str, keep: bool = True, keep_at=None) -> bool:
         """One message into the stream, from ``source`` (``record``: a play; ``hand``: moved on the stage;
         ``mqtt``; ``agent``). A state is kept, told to the page at once, and in the next snapshot; an event is
@@ -492,6 +507,7 @@ class Hub:
                 return False
             topic = parse_topic(message["topic"])
             if topic["site"] != self._scene["site"]:
+                self._told_other_site(topic["site"])
                 return False
             if topic["kind"] == "state":
                 kind = "item" if self._is_item_topic(topic["id"], message["payload"]) else "mover"

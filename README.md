@@ -138,7 +138,8 @@ psbx stage --broker mqtts://broker.example:8883 --site yard --username ada   # T
 ```
 
 With `--broker` the stage takes the site's states and events (`ps/<site>/+/state`, `ps/<site>/+/event`) from
-the broker as live messages, and sends out its own: what you move or turn by hand, and the states of a record
+the broker as live messages; another site's live motion is not shown, but the stage's status says it is coming
+(at most once per site every 30 s). It sends out its own: what you move or turn by hand, and the states of a record
 it plays (a state is retained). It does not take back what it sent (MQTT 5's "no local"; on a broker that speaks
 only 3.1.1, a message it sent is dropped when it comes back within a few seconds). The site is the stage's own
 unless `--site` says; the terminal says when the broker is connected and when it is lost, and paho connects

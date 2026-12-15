@@ -1,7 +1,9 @@
 """``psbx stage --broker``: the stage on an MQTT broker.
 
-Connected, the stage takes the site's states and events (``ps/<site>/+/state`` and ``ps/<site>/+/event``) as live
-messages (``Hub.push`` with source ``mqtt``) and sends out what it gives out itself: what the hand moves and the
+Connected, the stage listens to every site's states and events (``ps/+/+/state`` and ``ps/+/+/event``) and gives
+them to the hub as live messages (``Hub.push`` with source ``mqtt``): the hub shows its own site's, and tells in its
+status that another site's motion is coming (``otherSite``) without showing it. Another site's retained states are
+not given: they may be long gone. The subscription stays as it is when the stage's site changes. It sends out what it gives out itself: what the hand moves and the
 states of a record it plays (a state retained, as ``psbx sim run`` sends them). What it sent is not taken back: on
 MQTT 5 it subscribes with "no local"; a broker that speaks only 3.1.1 is connected to again with it, and then what
 was sent is remembered for a few seconds (topic and bytes) and dropped when it comes back.
@@ -47,8 +49,7 @@ def _unsupported_protocol(reason) -> bool:
     return getattr(reason, "value", reason) == 132 or "protocol version" in str(reason).lower()
 
 
-def _topics(site: str) -> list:
-    return [f"ps/{site}/+/state", f"ps/{site}/+/event"]
+TOPICS = ["ps/+/+/state", "ps/+/+/event"]  # every site's: the hub tells another site's motion without showing it
 
 
 class MqttBridge:
@@ -132,7 +133,7 @@ class MqttBridge:
                 return
             self.say(f"the broker {self.broker} refused the connection: {reason}")
             return
-        self._subscribe(client, self.site)
+        self._subscribe(client)
         self._connected(True)
         self.say(f"connected to the broker {self.broker} (MQTT {'5' if self.v5 else '3.1.1'}); site '{self.site}'")
 
@@ -146,15 +147,18 @@ class MqttBridge:
         payload = bytes(message.payload)
         if not self.v5 and self._echo(message.topic, payload):
             return
+        # Another site's retained state was kept on the broker, maybe long ago: it says nothing of what moves now
+        if getattr(message, "retain", False) and not message.topic.startswith(f"ps/{self.site}/"):
+            return
         self.hub.push({"topic": message.topic, "payload": payload}, "mqtt")
 
-    def _subscribe(self, client, site: str) -> None:
+    def _subscribe(self, client) -> None:
         if self.v5:
             from paho.mqtt.subscribeoptions import SubscribeOptions
 
-            client.subscribe([(t, SubscribeOptions(qos=0, noLocal=True)) for t in _topics(site)])
+            client.subscribe([(t, SubscribeOptions(qos=0, noLocal=True)) for t in TOPICS])
         else:
-            client.subscribe([(t, 0) for t in _topics(site)])
+            client.subscribe([(t, 0) for t in TOPICS])
 
     # ---- what the hub gives out (with its lock held: queued, unless sync) ----
 
@@ -183,10 +187,7 @@ class MqttBridge:
     def _run(self, job) -> None:
         client = self.client
         if job[0] == "site":
-            old, self.site = self.site, job[1]
-            if client is not None and self.hub.mqtt and old != self.site:
-                client.unsubscribe(_topics(old))
-                self._subscribe(client, self.site)
+            self.site = job[1]  # every site is listened to already: only which retained states count changes
             return
         _, topic, payload = job
         if client is None or not self.hub.mqtt:

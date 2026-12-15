@@ -56,7 +56,7 @@ def test_a_new_hub_tells_the_scene_then_an_empty_snapshot_no_drive_and_its_statu
     topic, status, retain = said.all[3]
     assert (topic, retain, len(said.all)) == ("ps-pane/status", True, 4)
     assert status == {"login": {"signedIn": False, "handle": None}, "unsent": [], "playing": None, "agentFrames": False, "recorded": 0,
-                      "opened": None, "defaultSite": "local", "full": False, "host": "psbx",
+                      "opened": None, "defaultSite": "local", "site": "local", "otherSite": None, "full": False, "host": "psbx",
                       "collision": {"mode": "notify", "pairs": [], "stopped": [], "paused": False, "solid": [], "stops": []},
                       "can": {"open": True, "trials": True, "pscom": True, "compare": True, "flows": False, "frames": True, "agent": True, "mqtt": False}}
     assert hub.scene() == EMPTY and hub.status() == status
@@ -187,11 +187,46 @@ def test_what_is_not_a_state_of_this_site_is_not_taken(tmp_path):
                 {"topic": "ps/local/arm/state", "payload": {"joints": {"a": 1}}}, {"topic": "ps/local/arm/state", "payload": {"at": 1}},
                 {"topic": "ps/local/arm/state", "payload": "x"}, "x", {"topic": 3}):
         assert hub.push(raw, "mqtt") is False, raw
-    assert said.all == [] and hub.status()["recorded"] == 0
+    assert said.topics() == ["status"] and hub.status()["recorded"] == 0  # only that another site's came is told
+    said.clear()
     assert hub.push({"topic": "ps/local/arm/event", "payload": {"at": 1, "event": "arrived"}}, "hand") is True
     assert said.topics() == ["state"] and hub.status()["recorded"] == 0             # an event is told, not kept
     assert hub.push({"topic": "ps/local/box/state", "payload": {"at": 2, "type": "item", "parent": "site", "xyz": [0, 0, 0]}}, "mqtt") is True
     assert said.of("snapshot")[-1] == [{"topic": "ps/local/box/state", "payload": {"at": 2, "parent": "site", "xyz": [0, 0, 0], "type": "item"}, "at": 2}]
+
+
+def test_a_live_message_of_another_site_is_told_in_the_status_at_most_once_per_site_per_30_s(tmp_path):
+    clock = FakeClock()
+    hub, said = make_hub(tmp_path, clock=clock)
+    said.clear()
+    yard = {"topic": "ps/yard/arm/state", "payload": {"at": 1, "joints": {"a": 1}}}
+    assert hub.push(yard, "mqtt") is False
+    assert said.topics() == ["status"] and said.of("status")[-1]["otherSite"] == {"site": "yard", "at": clock.now()}
+    assert said.of("status")[-1]["site"] == "local" and hub.status()["recorded"] == 0
+    said.clear()
+    clock.go(10_000)
+    assert hub.push(yard, "mqtt") is False
+    assert said.all == [] and hub.status()["otherSite"] == {"site": "yard", "at": clock.now()}  # newer, not told again yet
+    assert hub.push({"topic": "ps/dock/arm/event", "payload": {"at": 2, "event": "arrived"}}, "mqtt") is False
+    assert said.of("status")[-1]["otherSite"] == {"site": "dock", "at": clock.now()}  # another site is told at once
+    said.clear()
+    clock.go(20_000)
+    hub.push(yard, "mqtt")
+    assert said.of("status")[-1]["otherSite"] == {"site": "yard", "at": clock.now()}  # 30 s after yard was told
+    said.clear()
+    hub.push({"topic": "ps/yard/arm/state", "payload": "x"}, "mqtt")  # not a message at all: nothing is told
+    assert said.all == []
+
+
+def test_the_site_is_in_the_status_and_another_site_forgets_the_other_sites_motion(tmp_path):
+    clock = FakeClock()
+    hub, said = make_hub(tmp_path, clock=clock)
+    hub.push({"topic": "ps/yard/arm/state", "payload": {"at": 1, "joints": {"a": 1}}}, "mqtt")
+    hub.set_site("yard")
+    assert said.of("status")[-1]["site"] == "yard" and said.of("status")[-1]["otherSite"] is None
+    said.clear()
+    hub.push({"topic": "ps/local/arm/state", "payload": {"at": 1, "joints": {"a": 1}}}, "mqtt")
+    assert said.of("status")[-1]["otherSite"] == {"site": "local", "at": clock.now()}
 
 
 def test_another_site_empties_what_was_recorded(tmp_path):

@@ -58,8 +58,9 @@ class FakeMqtt:
     def lost(self):
         self.on_disconnect(self, None, None, ReasonCode(PacketTypes.DISCONNECT, "Unspecified error"), None)
 
-    def message(self, topic, payload):
-        self.on_message(self, None, SimpleNamespace(topic=topic, payload=payload if isinstance(payload, bytes) else json.dumps(payload).encode()))
+    def message(self, topic, payload, retain=False):
+        self.on_message(self, None, SimpleNamespace(topic=topic, payload=payload if isinstance(payload, bytes) else json.dumps(payload).encode(),
+                                                    retain=retain))
 
 
 class Clients:
@@ -126,27 +127,28 @@ def test_the_bridge_connects_with_the_user_and_tls_and_says_when_it_is_connected
     assert client.disconnected and not client.looping and hub.status()["can"]["mqtt"] is False
 
 
-def test_it_subscribes_the_sites_states_and_events_without_its_own_on_mqtt_5(stage):
+def test_it_subscribes_every_sites_states_and_events_without_its_own_on_mqtt_5(stage):
     stage.bridge.start()
     client = stage.clients.made[0]
     client.connected()
     (subs,) = client.subs
-    assert topics_of(subs) == ["ps/local/+/event", "ps/local/+/state"]
+    assert topics_of(subs) == ["ps/+/+/event", "ps/+/+/state"]
     assert all(options.noLocal for _, options in subs)
 
 
 def test_a_site_given_is_the_stages_site_and_a_site_changed_on_the_page_is_followed(tmp_path):
-    hub, _ = make_hub(tmp_path)
+    hub, said = make_hub(tmp_path)
     clients = Clients()
     bridge = mqtt.MqttBridge(hub, "mqtt://b", site="yard", make_client=clients, say=lambda w: None, sync=True)
     bridge.start()
     assert hub.scene()["site"] == "yard"
     client = clients.made[0]
     client.connected()
-    assert topics_of(client.subs[-1]) == ["ps/yard/+/event", "ps/yard/+/state"]
     hub.set_site("dock")
-    assert sorted(client.unsubs[-1]) == ["ps/yard/+/event", "ps/yard/+/state"]
-    assert topics_of(client.subs[-1]) == ["ps/dock/+/event", "ps/dock/+/state"]
+    assert len(client.subs) == 1 and client.unsubs == [] and bridge.site == "dock"  # every site is listened to already
+    client.message("ps/dock/amr-1/state", {"at": 1, "type": "mover", "position": [1, 2, 0]})
+    client.message("ps/yard/amr-1/state", {"at": 2, "type": "mover", "position": [3, 4, 0]})
+    assert [m["topic"] for m in from_mqtt(said) if m["from"] == "mqtt"] == ["ps/dock/amr-1/state"]
 
 
 def test_a_lost_or_refused_connection_is_said_and_the_stage_can_no_longer_send(stage):
@@ -177,6 +179,19 @@ def test_a_state_from_the_broker_is_a_live_mqtt_message_of_the_stage(stage):
     assert client.sent == []  # what came from the broker does not go back
 
 
+def test_another_sites_live_motion_is_not_shown_but_told_and_its_old_retained_states_are_not(stage):
+    stage.bridge.start()
+    client = stage.clients.made[0]
+    client.connected()
+    client.message("ps/yard/amr-1/state", {"at": 1, "type": "mover", "position": [1, 2, 0]}, retain=True)
+    assert from_mqtt(stage.said) == [] and stage.hub.status()["otherSite"] is None  # kept on the broker, maybe long ago
+    client.message("ps/yard/amr-1/state", {"at": 2, "type": "mover", "position": [1, 2, 0]})
+    assert from_mqtt(stage.said) == [] and stage.hub.status()["recorded"] == 0
+    assert stage.said.of("status")[-1]["otherSite"] == {"site": "yard", "at": stage.clock.now()}
+    client.message("ps/local/amr-1/state", {"at": 3, "type": "mover", "position": [1, 2, 0]}, retain=True)
+    assert [m["topic"] for m in from_mqtt(stage.said)] == ["ps/local/amr-1/state"]  # the stage's own retained state is taken
+
+
 def test_the_hands_moves_and_a_played_records_states_are_sent_states_retained(stage):
     stage.bridge.start()
     client = stage.clients.made[0]
@@ -205,7 +220,7 @@ def test_on_mqtt_3_its_own_messages_coming_back_are_dropped_for_a_few_seconds(st
     client = stage.clients.made[1]
     assert not client.v5 and client.address == ("broker.local", 1884) and client.looping
     client.connected()
-    assert topics_of(client.subs[-1]) == ["ps/local/+/event", "ps/local/+/state"] and all(q == 0 for _, q in client.subs[-1])
+    assert topics_of(client.subs[-1]) == ["ps/+/+/event", "ps/+/+/state"] and all(q == 0 for _, q in client.subs[-1])
     stage.hub.push({"topic": "ps/local/arm-1/state", "payload": {"at": 5, "type": "mover", "position": [3, 0, 0]}}, "record")
     topic, payload, _ = client.sent[-1]
     client.message(topic, payload)
@@ -266,6 +281,5 @@ def test_a_record_opened_with_another_site_is_followed_too(tmp_path):
     bridge.start()
     client = clients.made[0]
     client.connected()
-    assert topics_of(client.subs[-1]) == ["ps/local/+/event", "ps/local/+/state"]
     hub.replace_scene({**hub.scene(), "site": "site"})
-    assert topics_of(client.subs[-1]) == ["ps/site/+/event", "ps/site/+/state"]
+    assert bridge.site == "site" and len(client.subs) == 1 and client.unsubs == []

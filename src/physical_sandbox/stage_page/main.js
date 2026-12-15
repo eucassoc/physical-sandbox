@@ -62285,7 +62285,6 @@ function mountRecordsUi(opts) {
   episodeSelect.hidden = true;
   onChosen(episodeSelect, () => episodes, openEpisode);
   trialsBlock.append(episodeSelect);
-  const trialsRow = trialsBlock;
   const exportRow = el("div", "ps-row");
   exportRow.append(exportButton);
   const playBlock = el("div", "ps-play-block");
@@ -62316,6 +62315,13 @@ function mountRecordsUi(opts) {
     say3(unmatched.length ? `${opened} ${say("sendUnmatched", { names: unmatched.join(say("nameSeparator")) })}` : opened);
   }
   let episodes = [];
+  const episodeOpen = () => {
+    const opened = status?.opened;
+    return Boolean(opened && "file" in opened && episodes.some((e) => `${e.trial} #${e.episode}` === opened.file));
+  };
+  function showTrials() {
+    trialsBlock.hidden = !trialsOffered(status) || !episodeOpen();
+  }
   let episodesAsked = -Infinity;
   const EPISODES_EVERY_MS = 5e3;
   const OWN_EVERY_MS = 3e4;
@@ -62324,7 +62330,7 @@ function mountRecordsUi(opts) {
     episodesAsked = Date.now();
     episodes = await listEpisodes(api2);
     fillList(episodeSelect, "trialEpisodes", episodes, episodeLine);
-    trialsBlock.hidden = episodes.length === 0;
+    showTrials();
   }
   let ownRows = [];
   let ownAsked = -Infinity;
@@ -62585,7 +62591,7 @@ function mountRecordsUi(opts) {
     if (status.collision) collisionSelect.value = status.collision.mode;
     recordingRow.hidden = !opened && !status.recorded;
     exportRow.hidden = recordingRow.hidden;
-    if (!trialsOffered(status)) trialsRow.hidden = true;
+    showTrials();
     if (trialsOffered(status) && Date.now() - episodesAsked > EPISODES_EVERY_MS) void refreshEpisodes();
     unsentBox.hidden = unsent.length === 0;
     if (openOffered(status) && !openUi) {

@@ -49,6 +49,8 @@
       flex: none; white-space: nowrap; font: inherit; padding: 5px 10px; border-radius: 8px;
       border: 1px solid var(--ps-bar-line); background: var(--ps-bar-button); color: var(--ps-bar-ink); cursor: pointer; }
     #ps-bar > select { max-width: 12em; }
+    /* Every control of the bar 32 px high (PS.com's the same) */
+    #ps-bar > button, #ps-bar > span > button, #ps-bar > select, #ps-bar .ps-menu > summary, #ps-bar > .ps-save-bar > .ps-row > button { height: 32px; box-sizing: border-box; line-height: 20px; }
     /* 「配置…」's menu of two steps (src/pscom/place-menu.js, PS.com's): the lists, then their items */
     #ps-bar > .ps-place-wrap { position: relative; }
     #ps-bar #ps-place-button { max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -88,26 +90,31 @@
     #ps-bar > #ps-feed[aria-pressed="true"], #ps-bar > #ps-feed[aria-pressed="true"]:hover { background: #c62828; border-color: #ff4d4d; color: #fff; }
     #ps-bar > #ps-feed[aria-pressed="true"]::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px;
       border-radius: 50%; background: #fff; vertical-align: middle; }
-    .ps-menu { flex: none; }
+    .ps-menu { flex: none; position: relative; }
     .ps-menu > summary { list-style: none; user-select: none; }
     .ps-menu > summary::-webkit-details-marker { display: none; }
     .ps-menu > summary::after { content: " ▾"; font-size: 11px; }
     .ps-menu[open] > summary { background: var(--ps-bar-hover); }
-    /* A menu's items drop under the bar, as wide as a narrow pane allows */
-    .ps-menu-items { position: absolute; left: 6px; top: calc(100% + 4px); z-index: 6;
-      width: min(380px, calc(100vw - 12px)); max-height: calc(100vh - 100px); overflow: auto;
-      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--ps-bar-line);
+    /* A menu's items drop right under its button, from its left edge (2026-12-15, the owner; PS.com's the
+       same): main.ts moves them left only as far as they would go past the pane's right edge */
+    .ps-menu-items { position: absolute; left: 0; top: calc(100% + 6px); z-index: 6;
+      min-width: 240px; width: max-content; max-width: min(380px, calc(100vw - 12px)); max-height: calc(100vh - 100px); overflow: auto;
+      padding: 6px; border-radius: 10px; border: 1px solid var(--ps-bar-line);
       background: rgba(20, 24, 32, 0.97); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
       /* the parts inside are drawn with these */
       --ps-ink: #e8eaee; --ps-muted: #aab2c0; --ps-line: #4a5160; --ps-paper: #2b303b; --ps-accent: #4b9fea; --ps-error: #ff8a80;
       color: var(--ps-ink); }
-    .ps-menu-end .ps-menu-items { left: auto; right: 6px; }
-    .ps-menu-items .ps-menu-item { display: block; width: 100%; text-align: left; margin: 2px 0; }
-    /* 記録 ▾'s rows as PS.com's (#video-bar .bar-menu-items button): plain, the row lit under the pointer */
-    .ps-menu-items button.ps-menu-item { font: inherit; color: inherit; background: transparent; border: 0; border-radius: 6px;
-      padding: 6px 8px; cursor: pointer; }
-    .ps-menu-items button.ps-menu-item:hover:not(:disabled), .ps-menu-items button.ps-menu-item[aria-expanded="true"] { background: #3a4150; }
-    .ps-menu-items button.ps-menu-item:disabled { opacity: 0.45; cursor: default; }
+    .ps-menu-items .ps-menu-item { display: block; width: 100%; text-align: left; margin: 0; }
+    /* Every menu's rows as PS.com's (#video-bar .bar-menu-items button), a file's chooser too: plain, 13px,
+       the row lit under the pointer (2026-12-15: the same on PS.com, psbx and Node-RED) */
+    .ps-menu-items .ps-menu-item { font: inherit; line-height: 20px; color: inherit; background: transparent; border: 0; border-radius: 6px;
+      padding: 6px 8px; cursor: pointer; box-sizing: border-box; }
+    .ps-menu-items .ps-menu-item:hover:not(:disabled), .ps-menu-items .ps-menu-item[aria-expanded="true"] { background: #3a4150; border-color: transparent; }
+    .ps-menu-items .ps-menu-item:disabled { opacity: 0.45; cursor: default; }
+    /* What stands under 再生 while a record is open (records-ui.ts): indented as a row's field is */
+    .ps-play-block { margin: 0 0 4px 10px; }
+    .ps-play-block .ps-line, .ps-play-block .ps-hint { margin: 2px 0; }
+    .ps-play-block .ps-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 2px 0; }
     .ps-menu-items a { color: #9cc8ff; }
 
     /* ---- the tabs under the bar: one per flow tab that has a scene (none with fewer than two) ---- */
@@ -181,7 +188,7 @@
       #ps-compare { position: static; flex: none; width: auto; max-height: 45%; border-radius: 0; }
     }
     /* The line under 比べる… is 記録 ▾'s own (.ps-rule): none of its own */
-    .ps-compare-start { margin-bottom: 2px; padding-bottom: 4px; }
+    .ps-compare-start { margin: 0; padding: 0; }
     .ps-compare-fold { margin: 2px 0 4px; padding-left: 8px; border-left: 2px solid var(--ps-line); }
     .ps-compare-start .ps-small[aria-expanded="true"] { border-color: var(--ps-accent); color: var(--ps-accent); }
     .ps-compare-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -247,6 +254,20 @@
     .ps-source, .ps-empty { color: var(--ps-muted); }
     .ps-error, .ps-list li.ps-error { color: var(--ps-error); }
 
+    /* ---- a row's field in a menu, part for part as PS.com's .dataset-form (2026-12-15, the owner): 10px in,
+       a 12px title over each field, 13px inputs and buttons, a 12px note ---- */
+    .ps-menu-items .ps-fold, .ps-menu-items .ps-compare-ways { margin: 2px 0 6px 10px; padding: 0; border: 0; }
+    .ps-menu-items .ps-compare-fold { margin: 2px 0; padding: 0; border: 0; }
+    .ps-menu-items .ps-row { gap: 4px 6px; margin: 0; }
+    .ps-menu-items .ps-field { gap: 2px; margin: 0; font-size: 12px; line-height: 1.4; color: var(--ps-muted); }
+    .ps-menu-items .ps-field input, .ps-menu-items input[type="text"], .ps-menu-items input[type="number"], .ps-menu-items select {
+      font: inherit; font-size: 13px; line-height: 20px; padding: 3px 6px; border: 1px solid var(--ps-line); border-radius: 6px; background: var(--ps-paper); color: var(--ps-ink); }
+    .ps-menu-items .ps-button:not(.ps-menu-item), .ps-menu-items .ps-small:not(.ps-menu-item) { font-size: 13px; line-height: 20px; padding: 3px 10px; border-radius: 6px; background: var(--ps-paper); color: var(--ps-ink); border: 1px solid var(--ps-line); }
+    .ps-menu-items .ps-hint { margin: 2px 0 0; font-size: 12px; line-height: 1.4; }
+    .ps-menu-items .ps-dataset, .ps-menu-items .ps-local, .ps-menu-items .ps-local-ways { margin: 0; }
+    .ps-menu-items .ps-mine > select { display: block; width: 100%; margin: 0 0 4px; }
+    .ps-menu-items .ps-geo .ps-field { margin: 0 0 2px; }
+
     /* ---- the dialogs (PS.com #video-geo, #video-measure) ---- */
     dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; border: 1px solid var(--ps-line);
       border-radius: 14px; padding: 16px; background: #fff; color: var(--ps-ink); }
@@ -271,7 +292,6 @@
   </div>
   <div id="ps-compare" hidden></div>
   </div>
-  <dialog id="ps-geo-dialog"></dialog>
   <script type="module" src="pane/static/main.js"></script>
 </body>
 </html>

@@ -50,6 +50,8 @@ WORDS = {
     "not-collision-mesh": {"ja": ".collision.glb（glTF のバイナリ）を選んでください", "en": "Choose a .collision.glb (binary glTF)"},
     "collision-too-large": {"ja": "当たりの形のファイルは 200 MB までです", "en": "A collision mesh file can be 200 MB at most"},
     "bad-camera-background": {"ja": "カメラの背景は {\"on\": true} か {\"off\": true} で指定してください", "en": "Give the camera background as {\"on\": true} or {\"off\": true}"},
+    "bad-collision-mode": {"ja": "当たったときの動きは off（調べない）・notify（知らせるだけ）・stopRobot（当たったロボットを止める）・stopAll（全体を止める）のどれかで指定してください",
+                           "en": "Give what happens on a hit as off (no checking), notify (only tell), stopRobot (stop the robot that hit) or stopAll (stop everything)"},
     "bad-geo-place": {"ja": "緯度と経度を「42.65132, 143.18545」の形で指定してください", "en": "Give the latitude and longitude as \"42.65132, 143.18545\""},
 }
 _uploads = itertools.count(1)
@@ -123,6 +125,8 @@ class StageApp:
         s.get("records/get", lambda req: pscom.open_record(req.query.get("ref", ""), self.base))
         s.post("stream/play", self._play)
         s.post("stream/stop", lambda req: (hub.stop(), {"status": hub.status()})[1])
+        s.post("stream/resume", lambda req: (hub.resume(), {"status": hub.status()})[1])  # go on after a stopAll pause
+        s.post("collision/mode", self._collision_mode)
         s.post("stream/clear", lambda req: (hub.clear_stream(), {"status": hub.status()})[1])
         s.post("record/export", lambda req: hub.export(req.json or {}))
         s.post("record/save", lambda req: self.saves.save(req.json or {}))
@@ -139,6 +143,15 @@ class StageApp:
         s.post("scene/background-geo", self._background_geo)
         s.post("scene/background-camera", self._background_camera)
         s.post("scene/background-off", self._background_off)
+
+    def _collision_mode(self, req: Request) -> dict:
+        """What the hub does on a hit (off, notify, stopRobot, stopAll), kept in ``collision.json``."""
+        body = req.json if isinstance(req.json, dict) else {}
+        try:
+            self.hub.set_collision_mode(body.get("mode"))
+        except ValueError as e:
+            raise Answer(400, "bad-mode", WORDS["bad-collision-mode"]) from e
+        return {"status": self.hub.status()}
 
     def _site(self, req: Request) -> dict:
         scene = self.hub.set_site((req.json or {}).get("site"))

@@ -39,6 +39,7 @@ class Player:
         self.count = len(messages)
         self.duration = _round(self._last) / 1000
         self._next, self._start, self._timer, self._running, self._run = 0, clock.now(), None, False, 0
+        self._paused_at = None  # when it paused (on the clock), or None while not paused
 
     def _halt(self) -> None:
         if self._timer is not None:
@@ -72,7 +73,7 @@ class Player:
     def start(self) -> None:
         self._halt()
         self._run += 1
-        self._next, self._start = 0, self._clock.now()
+        self._next, self._start, self._paused_at = 0, self._clock.now(), None
         self._running = len(self._messages) > 0
         if self._running:
             self._step()
@@ -81,10 +82,32 @@ class Player:
         self._halt()
         self._run += 1
         self._running = False
+        self._paused_at = None
+
+    def pause(self) -> None:
+        """Hold where it is (nothing while not playing or already paused); ``start`` and ``stop`` end it."""
+        if not self._running or self._paused_at is not None:
+            return
+        self._halt()
+        self._run += 1  # a step under way (the pause came from on_message) sends nothing more
+        self._paused_at = self._clock.now()
+
+    def resume(self) -> None:
+        """Go on from where it paused: the messages due after the pause come as late as the pause was long."""
+        if self._paused_at is None:
+            return
+        self._start += self._clock.now() - self._paused_at
+        self._paused_at = None
+        self._run += 1
+        self._step()
+
+    def paused(self) -> bool:
+        return self._paused_at is not None
 
     def sent(self) -> int:
         return self._next
 
     def t(self) -> float:
         """How far into the record the play is, in seconds."""
-        return _round((self._clock.now() - self._start) * self._speed) / 1000
+        now = self._paused_at if self._paused_at is not None else self._clock.now()
+        return _round((now - self._start) * self._speed) / 1000

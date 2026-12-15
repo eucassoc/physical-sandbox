@@ -26,6 +26,11 @@ from .server import Answer
 
 SCENE_TOPIC, STATE_TOPIC, SNAPSHOT_TOPIC, STATUS_TOPIC, DRIVE_TOPIC = (f"ps-pane/{t}" for t in ("scene", "state", "snapshot", "status", "drive"))
 SNAPSHOT_MS = 100
+# What the hub does on a hit (the Node-RED hub's collisionMode): check nothing, only tell, stop the robot that
+# would go into another, or stop it and pause the play too
+COLLISION_MODES = ("off", "notify", "stopRobot", "stopAll")
+RANK = {mode: i for i, mode in enumerate(COLLISION_MODES)}
+DEFAULT_COLLISION_MODE = "notify"
 STREAM_MAX = 200_000  # states kept; then the record is full
 
 # What the person is told, in both languages (the Node-RED pane's words, so the same page says the same)
@@ -270,6 +275,10 @@ class Hub:
         self._sizes: dict = {}      # product -> its size, or None when its bundle has none
         self._pairs: list = []      # the pairs of robots hitting now, by outside names
         self._solid: dict = {}      # name -> the shape of the background the page says it is in
+        self._collision_file = os.path.join(self.root, "collision.json")
+        self._mode = self._read_collision_mode()
+        self._stopped: dict = {}    # name -> {with, kind}: the robots a hit stopped, in the order they stopped
+        self._paused = False        # a stopAll hit paused the play (until resume, or the stops are freed)
         self.unsent_shown = None    # the kept copies as the page lists them (set by what saves)
         self._runs: dict = {}       # name -> a robot on its way by hand: {startedAt, plan | face}
         self._marks: dict = {}      # name -> what the page draws of its way
@@ -298,9 +307,10 @@ class Hub:
                 "agentFrames": False, "recorded": len(self._loaded) + len(self._live),
                 "opened": {k: v for k, v in self._opened.items() if k in ("file", "ref", "version", "own")} if self._opened else None,
                 "defaultSite": self.default_site,
-                # Hits are told (the robots red on the stage); nothing is stopped on a hit here
-                "collision": {"mode": "notify", "pairs": copy.deepcopy(self._pairs), "stopped": [], "paused": False,
-                              "solid": [{"name": n, "kind": k} for n, k in self._solid.items()], "stops": []},
+                # Hits are told (the robots red on the stage); under stopRobot and stopAll a played robot stops
+                "collision": {"mode": self._mode, "pairs": copy.deepcopy(self._pairs),
+                              "stopped": [{"name": n, **s} for n, s in self._stopped.items()], "paused": self._paused,
+                              "solid": [{"name": n, "kind": k} for n, k in self._solid.items()], "stops": self._stops()},
                 "full": len(self._live) >= self._stream_max,
                 # What this stage is and can do: the page shows nothing of what it cannot
                 "host": "psbx", "can": {"open": True, "trials": True, "pscom": True, "compare": True, "flows": False, "frames": False, "agent": False, "mqtt": False},
@@ -442,6 +452,10 @@ class Hub:
                 return False
             if topic["kind"] == "state":
                 kind = "item" if self._is_item_topic(topic["id"], message["payload"]) else "mover"
+                # Under stopRobot and stopAll a played state of a stopped robot, or one that would take it into
+                # another, is held: it goes nowhere (taken, so the play goes on)
+                if source == "record" and kind != "item" and self._held(topic["id"], message):
+                    return True
                 # A place from outside takes a robot on its way by hand over: the hand lets go
                 if source != "hand" and (isinstance(message["payload"].get("position"), list) or finite(message["payload"].get("yaw"))):
                     self.hand_stop(topic["id"])
@@ -543,10 +557,15 @@ class Hub:
             def ended() -> None:
                 if self._run and self._run["player"] is box["player"]:
                     self._run = None
+                    self._release_stops()
                     self.publish_status()
 
+            def round_again() -> None:  # a loop goes round again: the robots it stopped are free
+                self._release_stops()
+                self.publish_status()
+
             player = box["player"] = Player(messages, _Locked(self.clock, self.lock), on_message=lambda m, n: self.push(m, "record"),
-                                            speed=speed, loop=loop, on_round=self.publish_status, on_end=ended)
+                                            speed=speed, loop=loop, on_round=round_again, on_end=ended)
             if messages:
                 self._run = {"player": player, "source": source}
             self.publish_status()
@@ -555,12 +574,13 @@ class Hub:
 
     def _stop_run(self) -> bool:
         # A play, another record or another site: the robots on their way by hand stop where they are
+        # and the robots a play stopped are free again (a pause ends)
         self.hand_stop_all()
-        if not self._run:
-            return False
-        self._run["player"].stop()
-        self._run = None
-        return True
+        had = self._run is not None
+        if had:
+            self._run["player"].stop()
+            self._run = None
+        return self._release_stops() or had
 
     def stop(self) -> None:
         with self.lock:
@@ -654,19 +674,25 @@ class Hub:
                 size, place = self._sizes.get(device["product"]), self._place_of(name, device)
                 if size and place and _three(place["position"]):
                     boxes[name] = hits.box_of(size, place)
-            pairs = hits.overlapping_pairs(boxes, lambda a, b: self._related(hitters[a], hitters[b]))
+            off = self._mode == "off"
+            pairs = [] if off else hits.overlapping_pairs(boxes, lambda a, b: self._related(hitters[a], hitters[b]))
+            # A stopped robot that is no longer checked (gone, no size) is free: told as a release is
+            unchecked = [name for name in self._stopped if name not in hitters or not self._sizes.get(hitters[name]["product"])]
+            freed = bool(unchecked) and self._free(unchecked, at)
             was, self._pairs = self._pairs, pairs
             site, events = self._scene["site"], []
             for event, changed in (("clear", [p for p in was if p not in pairs]), ("hit", [p for p in pairs if p not in was])):
                 for a, b in changed:
                     events += [(a, event, b, "robot"), (b, event, a, "robot")]
-            gone = [name for name in self._solid if name not in boxes]
+            gone = [name for name in self._solid if name not in boxes or off]
             for name in gone:
+                if off and name in boxes:  # nothing is checked: the shapes it was in are cleared
+                    events.append((name, "clear", self._solid[name], self._solid[name]))
                 del self._solid[name]
             for name, event, other, kind in events:
                 if name in hitters:  # a robot that is gone is told nothing
                     self.push({"topic": f"ps/{site}/{name}/event", "payload": {"at": at, "event": event, "with": other, "kind": kind}}, "hub")
-            if pairs != was or gone:
+            if pairs != was or gone or freed:
                 self.publish_status()
 
     def solid_hit(self, body: dict) -> dict:
@@ -676,21 +702,155 @@ class Hub:
         with self.lock:
             hitters = self._hitters()
             sized = isinstance(name, str) and name in hitters and self._sizes.get(hitters[name]["product"])
-            if not sized or (kind is not None and kind not in hits.SOLID_KINDS):
+            if not sized or self._mode == "off" or (kind is not None and kind not in hits.SOLID_KINDS):
                 return {"accepted": False, "held": False}
             was = self._solid.get(name)
             if was != kind:
                 when = at if finite(at) else self.clock.now()
                 topic = f"ps/{self._scene['site']}/{name}/event"
-                if was:
+                # A robot a shape stopped is cleared when it is freed, not when the page says it left
+                if was and self._stopped.get(name, {}).get("with") != was:
                     self.push({"topic": topic, "payload": {"at": when, "event": "clear", "with": was, "kind": was}}, "hub")
                 if kind:
                     self._solid[name] = kind
-                    self.push({"topic": topic, "payload": {"at": when, "event": "hit", "with": kind, "kind": kind}}, "hub")
+                    stops = RANK[self._mode] >= RANK["stopRobot"] and name not in self._stopped
+                    if stops:
+                        self._stopped[name] = {"with": kind, "kind": kind}
+                    self.push({"topic": topic, "payload": {"at": when, "event": "hit", "with": kind, "kind": kind, **({"stopped": True} if stops else {})}}, "hub")
+                    if stops and self._mode == "stopAll":
+                        self._pause()
                 else:
                     self._solid.pop(name, None)
                 self.publish_status()
-            return {"accepted": True, "held": False}
+            return {"accepted": True, "held": name in self._stopped}
+
+    # ---- what is done on a hit: off, notify, stopRobot, stopAll (the Node-RED hub's collisionMode) ----
+
+    def _read_collision_mode(self) -> str:
+        """The mode kept in ``collision.json``; none, or one that cannot be read, is notify."""
+        try:
+            with open(self._collision_file, encoding="utf-8") as f:
+                kept = json.load(f)
+        except (OSError, ValueError):
+            return DEFAULT_COLLISION_MODE
+        mode = kept.get("mode") if isinstance(kept, dict) else None
+        return mode if isinstance(mode, str) and mode in COLLISION_MODES else DEFAULT_COLLISION_MODE
+
+    def collision_mode(self) -> str:
+        return self._mode
+
+    def set_collision_mode(self, mode) -> str:
+        """Set what is done on a hit, and keep it in ``collision.json``. Below stopRobot the stopped robots are free;
+        off clears the pairs there were; on again counts them from where the robots are. A ValueError for what is no
+        mode."""
+        if not isinstance(mode, str) or mode not in COLLISION_MODES:
+            raise ValueError(f"not a collision mode: {mode!r} (off, notify, stopRobot or stopAll)")
+        with self.lock:
+            was, self._mode = self._mode, mode
+            os.makedirs(self.root, exist_ok=True)
+            write_text_atomic(self._collision_file, json.dumps({"mode": mode}) + "\n")
+            now = self.clock.now()
+            if RANK[mode] < RANK["stopRobot"]:
+                self._free(list(self._stopped), now)
+            if was != mode:
+                self._end_pause()
+            self._check_hits(now)
+            self.publish_status()
+            return mode
+
+    def _stops(self) -> list:
+        """The robots whose setting stops on a hit (the page holds such a robot's drawing where it hits a shape)."""
+        if RANK[self._mode] < RANK["stopRobot"]:
+            return []
+        return sorted(name for name, device in self._hitters().items() if self._sizes.get(device["product"]))
+
+    def _held(self, name: str, message: dict) -> bool:
+        """Whether a played state of robot ``name`` is held: its robot is stopped, or the state would take it into
+        another robot it is not in already (PS.com's stop gate). The first hold stops it and tells the hit (to the
+        robot with ``stopped: true``, and to the other); under stopAll the play pauses too."""
+        if RANK[self._mode] < RANK["stopRobot"]:
+            return False
+        if name in self._stopped:
+            return True
+        hitters = self._hitters()
+        device = hitters.get(name)
+        size = self._sizes.get(device["product"]) if device else None
+        if not size:
+            return False
+        current = self._place_of(name, device)
+        current = current if current and _three(current["position"]) else None
+        payload = message["payload"]
+        position = payload["position"] if _three(payload.get("position")) else current["position"] if current else None
+        if position is None:
+            return False
+        yaw = payload["yaw"] if finite(payload.get("yaw")) else current["yaw"] if current else 0
+        going = hits.box_of(size, {"position": position, "yaw": yaw})
+        now_box = hits.box_of(size, current) if current else None
+        for other in sorted(hitters):
+            if other == name or self._related(device, hitters[other]):
+                continue
+            other_size, other_place = self._sizes.get(hitters[other]["product"]), self._place_of(other, hitters[other])
+            if not other_size or not other_place or not _three(other_place["position"]):
+                continue
+            box = hits.box_of(other_size, other_place)
+            if not hits.boxes_overlap(going, box) or (now_box and hits.boxes_overlap(now_box, box)):
+                continue
+            self._stopped[name] = {"with": other, "kind": "robot"}
+            site, at = self._scene["site"], message["at"]
+            self.push({"topic": f"ps/{site}/{name}/event", "payload": {"at": at, "event": "hit", "with": other, "kind": "robot", "stopped": True}}, "hub")
+            self.push({"topic": f"ps/{site}/{other}/event", "payload": {"at": at, "event": "hit", "with": name, "kind": "robot"}}, "hub")
+            if self._mode == "stopAll":
+                self._pause()
+            self.publish_status()
+            return True
+        return False
+
+    def _free(self, names: list, at) -> bool:
+        """Free the stopped ``names``: a clear for both robots of a robot's stop (unless the two still overlap: that
+        clear comes when they part), and one for the robot of a shape's stop (what the page said is forgotten)."""
+        site, hitters = self._scene["site"], self._hitters()
+        freed = [n for n in self._stopped if n in names]
+        for name in freed:
+            stop = self._stopped.pop(name)
+            if stop["kind"] == "robot":
+                told = [] if sorted([name, stop["with"]]) in self._pairs else [(name, stop["with"]), (stop["with"], name)]
+            else:
+                if self._solid.get(name) == stop["with"]:
+                    del self._solid[name]
+                told = [(name, stop["with"])]
+            for who, other in told:
+                if who in hitters:  # a robot that is gone is told nothing
+                    self.push({"topic": f"ps/{site}/{who}/event", "payload": {"at": at, "event": "clear", "with": other, "kind": stop["kind"]}}, "hub")
+        return bool(freed)
+
+    def _release_stops(self) -> bool:
+        """The robots a play stopped are free again and a pause ends: whether there were any, or a pause."""
+        had = bool(self._stopped)
+        if had:
+            self._free(list(self._stopped), self.clock.now())
+        return self._end_pause() or had
+
+    def _pause(self) -> None:
+        if self._paused:
+            return
+        self._paused = True
+        if self._run:
+            self._run["player"].pause()
+
+    def _end_pause(self) -> bool:
+        """Go on from a pause (the play too); whether it was paused."""
+        if not self._paused:
+            return False
+        self._paused = False
+        if self._run:
+            self._run["player"].resume()  # going on may stop another robot at once and pause again
+        return True
+
+    def resume(self) -> None:
+        """Go on after a stopAll pause (the stopped robots stay stopped); nothing when not paused."""
+        with self.lock:
+            if self._end_pause():
+                self.publish_status()
 
     # ---- placing ----
 

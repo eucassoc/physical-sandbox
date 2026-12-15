@@ -57158,7 +57158,7 @@ var init_esm = __esm({
 var WORDS = {
   // the background
   background: { ja: "\u80CC\u666F", en: "Background" },
-  chooseBackground: { ja: "\u80CC\u666F\u3092\u9078\u629E", en: "Choose a background" },
+  chooseBackground: { ja: "\u9332\u753B\u30FB\u5199\u771F\u3092\u958B\u304F", en: "Open a recording or photo" },
   backgroundHint: { ja: "\u6620\u50CF\uFF08\u753B\u50CF\u304B\u52D5\u753B\uFF09\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u306E\u4E2D\u3060\u3051\u306B\u7F6E\u304B\u308C\u3001PS.com \u306B\u306F\u9001\u3089\u308C\u307E\u305B\u3093", en: "Choose a still or a video. It stays on this computer and is never sent to PS.com" },
   backgroundSent: { ja: "\u80CC\u666F\u3092 {name} \u306B\u3057\u307E\u3057\u305F", en: "The background is now {name}" },
   backgroundLost: { ja: "\u80CC\u666F\u306E\u6620\u50CF\u3092\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F", en: "The background could not be fetched" },
@@ -57183,6 +57183,7 @@ var WORDS = {
   // a public background by latitude and longitude (PS.com geo-background.js)
   geoLabel: { ja: "\u4F4F\u6240\u3084\u7DEF\u5EA6\u7D4C\u5EA6\u3067\u80CC\u666F\u3092\u8868\u793A", en: "Show a background by address or latitude and longitude" },
   geoShow: { ja: "\u8868\u793A", en: "Show" },
+  geoAskLabel: { ja: "\u4F4F\u6240\u3001\u307E\u305F\u306F\u300C\u7DEF\u5EA6, \u7D4C\u5EA6\u300D", en: 'An address, or "latitude, longitude"' },
   geoOff: { ja: "\u80CC\u666F\u3092\u5916\u3059", en: "Remove the background" },
   backgroundNone: { ja: "\u80CC\u666F\u306F\u9078\u629E\u3055\u308C\u3066\u3044\u307E\u305B\u3093", en: "No background is chosen" },
   geoHint: { ja: "\u4F4F\u6240\u3001\u307E\u305F\u306F\u300C42.65132, 143.18545\u300D\u306E\u5F62\u306E\u7DEF\u5EA6\u7D4C\u5EA6\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u4F4F\u6240\u306E\u4F4D\u7F6E\u306F\u3001\u3053\u306E\u30D6\u30E9\u30A6\u30B6\u304C Geolonia \u306E\u4F4F\u6240\u30C7\u30FC\u30BF\uFF08\u30C7\u30B8\u30BF\u30EB\u5E81\u306E\u30A2\u30C9\u30EC\u30B9\u30FB\u30D9\u30FC\u30B9\u30FB\u30EC\u30B8\u30B9\u30C8\u30EA\u3092\u3082\u3068\u306B\u4F5C\u6210\uFF09\u304B\u3089\u76F4\u63A5\u8ABF\u3079\u307E\u3059\u3002Geolonia \u306B\u306F\u90FD\u9053\u5E9C\u770C\u30FB\u5E02\u533A\u753A\u6751\u3068\u3001\u3069\u306E\u753A\u30FB\u5B57\u304B\u304C\u4F1D\u308F\u308A\u3001\u756A\u5730\u3084\u53F7\u306F\u9001\u3089\u308C\u307E\u305B\u3093\u3002\u756A\u30FB\u53F7\u307E\u3067\u898B\u3064\u304B\u3089\u306A\u3044\u3068\u304D\u306F\u3001\u5165\u529B\u3057\u305F\u4F4F\u6240\u3092\u56FD\u571F\u5730\u7406\u9662\u306E\u4F4F\u6240\u691C\u7D22\u306B\u3082\u9001\u308A\u307E\u3059\u3002\u56FD\u571F\u5730\u7406\u9662\u3068\u56FD\u571F\u4EA4\u901A\u7701 PLATEAU \u306E\u516C\u958B\u30C7\u30FC\u30BF\u3092\u3001\u3053\u306E\u30D6\u30E9\u30A6\u30B6\u304C\u63D0\u4F9B\u5143\u304B\u3089\u76F4\u63A5\u53D6\u5F97\u3057\u3066\u8868\u793A\u3057\u307E\u3059\u3002PS.com \u306B\u4FDD\u5B58\u3057\u305F\u8A18\u9332\u306B\u306F\u3001\u3053\u306E\u5834\u6240\uFF08\u7DEF\u5EA6\u7D4C\u5EA6\uFF09\u304C\u5165\u308A\u307E\u3059\uFF08\u4F4F\u6240\u306F\u5165\u308A\u307E\u305B\u3093\uFF09", en: 'Enter an address, or the latitude and longitude as "42.65132, 143.18545". This browser looks the address up itself in the address data of Geolonia (made from the Address Base Registry of the Digital Agency): Geolonia learns the prefecture, the municipality and which town, never the lot or house numbers. When that finds no block or house, the address as typed also goes to the address search of GSI. This browser fetches the open data of GSI and MLIT PLATEAU straight from them. A recording saved to PS.com carries this place (its latitude and longitude, not the address)' },
@@ -57211,6 +57212,8 @@ var WORDS = {
   creditTail: { ja: " \u3092\u52A0\u5DE5\u3057\u3066\u4F5C\u6210", en: ", processed" },
   // the floor
   decideFloor: { ja: "\u5E8A\u3092\u6C7A\u5B9A", en: "Decide the floor" },
+  // On a picture, PS.com's words (fixed.title); on a 3D background 床を決定 (bg3d.floor)
+  specifyFloor: { ja: "\u5E8A\u3092\u6307\u5B9A\u3059\u308B", en: "Specify the floor" },
   cornerNext: { ja: "\u6620\u50CF\u306E\u4E0A\u3067\u5E8A\u306E\u89D2 {n} \u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u304F\u3060\u3055\u3044\uFF081\u21922\u21923\u21924 \u306E\u9806\u306B\u6642\u8A08\u56DE\u308A\uFF09", en: "Click floor corner {n} on the picture (1\u21922\u21923\u21924, clockwise)" },
   lengthsHint: { ja: "\u89D2 1\u21922 \u3068\u89D2 2\u21923 \u306E\u9577\u3055\uFF08m\uFF09\u3092\u5165\u529B\u3057\u3066\u300C\u6C7A\u5B9A\u300D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044", en: "Enter the lengths of edges 1\u21922 and 2\u21923 (m), then press Decide" },
   edge12: { ja: "\u89D2 1\u21922\uFF08m\uFF09", en: "Edge 1\u21922 (m)" },
@@ -57218,7 +57221,6 @@ var WORDS = {
   decide: { ja: "\u6C7A\u5B9A", en: "Decide" },
   startOver: { ja: "\u6700\u521D\u304B\u3089\u6307\u5B9A\u3059\u308B", en: "Start over" },
   cancel: { ja: "\u3084\u3081\u308B", en: "Cancel" },
-  close: { ja: "\u9589\u3058\u308B", en: "Close" },
   deciding: { ja: "\u5E8A\u3092\u6C42\u3081\u3066\u3044\u307E\u3059\u2026", en: "Solving the floor\u2026" },
   floorDecided: { ja: "\u5E8A\u3092\u6C7A\u5B9A\u3057\u307E\u3057\u305F\uFF08{a} \xD7 {b} m\uFF09", en: "The floor is decided ({a} \xD7 {b} m)" },
   needPicture: { ja: "\u5148\u306B\u80CC\u666F\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044", en: "Choose a background first" },
@@ -57351,7 +57353,8 @@ var WORDS = {
   // 記録 ▾'s rows, as PS.com's (2026-12-14): each unfolds its field under it
   myCatalog: { ja: "\u30DE\u30A4\u30AB\u30BF\u30ED\u30B0", en: "My catalog" },
   // What only psbx and Node-RED have, folded in 記録 ▾'s last row
-  recordsMore: { ja: "\u305D\u306E\u4ED6\u2026", en: "More\u2026" },
+  // 再生 with no record open (PS.com compare.openFirst's words)
+  playOpenFirst: { ja: "\u5148\u306B\u8A18\u9332\u3092\u958B\u3044\u3066\u304F\u3060\u3055\u3044", en: "Open a record first" },
   datasetRow: { ja: "Hugging Face \u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u3092\u958B\u304F", en: "Open a Hugging Face dataset" },
   ownRecords: { ja: "\u30DE\u30A4\u30AB\u30BF\u30ED\u30B0\u2026", en: "My catalog\u2026" },
   ownRecordLine: { ja: "{title}\uFF08{ref}\uFF09", en: "{title} ({ref})" },
@@ -57371,6 +57374,12 @@ var WORDS = {
   openedFile: { ja: "\u958B\u3044\u3066\u3044\u308B\u8A18\u9332: {file}", en: "Open: {file}" },
   openedNone: { ja: "\u8A18\u9332\u306F\u958B\u3044\u3066\u3044\u307E\u305B\u3093", en: "No record is open" },
   // what to do on a hit (src/plugin/hub.ts collision), and the hits now
+  // 衝突時, under 再生 (PS.com collision-setting.js: collision.title, .off, .notify, .stopRobot, .stopAll)
+  collisionTitle: { ja: "\u885D\u7A81\u6642", en: "On a hit" },
+  collisionOff: { ja: "\u8ABF\u3079\u306A\u3044", en: "Do not check" },
+  collisionNotify: { ja: "\u77E5\u3089\u305B\u308B\u3060\u3051", en: "Only tell" },
+  collisionStopRobot: { ja: "\u5F53\u305F\u3063\u305F\u30ED\u30DC\u30C3\u30C8\u3092\u6B62\u3081\u308B", en: "Stop the robot that hit" },
+  collisionStopAll: { ja: "\u5168\u4F53\u3092\u6B62\u3081\u308B", en: "Stop everything" },
   collisionNow: { ja: "\u5F53\u305F\u308A: {a} \u3068 {b}", en: "Hit: {a} and {b}" },
   collisionStopped: { ja: "{a} \u306F {b} \u306B\u5F53\u305F\u308B\u306E\u3067\u6B62\u307E\u308A\u307E\u3057\u305F", en: "{a} stopped before hitting {b}" },
   collisionPaused: { ja: "\u5F53\u305F\u3063\u305F\u306E\u3067\u4E00\u6642\u505C\u6B62\u3057\u307E\u3057\u305F", en: "Paused: a hit" },
@@ -57573,6 +57582,15 @@ function labelOf(key, tag = "span", params = {}) {
   }
   written.set(element2, { key, params });
   return element2;
+}
+function relabel(element2, key, params = {}) {
+  const was = written.get(element2);
+  if (was && was.key === key) return;
+  written.set(element2, { key, params });
+  const node2 = element2.firstChild;
+  if (node2 && node2.nodeType === 3) node2.textContent = say(key, params);
+  else element2.prepend(say(key, params));
+  if (element2.dataset.word) element2.dataset.word = key;
 }
 function buttonOf(key, className = "ps-button") {
   const button = labelOf(key, "button");
@@ -58051,7 +58069,10 @@ function mountFloorUi(opts) {
     setKnownEdges(edges) {
       known = edges;
     },
-    start
+    start,
+    setWords(on3D) {
+      relabel(startButton, on3D ? "decideFloor" : "specifyFloor");
+    }
   };
 }
 
@@ -60821,7 +60842,7 @@ function mountPlaceUi(opts) {
       option.title = row.category ? `${row.ref} \xB7 ${categoryLabel(row.category)}` : row.ref;
       return option;
     };
-    const labelled = lists.map((l, i2) => ({ label: listLabels[i2] ? relabel(listLabels[i2]) : l.label, items: l.items }));
+    const labelled = lists.map((l, i2) => ({ label: listLabels[i2] ? relabel2(listLabels[i2]) : l.label, items: l.items }));
     const withLists = menuGroupsOf(labelled, machines, listWords());
     const groups = withLists ?? [...new Set(machines.map((m3) => m3.source))].map((source) => ({
       label: Object.hasOwn(SOURCE_WORDS, source) ? say(SOURCE_WORDS[source]) : source,
@@ -60859,7 +60880,8 @@ function mountPlaceUi(opts) {
     words: () => ({ back: say("placeBackToLists"), none: say("robotsNone") }),
     doc: document
   }) : null;
-  function relabel(l) {
+  showChoice();
+  function relabel2(l) {
     const w = listWords();
     if (l.id === "auto:records") return w.records;
     return l.label === listWords().defaultName || !l.label ? w.defaultName : l.label;
@@ -62127,7 +62149,7 @@ function saveButtons(status) {
   return { over: Boolean(opened && "ref" in opened && opened.own === true && status?.login?.signedIn), asNew: true };
 }
 var openOffered = (status) => status?.can?.open === true;
-var trialsOffered = (status) => openOffered(status) && status?.can?.trials === true;
+var trialsOffered = (status) => status?.can?.trials === true;
 var pscomOffered = (status) => openOffered(status) && status?.can?.pscom === true;
 var cameraHintKey = (status) => status?.host ? "cameraHintAlone" : "cameraHint";
 function openBody(record, file, boxes) {
@@ -62173,17 +62195,17 @@ function mountRecordsUi(opts) {
     if (className) made.className = className;
     return made;
   };
-  const openedText = el("p", "ps-line");
+  const openedText = el("p", "ps-line ps-opened");
   const recordingRow = el("div", "ps-row");
-  const recordingText = el("span", "ps-line");
-  const clearButton = buttonOf("clearRecording", "ps-menu-item");
+  const recordingText = el("span", "ps-line ps-recording");
+  const clearButton = buttonOf("clearRecording", "ps-button");
   recordingRow.append(recordingText, clearButton);
   const fullText = el("p", "ps-line ps-error");
   fullText.hidden = true;
   const saveRow = el("div", "ps-row");
   const overButton = buttonOf("saveOver", "ps-button ps-primary");
   const newButton = buttonOf("saveNew");
-  const exportButton = buttonOf("exportRecord", "ps-menu-item");
+  const exportButton = buttonOf("exportRecord", "ps-button");
   saveRow.append(overButton, newButton, exportButton);
   const newForm = el("form", "ps-form");
   newForm.hidden = true;
@@ -62211,12 +62233,74 @@ function mountRecordsUi(opts) {
       fail(e);
     }
   });
-  const saveSignIn = labelOf("saveSignIn", "p");
-  saveSignIn.className = "ps-hint";
-  saveSignIn.dataset.word = "saveSignIn";
-  let saveSignInPsbx = null;
   let openUi = null;
-  const boxesNow = () => openUi?.boxes() ?? { position: true, motion: true };
+  const playRow = el("div", "ps-play");
+  const stopButton = buttonOf("stopPlaying", "ps-menu-item");
+  const againButton = buttonOf("playAgain", "ps-menu-item");
+  stopButton.hidden = true;
+  playRow.append(againButton, stopButton);
+  const sendBlock = el("div", "ps-send");
+  const sendRow = el("div", "ps-row");
+  const sendTitle = labelOf("sendTitle", "span");
+  sendTitle.className = "ps-line";
+  const box = (name, key) => {
+    const label = el("label", "ps-check");
+    const input = el("input");
+    input.type = "checkbox";
+    input.name = name;
+    input.checked = true;
+    label.append(input, " ", labelOf(key, "span"));
+    return { label, input };
+  };
+  const positionBox = box("position", "sendPosition");
+  const motionBox = box("motion", "sendMotion");
+  sendRow.append(sendTitle, positionBox.label, motionBox.label);
+  const sendHint = labelOf("sendHint", "p");
+  sendHint.className = "ps-hint";
+  sendBlock.append(sendRow, sendHint);
+  const boxesNow = () => ({ position: positionBox.input.checked, motion: motionBox.input.checked });
+  const collisionRow = el("div", "ps-row ps-collision");
+  const collisionTitle = labelOf("collisionTitle", "span");
+  collisionTitle.className = "ps-line";
+  const collisionSelect = el("select", "ps-select");
+  collisionSelect.name = "collision";
+  const COLLISION_MODES = [["off", "collisionOff"], ["notify", "collisionNotify"], ["stopRobot", "collisionStopRobot"], ["stopAll", "collisionStopAll"]];
+  const fillCollision = () => collisionSelect.replaceChildren(...COLLISION_MODES.map(([mode, key]) => Object.assign(el("option"), { value: mode, textContent: say(key) })));
+  fillCollision();
+  collisionRow.append(collisionTitle, collisionSelect);
+  collisionSelect.addEventListener("change", () => {
+    void api2.post("collision/mode", { mode: collisionSelect.value }).catch(fail);
+  });
+  const trialsBlock = el("div", "ps-row ps-trials");
+  const episodeSelect = el("select", "ps-select");
+  episodeSelect.name = "episode";
+  episodeSelect.hidden = true;
+  onChosen(episodeSelect, () => episodes, openEpisode);
+  trialsBlock.append(episodeSelect);
+  const trialsRow = trialsBlock;
+  const exportRow = el("div", "ps-row");
+  exportRow.append(exportButton);
+  const playBlock = el("div", "ps-play-block");
+  playBlock.append(openedText, sendBlock, collisionRow, trialsBlock, recordingRow, fullText, exportRow);
+  stopButton.addEventListener("click", () => {
+    api2.post("stream/stop").catch(fail);
+  });
+  againButton.addEventListener("click", async () => {
+    if (!status?.opened) {
+      say3(say("playOpenFirst"));
+      return;
+    }
+    const sent = boxesNow();
+    if (!sent.position && !sent.motion) {
+      say3(say("sendNothing"));
+      return;
+    }
+    try {
+      await api2.post("stream/play", { replay: true, ...sent });
+    } catch (e) {
+      fail(e);
+    }
+  });
   const unmatchedOf = (answer) => Array.isArray(answer.unmatched) ? answer.unmatched.filter((n2) => typeof n2 === "string") : [];
   function sayOpened(file, answer) {
     const unmatched = unmatchedOf(answer);
@@ -62228,10 +62312,10 @@ function mountRecordsUi(opts) {
   const EPISODES_EVERY_MS = 5e3;
   const OWN_EVERY_MS = 3e4;
   async function refreshEpisodes() {
-    if (!openUi || !trialsOffered(status)) return;
+    if (!trialsOffered(status)) return;
     episodesAsked = Date.now();
     episodes = await listEpisodes(api2);
-    fillList(openUi.episodes, "trialEpisodes", episodes, episodeLine);
+    fillList(episodeSelect, "trialEpisodes", episodes, episodeLine);
   }
   let ownRows = [];
   let ownAsked = -Infinity;
@@ -62354,18 +62438,7 @@ function mountRecordsUi(opts) {
   }
   function makeOpenUi() {
     const openBlock = el("div", "ps-open-ways");
-    const playRow = el("div", "ps-play");
-    const extra = el("div", "ps-open-extra");
     const openButton = buttonOf("openRecord", "ps-menu-item");
-    const stopButton = buttonOf("stopPlaying", "ps-menu-item");
-    const againButton = buttonOf("playAgain", "ps-menu-item");
-    stopButton.hidden = true;
-    againButton.hidden = true;
-    const episodeSelect = el("select", "ps-select");
-    episodeSelect.name = "episode";
-    episodeSelect.hidden = true;
-    onChosen(episodeSelect, () => episodes, openEpisode);
-    playRow.append(againButton, stopButton);
     const pscomForm = el("form", "ps-row");
     pscomForm.dataset.form = "pscom";
     const refInput = el("input");
@@ -62387,23 +62460,6 @@ function mountRecordsUi(opts) {
       await openRef(ref);
     });
     onChosen(ownSelect, () => ownRows, (chosen) => openRef(chosen.ref));
-    const sendRow = el("div", "ps-row");
-    const sendTitle = labelOf("sendTitle", "span");
-    sendTitle.className = "ps-line";
-    const box = (name, key) => {
-      const label = el("label", "ps-check");
-      const input = el("input");
-      input.type = "checkbox";
-      input.name = name;
-      input.checked = true;
-      label.append(input, " ", labelOf(key, "span"));
-      return { label, input };
-    };
-    const positionBox = box("position", "sendPosition");
-    const motionBox = box("motion", "sendMotion");
-    sendRow.append(sendTitle, positionBox.label, motionBox.label);
-    const sendHint = labelOf("sendHint", "p");
-    sendHint.className = "ps-hint";
     const fileInput = el("input");
     fileInput.type = "file";
     fileInput.accept = ".json,application/json";
@@ -62418,8 +62474,6 @@ function mountRecordsUi(opts) {
     if (reader2) way("datasetRow", datasetField({ button: "datasetOpen", hint: "datasetHintOpen", go: (text, episodeText) => openDataset(reader2, text, episodeText) }).block);
     if (opts.local) localBlock(opts.local, way);
     openBlock.append(fileInput);
-    extra.append(episodeSelect, sendRow, sendHint);
-    const boxes = () => ({ position: positionBox.input.checked, motion: motionBox.input.checked });
     openButton.addEventListener("click", () => {
       fileInput.click();
     });
@@ -62428,44 +62482,20 @@ function mountRecordsUi(opts) {
       fileInput.value = "";
       if (file) await openText(await file.text(), file.name);
     });
-    stopButton.addEventListener("click", () => {
-      api2.post("stream/stop").catch(fail);
-    });
-    againButton.addEventListener("click", async () => {
-      const sent = boxes();
-      if (!sent.position && !sent.motion) {
-        say3(say("sendNothing"));
-        return;
-      }
-      try {
-        await api2.post("stream/play", { replay: true, ...sent });
-      } catch (e) {
-        fail(e);
-      }
-    });
-    return { play: playRow, block: openBlock, extra, stop: stopButton, again: againButton, episodes: episodeSelect, pscom: pscomRow, ownRow, own: ownSelect, boxes };
+    return { block: openBlock, pscom: pscomRow, ownRow, own: ownSelect };
   }
   saveRow.append(overButton, newButton);
   const playSlot = el("div", "ps-play-slot");
+  playSlot.append(playRow, playBlock);
   const openSlot = el("div", "ps-open");
-  const extraSlot = el("div", "ps-extra-slot");
-  const exportRow = el("div", "ps-row");
-  exportRow.append(exportButton);
-  const moreButton = buttonOf("recordsMore", "ps-menu-item");
-  moreButton.setAttribute("aria-expanded", "false");
-  const more = el("div", "ps-fold ps-more");
-  more.hidden = true;
-  moreButton.addEventListener("click", () => {
-    more.hidden = !more.hidden;
-    moreButton.setAttribute("aria-expanded", String(!more.hidden));
-  });
-  more.append(openedText, extraSlot, recordingRow, fullText, exportRow, saveSignIn, unsentList, resendButton);
+  const unsentBox = el("div", "ps-unsent-box");
+  unsentBox.append(unsentList, resendButton);
   if (opts.barRoot) {
     newForm.classList.add("ps-save-name");
     opts.barRoot.append(saveRow, newForm);
-    opts.saveRoot.append(playSlot, openSlot, moreButton, more);
+    opts.saveRoot.append(playSlot, openSlot, unsentBox);
   } else {
-    opts.saveRoot.append(playSlot, openSlot, saveRow, newForm, moreButton, more);
+    opts.saveRoot.append(playSlot, openSlot, saveRow, newForm, unsentBox);
   }
   clearButton.addEventListener("click", () => {
     api2.post("stream/clear").catch(fail);
@@ -62473,7 +62503,9 @@ function mountRecordsUi(opts) {
   async function save(body) {
     say3(say("saving"));
     try {
-      say3(savedText(await api2.post("record/save", body)));
+      const said = savedText(await api2.post("record/save", body));
+      const signedIn = Boolean(status?.login?.signedIn);
+      say3(signedIn ? said : `${said} ${say(status?.host === "psbx" ? "saveSignInPsbx" : "saveSignIn")}`);
       return true;
     } catch (e) {
       fail(e);
@@ -62535,32 +62567,30 @@ function mountRecordsUi(opts) {
       unsentList.append(item);
     }
     resendButton.hidden = unsent.length === 0;
-    const signedIn = Boolean(status.login?.signedIn);
-    saveSignIn.hidden = signedIn || status.host === "psbx";
-    if (status.host === "psbx" && !saveSignInPsbx) {
-      saveSignInPsbx = labelOf("saveSignInPsbx", "p");
-      saveSignInPsbx.className = "ps-hint";
-      saveSignInPsbx.dataset.word = "saveSignInPsbx";
-      saveSignIn.after(saveSignInPsbx);
-    }
-    if (saveSignInPsbx) saveSignInPsbx.hidden = signedIn || status.host !== "psbx";
+    const opened = Boolean(status.opened);
+    stopButton.hidden = !status.playing;
+    againButton.hidden = Boolean(status.playing);
+    openedText.hidden = !opened;
+    sendBlock.hidden = !opened;
+    collisionRow.hidden = !opened || !status.collision;
+    if (status.collision) collisionSelect.value = status.collision.mode;
+    recordingRow.hidden = !opened && !status.recorded;
+    exportRow.hidden = recordingRow.hidden;
+    trialsRow.hidden = !trialsOffered(status);
+    if (trialsOffered(status) && Date.now() - episodesAsked > EPISODES_EVERY_MS) void refreshEpisodes();
+    unsentBox.hidden = unsent.length === 0;
     if (openOffered(status) && !openUi) {
       openUi = makeOpenUi();
-      playSlot.append(openUi.play);
       openSlot.append(openUi.block);
-      extraSlot.append(openUi.extra);
     }
     if (openUi) {
-      for (const part of [openUi.play, openUi.block, openUi.extra]) part.hidden = !openOffered(status);
-      openUi.stop.hidden = !status.playing;
-      openUi.again.hidden = Boolean(status.playing);
-      if (!trialsOffered(status)) openUi.episodes.hidden = true;
-      else if (Date.now() - episodesAsked > EPISODES_EVERY_MS) void refreshEpisodes();
+      openUi.block.hidden = !openOffered(status);
       openUi.pscom.hidden = !pscomOffered(status);
       if (pscomOffered(status) && Date.now() - ownAsked > OWN_EVERY_MS) void refreshOwn();
     }
   }
   onLang(() => {
+    fillCollision();
     if (status) setStatus(status);
   });
   return { setStatus, openText, refreshEpisodes, refreshOwn };
@@ -71711,8 +71741,22 @@ function barMenu(key, opts = {}) {
   menu.addEventListener("toggle", () => {
     if (!menu.open) return;
     for (const other of bar.querySelectorAll("details.ps-menu")) if (other !== menu) other.open = false;
+    keepInPane(items);
   });
+  items.addEventListener("click", (event) => {
+    const row = event.target?.closest?.("button.ps-menu-item[aria-expanded]");
+    if (!row) return;
+    setTimeout(() => {
+      if (row.getAttribute("aria-expanded") !== "true") return;
+      for (const other of items.querySelectorAll('button.ps-menu-item[aria-expanded="true"]')) if (other !== row) other.click();
+    }, 0);
+  }, true);
   return { menu, items };
+}
+function keepInPane(items) {
+  items.style.left = "0px";
+  const over = items.getBoundingClientRect().right - (document.documentElement.clientWidth - 6);
+  if (over > 0) items.style.left = `${-Math.ceil(over)}px`;
 }
 var closeMenus = () => {
   for (const menu of bar.querySelectorAll("details.ps-menu")) menu.open = false;
@@ -71728,21 +71772,20 @@ chooseInput.type = "file";
 chooseInput.name = "background";
 chooseInput.accept = "image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime";
 chooseLabel.append(chooseInput);
-var backgroundHint = labelOf("backgroundHint", "p");
-backgroundHint.className = "ps-hint";
+var titled = (element2, key) => {
+  const write = () => {
+    element2.title = say(key());
+  };
+  write();
+  onLang(write);
+};
+titled(chooseLabel, () => "backgroundHint");
 var cameraButton = buttonOf("openCamera", "ps-button ps-menu-item");
-var cameraHint = labelOf("cameraHint", "p");
-cameraHint.className = "ps-hint";
-var cameraHintAlone = null;
+var cameraHintNow = "cameraHint";
+titled(cameraButton, () => cameraHintNow);
 function setCameraHint(status) {
-  const alone = cameraHintKey(status) === "cameraHintAlone";
-  if (alone && !cameraHintAlone) {
-    cameraHintAlone = labelOf("cameraHintAlone", "p");
-    cameraHintAlone.className = "ps-hint";
-    cameraHint.after(cameraHintAlone);
-  }
-  cameraHint.hidden = alone;
-  if (cameraHintAlone) cameraHintAlone.hidden = !alone;
+  cameraHintNow = cameraHintKey(status);
+  cameraButton.title = say(cameraHintNow);
 }
 cameraButton.addEventListener("click", () => {
   closeMenus();
@@ -71764,12 +71807,9 @@ var open3D = OPEN_3D.flatMap((item) => {
     input.value = "";
     void sendBackground(file, item.want);
   });
-  if (!item.hint) return [label];
-  const hint = labelOf(item.hint, "p");
-  hint.className = "ps-hint";
-  return [label, hint];
+  if (item.hint) titled(label, () => item.hint);
+  return [label];
 });
-backgroundMenu.items.append(chooseLabel, backgroundHint, cameraButton, cameraHint, geoOpenButton, geoOffButton, ...open3D);
 var collisionLabel = labelOf(OPEN_COLLISION.word, "label");
 collisionLabel.className = "ps-button ps-file ps-menu-item";
 var collisionInput = document.createElement("input");
@@ -71777,10 +71817,8 @@ collisionInput.type = "file";
 collisionInput.name = "collision";
 collisionInput.accept = OPEN_COLLISION.accept;
 collisionLabel.append(collisionInput);
-var collisionHint = labelOf(OPEN_COLLISION.hint, "p");
-collisionHint.className = "ps-hint";
-backgroundMenu.items.append(collisionLabel, collisionHint);
-collisionItems = [collisionLabel, collisionHint];
+titled(collisionLabel, () => OPEN_COLLISION.hint);
+collisionItems = [collisionLabel];
 showCollisionItem(collisionShown);
 collisionInput.addEventListener("change", () => {
   const file = collisionInput.files?.[0];
@@ -71799,8 +71837,11 @@ async function sendCollision(file) {
     say2(e instanceof PaneError ? e.message : say("failed"));
   }
 }
-var geoDialog = byId("ps-geo-dialog");
-var geoLabel = labelOf("geoLabel", "h2");
+var geoFold = document.createElement("div");
+geoFold.className = "ps-fold ps-geo";
+geoFold.hidden = true;
+var geoLabel = labelOf("geoAskLabel", "label");
+geoLabel.className = "ps-field";
 var geoRow = document.createElement("div");
 geoRow.className = "ps-row";
 var geoInput = document.createElement("input");
@@ -71810,7 +71851,7 @@ geoInput.className = "ps-geo-input";
 geoInput.placeholder = "\u5317\u6D77\u9053\u6CB3\u897F\u90E1\u66F4\u5225\u6751 / 42.65132, 143.18545";
 geoInput.autocomplete = "off";
 geoInput.id = "ps-geo-input";
-var geoShowButton = buttonOf("geoShow", "ps-button ps-primary");
+var geoShowButton = buttonOf("geoShow", "ps-button ps-small");
 geoRow.append(geoInput, geoShowButton);
 var geoHint = labelOf("geoHint", "p");
 geoHint.className = "ps-hint";
@@ -71820,21 +71861,14 @@ geoFound.hidden = true;
 var geoFoundCredit = document.createElement("p");
 geoFoundCredit.className = "ps-hint ps-geo-found-credit";
 geoFoundCredit.hidden = true;
-var geoActions = document.createElement("div");
-geoActions.className = "ps-dialog-actions";
-var geoCloseButton = buttonOf("close");
-geoActions.append(geoCloseButton);
-geoDialog.append(geoLabel, geoRow, geoFound, geoFoundCredit, geoHint, geoActions);
+geoFold.append(geoLabel, geoRow, geoFound, geoFoundCredit, geoHint);
+geoOpenButton.setAttribute("aria-expanded", "false");
 geoOpenButton.addEventListener("click", () => {
-  closeMenus();
-  if (typeof geoDialog.showModal === "function") geoDialog.showModal();
-  else geoDialog.setAttribute("open", "");
-  geoInput.focus();
+  geoFold.hidden = !geoFold.hidden;
+  geoOpenButton.setAttribute("aria-expanded", String(!geoFold.hidden));
+  if (!geoFold.hidden) geoInput.focus();
 });
-geoCloseButton.addEventListener("click", () => {
-  if (typeof geoDialog.close === "function") geoDialog.close();
-  else geoDialog.removeAttribute("open");
-});
+backgroundMenu.items.append(chooseLabel, cameraButton, geoOpenButton, geoFold, ...open3D, collisionLabel, geoOffButton);
 var linkTo = (href, text) => Object.assign(document.createElement("a"), { href, textContent: text, target: "_blank", rel: "noopener noreferrer" });
 function showFound(place2) {
   geoFound.hidden = !place2;
@@ -72094,6 +72128,8 @@ var handlers = {
     scene = next;
     const shown2 = scene;
     floor.setKnownEdges(shown2.floor?.edgesM ?? null);
+    const kind = shown2.background?.kind;
+    floor.setWords(kind === "splat" || kind === "usd");
     void showBackground(shown2.background ?? null);
     if (shown3D && JSON.stringify(shown2.floor ?? null) !== frameFloor) void showFrame();
     place.setScene(shown2, stage.missing());

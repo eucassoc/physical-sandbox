@@ -112,9 +112,6 @@
     .ps-menu-items .ps-menu-item:hover:not(:disabled), .ps-menu-items .ps-menu-item[aria-expanded="true"] { background: #3a4150; border-color: transparent; }
     .ps-menu-items .ps-menu-item:disabled { opacity: 0.45; cursor: default; }
     /* What stands under 再生 while a record is open (records-ui.ts): indented as a row's field is */
-    .ps-play-block { margin: 0 0 4px 10px; }
-    .ps-play-block .ps-line, .ps-play-block .ps-hint { margin: 2px 0; }
-    .ps-play-block .ps-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 2px 0; }
     .ps-menu-items a { color: #9cc8ff; }
 
     /* ---- the tabs under the bar: one per flow tab that has a scene (none with fewer than two) ---- */
@@ -255,18 +252,21 @@
     .ps-error, .ps-list li.ps-error { color: var(--ps-error); }
 
     /* ---- a row's field in a menu, part for part as PS.com's .dataset-form (2026-12-15, the owner): 10px in,
-       a 12px title over each field, 13px inputs and buttons, a 12px note ---- */
-    .ps-menu-items .ps-fold, .ps-menu-items .ps-compare-ways { margin: 2px 0 6px 10px; padding: 0; border: 0; }
-    .ps-menu-items .ps-compare-fold { margin: 2px 0; padding: 0; border: 0; }
-    .ps-menu-items .ps-row { gap: 4px 6px; margin: 0; }
+       a 12px title over each field, 13px inputs and buttons, a 12px note. **6px between any two parts**,
+       across and down (2026-12-15, the owner: 「マージンがまちまち」 — the widest gap there was, the bar's) ---- */
+    .ps-menu-items .ps-fold, .ps-menu-items .ps-compare-ways, .ps-menu-items .ps-play-block { display: flex; flex-direction: column; align-items: stretch;
+      gap: 6px; margin: 6px 0 6px 10px; padding: 0; border: 0; }
+    .ps-menu-items .ps-fold[hidden], .ps-menu-items .ps-compare-ways[hidden], .ps-menu-items .ps-play-block [hidden] { display: none; }
+    .ps-menu-items .ps-compare-fold, .ps-menu-items .ps-dataset, .ps-menu-items .ps-local, .ps-menu-items .ps-local-ways,
+    .ps-menu-items .ps-mine, .ps-menu-items .ps-send, .ps-menu-items .ps-geo { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; border: 0; }
+    .ps-menu-items .ps-row { gap: 6px; margin: 0; }
     .ps-menu-items .ps-field { gap: 2px; margin: 0; font-size: 12px; line-height: 1.4; color: var(--ps-muted); }
     .ps-menu-items .ps-field input, .ps-menu-items input[type="text"], .ps-menu-items input[type="number"], .ps-menu-items select {
       font: inherit; font-size: 13px; line-height: 20px; padding: 3px 6px; border: 1px solid var(--ps-line); border-radius: 6px; background: var(--ps-paper); color: var(--ps-ink); }
     .ps-menu-items .ps-button:not(.ps-menu-item), .ps-menu-items .ps-small:not(.ps-menu-item) { font-size: 13px; line-height: 20px; padding: 3px 10px; border-radius: 6px; background: var(--ps-paper); color: var(--ps-ink); border: 1px solid var(--ps-line); }
-    .ps-menu-items .ps-hint { margin: 2px 0 0; font-size: 12px; line-height: 1.4; }
-    .ps-menu-items .ps-dataset, .ps-menu-items .ps-local, .ps-menu-items .ps-local-ways { margin: 0; }
-    .ps-menu-items .ps-mine > select { display: block; width: 100%; margin: 0 0 4px; }
-    .ps-menu-items .ps-geo .ps-field { margin: 0 0 2px; }
+    .ps-menu-items .ps-hint, .ps-menu-items .ps-line { margin: 0; font-size: 12px; line-height: 1.4; }
+    .ps-menu-items .ps-line { font-size: 13px; }
+    .ps-menu-items .ps-mine > select { display: block; width: 100%; margin: 0; }
 
     /* ---- the dialogs (PS.com #video-geo, #video-measure) ---- */
     dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; border: 1px solid var(--ps-line);

@@ -62316,6 +62316,7 @@ function mountRecordsUi(opts) {
     episodesAsked = Date.now();
     episodes = await listEpisodes(api2);
     fillList(episodeSelect, "trialEpisodes", episodes, episodeLine);
+    trialsBlock.hidden = episodes.length === 0;
   }
   let ownRows = [];
   let ownAsked = -Infinity;
@@ -62576,7 +62577,7 @@ function mountRecordsUi(opts) {
     if (status.collision) collisionSelect.value = status.collision.mode;
     recordingRow.hidden = !opened && !status.recorded;
     exportRow.hidden = recordingRow.hidden;
-    trialsRow.hidden = !trialsOffered(status);
+    if (!trialsOffered(status)) trialsRow.hidden = true;
     if (trialsOffered(status) && Date.now() - episodesAsked > EPISODES_EVERY_MS) void refreshEpisodes();
     unsentBox.hidden = unsent.length === 0;
     if (openOffered(status) && !openUi) {

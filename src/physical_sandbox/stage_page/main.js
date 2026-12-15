@@ -57388,6 +57388,11 @@ var WORDS = {
   openedRef: { ja: "\u958B\u3044\u3066\u3044\u308B\u8A18\u9332: {ref}\uFF08\u30D0\u30FC\u30B8\u30E7\u30F3 {version}\uFF09", en: "Open: {ref} (version {version})" },
   openedFile: { ja: "\u958B\u3044\u3066\u3044\u308B\u8A18\u9332: {file}", en: "Open: {file}" },
   openedNone: { ja: "\u8A18\u9332\u306F\u958B\u3044\u3066\u3044\u307E\u305B\u3093", en: "No record is open" },
+  // With the stage's 現地 (2026-12-15; PS.com video.openedRef / openedName the same)
+  openedRefAt: { ja: "\u958B\u3044\u3066\u3044\u308B\u8A18\u9332: {ref}\uFF08\u30D0\u30FC\u30B8\u30E7\u30F3 {version}\u3001\u73FE\u5730 {site}\uFF09", en: "Open: {ref} (version {version}, site {site})" },
+  openedFileAt: { ja: "\u958B\u3044\u3066\u3044\u308B\u8A18\u9332: {file}\uFF08\u73FE\u5730 {site}\uFF09", en: "Open: {file} (site {site})" },
+  openedNoneAt: { ja: "\u8A18\u9332\u306F\u958B\u3044\u3066\u3044\u307E\u305B\u3093\uFF08\u73FE\u5730 {site}\uFF09", en: "No record is open (site {site})" },
+  otherSiteSeen: { ja: "\u73FE\u5730 {other} \u306E\u52D5\u304D\u306F\u3001\u30B9\u30C6\u30FC\u30B8\u306E\u73FE\u5730 {site} \u3068\u9055\u3046\u306E\u3067\u6620\u3057\u3066\u3044\u307E\u305B\u3093", en: "Motion of site {other} is not shown: the stage's site is {site}" },
   // what to do on a hit (src/plugin/hub.ts collision), and the hits now
   // 衝突時, under 再生 (PS.com collision-setting.js: collision.title, .off, .notify, .stopRobot, .stopAll)
   collisionTitle: { ja: "\u885D\u7A81\u6642", en: "On a hit" },
@@ -62191,6 +62196,7 @@ function collisionMarks(status) {
   };
 }
 var STREAM_MAX = 2e5;
+var OTHER_SITE_MS = 3e4;
 function newSaveBody(typed) {
   const title = typed.trim();
   return { mode: "new", ...title ? { title } : {} };
@@ -62221,6 +62227,11 @@ var savedText = (answer) => withSkipped(answer.saved === false ? say("savedKept"
 var exportedText = (answer) => withSkipped(say("exported", { file: answer.file ?? answer.name }), answer);
 function openedLine(status) {
   const opened = status?.opened;
+  const site = status?.site;
+  if (site) {
+    if (!opened) return say("openedNoneAt", { site });
+    return "ref" in opened ? say("openedRefAt", { ref: opened.ref, version: opened.version, site }) : say("openedFileAt", { file: opened.file, site });
+  }
   if (!opened) return say("openedNone");
   return "ref" in opened ? say("openedRef", { ref: opened.ref, version: opened.version }) : say("openedFile", { file: opened.file });
 }
@@ -62240,6 +62251,7 @@ function mountRecordsUi(opts) {
     opts.say(text, title);
   };
   let status = null;
+  let otherSaid = null;
   const fail = (e) => say3(e instanceof PaneError ? e.message : say("failed"));
   const el = (tag, className = "") => {
     const made = document.createElement(tag);
@@ -62634,7 +62646,7 @@ function mountRecordsUi(opts) {
     stopButton.hidden = !status.playing;
     againButton.hidden = Boolean(status.playing) && !paused;
     relabel(againButton, paused ? "playResume" : "playAgain");
-    openedText.hidden = !opened;
+    openedText.hidden = !opened && !status.site;
     sendBlock.hidden = !opened;
     collisionRow.hidden = !opened || !status.collision;
     if (status.collision) collisionSelect.value = status.collision.mode;
@@ -62643,6 +62655,11 @@ function mountRecordsUi(opts) {
     showTrials();
     if (trialsOffered(status) && Date.now() - episodesAsked > EPISODES_EVERY_MS) void refreshEpisodes();
     unsentBox.hidden = unsent.length === 0;
+    const other = status.otherSite;
+    if (other && (!otherSaid || other.site !== otherSaid.site || other.at - otherSaid.at >= OTHER_SITE_MS)) {
+      otherSaid = { site: other.site, at: other.at };
+      say3(say("otherSiteSeen", { other: other.site, site: status.site ?? "" }));
+    }
     if (openOffered(status) && !openUi) {
       openUi = makeOpenUi();
       openSlot.append(openUi.block);

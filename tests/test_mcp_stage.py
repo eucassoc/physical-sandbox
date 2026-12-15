@@ -79,7 +79,7 @@ def test_a_stage_that_ended_without_taking_its_file_away_is_not_running(cache, s
 
 def test_status_scene_place_and_remove_answer_as_node_red_s(stage):
     status = answer(stage_tools.ps_status())
-    assert status == {"login": {"signedIn": False, "handle": None}, "scene": {"site": "local", "devices": []}, "flows": [], "shown": None,
+    assert status == {"login": {"signedIn": False, "handle": None}, "scene": {"site": "local", "devices": []},  
                       "agentFrames": False, "unsent": 0, "editors": 0, "panes": 0}
     placed = answer(stage_tools.ps_scene_place(product="cart", xyz=[1, 2], yaw=0.5))
     assert placed["device"]["id"] == "cart-1" and placed["device"]["pose"] == {"xyz": [1, 2, 0], "rpy": [0, 0, 0.5]}

@@ -146,7 +146,7 @@ def ps_status() -> CallToolResult:
     return _text({
         "login": status["login"],
         "scene": {"site": scene["site"], "devices": [d["id"] for d in scene["devices"]]},
-        "flows": [], "shown": None,  # the stage has one scene: no Node-RED flow tabs
+        # the stage has one scene: no tabs (the pane of Node-RED has them, 2026-12-15)
         "agentFrames": status["agentFrames"],
         "unsent": len(status.get("unsent") or []),
         "editors": open_["editors"], "panes": open_["panes"],

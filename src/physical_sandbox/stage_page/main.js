@@ -57550,9 +57550,14 @@ var WORDS = {
   isaacBadData: { ja: "\u3053\u306E\u30C7\u30E2\u306E\u95A2\u7BC0\u306E\u5024\uFF08joint_position\uFF09\u306F\u3001\u5217\u306E\u6570\u304C\u30ED\u30DC\u30C3\u30C8\u306E\u95A2\u7BC0\u3068\u5408\u308F\u306A\u3044\u304B\u3001\u6570\u3067\u306F\u3042\u308A\u307E\u305B\u3093\u3067\u3057\u305F", en: "The joint values (joint_position) of this demo do not have a column for each joint of the robot, or are not numbers" },
   hdf5TooLarge: { ja: "{file} \u306F {mb} MB \u3042\u308A\u3001\u4E0A\u9650\u306E {limit} MB \u3092\u8D85\u3048\u308B\u305F\u3081\u958B\u304D\u307E\u305B\u3093\uFF08HDF5 \u306F\u30D5\u30A1\u30A4\u30EB\u5168\u4F53\u3092\u30E1\u30E2\u30EA\u306B\u8AAD\u307F\u8FBC\u3080\u305F\u3081\u3001\u30DA\u30FC\u30B8\u304C\u6B62\u307E\u3089\u306A\u3044\u3088\u3046\u306B\u3057\u3066\u3044\u307E\u3059\uFF09", en: "{file} is {mb} MB, over the limit of {limit} MB, so it is not opened (an HDF5 file is read whole into memory, and this keeps the page from freezing)" },
   localFailed: { ja: "\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F", en: "The file could not be read" },
-  // the tabs: one per flow tab that has a scene (src/pane/flow-tabs.ts)
-  flowTabs: { ja: "\u30D5\u30ED\u30FC\u306E\u30BF\u30D6", en: "Flow tabs" },
-  flowTabShow: { ja: "\u30D5\u30ED\u30FC\u300C{label}\u300D\u306E\u30ED\u30DC\u30C3\u30C8\u3092\u8868\u793A", en: "Show the robots of flow \u201C{label}\u201D" },
+  // the pane's tabs (src/pane/pane-tabs.ts, 2026-12-15)
+  paneTabs: { ja: "\u30DA\u30A4\u30F3\u306E\u30BF\u30D6", en: "Pane tabs" },
+  tabN: { ja: "\u30BF\u30D6 {n}", en: "Tab {n}" },
+  tabHint: { ja: "\u30AF\u30EA\u30C3\u30AF\u3067\u8868\u793A\u3001\u30C0\u30D6\u30EB\u30AF\u30EA\u30C3\u30AF\u3067\u540D\u524D\u3092\u5909\u3048\u307E\u3059", en: "Click to show it, double-click to rename it" },
+  tabRename: { ja: "\u30BF\u30D6\u306E\u540D\u524D", en: "Tab name" },
+  tabAdd: { ja: "\u30BF\u30D6\u3092\u8DB3\u3059", en: "Add a tab" },
+  tabRemove: { ja: "\u30BF\u30D6\u3092\u6D88\u3059", en: "Remove the tab" },
+  tabRemoveAsk: { ja: "\u30BF\u30D6\u300C{name}\u300D\u3092\u6D88\u3057\u307E\u3059\u304B\uFF1F\u4E2D\u306E\u30B9\u30C6\u30FC\u30B8\uFF08\u80CC\u666F\u30FB\u30ED\u30DC\u30C3\u30C8\u30FB\u8A18\u9332\uFF09\u3082\u6D88\u3048\u307E\u3059", en: 'Remove the tab "{name}"? Its stage (background, robots, record) goes with it' },
   // signing in and the agent
   // the window
   failed: { ja: "\u64CD\u4F5C\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F", en: "That did not work" }
@@ -60449,47 +60454,111 @@ function mountFloorTools(o) {
   };
 }
 
-// src/pane/flow-tabs.ts
-function mountFlowTabs(o) {
+// src/pane/pane-tabs.ts
+var tabName = (t) => t.label || say("tabN", { n: t.n });
+function mountPaneTabs(o) {
   const { root } = o;
-  let flows = [];
+  const ask = o.confirm ?? ((text) => window.confirm(text));
+  let tabs = null;
   let shown2 = null;
+  let renaming = null;
   root.setAttribute("role", "tablist");
+  const post = (path, body) => {
+    o.api.post(path, body).catch((e) => {
+      o.say(e instanceof PaneError ? e.message : say("failed"));
+    });
+  };
+  function rename(tab, button) {
+    renaming = tab.id;
+    const field = document.createElement("input");
+    field.type = "text";
+    field.className = "ps-tab-name";
+    field.value = tabName(tab);
+    field.maxLength = 40;
+    field.setAttribute("aria-label", say("tabRename"));
+    let done = false;
+    const finish = (keep) => {
+      if (done) return;
+      done = true;
+      renaming = null;
+      const name = field.value.trim();
+      if (keep && name !== tabName(tab)) post("tabs/rename", { id: tab.id, label: name });
+      draw();
+    };
+    field.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        finish(true);
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        finish(false);
+      }
+    });
+    field.addEventListener("blur", () => finish(true));
+    button.replaceWith(field);
+    field.focus();
+    field.select();
+  }
   function draw() {
-    root.setAttribute("aria-label", say("flowTabs"));
-    root.hidden = flows.length < 2;
-    if (root.hidden) {
+    root.setAttribute("aria-label", say("paneTabs"));
+    root.hidden = tabs === null;
+    if (tabs === null) {
       root.replaceChildren();
       return;
     }
-    root.replaceChildren(...flows.map(({ id, label }) => {
+    const many = tabs.length > 1;
+    const items = tabs.map((t) => {
+      const item = document.createElement("span");
+      item.className = "ps-tab-item";
       const tab = document.createElement("button");
       tab.type = "button";
-      tab.className = "ps-flow-tab";
-      tab.dataset.flow = id;
-      tab.textContent = label;
-      tab.title = say("flowTabShow", { label });
+      tab.className = "ps-tab";
+      tab.dataset.tab = t.id;
+      tab.textContent = tabName(t);
+      tab.title = say("tabHint");
       tab.setAttribute("role", "tab");
-      tab.setAttribute("aria-selected", String(id === shown2));
+      tab.setAttribute("aria-selected", String(t.id === shown2));
       tab.addEventListener("click", () => {
-        if (id === shown2) return;
-        o.api.post("flow/show", { id }).catch((e) => {
-          o.say(e instanceof PaneError ? e.message : say("failed"));
-        });
+        if (t.id !== shown2) post("tabs/show", { id: t.id });
       });
-      return tab;
-    }));
+      tab.addEventListener("dblclick", () => rename(t, tab));
+      item.append(tab);
+      if (many) {
+        const cross = document.createElement("button");
+        cross.type = "button";
+        cross.className = "ps-tab-remove";
+        cross.dataset.word = "tabRemove";
+        cross.textContent = "\xD7";
+        cross.title = say("tabRemove");
+        cross.setAttribute("aria-label", `${say("tabRemove")}: ${tabName(t)}`);
+        cross.addEventListener("click", () => {
+          if (ask(say("tabRemoveAsk", { name: tabName(t) }))) post("tabs/remove", { id: t.id });
+        });
+        item.append(cross);
+      }
+      return item;
+    });
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "ps-tab-add";
+    add.dataset.word = "tabAdd";
+    add.textContent = "\uFF0B";
+    add.title = say("tabAdd");
+    add.setAttribute("aria-label", say("tabAdd"));
+    add.addEventListener("click", () => post("tabs/add", {}));
+    root.replaceChildren(...items, add);
   }
   onLang(draw);
   return {
     setStatus(status) {
-      const listed = Array.isArray(status?.flows) ? status.flows.filter((f2) => f2 && typeof f2.id === "string") : [];
-      const next = listed.map((f2) => ({ id: f2.id, label: typeof f2.label === "string" && f2.label ? f2.label : f2.id }));
+      const listed = Array.isArray(status?.tabs) ? status.tabs.filter((t) => t && typeof t.id === "string" && Number.isInteger(t.n)) : null;
+      const next = listed && listed.length > 0 ? listed.map((t) => ({ id: t.id, n: t.n, ...typeof t.label === "string" && t.label ? { label: t.label } : {} })) : null;
       const nextShown = typeof status?.shown === "string" ? status.shown : null;
-      if (nextShown === shown2 && JSON.stringify(next) === JSON.stringify(flows)) return;
-      flows = next;
+      if (nextShown === shown2 && JSON.stringify(next) === JSON.stringify(tabs)) return;
+      tabs = next;
       shown2 = nextShown;
-      draw();
+      if (renaming === null) draw();
     }
   };
 }
@@ -72337,7 +72406,7 @@ onLang(() => {
   void showCameraChoice();
   feedTitle();
 });
-var flowTabs = mountFlowTabs({ root: byId("ps-flows"), api, say: say2 });
+var paneTabs = mountPaneTabs({ root: byId("ps-tabs"), api, say: say2 });
 floorTools = mountFloorTools({
   stage,
   stageBox,
@@ -72421,7 +72490,7 @@ var handlers = {
     agentFrames.setStatus(status);
     compare2.setStatus(status);
     setCameraHint(status);
-    flowTabs.setStatus(status);
+    paneTabs.setStatus(status);
     drawBands(status);
     playingNow = Boolean(status.playing);
     stage.setCollision(collisionMarks(status));

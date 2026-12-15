@@ -98,8 +98,12 @@ def test_tool_list_marks_the_screen_and_hides_the_screen_only_tools(env):
     assert set(tools) == {"ps_fit_floor", "ps_spike_image", "ps_floor_solve", "ps_objects_propose",
                           "ps_site_decide", "ps_site_status", "ps_compare", "ps_model_part", "ps_compare_part",
                           "ps_objects_part", "ps_catalog_search", "ps_catalog_pull", "ps_catalog_push",
-                          "ps_machine_check", "ps_scene_place", "ps_task_check",
-                          "ps_lists", "ps_list_show", "ps_list_add", "ps_list_remove", "ps_list_pull"}
+                          "ps_machine_check", "ps_site_place", "ps_task_check",
+                          "ps_lists", "ps_list_show", "ps_list_add", "ps_list_remove", "ps_list_pull",
+                          # the stage tools (test_mcp_stage.py): the Node-RED MCP's, on the running psbx stage
+                          "ps_status", "ps_scene_get", "ps_scene_place", "ps_scene_remove", "ps_scene_background", "ps_scene_collision",
+                          "ps_collisions", "ps_machines_list", "ps_machine_joints", "ps_ik", "ps_stream_play", "ps_stream_stop",
+                          "ps_stream_resume", "ps_stream_clear", "ps_record_open", "ps_record_save", "ps_record_inline", "ps_pane_frames"}
     for name in ("ps_fit_floor", "ps_spike_image", "ps_floor_solve", "ps_objects_propose", "ps_site_decide",
                  "ps_objects_part"):
         assert tools[name]["_meta"]["ui"]["resourceUri"] == "ui://physical-sandbox/fit-floor.html"
@@ -108,7 +112,7 @@ def test_tool_list_marks_the_screen_and_hides_the_screen_only_tools(env):
     for name in ("ps_fit_floor", "ps_objects_propose"):
         assert "model" in (tools[name]["_meta"]["ui"].get("visibility") or ["model"])  # the agent can call it
     assert "ui" not in (tools["ps_site_status"].get("_meta") or {})
-    assert "ui" not in (tools["ps_scene_place"].get("_meta") or {})
+    assert "ui" not in (tools["ps_site_place"].get("_meta") or {})
     assert "ui" not in (tools["ps_task_check"].get("_meta") or {})
 
 
@@ -602,7 +606,7 @@ def test_propose_decodes_the_picture_once(env, monkeypatch):
     assert len(opened) == 1  # the display copy is made from the frame the segmenter got
 
 
-# ---- ps_scene_place ----
+# ---- ps_site_place ----
 
 @pytest.fixture
 def placed_world(tmp_path):
@@ -619,7 +623,7 @@ def placed_world(tmp_path):
 def place(site_dir, **over):
     d = dict(siteDir=str(site_dir), machine="mini", urdf=str(site_dir / "blocks.urdf"), x=0.5, y=0.0, yaw=0.0)
     d.update(over)
-    return json.loads(server.ps_scene_place(**d))
+    return json.loads(server.ps_site_place(**d))
 
 
 def test_scene_place_writes_a_scene_from_a_urdf(env, placed_world):
@@ -628,7 +632,7 @@ def test_scene_place_writes_a_scene_from_a_urdf(env, placed_world):
     async def go():
         async with started(env) as client:
             return json.loads(text(await client.call_tool(
-                "ps_scene_place", {"siteDir": str(placed_world), "machine": "mini",
+                "ps_site_place", {"siteDir": str(placed_world), "machine": "mini",
                                    "urdf": str(placed_world / "blocks.urdf"), "x": 0.5, "y": 0.0, "yaw": 0.0})))
     out = run(go())
     assert out == {"scenePath": str(placed_world / "scene.json"), "machine": "mini", "x": 0.5, "y": 0.0, "yaw": 0.0}
@@ -682,7 +686,7 @@ def test_scene_place_takes_a_pulled_catalog_machine_without_any_request(placed_w
     (item / "manifest.json").write_text(json.dumps({"files": [{"path": "arm.urdf"}]}))
     monkeypatch.setattr(catalog, "cached", lambda ref: item)
     monkeypatch.setattr(catalog, "pull", lambda *a, **k: pytest.fail("no request for a pulled item"))
-    out = json.loads(server.ps_scene_place(siteDir=str(placed_world), machine="acme/arm:1.0", x=0.1, y=0.2, yaw=0.3))
+    out = json.loads(server.ps_site_place(siteDir=str(placed_world), machine="acme/arm:1.0", x=0.1, y=0.2, yaw=0.3))
     assert out["machine"] == "arm"
     scene = load_scene(placed_world / "scene.json", load_site(placed_world / "site.json"))
     assert list(scene.machines) == ["arm"] and scene.machines["arm"].yaw == 0.3
@@ -705,7 +709,7 @@ def test_scene_place_pulls_a_catalog_machine_that_is_not_cached(placed_world, mo
         seen.update(ref=ref, **kw)
         return item
     monkeypatch.setattr(catalog, "pull", pull)
-    out = json.loads(server.ps_scene_place(siteDir=str(placed_world), machine="acme/arm", x=0, y=0, yaw=0))
+    out = json.loads(server.ps_site_place(siteDir=str(placed_world), machine="acme/arm", x=0, y=0, yaw=0))
     assert out["machine"] == "arm" and seen["ref"] == "acme/arm" and seen["token"] == "tok"
 
 
@@ -718,7 +722,7 @@ def test_scene_place_says_when_a_catalog_item_has_no_machine(placed_world, monke
     (item / "manifest.json").write_text(json.dumps({"files": [{"path": "run.record.json"}]}))
     monkeypatch.setattr(catalog, "cached", lambda ref: item)
     with pytest.raises(CatalogError):
-        server.ps_scene_place(siteDir=str(placed_world), machine="acme/run", x=0, y=0, yaw=0)
+        server.ps_site_place(siteDir=str(placed_world), machine="acme/run", x=0, y=0, yaw=0)
 
 
 def test_scene_place_writes_only_a_json_file_inside_the_site_folder(placed_world, tmp_path_factory):

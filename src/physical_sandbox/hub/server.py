@@ -4,10 +4,17 @@ The address carries a random token (``http://127.0.0.1:PORT/TOKEN/physical-sandb
 everything before ``physical-sandbox/pane`` as its root, so every call it makes and its WebSocket carry the token
 too. Nothing answers without it. A POST is taken as JSON, or with the page's own ``X-PS-Pane: 1`` (the bytes of a
 file): neither can be sent by another site's page without asking first, and one that does ask is refused by its
-``Origin``.
+``Origin``. A call marked ``page_only`` (the person's own switches) takes the page's marks only: ``X-PS-Pane: 1``, or
+JSON from the page's own origin.
+
+psbx's MCP server holds another key, the agent key (``agent_key``, given in ``stage.json``, never the page's token):
+it calls ``/physical-sandbox/<call>`` with ``Authorization: Bearer <agent key>``, and only the calls allowed to it
+(``allow_agent``) answer it: what the agent's tools need, never the person's switches, the sign-in or the comms. A
+request with an ``Origin`` (a page in a browser) is not taken with the agent key.
 """
 from __future__ import annotations
 
+import hmac
 import json
 import mimetypes
 import os
@@ -43,6 +50,8 @@ class Answer(Exception):
 # What the server itself refuses with; what a call refuses with stands beside the call.
 WORDS = {
     "not-pane": {"ja": "この操作はステージの画面からだけ受け付けます。", "en": "This is taken from the stage's page only."},
+    "not-agent": {"ja": "この操作はエージェントには許されていません。ステージの画面から行ってください。",
+                  "en": "The agent may not do this: it is done on the stage's page."},
     "not-json": {"ja": "送られた内容が JSON として読めません。", "en": "What was sent is not JSON."},
     "too-large": {"ja": "ファイルが大きすぎます。", "en": "The file is too large."},
     "not-found": {"ja": "見つかりません。", "en": "Not found."},
@@ -107,6 +116,9 @@ def file_within(root: str, rel: str) -> str | None:
 class HubServer:
     def __init__(self, port: int = 0, page_dir: str | None = None):
         self.token = secrets.token_urlsafe(18)
+        self.agent_key = secrets.token_urlsafe(32)  # psbx's MCP's own key (see the module's words)
+        self._agent: set = set()  # (method, path) the agent key opens
+        self._page_only: set = set()  # POST paths that take the page's marks only
         self.comms = Comms()
         self.page_dir = page_dir or os.path.dirname(os.path.abspath(stage_page.__file__))
         self._exact: dict = {}   # (method, path) -> call
@@ -145,6 +157,14 @@ class HubServer:
         """A POST whose body is a file: ``call(request)`` reads ``request.stream``; nothing of it is held here."""
         self._exact[("POST", path)] = call
         self._raw.add(path)
+
+    def allow_agent(self, method: str, *paths: str) -> None:
+        """Let the agent key reach these calls (``method``: GET or POST)."""
+        self._agent.update((method, p) for p in paths)
+
+    def page_only(self, *paths: str) -> None:
+        """These POSTs take the page's marks only (``X-PS-Pane: 1``, or JSON from the page's own origin)."""
+        self._page_only.update(paths)
 
     def get_under(self, prefix: str, call) -> None:
         """``call(request, rest)`` for every GET under ``prefix``; it answers ``(status, content type, bytes)``
@@ -239,13 +259,25 @@ def _handler_for(server: HubServer):
         # ---- which call ----
 
         def _path(self):
-            """What follows the token, and the query; None when the token is not there."""
+            """What follows the token, and the query; None when the token is not there. With the agent key (and no
+            token in the address), a call the agent may make; it answers 403 itself for one it may not."""
             split = urllib.parse.urlsplit(self.path)
-            head = f"/{server.token}/"
-            if not split.path.startswith(head):
-                return None, {}
             query = {k: v[-1] for k, v in urllib.parse.parse_qs(split.query, keep_blank_values=True).items()}
-            return split.path[len(head):], query
+            head = f"/{server.token}/"
+            if split.path.startswith(head):
+                return split.path[len(head):], query
+            if not self._agent_key_given():
+                return None, {}
+            path = split.path[1:]
+            if self.headers.get("Origin") is not None or not path.startswith(P) or (self.command if self.command != "HEAD" else "GET", path[len(P):]) not in server._agent:
+                self._refuse(403, "not-agent")
+                return False, {}
+            return path, query
+
+        def _agent_key_given(self) -> bool:
+            given = self.headers.get("Authorization") or ""
+            scheme, _, key = given.partition(" ")
+            return scheme.lower() == "bearer" and hmac.compare_digest(key.strip().encode(), server.agent_key.encode())
 
         def _run(self, call, rest, request: Request) -> None:
             try:
@@ -276,6 +308,8 @@ def _handler_for(server: HubServer):
 
         def do_GET(self):
             path, query = self._path()
+            if path is False:  # refused already
+                return
             if path is None:
                 self._refuse(404, "not-found")
             elif path == "comms":
@@ -301,6 +335,8 @@ def _handler_for(server: HubServer):
 
         def do_POST(self):
             path, query = self._path()
+            if path is False:  # refused already
+                return
             call = server._call_for("POST", path[len(P):])[0] if path is not None and path.startswith(P) else None
             if call is None:
                 self._refuse(404, "not-found")
@@ -308,6 +344,9 @@ def _handler_for(server: HubServer):
             origin = self.headers.get("Origin")
             kind = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
             if (origin and origin != server.origin) or not (kind == "application/json" or self.headers.get("X-PS-Pane") == "1"):
+                self._refuse(403, "not-pane")
+                return
+            if path[len(P):] in server._page_only and not (self.headers.get("X-PS-Pane") == "1" or (kind == "application/json" and origin == server.origin)):
                 self._refuse(403, "not-pane")
                 return
             try:

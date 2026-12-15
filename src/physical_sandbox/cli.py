@@ -347,8 +347,13 @@ def _cmd_stage(args) -> int:
             raise InputError(f"--site {args.site!r}: a site is one name with no / + # in it")
         # Asked in the terminal (nothing shown) or read from the environment: never written down or printed
         password = mqtt.password_for(args.username, os.environ, getpass.getpass)
+    from .hub import whereabouts
+
     app = open_stage(args.target, work=Path(args.dir) if args.dir else None, machine_dirs=args.machine, port=args.port)
     try:
+        # Where it is (its address, and the agent key: never the page's token), for psbx's MCP server: readable by
+        # this user only, gone when it ends
+        whereabouts.write(f"{app.server.origin}/", app.hub.work, app.server.agent_key)
         if args.broker is not None:
             bridge = mqtt.MqttBridge(app.hub, args.broker, site=args.site, username=args.username, password=password,
                                      make_client=mqtt.paho_client, say=lambda text: print(f"psbx stage: {text}", flush=True))
@@ -362,6 +367,7 @@ def _cmd_stage(args) -> int:
     except KeyboardInterrupt:
         print()
     finally:
+        whereabouts.remove()
         if bridge is not None:
             bridge.stop()
         app.close()

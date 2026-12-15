@@ -384,7 +384,7 @@ def _finite(name: str, value) -> float:
 
 
 def _scene_path_in(site_dir: str, scene_path: str | None) -> Path:
-    """Where ps_scene_place writes: siteDir/scene.json, or the .json file scenePath names inside siteDir (a relative
+    """Where ps_site_place writes: siteDir/scene.json, or the .json file scenePath names inside siteDir (a relative
     one is taken in siteDir). It replaces the file there, so a path anywhere else is refused: what the agent
     passes may come from a page or a file it read, and must not overwrite the person's other files."""
     from ..errors import InputError
@@ -399,8 +399,8 @@ def _scene_path_in(site_dir: str, scene_path: str | None) -> Path:
     return path
 
 
-def ps_scene_place(siteDir: str, machine: str, x: float, y: float, yaw: float, scenePath: str | None = None,
-                   urdf: str | None = None) -> str:
+def ps_site_place(siteDir: str, machine: str, x: float, y: float, yaw: float, scenePath: str | None = None,
+                  urdf: str | None = None) -> str:
     from .. import catalog
     from ..cli import _reading
     from ..errors import InputError
@@ -596,6 +596,121 @@ def ps_list_pull(list: str) -> str:  # noqa: A002
     return _with_list(list, lambda base, token, target: {"list": target["id"], **lists.pull_list(base, token, target["id"])})
 
 
+def _register_stage_tools(mcp_server) -> None:
+    """The stage tools (``stage_tools.py``): the Node-RED plugin's MCP tools on the running ``psbx stage``, with
+    its descriptions, said of the stage and its page."""
+    from . import stage_tools as t
+
+    stage = ("Works on the running stage (psbx stage, on this computer; started by the person): with none running it says so. ")
+    tools = [
+        (t.ps_status, "The status of the running Physical Sandbox stage (psbx stage): whether it is signed in to PS.com, the scene (its site and the "
+                      "ids of its devices), whether the person lets agents have the page's picture (agentFrames: the button 「エージェントに映像を渡す」, "
+                      "Give the agent the picture, on the stage's page), how many saved records are still waiting to reach PS.com (unsent), and how "
+                      "many stage pages are open in a browser (panes; editors is 0: there is no Node-RED editor). The stage has one scene: flows is "
+                      "[] and shown null (Node-RED's flow tabs). The picture (ps_pane_frames) needs a page open and agentFrames on. "
+                      "With no stage running it says to start psbx stage."),
+        (t.ps_scene_get, stage + "The scene the stage shows: its site (the <site> of every topic), siteFrameId, floor, camera, background (kind still or "
+                         "video: a photo or a video; splat: a 3DGS .ply or .spz; usd: a USD; geo: a public background at a place; camera: this computer's "
+                         "camera), the placed devices (id, product, parent, pose: xyz in metres and rpy in radians, site frame, z up) and names (outside "
+                         "name in a topic -> device id)."),
+        (t.ps_scene_place, stage + "Place a robot (or a catalog object, as a box) on the stage, as its page does: product is a ref from ps_machines_list. "
+                           "A new device gets id <name>-<n> unless id is given; giving the id of a placed device moves and turns it instead (keeping its "
+                           "height unless a third value is given, and its roll and pitch). xyz is where it stands in the site frame [x, y] or [x, y, z] "
+                           "(metres; z the height its feet stand at, as on a table top of a USD background: 0, the floor, when left out), yaw its turn "
+                           "about z (radians). Answers the device; its id is the outside name its state messages use (ps/<site>/<id>/state). "
+                           "(ps_site_place writes a site folder's scene file instead.)"),
+        (t.ps_scene_remove, stage + "Take a placed device off the stage (and its outside names)."),
+        (t.ps_scene_background, stage + "Show a public background on the stage, as its page's 「住所や緯度経度で背景を表示」 does: the town round a place in "
+                                "Japan, drawn by the page from GSI's aerial photo and MLIT PLATEAU's buildings, street furniture and roads (the page "
+                                "shows their credit). The site's origin is at the place, +x to the east and +y to the north (bearingDeg 90). place is "
+                                "an address or a place name (searched by GSI's address search, from this computer: the words go to GSI, and the first "
+                                "answer is taken; found says what was found) or \"latitude, longitude\" (not searched); or give lat and lon. off: true "
+                                "takes a public background away (the person's own photo, video, 3DGS or USD stays). A record saved while it is shown "
+                                "keeps the place as its anchor (latitude, longitude, bearing; never the address), and opening that record brings the "
+                                "background back. The robots stay; the camera solved on a picture goes. A town PLATEAU has not made shows the photo ground only."),
+        (t.ps_scene_collision, stage + "What to do on a hit: the page's 「衝突時」, for every robot: off checks nothing, notify only tells (a hit and a clear "
+                               "event ps/<site>/<name>/event for both robots; the default), stopRobot stops the robot that would hit (its state is not "
+                               "shown, though the record keeps it), stopAll pauses every play (ps_stream_resume goes on). Moves by hand never stop. "
+                               "The setting is kept in the work folder, not in records. Answers mode and the status."),
+        (t.ps_collisions, stage + "When robots of the record a save would write overlap, whatever the on-a-hit setting is: the record's own motion is "
+                          "checked every 0.1 s. A record longer than 20000 checks is checked at a wider step. Answers collisions (a and b are outside "
+                          "names with a < b, from and to the first and last checked time [s] they overlap; a pair that overlaps, parts and overlaps "
+                          "again gives two entries) duration [s] and stepS, the step used [s] (0.1 unless the record is long). Robots only: items, "
+                          "the parts of one robot and robots whose size is not read are not checked. Buildings and street furniture are not checked "
+                          "here (only an open page showing the background has their shapes; its hits come as events with kind building or furniture, "
+                          "or object for a thing of a USD background; a 3DGS background is not checked). Nothing is changed or sent. It fails when "
+                          "there are no states."),
+        (t.ps_machines_list, stage + "The robots and objects that can be placed: from the PS.com catalog (with the account's own when signed in), the psbx "
+                             "cache on this computer and the local robot folders given to psbx stage (--machine). Each has a ref (a catalog reference "
+                             "handle/name:version, or the bare name of a local robot), a label, its source and its kind (machine or object). q narrows "
+                             "the list by ref or label. offline is true when the catalog could not be reached."),
+        (t.ps_machine_joints, stage + "A robot's movable joints and chains, from its bundle. ref is a device id of the scene or a product as ps_machines_list "
+                              "gives it. joints: name, type, lower and upper limits (radians; metres for a prismatic joint; null for a joint that turns "
+                              "freely) and mimic when the joint follows another (it is not set on its own); fixed joints and a floating or planar base "
+                              "are not listed. chains: name, baseLink, tipLink and the joints in order; ps_ik works on a chain. For a device of the scene "
+                              "its product and pose are answered too. pose is the scene's starting pose: a stream may have moved the device since. "
+                              "placement (what ps_ik takes for site-frame targets) is given only for a device standing on the site with roll and pitch "
+                              "0, because ps_ik uses the yaw only; a device hanging on another device answers that parent instead (its pose is relative "
+                              "to it), and a note says why there is no placement. Site-frame heights assume the robot's root link stands on the floor "
+                              "(the page lifts a robot whose meshes reach below its root link, by a few millimetres for the arms in the catalog)."),
+        (t.ps_ik, stage + "Joint angles of one chain of a robot that put the chain's tip link at a point: position only in this version (the orientation "
+                  "of the tip is not controlled). The target is in the robot base frame (the robot's root link; ROS metres, z up) unless placement "
+                  "is given: then the target is in the site frame and placement is where the robot stands in it (xyz and yaw, as ps_machine_joints "
+                  "answers for a device standing on the site); roll and pitch are not used, and site-frame heights assume the robot's root link "
+                  "stands on the floor. Coordinates and yaw must be within 1000. Answers joints (the chain's, and any joint that follows one of "
+                  "them), errorM (how far the tip of those joints is from the target) and reached (errorM within 2 mm). A target out of reach is "
+                  "not an error: reached is false and the joints are the closest found, within the limits. seed (joint angles by name, e.g. the "
+                  "robot's current ones) is where the search starts; when the tip does not get there from the seed, a few other starts are tried, "
+                  "and the answer may then be far from the seed."),
+        (t.ps_stream_play, stage + "Play state messages on the stage, from now, as the agent: each message ps/<site>/<id>/state with a payload whose at is "
+                           "in milliseconds; at counts from the first (smallest) one, so write at = 0, 33, 66, ... (30 a second is what a record keeps). "
+                           "Give every device a state at the same first at: a record starts each device's trace at its own first state. The page shows "
+                           "each when it falls due (speed 2 plays in half the time; loop goes round until ps_stream_stop or another play). A play under "
+                           "way stops first. Each message is checked as the stage checks one: invalid ones are answered by index with the reason and "
+                           "left out, otherSite lists those for another site than the scene's (left out), unknownNames the outside names no placed "
+                           "device answers to (they move nothing a record keeps), and the rest play. The states are kept in the stream once (a loop "
+                           "does not keep them again), at the times written (whatever the speed), so ps_record_save saves them. Each play takes the "
+                           "place of the states the last ps_stream_play kept (a new attempt replaces the last one; live states from MQTT and the opened "
+                           "record stay); append: true keeps both. Over a record opened on the stage they take the place of the traces of the devices "
+                           "they move. Answers count, duration [s], invalid, otherSite, unknownNames and the status. Where the setting stops robots on "
+                           "a hit (ps_scene_collision), a stopped robot's state is not shown, but it stays in the stream."),
+        (t.ps_stream_stop, stage + "Stop what the stage is playing (a stream of the agent or a record); what was kept stays."),
+        (t.ps_stream_resume, stage + "Go on after a stopAll pause (robots that stopped stay stopped until the play ends, stops or starts again). Nothing "
+                             "happens when nothing is paused. Answers the status."),
+        (t.ps_stream_clear, stage + "Empty the stream, as the page's 「記録を空にする」 does: every state kept (the agent's, the live ones and the opened "
+                            "record's traces) and the latest states are let go, and a play of the agent under way stops. A save afterwards writes only "
+                            "what plays after the clear: the record stays open, so mode over still saves its next version (same name), with only those "
+                            "traces. The scene stays."),
+        (t.ps_record_inline, stage + "State messages (as ps_stream_play takes them) turned into a record on the current scene (its devices, names and "
+                             "floor). Nothing is played or kept. unknownNames lists the outside names no device of the scene answers to (their messages "
+                             "are left out); otherSite the sites other than the scene's and how many messages were for them (left out); invalid the "
+                             "messages that are not ones, by index with the reason. A record keeps at most 30 states a second per device, to the "
+                             "millimetre, each device's trace from its own first state: give every device a state at the same first at."),
+        (t.ps_record_open, stage + "Open a PS.com record on the stage, as the page's 「PS.com から開く」 does, and play it: its scene (devices, names, floor) "
+                           "becomes the scene and its states the stream. A save over (ps_record_save mode over) then goes over it when it is the "
+                           "signed-in account's."),
+        (t.ps_record_save, stage + "Save the stream as a record on PS.com, as the page's 「新しい記録として保存」 and 「上書き保存」 do: mode new saves it as "
+                           "a new record named title (what people read: any letters and spaces; left out, the time and the first robot). Its catalog "
+                           "name (the handle/name the answer gives as ref) is made as PS.com makes it (rec-r-…) unless name gives one; based on the "
+                           "record open on the stage if any; mode over saves it over the record open on the stage as its next version. The stream "
+                           "holds the states of the last ps_stream_play (with append, the ones before it too) and the live ones; ps_stream_clear "
+                           "empties it. Over an opened record only the devices the stream moved since get new traces. Once saved, the saved record is "
+                           "the open one: the next ps_stream_play adjusts it (mode over writes the next version). Signed out or offline, it is kept in "
+                           "the work folder (saved false, unsent) and goes later; one save at a time. note says when it was saved under another name."),
+        (t.ps_pane_frames, stage + "Look at the stage's page: its picture (the background photo, video, 3DGS or USD with the robots drawn over it) as PNG "
+                           "images, at most 6 per call, at most 1280 px on the longest side (JPEG instead of PNG when a PNG would be too large), with a "
+                           "text part giving each frame's time and size and the stream's duration [s] (its longest device trace). Only while the "
+                           "person has turned on 「エージェントに映像を渡す」 (Give the agent the picture), a button on the bar of the stage's page (off "
+                           "by default; see ps_status agentFrames); otherwise ask the person to turn it on. The pictures are given to this MCP client "
+                           "only and never sent to PS.com. Needs the stage's page open in a browser (see ps_status panes) and shown: a page whose "
+                           "browser tab is in the background refuses (ask the person to show it). A video background is drawn as it shows now, not "
+                           "at the stream time. The robots are drawn at the page's size on screen and scaled to the picture: a narrow window gives a "
+                           "blurrier robot."),
+    ]
+    for fn, description in tools:
+        mcp_server.tool(description=description)(fn)
+
+
 apps.add_html_resource(URI, _widget("fit-floor.html"))
 apps.add_html_resource(COMPARE_URI, _widget("compare.html", three=True))
 server = MCPServer("physical-sandbox", extensions=[apps])
@@ -639,7 +754,9 @@ server.tool(description="Place a machine on a site, in the site's floor frame in
                         "scene file already places (one machine per scene). It answers the scene file, "
                         "the machine's id and where it stands. Nobody has looked at the placement yet: say so "
                         "and ask the person to check it in the compare screen or in `psbx stage`, where they "
-                        "confirm it.")(ps_scene_place)
+                        "confirm it. (ps_scene_place places a robot on the running stage instead.)")(ps_site_place)
+
+_register_stage_tools(server)
 
 server.tool(description="Check a recording against task rules (physical-sandbox.task/1: places, and rules under "
                         "goal, always, never and order; conditions inside, reach, distance, speed, joint, yaw, "

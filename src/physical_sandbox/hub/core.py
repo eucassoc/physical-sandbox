@@ -32,6 +32,7 @@ COLLISION_MODES = ("off", "notify", "stopRobot", "stopAll")
 RANK = {mode: i for i, mode in enumerate(COLLISION_MODES)}
 DEFAULT_COLLISION_MODE = "notify"
 STREAM_MAX = 200_000  # states kept; then the record is full
+MAX_CHECKS = 20_000  # collisions_now checks at most this many times, however long the record
 
 # What the person is told, in both languages (the Node-RED pane's words, so the same page says the same)
 WORDS = {
@@ -120,22 +121,30 @@ def apply_state(store: dict, key: str, kind: str, msg: dict) -> bool:
     return True
 
 
-def valid_message(raw) -> dict | None:
-    """One message as the hub takes it: ``ps/<site>/<id>/<kind>`` with a payload that has a finite ``at``."""
+def check_message(raw) -> tuple:
+    """``(message, None)`` for one message as the hub takes it (``ps/<site>/<id>/<kind>`` with a payload that has a
+    finite ``at``), else ``(None, why)``: the Node-RED hub's reasons (its ``checkMessage``), which the agent is told."""
     if not _is_object(raw) or not isinstance(raw.get("topic"), str):
-        return None
+        return None, "not an object with a topic (a string)"
     topic = parse_topic(raw["topic"])
     if not topic or not is_topic_name(topic["site"]) or not is_topic_name(topic["id"]):
-        return None
+        return None, "the topic is not ps/<site>/<id>/<kind> (kind state, command or event; site and id without / + #)"
     payload = raw.get("payload")
     if isinstance(payload, (str, bytes)):
         try:
             payload = json.loads(payload)
         except ValueError:
-            return None
-    if not _is_object(payload) or not finite(payload.get("at")):
-        return None
-    return {"topic": raw["topic"], "payload": copy.deepcopy(payload), "at": payload["at"]}
+            payload = None
+    if not _is_object(payload):
+        return None, "the payload is not an object (or the JSON text of one)"
+    if not finite(payload.get("at")):
+        return None, "payload.at is not a finite number (milliseconds)"
+    return {"topic": raw["topic"], "payload": copy.deepcopy(payload), "at": payload["at"]}, None
+
+
+def valid_message(raw) -> dict | None:
+    """One message as the hub takes it (see ``check_message``), or None."""
+    return check_message(raw)[0]
 
 
 # ---- the scene ----
@@ -267,6 +276,11 @@ class Hub:
         self._live: list = []       # the states kept, as they came
         self._loaded: list = []     # the opened record's states, on the record's time
         self._loaded_keys: set = set()  # the devices the opened record's states are of
+        self._loaded_all: list = []  # every state of the opened record (an agent's attempt let go gives some back)
+        self._agent_kept: set = set()  # the ids of the states in ``_live`` the agent's last play kept
+        self._dropped_by_agent: set = set()  # the devices whose opened states an agent's state dropped
+        self._agent_frames_file = os.path.join(self.root, "agent-frames.json")
+        self._agent_frames = self._read_agent_frames()
         self._base = None           # the record a save goes over: the opened one, with no traces after a clear
         self._opened = None         # where it came from: {file, record} or {ref, version, latest, own, record}
         self._opened_floor = None
@@ -307,7 +321,7 @@ class Hub:
             return {
                 "login": self._login_status(), "unsent": self._unsent(),
                 "playing": {"source": self._run["source"], "t": self._run["player"].t(), "duration": self._run["player"].duration} if self._run else None,
-                "agentFrames": False, "recorded": len(self._loaded) + len(self._live),
+                "agentFrames": self._agent_frames, "recorded": len(self._loaded) + len(self._live),
                 "opened": {k: v for k, v in self._opened.items() if k in ("file", "ref", "version", "own")} if self._opened else None,
                 "defaultSite": self.default_site,
                 # Hits are told (the robots red on the stage); under stopRobot and stopAll a played robot stops
@@ -316,7 +330,7 @@ class Hub:
                               "solid": [{"name": n, "kind": k} for n, k in self._solid.items()], "stops": self._stops()},
                 "full": len(self._live) >= self._stream_max,
                 # What this stage is and can do: the page shows nothing of what it cannot
-                "host": "psbx", "can": {"open": True, "trials": True, "pscom": True, "compare": True, "flows": False, "frames": False, "agent": False, "mqtt": self.mqtt},
+                "host": "psbx", "can": {"open": True, "trials": True, "pscom": True, "compare": True, "flows": False, "frames": True, "agent": True, "mqtt": self.mqtt},
             }
 
     def publish_status(self) -> None:
@@ -326,10 +340,30 @@ class Hub:
             self._publish(STATUS_TOPIC, status, True)
 
     def _snapshot(self) -> list:
-        out = []
-        for topic, held in self._store.items():
-            out.append({"topic": topic, "payload": {**held, "type": "item"} if "xyz" in held else dict(held), "at": held["at"]})
-        return out
+        return _snapshot_of(self._store)
+
+    # ---- 「エージェントに映像を渡す」: whether the agent may have the page's picture ----
+
+    def _read_agent_frames(self) -> bool:
+        """The switch as ``agent-frames.json`` keeps it (``{"on": true}``); none, or one that cannot be read, is off."""
+        try:
+            with open(self._agent_frames_file, encoding="utf-8") as f:
+                kept = json.load(f)
+        except (OSError, ValueError):
+            return False
+        return isinstance(kept, dict) and kept.get("on") is True
+
+    def agent_frames(self) -> bool:
+        with self.lock:
+            return self._agent_frames
+
+    def set_agent_frames(self, on: bool) -> None:
+        """Turn the switch (the page's button posts it), keep it in ``agent-frames.json`` and tell the page."""
+        with self.lock:
+            self._agent_frames = on is True
+            os.makedirs(self.root, exist_ok=True)
+            write_text_atomic(self._agent_frames_file, json.dumps({"on": self._agent_frames}) + "\n")
+            self.publish_status()
 
     def _tick(self) -> None:
         with self.lock:
@@ -427,6 +461,7 @@ class Hub:
         if self._base is not None:
             self._base = {**stream.as_version3(self._base), "traces": []}
         self._store, self._live, self._loaded, self._loaded_keys = {}, [], [], set()
+        self._loaded_all, self._agent_kept, self._dropped_by_agent = [], set(), set()
         if self._tick_timer is not None:
             self.clock.clear_timeout(self._tick_timer)
             self._tick_timer = None
@@ -446,10 +481,11 @@ class Hub:
         device = next((d for d in self._scene["devices"] if d["id"] == device_id), None) if device_id is not None else None
         return device.get("type") == "item" if device else payload.get("type") == "item"
 
-    def push(self, raw, source: str) -> bool:
+    def push(self, raw, source: str, keep: bool = True, keep_at=None) -> bool:
         """One message into the stream, from ``source`` (``record``: a play; ``hand``: moved on the stage;
         ``mqtt``; ``agent``). A state is kept, told to the page at once, and in the next snapshot; an event is
-        told only."""
+        told only. The agent's play keeps a state only on its first round (``keep``), at the time the agent wrote
+        (``keep_at``) whatever the speed."""
         with self.lock:
             message = valid_message(raw)
             if not message:
@@ -461,15 +497,18 @@ class Hub:
                 kind = "item" if self._is_item_topic(topic["id"], message["payload"]) else "mover"
                 # Under stopRobot and stopAll a played state of a stopped robot, or one that would take it into
                 # another, is held: it goes nowhere (taken, so the play goes on)
-                if source == "record" and kind != "item" and self._held(topic["id"], message):
+                if source in ("record", "agent") and kind != "item" and self._held(topic["id"], message):
+                    # The motion is the agent's whole motion: a held state is kept as a free one is, only the page misses it
+                    if source == "agent" and keep and apply_state({}, message["topic"], kind, message["payload"]):
+                        self._keep(self._at(message, keep_at), agent=True)
                     return True
                 # A place from outside takes a robot on its way by hand over: the hand lets go
                 if source != "hand" and (isinstance(message["payload"].get("position"), list) or finite(message["payload"].get("yaw"))):
                     self.hand_stop(topic["id"])
                 if not apply_state(self._store, message["topic"], kind, message["payload"]):
                     return False
-                if source != "record":  # a record's own states are not recorded again
-                    self._keep(message)
+                if source != "record" and keep:  # a record's own states are not recorded again
+                    self._keep(self._at(message, keep_at), agent=source == "agent")
                 if kind != "item" and ("position" in message["payload"] or "yaw" in message["payload"]):
                     self._check_hits(message["at"])
             self._publish(STATE_TOPIC, {**message, "from": source}, False)
@@ -485,15 +524,38 @@ class Hub:
         device_id = self.device_id_of(parsed["id"]) if parsed else None
         return f"device:{device_id}" if device_id is not None else f"topic:{topic}"
 
-    def _keep(self, message: dict) -> None:
-        """A live state into the buffer: the first one of a device drops that device's states of the opened record."""
+    @staticmethod
+    def _at(message: dict, at) -> dict:
+        return message if at is None else {**message, "payload": {**message["payload"], "at": at}, "at": at}
+
+    def _keep(self, message: dict, agent: bool = False) -> None:
+        """A live or agent state into the buffer: the first one of a device drops that device's states of the opened
+        record."""
         if self._loaded_keys:
             key = self._device_key(message["topic"])
             if key in self._loaded_keys:
                 self._loaded_keys.discard(key)
                 self._loaded = [m for m in self._loaded if self._device_key(m["topic"]) != key]
+                if agent:
+                    self._dropped_by_agent.add(key)
         if len(self._live) < self._stream_max:
             self._live.append(message)
+            if agent:
+                self._agent_kept.add(id(message))
+
+    def _drop_agent_states(self) -> None:
+        """The agent's kept states out of the buffer (before its next attempt): a device whose opened states an agent
+        state dropped, and that nothing live moves now, gets them back."""
+        self._live = [m for m in self._live if id(m) not in self._agent_kept]
+        self._agent_kept = set()
+        if not self._dropped_by_agent:
+            return
+        moved = {self._device_key(m["topic"]) for m in self._live}
+        for key in list(self._dropped_by_agent):
+            if key not in moved:
+                self._loaded_keys.add(key)
+                self._dropped_by_agent.discard(key)
+        self._loaded = [m for m in self._loaded_all if self._device_key(m["topic"]) in self._loaded_keys]
 
     # ---- records: opened, played, and what flowed written as one ----
 
@@ -555,6 +617,7 @@ class Hub:
             # something live comes in
             self._loaded = stream.record_to_messages(record, {"site": self._scene["site"]})["messages"]
             self._loaded_keys = {self._device_key(m["topic"]) for m in self._loaded}
+            self._loaded_all = list(self._loaded)
             self._publish(SNAPSHOT_TOPIC, self._snapshot(), True)
             self._last_tick = self.clock.now()
             self.publish_status()
@@ -603,10 +666,173 @@ class Hub:
     def clear_stream(self) -> None:
         """「記録を空にする」: an empty buffer (an empty snapshot goes to the page); what stands stays."""
         with self.lock:
+            if self._run and self._run["source"] == "agent":  # the agent's play stops with what it kept
+                self._stop_run()
             self._empty_stream()
             self._publish(SNAPSHOT_TOPIC, [], True)
             self._last_tick = self.clock.now()
             self.publish_status()
+
+    # ---- the agent's messages (the MCP's ps_stream_play, ps_record_inline) ----
+
+    def _state_problem(self, message: dict) -> str | None:
+        """Why a state moves nothing (a mover with neither joints nor a position, an item with no parent or xyz)."""
+        topic = parse_topic(message["topic"])
+        if topic["kind"] != "state":
+            return None
+        kind = "item" if self._is_item_topic(topic["id"], message["payload"]) else "mover"
+        if apply_state({}, message["topic"], kind, message["payload"]):
+            return None
+        return ("an item's state needs parent (a string) and xyz ([x, y, z])" if kind == "item"
+                else "a state needs joints ({name: number}) or position ([x, y, z]), with yaw a number if given")
+
+    def sort_messages(self, raw) -> dict:
+        """The agent's messages sorted out as the Node-RED hub sorts them: ``{messages, invalid: [{index, reason}],
+        otherSite: [{index, site}], unknownNames}`` (``unknownNames``: outside names of states that no device of the
+        scene answers to; taken, but they move nothing a record keeps)."""
+        out = {"messages": [], "invalid": [], "otherSite": [], "unknownNames": []}
+        with self.lock:
+            for index, one in enumerate(raw if isinstance(raw, list) else []):
+                message, problem = check_message(one)
+                if message is None:
+                    out["invalid"].append({"index": index, "reason": problem})
+                    continue
+                topic = parse_topic(message["topic"])
+                if topic["site"] != self._scene["site"]:
+                    out["otherSite"].append({"index": index, "site": topic["site"]})
+                    continue
+                problem = self._state_problem(message)
+                if problem:
+                    out["invalid"].append({"index": index, "reason": problem})
+                    continue
+                device_id = self.device_id_of(topic["id"])
+                known = device_id is not None and any(d["id"] == device_id for d in self._scene["devices"])
+                if topic["kind"] == "state" and not known and topic["id"] not in out["unknownNames"]:
+                    out["unknownNames"].append(topic["id"])
+                out["messages"].append(message)
+        return out
+
+    def play_messages(self, raw, loop: bool = False, speed=None, append: bool = False) -> dict:
+        """Play the agent's messages from now, on the hub's clock (``from: agent``), each when its ``at`` (counted
+        from the smallest) falls due. They are kept once (a loop does not keep them again), at the times written
+        whatever the speed, in place of what its last play kept unless ``append``. ``{count, duration, invalid,
+        otherSite, unknownNames}``."""
+        sorted_ = self.sort_messages(raw)
+        told = {k: sorted_[k] for k in ("invalid", "otherSite", "unknownNames")}
+        taken = sorted(sorted_["messages"], key=lambda m: m["at"])  # stable: the agent's order at the same time
+        if not taken:
+            return {"count": 0, "duration": 0, **told}
+        first = taken[0]["at"]
+        messages = [{"topic": m["topic"], "payload": {**m["payload"], "at": m["at"] - first}, "at": m["at"] - first} for m in taken]
+        with self.lock:
+            self._stop_run()
+            if append is not True:
+                self._drop_agent_states()
+            # Kept at the times the agent wrote from the start of the play; an appended attempt after the last kept
+            # one (one 30/s gap on), so the two never overlap
+            start = self.clock.now()
+            if append is True:
+                kept = [m["at"] for m in self._live if id(m) in self._agent_kept]
+                if kept:
+                    start = max(start, max(kept) + math.ceil(stream.DEVICE_TRACE_MIN_GAP_MS))
+            box = {"round": 0}
+
+            def ended() -> None:
+                if self._run and self._run["player"] is box["player"]:
+                    self._run = None
+                    self._release_stops()
+                    self.publish_status()
+
+            def round_again() -> None:
+                box["round"] += 1
+                self._release_stops()
+                self.publish_status()
+
+            def one(m, sent) -> None:
+                self.push(m, "agent", keep=box["round"] == 0, keep_at=start + messages[sent - 1]["at"])
+
+            player = box["player"] = Player(messages, _Locked(self.clock, self.lock), on_message=one, speed=speed,
+                                            loop=loop is True, on_round=round_again, on_end=ended)
+            self._run = {"player": player, "source": "agent"}
+            self.publish_status()
+            player.start()
+            return {"count": player.count, "duration": player.duration, **told}
+
+    def states_at(self, times: list) -> dict | None:
+        """What the record a save would write replays at each of ``times`` (seconds; each device counts from its own
+        first state): ``{states: [[{topic, payload, at}]], duration}``, or None when it holds no state."""
+        with self.lock:
+            every = stream.record_to_messages(self.record_now()["record"], {"site": self._scene["site"]})["messages"]
+            if not every:
+                return None
+            states: list = [None] * len(times)
+            at: dict = {}
+            nxt = 0
+            for i, t in sorted(enumerate(times), key=lambda p: p[1]):
+                until = _js_round(t * 1000)
+                while nxt < len(every) and every[nxt]["at"] <= until:
+                    m = every[nxt]
+                    nxt += 1
+                    name = parse_topic(m["topic"])["id"]
+                    apply_state(at, m["topic"], "item" if self._is_item_topic(name, m["payload"]) else "mover", m["payload"])
+                states[i] = _snapshot_of(at)
+            return {"states": states, "duration": every[-1]["at"] / 1000}
+
+    def collisions_now(self, step_s: float = 0.1) -> dict | None:
+        """When robots of the record a save would write overlap, whatever the setting on a hit is: checked every
+        ``step_s`` (wider for a long record, at most MAX_CHECKS checks). ``{collisions: [{a, b, from, to}],
+        duration, stepS}``, or None when it holds no state. Robots only, of a size that can be read."""
+        with self.lock:
+            unread = sorted({d["product"] for d in self._hitters().values()} - set(self._sizes))
+        for product in unread:  # read here, not on another thread: the answer needs them
+            try:
+                size = hits.size_of(self._bundle_of(product))
+            except LookupError:
+                continue
+            except Exception:  # noqa: BLE001 - a bundle that cannot be read has no size
+                size = None
+            with self.lock:
+                self._sizes[product] = size
+        with self.lock:
+            first = self.states_at([0])
+            if not first:
+                return None
+            duration = first["duration"]
+            step = max(step_s if finite(step_s) and step_s > 0 else 0.1, duration / (MAX_CHECKS - 1))
+            times, k = [], 0
+            while k * step <= duration + 1e-9:
+                times.append(_js_round(k * step * 1e6) / 1e6)
+                k += 1
+            found = self.states_at(times)
+            hitters = self._hitters()
+            sized = {name: self._sizes[d["product"]] for name, d in hitters.items() if self._sizes.get(d["product"])}
+            site = self._scene["site"]
+            open_: dict = {}
+            collisions: list = []
+            for t, states in zip(times, found["states"]):
+                held = {}
+                for m in states:
+                    parsed = parse_topic(m["topic"])
+                    if parsed and parsed["id"] in sized and m["topic"] == f"ps/{site}/{parsed['id']}/state":
+                        held[parsed["id"]] = m["payload"]
+                boxes = {}
+                for name, size in sized.items():
+                    place = _place_from(hitters[name], held.get(name))
+                    if place:
+                        boxes[name] = hits.box_of(size, place)
+                now = set()
+                for a, b in hits.overlapping_pairs(boxes, lambda x, y: self._related(hitters[x], hitters[y])):
+                    key = (a, b)
+                    now.add(key)
+                    if key in open_:
+                        open_[key]["to"] = t
+                    else:
+                        open_[key] = {"a": a, "b": b, "from": t, "to": t}
+                        collisions.append(open_[key])
+                for key in [k for k in open_ if k not in now]:
+                    del open_[key]
+            collisions.sort(key=lambda c: (c["from"], c["a"], c["b"]))
+            return {"collisions": collisions, "duration": duration, "stepS": step}
 
     def record_now(self, title=None, based_on: bool = False) -> dict:
         """What the stage holds as a record (schema version 3): ``{record, skipped}`` (``skipped``: the names no
@@ -1092,6 +1318,25 @@ class Hub:
                             "names": {k: v for k, v in self._scene["names"].items() if v != device_id},
                             "streamNames": stream_names or None})
             return {"removed": device_id}
+
+
+def _place_from(device: dict, held) -> dict | None:
+    """Where a robot is with ``held`` its state then: the state's position (and yaw), else where it was placed."""
+    pose = device.get("pose") if _is_object(device.get("pose")) else {}
+    position = held.get("position") if _is_object(held) and _three(held.get("position")) else pose.get("xyz") if _three(pose.get("xyz")) else None
+    if position is None:
+        return None
+    return {"position": position, "yaw": held["yaw"] if _is_object(held) and finite(held.get("yaw")) else _placed_yaw(device)}
+
+
+def _snapshot_of(store: dict) -> list:
+    """The latest states of ``store`` as the page takes them: ``[{topic, payload, at}]``."""
+    return [{"topic": topic, "payload": {**held, "type": "item"} if "xyz" in held else copy.deepcopy(held), "at": held["at"]}
+            for topic, held in store.items()]
+
+
+def _js_round(v: float) -> int:
+    return math.floor(v + 0.5)
 
 
 def _corners_key(floor) -> str | None:

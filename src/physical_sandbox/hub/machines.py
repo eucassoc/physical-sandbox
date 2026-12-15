@@ -360,3 +360,26 @@ def read_bundle_json(product: str, roots: Roots, files: CatalogFiles, token: str
             return None
     file = serve_bundle_file(resolved["source"], f"{path}/bundle.json", roots)
     return _read_json(file) if file else None
+
+
+def read_profile(product: str, roots: Roots, files: CatalogFiles, token: str | None):
+    """A catalog robot's profile (its manifest's ``profile``: the chains, when the bundle names none), from the cache
+    or from PS.com; None for a local robot, or when there is none (LookupError as ``resolve_bundle`` raises)."""
+    resolved = resolve_bundle(product, roots, files.base, token, files)
+    path = bundle_path_of(resolved)
+    manifest = None
+    if resolved["source"] == "cache":
+        seg = path.split("/")
+        root = _real(os.path.join(roots.cache_root, "catalog"))
+        file = _real(os.path.join(roots.cache_root, "catalog", *seg, "manifest.json"))
+        if len(seg) == 3 and root and file and _inside(root, file):
+            manifest = _read_json(file)
+    elif resolved["source"] == "catalog":
+        parts = tuple(path.split("/"))
+        if len(parts) == 3:
+            try:
+                manifest = catalog._get_json(f"{files._root(parts)}/manifest", token, files.timeout)
+            except CatalogError:
+                manifest = None
+    profile = manifest.get("profile") if isinstance(manifest, dict) else None
+    return profile if isinstance(profile, dict) else None

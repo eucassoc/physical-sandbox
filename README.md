@@ -145,6 +145,30 @@ unless `--site` says; the terminal says when the broker is connected and when it
 again by itself. With `--username`, the password is read from `PSBX_MQTT_PASSWORD`, else asked in the terminal
 (nothing shown); it is not written anywhere. The MQTT client (`paho-mqtt`) comes with the core.
 
+### The agent and the stage
+
+`psbx mcp` (the `[mcp]` extra) gives an agent the same stage tools as the Node-RED plugin's MCP, with the same
+names, arguments and answers: `ps_status`, `ps_scene_get`, `ps_scene_place`, `ps_scene_remove`,
+`ps_scene_background`, `ps_scene_collision`, `ps_collisions`, `ps_machines_list`, `ps_machine_joints`, `ps_ik`,
+`ps_stream_play`, `ps_stream_stop`, `ps_stream_resume`, `ps_stream_clear`, `ps_record_open`, `ps_record_save`,
+`ps_record_inline` and `ps_pane_frames` (Node-RED's flow tools are its own). They work on the running stage:
+`psbx stage` writes where it is (its address without the page's token, an agent key of its own made at each start,
+and its process) to `stage.json` in the cache folder (`PS_CACHE_DIR`, default `~/.cache/physical-sandbox`),
+readable by you only, and takes it away when it ends; the MCP server reads it and makes the stage's calls with that
+key. The agent key opens only what the tools need: it cannot turn the switch below, sign in or out, or reach the
+page's comms; the page's own address opens everything, as before. With no stage running, each tool says to start
+`psbx stage`.
+
+The agent sees the stage's picture (`ps_pane_frames`: the background with the robots drawn over it, now or at
+times of the stream) only while you turn on 「エージェントに映像を渡す」 (Give the agent the picture) on the bar of
+the stage's page. It is off at first, kept in the work folder (`stage/agent-frames.json`), and the picture comes
+from the page open in your browser, to the agent's host only, never to PS.com. A page in a background tab
+refuses. (The page copied into this version has no such button yet; it comes with the next copy of the
+Node-RED pane. Until then the switch is the stage's call `POST agent-frames {"on": true}`, made with the page's
+address and its marks: `X-PS-Pane: 1`, or JSON from the page's own origin.)
+
+The tool of the earlier releases that wrote a site folder's scene file is now `ps_site_place`.
+
 ## The earlier stage
 
 ```sh
@@ -491,7 +515,7 @@ jump there). Its arguments are those of `psbx compare` (`videoCamera` for `--ler
 out to look at one motion alone: the same screen without the gaps between two (it shows the duration and the
 grasps).
 
-`ps_scene_place(siteDir, machine, x, y, yaw, scenePath=None, urdf=None)` writes the scene file the screen
+`ps_site_place(siteDir, machine, x, y, yaw, scenePath=None, urdf=None)` writes the scene file the screen
 needs: it puts `machine` (a catalog ref such as `physical-sandbox/so101`, pulled if it is not cached, or, with
 `urdf`, the id to give that URDF file) at `x`, `y` metres and `yaw` radians on the site in `siteDir`, into
 `siteDir/scene.json` unless `scenePath` says another file.

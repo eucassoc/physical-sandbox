@@ -17,6 +17,8 @@ from .. import catalog, push, record_send, unsent
 from ..errors import InputError
 from . import backgrounds as bg
 from . import floor_solve, machines, pscom, site_checks, trials
+from .agent import AgentCalls
+from .link import PaneLink
 from .saves import Saves
 from .core import Hub, finite, is_file_background, parse_anchor, refuse
 from .server import Answer, FileAnswer, HubServer, Request
@@ -79,6 +81,7 @@ class StageApp:
         self.saves = Saves(self.hub, self.base)
         self.login = pscom.Login(self.base)
         self.hub.unsent_shown = self.saves.shown
+        self.link = PaneLink(self.server.comms.publish)  # asks the open page for its picture
         self.hub.publish_status()
         self._played = None  # the record played last: {record, file}
         self.limits = {"media": bg.BACKGROUND_LIMIT, "scene": bg.SCENE_FILE_LIMIT, "collision": bg.COLLISION_FILE_LIMIT}
@@ -102,6 +105,18 @@ class StageApp:
 
     def _bundle_of(self, product: str):
         return machines.read_bundle_json(product, self.roots, self.files, self._token())
+
+    def kinematic_bundle(self, product: str) -> dict:
+        """A product's bundle.json with its joints, and its catalog profile when the bundle names no chains. A
+        LookupError when there is no such robot, a ValueError when its bundle has no joints."""
+        bundle = self._bundle_of(product)
+        if not isinstance(bundle, dict) or not isinstance(bundle.get("rootLink"), str) or not isinstance(bundle.get("joints"), list):
+            raise ValueError("no bundle.json")
+        if not (isinstance(bundle.get("chains"), list) and bundle["chains"]):
+            profile = machines.read_profile(product, self.roots, self.files, self._token())
+            if profile:
+                bundle = {**bundle, "profile": profile}
+        return bundle
 
     # ---- the calls ----
 
@@ -150,6 +165,8 @@ class StageApp:
         s.get("login/poll", self._login_poll)
         s.get("login/status", lambda req: self.login.status())
         s.post("login/logout", self._logout)
+        # What the agent asks for (psbx's MCP), and the page's button and answers for it (agent.py)
+        AgentCalls(self).register(s)
 
     def _login_poll(self, req: Request) -> dict:
         """``{status: pending | approved | expired, login}``. A GET that keeps a token when the login is approved: it

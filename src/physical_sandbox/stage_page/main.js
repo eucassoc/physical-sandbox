@@ -57353,6 +57353,14 @@ var WORDS = {
   // 記録 ▾'s rows, as PS.com's (2026-12-14): each unfolds its field under it
   myCatalog: { ja: "\u30DE\u30A4\u30AB\u30BF\u30ED\u30B0", en: "My catalog" },
   // What only psbx and Node-RED have, folded in 記録 ▾'s last row
+  // 「PS.com ログイン」 at the end of the bar (login-ui.ts; psbx login's words for where the code goes)
+  login: { ja: "PS.com \u30ED\u30B0\u30A4\u30F3", en: "Sign in to PS.com" },
+  logout: { ja: "PS.com \u30ED\u30B0\u30A2\u30A6\u30C8", en: "Sign out of PS.com" },
+  loginAs: { ja: "@{handle} \u3067\u30ED\u30B0\u30A4\u30F3\u3057\u3066\u3044\u307E\u3059", en: "Signed in as @{handle}" },
+  loginCode: { ja: "{url} \u3092\u958B\u3044\u3066 PS.com \u306B\u30ED\u30B0\u30A4\u30F3\u3057\u3001\u53F3\u4E0A\u306E\u30A2\u30A4\u30B3\u30F3\u304B\u3089\u300CVR \u30B4\u30FC\u30B0\u30EB\u3092\u3064\u306A\u3050\u300D\u3092\u9078\u3093\u3067\u3001\u30B3\u30FC\u30C9 {code} \u3092\u5165\u308C\u300C\u8A31\u53EF\u300D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044", en: 'Open {url} and sign in to PS.com, choose "Connect a VR headset" from the icon at the top right, enter the code {code} and press "Allow"' },
+  loginDone: { ja: "PS.com \u306B @{handle} \u3067\u30ED\u30B0\u30A4\u30F3\u3057\u307E\u3057\u305F", en: "Signed in to PS.com as @{handle}" },
+  loginExpired: { ja: "\u30B3\u30FC\u30C9\u306E\u671F\u9650\u304C\u5207\u308C\u307E\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u300CPS.com \u30ED\u30B0\u30A4\u30F3\u300D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044", en: 'The code expired. Press "Sign in to PS.com" again' },
+  loggedOut: { ja: "PS.com \u304B\u3089\u30ED\u30B0\u30A2\u30A6\u30C8\u3057\u307E\u3057\u305F", en: "Signed out of PS.com" },
   // 再生 with no record open (PS.com compare.openFirst's words)
   playOpenFirst: { ja: "\u5148\u306B\u8A18\u9332\u3092\u958B\u3044\u3066\u304F\u3060\u3055\u3044", en: "Open a record first" },
   datasetRow: { ja: "Hugging Face \u306E\u30C7\u30FC\u30BF\u30BB\u30C3\u30C8\u3092\u958B\u304F", en: "Open a Hugging Face dataset" },
@@ -71438,6 +71446,83 @@ function mountCompareUi(opts) {
   return { setStatus, chosen, comparing: () => shown2 !== null, result: () => shown2?.result ?? null, stop };
 }
 
+// src/pane/login-ui.ts
+var POLL_MS = 3e3;
+function mountLoginUi(o) {
+  const later = o.later ?? ((fn2) => {
+    setTimeout(fn2, POLL_MS);
+  });
+  const button = buttonOf("login");
+  button.id = "ps-login";
+  o.bar.append(button);
+  let signedIn = false;
+  let handle = null;
+  let waiting = 0;
+  const fail = (e) => o.say(e instanceof PaneError ? e.message : say("failed"));
+  function show() {
+    relabel(button, signedIn ? "logout" : "login");
+    button.title = signedIn && handle ? say("loginAs", { handle }) : "";
+  }
+  function poll(turn) {
+    later(async () => {
+      if (turn !== waiting) return;
+      let answer;
+      try {
+        answer = await o.api.get("login/poll");
+      } catch (e) {
+        fail(e);
+        return;
+      }
+      if (turn !== waiting) return;
+      if (answer.status === "approved") {
+        signedIn = true;
+        handle = answer.login?.handle ?? null;
+        show();
+        o.say(say("loginDone", { handle: handle ?? "" }));
+        return;
+      }
+      if (answer.status === "expired") {
+        o.say(say("loginExpired"));
+        return;
+      }
+      poll(turn);
+    });
+  }
+  button.addEventListener("click", async () => {
+    if (signedIn) {
+      waiting += 1;
+      try {
+        const answer = await o.api.post("login/logout", {});
+        signedIn = Boolean(answer.login?.signedIn);
+        handle = answer.login?.handle ?? null;
+        show();
+        o.say(say("loggedOut"));
+      } catch (e) {
+        fail(e);
+      }
+      return;
+    }
+    const turn = ++waiting;
+    try {
+      const started = await o.api.post("login/start", {});
+      o.say(say("loginCode", { code: String(started.userCode ?? ""), url: String(started.url ?? "") }));
+      poll(turn);
+    } catch (e) {
+      fail(e);
+    }
+  });
+  show();
+  return {
+    setStatus(status) {
+      const now = Boolean(status.login?.signedIn);
+      if (now) waiting += 1;
+      signedIn = now;
+      handle = status.login?.handle ?? null;
+      show();
+    }
+  };
+}
+
 // src/pane/main.ts
 var byId = (id) => document.getElementById(id);
 function storage() {
@@ -72146,7 +72231,8 @@ floorTools = mountFloorTools({
   startCorners: () => floor.start(),
   media: () => background && backgroundSize && !shown3D ? { element: background, ...backgroundSize, kind: backgroundKey === "camera" ? "camera" : background instanceof HTMLVideoElement ? "video" : "image" } : null
 });
-bar.append(floorTools.barItem);
+feedButton.before(floorTools.barItem);
+var login = mountLoginUi({ bar, api, say: say2 });
 byId("ps-bands").prepend(...floorTools.bands);
 var bands = byId("ps-bands");
 function drawBands(status) {
@@ -72214,6 +72300,7 @@ var handlers = {
     sharesFrames = status.agentFrames === true;
     feed.setFeed(status.feed);
     records.setStatus(status);
+    login.setStatus(status);
     compare2.setStatus(status);
     setCameraHint(status);
     flowTabs.setStatus(status);

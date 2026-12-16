@@ -402,6 +402,18 @@ def test_a_record_is_laid_on_a_stage_whose_floor_is_smaller_than_a_record_may_br
     assert app.hub.status()["playing"]["source"] == "walk.record.json"
 
 
+def test_a_stage_whose_floor_is_a_strip_of_tape_is_exported_as_a_record_with_that_floor(app):
+    """2026-12-16 (the owner): a small floor is a floor — the article's (0.061 m by 0.129 m) is written as a record."""
+    small = [{"x": 0, "y": 0, "z": 0}, {"x": 0.061, "y": 0, "z": 0}, {"x": 0.061, "y": 0, "z": 0.129}, {"x": 0, "y": 0, "z": 0.129}]
+    app.hub.set_scene({"floor": {"corners": small, "edgesM": [0.061, 0.129]}})
+    ask(app, "scene/place", {"product": "cart", "xyz": [0.03, 0.05]})
+    status, body = ask(app, "record/export", {})
+    assert status == 200, body
+    record = json.loads(open(body["file"]).read())
+    assert record["floor"]["corners"] == small
+    assert [[m["x"], m["y"], m["z"]] for m in record["markers"]] == [[0, 0, 0], [0.061, 0, 0]]
+
+
 def test_an_export_answers_the_file_it_wrote(app):
     ask(app, "scene/place", {"product": "cart", "xyz": [1, 1]})
     status, body = ask(app, "record/export", {})

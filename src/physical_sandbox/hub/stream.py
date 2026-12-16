@@ -45,7 +45,9 @@ DEVICE_TRACE_MAX_SAMPLES = 100000
 # goes round without losing every other sample.
 _MIN_GAP_ON_RECORD_MS = math.floor(DEVICE_TRACE_MIN_GAP_MS)
 
-_MIN_SPAN = 0.2  # corners 1 and 2 closer than this [m] magnify the error in heading (roundtrip.js)
+# A floor's corners 1 and 2 closer than this [m] cannot say which way the site faces (roundtrip.js MIN_FLOOR_SPAN,
+# 2026-12-16: a small floor, a strip of tape on a desk, is a floor; AR's two markers keep 0.2 m, which psbx has none of)
+_MIN_FLOOR_SPAN = 0.01
 _FLOOR_SOURCES = ("planes", "corners", "usd")
 _MAX_NOTE = 40
 _OFFICIAL_HANDLE = "physical-sandbox"  # the handle the first machines were registered under, as version 1
@@ -63,8 +65,8 @@ class MarkersTooClose(InputError):
     def __init__(self, span_m: float):
         self.key = "err.markersTooClose"
         # as toFixed(2): a half goes up
-        self.params = {"span": str(Decimal(span_m).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)), "min": _MIN_SPAN}
-        super().__init__(f"The floor's first two corners are {self.params['span']} m apart: they must be at least {_MIN_SPAN} m apart")
+        self.params = {"span": str(Decimal(span_m).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)), "min": _MIN_FLOOR_SPAN}
+        super().__init__(f"The floor's first two corners are {self.params['span']} m apart: they must be at least {_MIN_FLOOR_SPAN} m apart")
 
 
 # ---- JavaScript's ways, where Python's differ ----
@@ -291,7 +293,7 @@ def _site_frame(a: dict, b: dict) -> dict:
     dx = b["x"] - a["x"]
     dz = b["z"] - a["z"]
     span = math.hypot(dx, dz)
-    if span < _MIN_SPAN:
+    if span < _MIN_FLOOR_SPAN:
         raise MarkersTooClose(span)
     return {"origin": {"x": a["x"], "y": a["y"], "z": a["z"]}, "yaw": math.atan2(dz, dx), "spanM": span}
 

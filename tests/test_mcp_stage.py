@@ -217,3 +217,10 @@ def test_the_tools_hold_no_page_token_and_cannot_turn_the_switch(stage, cache):
     with pytest.raises(Told):
         call("POST", "agent-frames", {"on": True})
     assert stage.hub.agent_frames() is False
+
+
+def test_the_server_names_the_version_of_psbx():
+    """An MCP client is told the server's name and version at the start (serverInfo): the version was empty until 0.2.0."""
+    import physical_sandbox
+    from physical_sandbox.mcp import server
+    assert server.server.version == physical_sandbox.__version__ != ""

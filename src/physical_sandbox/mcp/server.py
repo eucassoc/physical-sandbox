@@ -32,7 +32,7 @@ try:
 except ImportError as e:  # pragma: no cover
     raise ImportError("The MCP server needs the [mcp] extra: pip install 'physical-sandbox[mcp]'") from e
 
-from .. import screens
+from .. import __version__, screens
 from ..fit_screen import (BUNDLE_MARKER, CHUNK, MAX_SIDE, THREE_MARKER, cache_dir, check_corners, check_edges,  # noqa: F401
                           default_corners, ext_apps_bundle, floor_grid, photo, photo_part, widget_html,
                           write_atomic)
@@ -713,7 +713,7 @@ def _register_stage_tools(mcp_server) -> None:
 
 apps.add_html_resource(URI, _widget("fit-floor.html"))
 apps.add_html_resource(COMPARE_URI, _widget("compare.html", three=True))
-server = MCPServer("physical-sandbox", extensions=[apps])
+server = MCPServer("physical-sandbox", version=__version__, extensions=[apps])  # the version a client is told (serverInfo)
 server.tool(description="Search the PS.com catalog of machines and other items by text, category or kind.")(
     ps_catalog_search)
 server.tool(description="Download a catalog item (handle/name[:version]) into the local cache; gives its folder "

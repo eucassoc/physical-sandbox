@@ -17,7 +17,7 @@ from pathlib import Path
 from .. import catalog, push, record_send, unsent
 from ..errors import InputError
 from . import backgrounds as bg
-from . import floor_solve, machines, pscom, site_checks, trials
+from . import floor_solve, machines, pscom, site_checks, stream, trials
 from .agent import AgentCalls
 from .link import PaneLink
 from .saves import Saves
@@ -538,7 +538,14 @@ class StageApp:
                     from .stream import as_version3
                     plan = record_send.send_plan(as_version3(record), placed, position=False, motion=True)
                     unmatched = plan["unmatched"]
-                    result = hub.play(plan["record"], loop=body.get("loop") is True, speed=body.get("speed"), source=source)
+                    # The record laid is the opened one (2026-12-16, the owner: 記録 ▾ named the one stood before, 比べる
+                    # took it as A, and a save wrote it and not the motion played): what stands, as the stage would
+                    # write it, with the motion laid on it and the record's name
+                    laid = {**stream.messages_to_record(scene, [])["record"],
+                            **({"name": record["name"]} if isinstance(record.get("name"), str) and record["name"] else {}),
+                            "routes": plan["record"].get("routes", []), "traces": plan["record"].get("traces", [])}
+                    hub.lay(laid, played.get("source") or {"file": source})
+                    result = hub.play(laid, loop=body.get("loop") is True, speed=body.get("speed"), source=source)
             except (TypeError, KeyError, AttributeError, InputError) as e:
                 raise Answer(400, "no-record", WORDS["no-record"], {"detail": str(e)}) from e
             self._played = played

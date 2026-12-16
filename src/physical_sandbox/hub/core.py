@@ -325,7 +325,7 @@ class Hub:
                 "login": self._login_status(), "unsent": self._unsent(),
                 "playing": {"source": self._run["source"], "t": self._run["player"].t(), "duration": self._run["player"].duration} if self._run else None,
                 "agentFrames": self._agent_frames, "recorded": len(self._loaded) + len(self._live),
-                "opened": {k: v for k, v in self._opened.items() if k in ("file", "ref", "version", "own")} if self._opened else None,
+                "opened": {k: v for k, v in self._opened.items() if k in ("file", "ref", "version", "own", "laid")} if self._opened else None,
                 "defaultSite": self.default_site, "site": self._scene["site"],
                 "otherSite": copy.deepcopy(self._other_site),
                 # Hits are told (the robots red on the stage); under stopRobot and stopAll a played robot stops
@@ -638,6 +638,23 @@ class Hub:
             self._last_tick = self.clock.now()
             self.publish_status()
             return out
+
+    def lay(self, record: dict, source: dict) -> None:
+        """Open a record laid on what stands (its motion alone, 「位置」 off; 2026-12-16, the owner): ``record`` is what
+        stands with that motion on it. It is the opened record and its states are the stream, as ``open``'s, but
+        **the stage is not touched**: what stands, the background, the floor and the camera stay."""
+        with self.lock:
+            self._stop_run()
+            self._opened = {**source, "record": record, "laid": True}
+            self._opened_floor = _corners_key(self._scene["floor"])
+            self._empty_stream()
+            self._base = record
+            self._loaded = stream.record_to_messages(record, {"site": self._scene["site"]})["messages"]
+            self._loaded_keys = {self._device_key(m["topic"]) for m in self._loaded}
+            self._loaded_all = list(self._loaded)
+            self._publish(SNAPSHOT_TOPIC, self._snapshot(), True)
+            self._last_tick = self.clock.now()
+            self.publish_status()
 
     def play(self, record, loop: bool = False, speed=None, source: str = "record") -> dict:
         """Play a record's states on what stands, on the hub's clock: ``{count, duration}``."""

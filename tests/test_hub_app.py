@@ -367,13 +367,22 @@ def test_a_record_file_is_opened_and_played_with_its_position_and_its_motion(app
     assert page_post(app, "stream/clear")[1]["status"]["recorded"] == 0
 
 
-def test_the_motion_alone_plays_on_what_stands_and_names_the_robots_with_no_partner(app, tmp_path):
+def test_the_motion_alone_plays_on_what_stands_names_the_robots_with_no_partner_and_is_opened_as_laid(app, tmp_path):
     put_bundle(tmp_path / "cache" / "catalog" / "physical-sandbox" / "scout" / "1", {"kind": "machine", "links": {}})
     ask(app, "scene/place", {"id": "car", "product": "physical-sandbox/scout:1", "xyz": [10, 0], "yaw": 0})
-    status, body = ask(app, "stream/play", {"record": RECORD, "file": "walk.record.json", "position": False, "motion": True})
-    assert status == 200 and body["unmatched"] == ["left"] and body["count"] == 3 and body["status"]["opened"] is None
+    status, body = ask(app, "stream/play", {"record": {**RECORD, "name": "Walk"}, "file": "walk.record.json", "position": False, "motion": True})
+    assert status == 200 and body["unmatched"] == ["left"] and body["count"] == 3
+    # 2026-12-16 (the owner): the record laid is the opened one (記録 ▾'s line, 比べる's A, what a save writes)
+    assert body["status"]["opened"] == {"file": "walk.record.json", "laid": True}
     scene = ask(app, "scene")[1]
     assert [d["id"] for d in scene["devices"]] == ["car"] and scene["devices"][0]["pose"]["xyz"] == [10, 0, 0]   # it stands where it was put
+    opened = ask(app, "record/opened")[1]
+    assert opened["source"] == {"file": "walk.record.json"}
+    assert [(d["id"], d["pose"]["xyz"]) for d in opened["record"]["equipment"]["devices"]] == [("car", [10, 0, 0])]
+    assert [t["deviceId"] for t in opened["record"]["traces"]] == ["car"]
+    saved = json.loads(open(ask(app, "record/export", {})[1]["file"]).read())                                    # what a save writes
+    assert [d["id"] for d in saved["equipment"]["devices"]] == ["car"] and [t["deviceId"] for t in saved["traces"]] == ["car"]
+    assert saved["name"] == "Walk"
     assert ask(app, "stream/play", {"replay": True, "position": False, "motion": True})[1]["count"] == 3
     stood = ask(app, "stream/play", {"replay": True, "position": True, "motion": True})[1]                      # with its position it is stood
     assert stood["status"]["opened"] == {"file": "walk.record.json"} and stood["count"] == 5
@@ -584,7 +593,7 @@ def test_a_datasets_episode_with_both_boxes_goes_onto_a_robot_of_its_product_sta
     put_bundle(tmp_path / "cache" / "catalog" / "physical-sandbox" / "so101" / "1", {"kind": "machine", "links": {}})
     ask(app, "scene/place", {"id": "arm", "product": "physical-sandbox/so101:1", "xyz": [0.3, 0.4], "yaw": 0.5})
     status, body = ask(app, "stream/play", {"record": DATASET, "file": "lerobot/demo#3", "position": True, "motion": True})
-    assert status == 200 and body["unmatched"] == [] and body["count"] == 2 and body["status"]["opened"] is None
+    assert status == 200 and body["unmatched"] == [] and body["count"] == 2 and body["status"]["opened"] == {"file": "lerobot/demo#3", "laid": True}
     scene = ask(app, "scene")[1]
     assert [(d["id"], d["pose"]["xyz"]) for d in scene["devices"]] == [("arm", [0.3, 0.4, 0])]
     ask(app, "scene/remove", {"id": "arm"})

@@ -388,6 +388,20 @@ def test_the_motion_alone_plays_on_what_stands_names_the_robots_with_no_partner_
     assert stood["status"]["opened"] == {"file": "walk.record.json"} and stood["count"] == 5
 
 
+def test_a_record_is_laid_on_a_stage_whose_floor_is_smaller_than_a_record_may_bring(app, tmp_path):
+    """2026-12-16: the floor fitted on a strip of tape (0.061 m; the article's) stopped a dataset from playing — the
+    record laid carried the stage's floor, and was read back as a record, whose floor must be 0.2 m across."""
+    put_bundle(tmp_path / "cache" / "catalog" / "physical-sandbox" / "scout" / "1", {"kind": "machine", "links": {}})
+    small = [{"x": 0, "y": 0, "z": 0}, {"x": 0.061, "y": 0, "z": 0}, {"x": 0.061, "y": 0, "z": 0.129}, {"x": 0, "y": 0, "z": 0.129}]
+    app.hub.set_scene({"floor": {"corners": small, "edgesM": [0.061, 0.129]}})
+    ask(app, "scene/place", {"id": "car", "product": "physical-sandbox/scout:1", "xyz": [10, 0], "yaw": 0})
+    status, body = ask(app, "stream/play", {"record": RECORD, "file": "walk.record.json", "position": False, "motion": True})
+    assert status == 200, body
+    assert body["count"] == 3 and body["status"]["opened"] == {"file": "walk.record.json", "laid": True}
+    assert ask(app, "stream/play", {"replay": True, "position": False, "motion": True})[1]["count"] == 3
+    assert app.hub.status()["playing"]["source"] == "walk.record.json"
+
+
 def test_an_export_answers_the_file_it_wrote(app):
     ask(app, "scene/place", {"product": "cart", "xyz": [1, 1]})
     status, body = ask(app, "record/export", {})

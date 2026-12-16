@@ -639,17 +639,19 @@ class Hub:
             self.publish_status()
             return out
 
-    def lay(self, record: dict, source: dict) -> None:
+    def lay(self, record: dict, source: dict, motion: dict | None = None) -> None:
         """Open a record laid on what stands (its motion alone, 「位置」 off; 2026-12-16, the owner): ``record`` is what
         stands with that motion on it. It is the opened record and its states are the stream, as ``open``'s, but
-        **the stage is not touched**: what stands, the background, the floor and the camera stay."""
+        **the stage is not touched**: what stands, the background, the floor and the camera stay. ``motion``: the
+        record its states are read from (what is played), when ``record`` carries the stage's own floor — a floor
+        decided on the stage may be smaller than one a record may bring (a strip of tape, 0.061 m), and is not read back."""
         with self.lock:
             self._stop_run()
             self._opened = {**source, "record": record, "laid": True}
             self._opened_floor = _corners_key(self._scene["floor"])
             self._empty_stream()
             self._base = record
-            self._loaded = stream.record_to_messages(record, {"site": self._scene["site"]})["messages"]
+            self._loaded = stream.record_to_messages(motion if motion is not None else record, {"site": self._scene["site"]})["messages"]
             self._loaded_keys = {self._device_key(m["topic"]) for m in self._loaded}
             self._loaded_all = list(self._loaded)
             self._publish(SNAPSHOT_TOPIC, self._snapshot(), True)

@@ -541,11 +541,18 @@ class StageApp:
                     # The record laid is the opened one (2026-12-16, the owner: 記録 ▾ named the one stood before, 比べる
                     # took it as A, and a save wrote it and not the motion played): what stands, as the stage would
                     # write it, with the motion laid on it and the record's name
-                    laid = {**stream.messages_to_record(scene, [])["record"],
+                    try:
+                        stage = stream.messages_to_record(scene, [])["record"]
+                    except InputError:
+                        # The stage cannot be written as a record (its floor is smaller than a record's may be: a
+                        # strip of tape; a save says so itself): the record laid is the plan, on what stands
+                        stage = plan["record"]
+                    laid = {**stage,
                             **({"name": record["name"]} if isinstance(record.get("name"), str) and record["name"] else {}),
                             "routes": plan["record"].get("routes", []), "traces": plan["record"].get("traces", [])}
-                    hub.lay(laid, played.get("source") or {"file": source})
-                    result = hub.play(laid, loop=body.get("loop") is True, speed=body.get("speed"), source=source)
+                    # The states are the plan's (read as before): the stage's floor in `laid` is not read back as a record's
+                    hub.lay(laid, played.get("source") or {"file": source}, motion=plan["record"])
+                    result = hub.play(plan["record"], loop=body.get("loop") is True, speed=body.get("speed"), source=source)
             except (TypeError, KeyError, AttributeError, InputError) as e:
                 raise Answer(400, "no-record", WORDS["no-record"], {"detail": str(e)}) from e
             self._played = played

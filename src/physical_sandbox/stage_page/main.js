@@ -62850,7 +62850,7 @@ function mountRecordsUi(opts) {
     againButton.hidden = Boolean(status.playing) && !paused;
     relabel(againButton, paused ? "playResume" : "playAgain");
     openedText.hidden = !opened && !status.site;
-    sendBlock.hidden = !opened;
+    sendBlock.hidden = false;
     collisionRow.hidden = !opened || !status.collision;
     if (status.collision) collisionSelect.value = status.collision.mode;
     recordingRow.hidden = !opened && !status.recorded;

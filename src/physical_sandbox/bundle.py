@@ -513,6 +513,46 @@ def to_binary(mesh: Mesh) -> bytes:
     return b"".join(chunks)
 
 
+def from_binary(blob: bytes) -> tuple[np.ndarray, np.ndarray]:
+    """The corners and triangles of an RBM1 mesh (``to_binary``'s output)."""
+    if blob[:4] != MAGIC:
+        raise ValueError("not an RBM1 mesh")
+    flags, count, indices = struct.unpack_from("<III", blob, 4)
+    positions = np.frombuffer(blob, "<f4", count * 3, 16).reshape(-1, 3).astype(float)
+    offset = 16 + count * 12 * (1 + bool(flags & HAS_NORMAL)) + count * 8 * bool(flags & HAS_UV)
+    return positions, np.frombuffer(blob, "<u4", indices, offset).reshape(-1, 3).astype(np.int64)
+
+
+def shapes_at_rest(urdf_path: Path) -> list[tuple[np.ndarray, np.ndarray]]:
+    """What a URDF's display bundle draws with every joint at zero: (corners in the root's frame, triangles) for
+    each visual. The bundle is made in a folder of its own and thrown away."""
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as work:
+        result = make_bundle(urdf_path, product={}, profile=None, name="shape", out_dir=Path(work))
+        data = json.loads(result.bundle_path.read_text(encoding="utf-8"))
+        children: dict[str, list] = {}
+        for j in data["joints"]:
+            children.setdefault(j["parent"], []).append(j)
+        world = {data["rootLink"]: np.eye(4)}
+        stack = [data["rootLink"]]
+        while stack:
+            parent = stack.pop()
+            for j in children.get(parent, []):
+                if j["child"] not in world:
+                    world[j["child"]] = world[parent] @ _pose(j["origin"])
+                    stack.append(j["child"])
+        shapes = []
+        for name, link in data["links"].items():
+            if name not in world:
+                continue
+            for v in link["visuals"]:
+                points, faces = from_binary((Path(work) / v["mesh"]).read_bytes())
+                m = world[name] @ _pose(v["origin"])
+                shapes.append((points @ m[:3, :3].T + m[:3, 3], faces))
+        return shapes
+
+
 # ---- reading the URDF ----
 
 def parse_origin(element) -> dict:

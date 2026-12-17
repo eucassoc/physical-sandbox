@@ -543,6 +543,8 @@ def _cmd_machine_check(args) -> int:
     result = check(Path(args.path))
     for ok, text in result.items:
         print(f"{'ok ' if ok else 'NG '} {text}")
+    for text in result.warnings:
+        print(f"warn {text}")
     print("ready to push" if result.ok else "not ready: fix the NG lines")
     return 0 if result.ok else 1
 

@@ -40,6 +40,7 @@ _SPDX_LOWER = {s.lower() for s in SPDX}
 @dataclass
 class CheckResult:
     items: list[tuple[bool, str]] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)  # said, and never a reason not to push
 
     @property
     def ok(self) -> bool:
@@ -133,6 +134,8 @@ def check(path: Path) -> CheckResult:
         return result
     if model.suffix.lower() == ".urdf":
         _check_urdf(model, result)
+        if result.ok:  # a URDF that reads: say how large what it draws is
+            _say_size(result, model)
     else:
         _check_mjcf(model, result)
     _check_product(folder, result)
@@ -255,6 +258,35 @@ def _check_profile(folder: Path, model: Path, result: CheckResult) -> None:
                                              else "reads, its joints and links are in the model"))
 
 
+# A size outside these is more likely a wrong unit or scale than a real thing
+_SIZE_MIN_M, _SIZE_MAX_M = 0.001, 100.0
+
+
+def _metres(value: float) -> str:
+    return f"{value:.2f}" if value >= 0.01 else f"{value:.4f}"
+
+
+def _say_size(result: CheckResult, urdf: Path) -> None:
+    """The outside size at the starting pose, as a line: who reads the lines sees at once a thing lying on its
+    side or a thousand times too large. A size that cannot be measured is a warning."""
+    from .look import size_m
+
+    try:
+        span = size_m(urdf)
+    except Exception as e:  # noqa: BLE001 - the size is a help; what is wrong is said by the other lines
+        span = None
+        result.warnings.append(f"size: could not be measured ({e})")
+        return
+    if span is None:
+        result.warnings.append("size: nothing to measure")
+        return
+    text = f"size: {_metres(span[0])} m long, {_metres(span[1])} m wide, {_metres(span[2])} m high"
+    if min(span) < _SIZE_MIN_M or max(span) > _SIZE_MAX_M:
+        result.warnings.append(f"{text} (check the unit and the scale)")
+    else:
+        result.add(True, text)
+
+
 def _check_object(folder: Path, mesh: Path | None, result: CheckResult) -> CheckResult:
     meshes = [mesh] if mesh is not None else _meshes_in(folder)
     if len(meshes) != 1:
@@ -280,6 +312,11 @@ def _check_object(folder: Path, mesh: Path | None, result: CheckResult) -> Check
         result.add(False, f"object.json: license {obj['license']!r} is not an SPDX identifier")
     if not unfilled and obj.get("unit") in UNITS and is_spdx(obj.get("license")):
         result.add(True, f"object.json: {display['en']}, {obj['license']}, in {obj['unit']}")
+    if len(meshes) == 1 and obj.get("unit") in UNITS:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as work:
+            _say_size(result, wrap_object(meshes[0], unit=obj["unit"], out_dir=Path(work)))
     return result
 
 

@@ -77,3 +77,23 @@ def test_look_of_gives_both_and_a_reason_when_a_part_fails(tmp_path, monkeypatch
     assert look.size_mm is not None
     assert look.thumbnail is None
     assert any("no picture here" in s for s in look.problems)
+
+
+GLB = Path(__file__).parent / "fixtures" / "glb"
+
+
+def _wrapped(tmp_path: Path, name: str) -> Path:
+    from physical_sandbox.machine_tools import wrap_object
+
+    return wrap_object(GLB / name, unit="m", out_dir=tmp_path / "wrapped")
+
+
+def test_a_glb_object_has_a_size_though_mujoco_cannot_read_a_glb(tmp_path):
+    # box.glb is 0.2 across, 0.6 high and 0.4 front to back in glTF's axes: 0.4 long, 0.2 wide, 0.6 high here
+    assert size_mm(_wrapped(tmp_path, "box.glb")) == {"length": 400, "width": 200, "height": 600}
+
+
+def test_a_glb_object_has_a_thumbnail(tmp_path):
+    look = look_of(_wrapped(tmp_path, "two.glb"))
+    assert look.problems == [] and look.thumbnail[:8] == b"\x89PNG\r\n\x1a\n"
+    assert look.size_mm == {"length": 400, "width": 200, "height": 300}

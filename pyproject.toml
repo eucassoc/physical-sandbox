@@ -17,6 +17,7 @@ dependencies = [
   "pyarrow",
   "matplotlib",
   "fast-simplification",
+  "trimesh",
   "huggingface_hub>=0.34",
   "paho-mqtt>=2",
 ]

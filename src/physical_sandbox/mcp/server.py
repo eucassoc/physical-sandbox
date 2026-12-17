@@ -209,7 +209,8 @@ def ps_machine_check(path: str) -> str:
     from ..machine_tools import check
 
     result = check(Path(path).expanduser())
-    return _json({"ok": result.ok, "items": [{"ok": ok, "text": text} for ok, text in result.items]})
+    return _json({"ok": result.ok, "items": [{"ok": ok, "text": text} for ok, text in result.items],
+                  "warnings": result.warnings})
 
 
 @apps.tool(resource_uri=URI, description=(

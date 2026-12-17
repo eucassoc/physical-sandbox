@@ -3,7 +3,9 @@ the starting pose in mm (``sizeMm`` in the manifest: length along x, width along
 a small picture of it (``thumbnail.png``, 256 x 256).
 
 Both are worked out from the URDF the push already has (a machine's own, or the one an object is
-wrapped in), loaded by MuJoCo as psbx loads any machine, at the joints' zero. The picture is drawn
+wrapped in), loaded by MuJoCo as psbx loads any machine, at the joints' zero. A URDF MuJoCo cannot
+load (its meshes are GLB, which MuJoCo does not read) is measured and drawn from its display bundle
+instead: the same shapes the catalog shows. The picture is drawn
 with matplotlib, with no window and no GPU: flat grey faces seen from the front left and above.
 """
 
@@ -70,15 +72,32 @@ def _geoms(model, data):
         yield verts, faces
 
 
-def size_mm(urdf: Path) -> dict | None:
-    """The outside size at the starting pose, in whole mm; None when there is nothing to measure."""
-    model, data = _posed(urdf)
-    points = [v for v, _ in _geoms(model, data)]
+def _shapes(urdf: Path) -> list:
+    """(corners, triangles) of everything drawn at the starting pose: MuJoCo's reading, else the bundle's."""
+    try:
+        model, data = _posed(urdf)
+    except Exception:  # noqa: BLE001 - MuJoCo reads no GLB; whatever else is wrong, the bundle says it too
+        from .bundle import shapes_at_rest
+
+        return shapes_at_rest(Path(urdf))
+    return list(_geoms(model, data))
+
+
+def size_m(urdf: Path) -> tuple[float, float, float] | None:
+    """The outside size at the starting pose in metres (length x, width y, height z); None with nothing to
+    measure."""
+    points = [v for v, _ in _shapes(urdf) if len(v)]
     if not points:
         return None
     allp = np.concatenate(points)
     span = allp.max(0) - allp.min(0)
-    if float(span.min()) <= 0:
+    return None if float(span.min()) <= 0 else tuple(float(s) for s in span)
+
+
+def size_mm(urdf: Path) -> dict | None:
+    """The outside size at the starting pose, in whole mm; None when there is nothing to measure."""
+    span = size_m(urdf)
+    if span is None:
         return None
     # Whole mm, and at least 1: something too thin to measure is still there
     mm = [max(1, int(round(float(s) * 1000))) for s in span]
@@ -93,8 +112,7 @@ def thumbnail_png(urdf: Path, px: int = THUMBNAIL_PX) -> bytes:
     import matplotlib.pyplot as plt
     from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
-    model, data = _posed(urdf)
-    parts = [(v, f) for v, f in _geoms(model, data) if len(f)]
+    parts = [(v, f) for v, f in _shapes(urdf) if len(f)]
     if not parts:
         raise ValueError("there is no shape to draw")
     total = sum(len(f) for _, f in parts)

@@ -131,3 +131,43 @@ def test_cli_machine_check_and_init(mini, tmp_path, capsys):
     shutil.copy(MINI / "meshes" / "box.stl", stl)
     assert main(["machine", "init", str(stl)]) == 0
     assert "object.json" in capsys.readouterr().out
+
+
+GLB = Path(__file__).parent / "fixtures" / "glb"
+
+
+def _object(tmp_path: Path, mesh: Path, unit: str = "m") -> Path:
+    folder = tmp_path / "thing"
+    folder.mkdir()
+    shutil.copy(mesh, folder / mesh.name)
+    (folder / "object.json").write_text(json.dumps({
+        "name": "thing", "display": {"ja": "物", "en": "Thing"}, "license": "CC0-1.0", "category": "figure",
+        "unit": unit}))
+    return folder
+
+
+def test_check_says_the_size_of_an_object(tmp_path):
+    result = check(_object(tmp_path, GLB / "box.glb"))
+    assert result.ok and result.warnings == []
+    assert (True, "size: 0.40 m long, 0.20 m wide, 0.60 m high") in result.items
+
+
+def test_check_says_the_size_of_a_machine(mini):
+    result = check(mini)
+    assert any(ok and text.startswith("size: ") and text.endswith(" m high") for ok, text in result.items)
+
+
+def test_a_size_that_is_not_believable_is_a_warning_and_not_a_failure(tmp_path):
+    # a 0.2 x 0.6 x 0.4 box read as if its numbers were millimetres is under a millimetre across
+    result = check(_object(tmp_path, GLB / "box.glb", unit="mm"))
+    assert result.ok
+    assert result.warnings == ["size: 0.0004 m long, 0.0002 m wide, 0.0006 m high (check the unit and the scale)"]
+    assert not any(text.startswith("size:") for _, text in result.items)
+
+
+def test_cli_machine_check_prints_a_warning_line(tmp_path, capsys):
+    from physical_sandbox.cli import main
+
+    assert main(["machine", "check", str(_object(tmp_path, GLB / "box.glb", unit="mm"))]) == 0
+    out = capsys.readouterr().out
+    assert "warn size: 0.0004 m long" in out and "ready to push" in out

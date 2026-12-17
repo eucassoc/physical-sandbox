@@ -223,11 +223,18 @@ def normalize_scene(raw, site: str, check_fixed_site=None) -> dict:
 
 
 def dimensions_of(bundle) -> list | None:
-    """[length, width, height] from a bundle's ``dimensions`` (an array, or {length,width,height} / {x,y,z})."""
+    """[length, width, height] from a bundle's ``dimensions``: {lengthM,widthM,heightM} (what psbx and PS.com's
+    page write), an array, or {length,width,height} / {x,y,z}."""
     own = bundle.get("dimensions") if _is_object(bundle) else None
     if _is_object(own):
-        own = [own.get("length", own.get("x")), own.get("width", own.get("y")), own.get("height", own.get("z"))]
+        own = [next((own[k] for k in keys if k in own), None) for keys in (("lengthM", "length", "x"), ("widthM", "width", "y"), ("heightM", "height", "z"))]
     return list(own) if isinstance(own, list) and len(own) == 3 and all(finite(n) and n > 0 for n in own) else None
+
+
+def draws(bundle) -> bool:
+    """Whether a bundle draws anything: a link with a visual. The page draws such a thing by its bundle, as a robot."""
+    links = bundle.get("links") if _is_object(bundle) else None
+    return _is_object(links) and any(_is_object(link) and isinstance(link.get("visuals"), list) and link["visuals"] for link in links.values())
 
 
 def _wrap(angle: float) -> float:
@@ -1192,8 +1199,10 @@ class Hub:
                 while taken(f"{stem}-{n}"):
                     n += 1
                 new_id = f"{stem}-{n}"
-            # A box is drawn centred on its pose: half its height up, it stands on the floor
-            size = (dimensions_of(bundle) or [0.2, 0.2, 0.2]) if kind == "object" else None
+            # A thing whose bundle draws something stands as its own shape, as PS.com places one (a device with
+            # no type: the page draws its bundle). One that draws nothing, or whose bundle is not to be had, is
+            # a box, drawn centred on its pose: half its height up, it stands on the floor
+            size = (dimensions_of(bundle) or [0.2, 0.2, 0.2]) if kind == "object" and not draws(bundle) else None
             device = {"id": new_id, "product": product, "owner": "viewer", "parent": "site",
                       "pose": {"xyz": [xyz[0], xyz[1], (height or 0) + (size[2] / 2 if size else 0)], "rpy": [0, 0, turn]}}
             if size:

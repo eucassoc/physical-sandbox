@@ -1,0 +1,40 @@
+{
+ "format": "physical-sandbox.glb-read-conformance/1",
+ "source": "How a GLB is read into parts, the same in psbx (bundle.py) and on PS.com's register page. The files are tests/fixtures/glb/*.glb, written by make.py there. glTF is Y up, +Z front, +X left; Physical Sandbox is Z up, +X front, +Y left: (x, y, z) becomes (z, x, y). A part is one material. Lengths in metres, within toleranceM. A part over maxFaces triangles is thinned to at most maxFaces.",
+ "maxFaces": 20000,
+ "cases": [
+  {
+   "name": "one red box stands up",
+   "file": "box.glb",
+   "parts": [{"colorHex": "#cc2200", "texture": false}],
+   "min": [-0.2, -0.1, 0.1],
+   "max": [0.2, 0.1, 0.7],
+   "toleranceM": 0.0001
+  },
+  {
+   "name": "two materials are two parts, the see-through one with its opacity",
+   "file": "two.glb",
+   "parts": [{"colorHex": "#0033cc", "texture": false}, {"colorHex": "#404040", "opacity": 0.5, "texture": false}],
+   "min": [-0.2, -0.1, 0.0],
+   "max": [0.2, 0.1, 0.3],
+   "toleranceM": 0.0001
+  },
+  {
+   "name": "a picture is kept, with its UVs",
+   "file": "picture.glb",
+   "parts": [{"texture": true}],
+   "min": [-0.15, -0.15, -0.15],
+   "max": [0.15, 0.15, 0.15],
+   "toleranceM": 0.0001
+  },
+  {
+   "name": "a chain of 12 thin rings is thinned without tearing",
+   "file": "rings.glb",
+   "parts": [{"colorHex": "#96785a", "texture": false}],
+   "min": [-0.008, -0.108, 0.002],
+   "max": [1.758, 0.108, 0.218],
+   "toleranceM": 0.01,
+   "piecesAfterThinning": 12
+  }
+ ]
+}

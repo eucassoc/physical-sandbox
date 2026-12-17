@@ -139,12 +139,13 @@ def test_a_mesh_just_over_the_limit_keeps_most_of_its_faces(tmp_path):
     assert np.allclose(np.linalg.norm(pos, axis=1).max(), 0.1, atol=0.001)
 
 
-def test_thinning_stops_at_64_cubes_even_when_still_over(tmp_path):
-    # a 30,000-face sphere spreads its vertices evenly: at 64 cubes along its side it still has over 20,000
+def test_an_evenly_spread_30000_face_sphere_comes_under_the_limit_and_stays_a_sphere(tmp_path):
+    # vertex clustering (before 0.3.0) could not get this one under 20,000; the surface is kept whole now
     assert sphere_stl(tmp_path / "ball.stl") == 30000
-    result, _, faces = _bundle_one(tmp_path, "ball.stl")
-    assert MAX_FACES < faces < 30000
-    assert any("still over" in w for w in result.warnings)
+    result, pos, faces = _bundle_one(tmp_path, "ball.stl")
+    assert 15000 < faces <= MAX_FACES
+    assert np.allclose(np.linalg.norm(pos, axis=1), 0.1, atol=0.001)
+    assert any("thinned" in w for w in result.warnings) and not any("still over" in w for w in result.warnings)
 
 
 def test_a_mesh_at_the_limit_is_left_untouched(tmp_path):
@@ -158,7 +159,8 @@ def test_a_mesh_at_the_limit_is_left_untouched(tmp_path):
 
 
 def test_decimate_drops_faces_that_collapse():
-    pos = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [1e-6, 0, 0]], float)
+    # two corners at one place are one corner, and the triangle between them is no triangle
+    pos = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 0]], float)
     faces = np.array([[0, 1, 2], [0, 3, 1]])
     p, f, _ = decimate(pos, faces, max_faces=1)
     assert len(f) == 1 and len(p) == 3

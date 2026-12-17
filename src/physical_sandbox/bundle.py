@@ -20,11 +20,13 @@ RBM1, little-endian throughout::
 
 Every array starts on a multiple of 4, so the browser maps typed arrays straight onto the buffer.
 
-A mesh with more than ``MAX_FACES`` triangles is thinned by vertex clustering: vertices are snapped to a grid of
-cubes, those in one cube merge into their mean, and triangles that collapse are dropped. The finest grid that
-gets the mesh under ``MAX_FACES`` is used: it starts at 1024 cubes along the mesh's longest side and halves
-while the result is still over, but never goes coarser than 64 (a mesh still over then stays over). A mesh at or
-under ``MAX_FACES`` is left exactly as it is.
+A mesh with more than ``MAX_FACES`` triangles is thinned to ``MAX_FACES`` with its surface kept whole (quadric
+decimation, after the corners that share a place are made one). A mesh at or under ``MAX_FACES`` is left exactly
+as it is.
+
+A GLB or glTF is stood up as it is read (glTF is Y up, +Z front; here Z is up and +X the front) and becomes one
+visual a material: the material's colour (``colorHex``, ``opacity``) or its picture (``texture``, as a PNG beside
+the mesh). A colour the URDF gives the visual wins over the file's own.
 """
 from __future__ import annotations
 
@@ -48,8 +50,6 @@ MAGIC = b"RBM1"
 HAS_UV = 1
 HAS_NORMAL = 2
 MAX_FACES = 20_000
-GRID_FINEST = 1024  # cubes along the longest side the thinning starts from
-GRID_COARSEST = 64  # and never goes below
 
 COLLADA = "http://www.collada.org/2005/11/COLLADASchema"
 _NS = {"c": COLLADA}
@@ -71,6 +71,8 @@ class Mesh:
     uvs: np.ndarray | None = None  # (V, 2)
     normals: np.ndarray | None = None  # (V, 3)
     texture: Path | None = None  # the image an OBJ's material applies
+    colour: dict | None = None  # a glTF material's own colour: {"colorHex"} and, when see-through, "opacity"
+    image: tuple[str, bytes] | None = None  # a glTF material's picture: its file name in the bundle and PNG bytes
 
 
 class _Unreadable(Exception):
@@ -302,28 +304,126 @@ def _trimesh():
 
 
 def read_mesh(path, root=None) -> Mesh:
-    """Any mesh a URDF may point at: STL, OBJ, DAE; GLB, glTF and 3MF when trimesh is installed.
+    """Any mesh a URDF may point at, as one shape: STL, OBJ, DAE; GLB, glTF and 3MF when trimesh is installed.
 
     The files a mesh names in turn (an OBJ's material and image, a glTF's buffers and images) are read only from
-    inside ``root`` (default: the mesh's own folder)."""
+    inside ``root`` (default: the mesh's own folder). A glTF's materials are dropped here: ``read_meshes`` keeps
+    them."""
+    parts = read_meshes(path, root)
+    if len(parts) == 1:
+        return parts[0]
+    offsets = np.cumsum([0] + [len(m.positions) for m in parts[:-1]])
+    return Mesh(np.vstack([m.positions for m in parts]), np.vstack([m.faces + o for m, o in zip(parts, offsets)]))
+
+
+def read_meshes(path, root=None) -> list[Mesh]:
+    """A mesh file as its parts: one for STL, OBJ, DAE and 3MF; one a material for GLB and glTF, each with the
+    material's colour or picture."""
     path = Path(path)
     root = Path(root or path.parent)
     suffix = path.suffix.lower()
     if suffix == ".stl":
-        return Mesh(*read_stl(path))
+        return [Mesh(*read_stl(path))]
     if suffix == ".obj":
-        return read_obj(path, root)
+        return [read_obj(path, root)]
     if suffix == ".dae":
-        return Mesh(*read_dae(path))
+        return [Mesh(*read_dae(path))]
     if suffix in (".glb", ".gltf", ".3mf"):
         trimesh = _trimesh()
         if trimesh is None:
             raise _Unreadable(f"{path.name}: {suffix} needs trimesh (pip install trimesh); this visual is skipped")
-        if suffix != ".3mf":  # a 3MF is one zip and names no other file
-            _gltf_references_inside(path, root)
-        loaded = trimesh.load(str(path), force="mesh")
-        return Mesh(np.asarray(loaded.vertices, np.float64), np.asarray(loaded.faces, np.int64))
+        if suffix == ".3mf":  # a 3MF is one zip and names no other file
+            loaded = trimesh.load(str(path), force="mesh")
+            return [Mesh(np.asarray(loaded.vertices, np.float64), np.asarray(loaded.faces, np.int64))]
+        _gltf_references_inside(path, root)
+        return _read_gltf(trimesh, path)
     raise _Unreadable(f"{path.name}: the mesh format {suffix!r} is not read; this visual is skipped")
+
+
+# glTF is Y up with +Z to the front and +X to the left; here Z is up, +X the front, +Y the left (ROS)
+_GLTF_TO_ROS = np.array([[0.0, 0.0, 1.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]])
+MAX_PICTURE_PX = 1024
+
+
+def _gltf_colour(material) -> dict | None:
+    factor = getattr(material, "baseColorFactor", None)
+    if factor is None:
+        factor = getattr(material, "main_color", None)
+    if factor is None:
+        return None
+    rgba = [int(v) for v in np.asarray(factor).reshape(-1)[:4]]
+    if len(rgba) < 3:
+        return None
+    out = {"colorHex": "#" + "".join(f"{v:02x}" for v in rgba[:3])}
+    if len(rgba) == 4 and rgba[3] < 255:
+        out["opacity"] = round(rgba[3] / 255, 2)
+    return out
+
+
+def _gltf_picture(material) -> bytes | None:
+    """A material's colour picture as PNG bytes, its longer side at most ``MAX_PICTURE_PX``."""
+    image = getattr(material, "baseColorTexture", None)
+    if image is None:
+        image = getattr(material, "image", None)
+    if image is None:
+        return None
+    import io
+
+    image = image.convert("RGBA" if "A" in image.getbands() else "RGB")
+    if max(image.size) > MAX_PICTURE_PX:
+        image.thumbnail((MAX_PICTURE_PX, MAX_PICTURE_PX))
+    out = io.BytesIO()
+    image.save(out, format="PNG")
+    return out.getvalue()
+
+
+def _read_gltf(trimesh, path: Path) -> list[Mesh]:
+    """A GLB or glTF as its parts, in the scene's own placement, stood up (Z up, +X the front).
+
+    A part is everything of one look: one colour (with its opacity), or one picture. Parts come in a fixed order,
+    whatever order the file names them in: the plain colours by their hex, then the pictures, then the see-through
+    colours by their hex (so what is seen through is drawn first)."""
+    import hashlib
+
+    scene = trimesh.load(str(path))
+    if not isinstance(scene, trimesh.Scene):
+        scene = trimesh.Scene(scene)
+    stem = _mesh_key(path.name)
+    groups: dict[tuple, dict] = {}
+    for node in sorted(scene.graph.nodes_geometry):
+        matrix, name = scene.graph[node]
+        geom = scene.geometry[name]
+        if not hasattr(geom, "faces") or not len(geom.faces):
+            continue
+        visual = getattr(geom, "visual", None)
+        material = getattr(visual, "material", None)
+        uv = getattr(visual, "uv", None)
+        picture = _gltf_picture(material) if uv is not None else None
+        colour = None if picture else _gltf_colour(material if material is not None else visual)
+        if picture:
+            key = (1, hashlib.sha256(picture).hexdigest())
+        elif colour:
+            key = (2 if "opacity" in colour else 0, colour["colorHex"], colour.get("opacity", 1))
+        else:
+            key = (0, "")
+        group = groups.setdefault(key, {"colour": colour, "picture": picture, "p": [], "f": [], "uv": [], "count": 0})
+        points = np.asarray(geom.vertices, np.float64) @ matrix[:3, :3].T + matrix[:3, 3]
+        faces = np.asarray(geom.faces, np.int64)
+        if np.linalg.det(matrix[:3, :3]) < 0:  # a mirror reverses the winding
+            faces = faces[:, [0, 2, 1]]
+        group["p"].append(points @ _GLTF_TO_ROS.T)
+        group["f"].append(faces + group["count"])
+        group["uv"].append(np.asarray(uv, np.float64) if picture else None)
+        group["count"] += len(points)
+    parts = []
+    for key in sorted(groups):
+        group = groups[key]
+        image = (f"{stem}_{key[1][:12]}.png", group["picture"]) if group["picture"] else None
+        parts.append(Mesh(np.vstack(group["p"]), np.vstack(group["f"]),
+                          np.vstack(group["uv"]) if image else None, None, None, group["colour"], image))
+    if not parts:
+        raise _Unreadable(f"{path.name}: not one triangle could be read; this visual is skipped")
+    return parts
 
 
 # ---- scale, thinning, RBM1 ----
@@ -353,55 +453,51 @@ def bake_scale(mesh: Mesh, scale) -> Mesh:
         normals = mesh.normals / np.where(s == 0, 1.0, s)
         normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-30)
     faces = mesh.faces[:, [0, 2, 1]] if np.prod(s) < 0 else mesh.faces
-    return Mesh(mesh.positions * s, faces, mesh.uvs, normals, mesh.texture)
+    return Mesh(mesh.positions * s, faces, mesh.uvs, normals, mesh.texture, mesh.colour, mesh.image)
 
 
 def decimate(positions, faces, *, max_faces: int = MAX_FACES, uvs=None, normals=None):
-    """Thin a mesh to at most ``max_faces`` triangles by vertex clustering.
+    """Thin a mesh to at most ``max_faces`` triangles, its surface kept whole (quadric decimation).
 
-    Returns (positions, faces, (uvs, normals)). The grid starts at 1024 cubes along the longest side and halves
-    while the result is over ``max_faces``, stopping at 64 even if it is still over. With UVs, vertices merge only
-    when their UVs also fall in the same square of the same grid, so a texture seam stays a seam.
+    Returns (positions, faces, (uvs, normals)). Corners that share a place are made one corner first: a mesh split
+    along a picture's seams or its hard edges would tear. Each corner left takes the UV and the normal of one of
+    the corners it stands for. A mesh at or under ``max_faces`` comes back as it is.
     """
     positions = np.asarray(positions, float)
     faces = np.asarray(faces, np.int64)
     if len(faces) <= max_faces:
         return positions, faces, (uvs, normals)
-    lo = positions.min(0)
-    extent = float((positions.max(0) - lo).max()) or 1.0
-    divisions = GRID_FINEST
-    while True:
-        key = np.floor((positions - lo) / extent * divisions).astype(np.int64)
-        if uvs is not None:
-            key = np.hstack([key, np.floor(np.asarray(uvs) * divisions).astype(np.int64)])
-        _, inverse = np.unique(key, axis=0, return_inverse=True)
-        inverse = inverse.reshape(-1)
-        f = inverse[faces]
-        f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
-        if len(f):
-            _, keep = np.unique(np.sort(f, axis=1), axis=0, return_index=True)
-            f = f[np.sort(keep)]
-        if len(f) <= max_faces or divisions <= GRID_COARSEST:
-            break
-        divisions //= 2
-    n = int(inverse.max()) + 1
-    counts = np.bincount(inverse, minlength=n).astype(float)[:, None]
+    import fast_simplification
 
-    def mean(values):
-        out = np.zeros((n, values.shape[1]))
-        np.add.at(out, inverse, values)
-        return out / counts
-
-    p = mean(positions)
-    uv = mean(np.asarray(uvs, float)) if uvs is not None else None
-    nr = None
-    if normals is not None:
-        nr = mean(np.asarray(normals, float))
-        nr /= np.maximum(np.linalg.norm(nr, axis=1, keepdims=True), 1e-30)
-    used = np.unique(f)  # drop the vertices no triangle uses any more
-    remap = np.full(n, -1, np.int64)
+    # weld: the first corner at each place stands for all of them
+    _, first, welded = np.unique(np.round(positions, 9), axis=0, return_index=True, return_inverse=True)
+    welded = welded.reshape(-1)
+    order = np.argsort(first)  # keep the corners in the order they came, so the result does not depend on a sort
+    rank = np.empty(len(order), np.int64)
+    rank[order] = np.arange(len(order))
+    welded, first = rank[welded], first[order]
+    f = welded[faces]
+    f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
+    points = positions[first].astype(np.float32)
+    if len(f) > max_faces:
+        _, _, collapses = fast_simplification.simplify(points, f, target_count=max_faces, return_collapses=True)
+        p, f, mapping = fast_simplification.replay_simplification(points, f, collapses)
+        p, f, mapping = np.asarray(p, float), np.asarray(f, np.int64), np.asarray(mapping, np.int64)
+    else:
+        p, mapping = points.astype(float), np.arange(len(points))
+    used = np.unique(f)  # drop the corners no triangle uses any more
+    remap = np.full(len(p), -1, np.int64)
     remap[used] = np.arange(len(used))
-    return p[used], remap[f], (uv[used] if uv is not None else None, nr[used] if nr is not None else None)
+    # one old corner for each corner left: the first that was folded into it
+    source = np.full(len(p), -1, np.int64)
+    source[mapping[::-1]] = first[::-1]
+    source = source[used]
+
+    def carried(values):
+        return None if values is None else np.asarray(values, float)[source]
+
+    nr = carried(normals)
+    return p[used], remap[f], (carried(uvs), nr)
 
 
 def to_binary(mesh: Mesh) -> bytes:
@@ -620,7 +716,7 @@ def make_bundle(urdf_path: Path, *, product: dict, profile: dict | None, name: s
     warnings: list[str] = []
 
     # read every visual mesh first: (resolved file, scale) -> its name in the bundle and the mesh itself
-    names: dict[tuple[Path, tuple], str] = {}
+    names: dict[tuple[Path, tuple], list[str]] = {}
     meshes: dict[str, Mesh] = {}
     taken: set[str] = set()
     links: dict[str, dict] = {}
@@ -640,35 +736,37 @@ def make_bundle(urdf_path: Path, *, product: dict, profile: dict | None, name: s
             scale = parse_scale(mesh_el.get("scale"))
             key = (source, scale)
             if key not in names:
+                names[key] = []
                 try:
-                    mesh = read_mesh(source, urdf_path.parent)
+                    parts = read_meshes(source, urdf_path.parent)
                 except _Unreadable as e:
                     warnings.append(str(e))
-                    names[key] = ""
                     continue
-                mesh = bake_scale(mesh, scale)
-                if len(mesh.faces) > MAX_FACES:
-                    before = len(mesh.faces)
-                    p, f, (uv, nr) = decimate(mesh.positions, mesh.faces, uvs=mesh.uvs, normals=mesh.normals)
-                    mesh = Mesh(p, f, uv, nr, mesh.texture)
-                    note = "" if len(f) <= MAX_FACES else f" (still over {MAX_FACES} at the coarsest grid)"
-                    warnings.append(f"{source.name}: thinned from {before} to {len(f)} triangles{note}")
                 base = "assets/" + _mesh_key(ref) + _scale_suffix(scale)
-                label, n = base, 1
-                while label in taken:
-                    n += 1
-                    label = f"{base}_{n}"
-                taken.add(label)
-                names[key] = label + ".bin"
-                meshes[names[key]] = mesh
-            if not names[key]:
-                continue
-            entry = {"mesh": names[key], "origin": parse_origin(visual.find("origin"))}
-            texture = meshes[names[key]].texture
-            if texture is not None:
-                entry["texture"] = str(PurePosixPath(names[key]).parent / texture.name)
-            entry.update(visual_colour(visual, named))  # the product colour, when the URDF gives one
-            visuals.append(entry)
+                for index, mesh in enumerate(parts):
+                    mesh = bake_scale(mesh, scale)
+                    if len(mesh.faces) > MAX_FACES:
+                        before = len(mesh.faces)
+                        p, f, (uv, nr) = decimate(mesh.positions, mesh.faces, uvs=mesh.uvs, normals=mesh.normals)
+                        mesh = Mesh(p, f, uv, nr, mesh.texture, mesh.colour, mesh.image)
+                        warnings.append(f"{source.name}: thinned from {before} to {len(f)} triangles")
+                    label, n = (base if len(parts) == 1 else f"{base}_{index}"), 1
+                    while label in taken:
+                        n += 1
+                        label = f"{base}_{n}" if len(parts) == 1 else f"{base}_{index}_{n}"
+                    taken.add(label)
+                    names[key].append(label + ".bin")
+                    meshes[label + ".bin"] = mesh
+            urdf_colour = visual_colour(visual, named)  # the product colour, when the URDF gives one
+            for label in names[key]:
+                mesh = meshes[label]
+                entry = {"mesh": label, "origin": parse_origin(visual.find("origin"))}
+                if mesh.texture is not None:
+                    entry["texture"] = str(PurePosixPath(label).parent / mesh.texture.name)
+                elif mesh.image is not None:
+                    entry["texture"] = str(PurePosixPath(label).parent / mesh.image[0])
+                entry.update(urdf_colour or (mesh.colour or {}))
+                visuals.append(entry)
         links[link.get("name")] = {"visuals": visuals}
 
     joints = [_joint(j) for j in root.findall("joint")]
@@ -690,6 +788,11 @@ def make_bundle(urdf_path: Path, *, product: dict, profile: dict | None, name: s
             image = dest.parent / mesh.texture.name
             if image not in written:
                 shutil.copyfile(mesh.texture, image)
+                written.append(image)
+        elif mesh.image is not None:
+            image = dest.parent / mesh.image[0]
+            if image not in written:
+                image.write_bytes(mesh.image[1])
                 written.append(image)
 
     data = {

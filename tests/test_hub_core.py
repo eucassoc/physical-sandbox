@@ -101,6 +101,14 @@ def test_placing_names_each_robot_after_its_product_and_stands_it_where_given(tm
     assert [d["id"] for d in scene["devices"]] == ["mini-1", "mini-2", "left"] and scene["names"] == {"mini-1": "mini-1", "mini-2": "mini-2", "left": "left"}
 
 
+def test_a_thing_whose_bundle_draws_something_is_placed_as_its_own_shape_as_on_ps_com(tmp_path):
+    hub, _ = make_hub(tmp_path)
+    statue = hub.place({"product": "t/statue:1", "xyz": [1, 2]})["device"]
+    assert statue == {"id": "statue-1", "product": "t/statue:1", "owner": "viewer", "parent": "site", "pose": {"xyz": [1, 2, 0], "rpy": [0, 0, 0]}}
+    block = hub.place({"product": "t/block:1", "xyz": [0, 0]})["device"]  # nothing to draw: a box, its size as bundle.json writes it
+    assert (block["type"], block["shape"], block["pose"]["xyz"]) == ("item", {"sizeM": [1.2, 0.8, 0.5]}, [0, 0, 0.25])
+
+
 def test_a_thing_of_the_catalog_is_placed_as_a_box_of_its_size_standing_on_the_floor(tmp_path):
     hub, _ = make_hub(tmp_path)
     crate = hub.place({"product": "t/crate:1", "xyz": [1, 1]})["device"]

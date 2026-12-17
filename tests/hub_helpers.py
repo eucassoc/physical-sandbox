@@ -54,6 +54,9 @@ BUNDLES = {
     "t/mini:1": {"displayName": "Mini", "kind": "machine", "links": {}},
     "t/crate:1": {"displayName": "Crate", "kind": "object", "dimensions": [0.4, 0.3, 0.2], "links": {}},
     "t/ball:1": {"displayName": "Ball", "kind": "object", "links": {}},
+    "t/statue:1": {"displayName": "Statue", "kind": "object", "dimensions": {"lengthM": 10.3, "widthM": 6.8, "heightM": 4.3},
+                   "links": {"base": {"visuals": [{"mesh": "assets/statue.bin"}]}}},
+    "t/block:1": {"displayName": "Block", "kind": "object", "dimensions": {"lengthM": 1.2, "widthM": 0.8, "heightM": 0.5}, "links": {}},
     "cart": {"displayName": "Cart", "kind": "machine", "locomotion": "WheeledDifferential", "links": {}},
 }
 

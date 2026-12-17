@@ -439,7 +439,7 @@ def _machine_upload(path: Path, handle: str, name: str, version: str, *, categor
 def _object_upload(path: Path, handle: str, name: str, version: str, *, category, tags, work: Path,
                    log, checked: bool = False) -> _Upload:
     from .bundle import make_bundle
-    from .machine_tools import _meshes_in, wrap_object
+    from .machine_tools import _meshes_in, object_size, wrap_object
 
     if not checked:
         _checked(path)
@@ -448,7 +448,7 @@ def _object_upload(path: Path, handle: str, name: str, version: str, *, category
     obj = _read(folder / "object.json")
     category = _category(category, obj.get("category"))
     src = work / "object"
-    urdf = wrap_object(mesh, unit=obj["unit"], out_dir=src)
+    urdf = wrap_object(mesh, unit=obj["unit"], size=object_size(obj), out_dir=src)
     out = work / "bundle"
     result = make_bundle(urdf, product={"displayName": obj["display"], "licenseId": obj["license"]},
                          profile=None, name=name, out_dir=out)

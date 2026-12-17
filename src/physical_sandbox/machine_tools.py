@@ -15,6 +15,8 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import numpy as np
+
 from .errors import InputError
 
 FILL = "<fill>"
@@ -22,6 +24,8 @@ MESH_SUFFIXES = (".glb", ".gltf", ".stl", ".obj", ".3mf", ".dae")
 OBJECT_SUFFIXES = (".glb", ".stl", ".obj", ".3mf")
 CLASSES = ("equipment", "sensor", "mover", "substance", "item")
 UNITS = {"m": 1.0, "mm": 0.001}
+# object.json may give one real length of the thing; the axis it is measured along once the mesh stands (x front)
+SIZE_KEYS = {"lengthM": 0, "widthM": 1, "heightM": 2}
 
 # the SPDX identifiers machines and models are usually published under; LicenseRef-* is accepted too
 SPDX = {
@@ -266,7 +270,21 @@ def _metres(value: float) -> str:
     return f"{value:.2f}" if value >= 0.01 else f"{value:.4f}"
 
 
-def _say_size(result: CheckResult, urdf: Path) -> None:
+def object_size(obj: dict) -> tuple[str, float] | None:
+    """The one length object.json gives (``lengthM``, ``widthM`` or ``heightM``), or None; InputError when there
+    are two, or the value is not a number above 0."""
+    given = [k for k in SIZE_KEYS if k in obj]
+    if not given:
+        return None
+    if len(given) > 1:
+        raise InputError(f"object.json: give one of {', '.join(SIZE_KEYS)}, not {len(given)} (the others follow)")
+    value = obj[given[0]]
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 < value < float("inf"):
+        raise InputError(f"object.json: {given[0]} must be a number above 0 (metres), not {value!r}")
+    return given[0], float(value)
+
+
+def _say_size(result: CheckResult, urdf: Path, hint: str = "check the unit and the scale") -> None:
     """The outside size at the starting pose, as a line: who reads the lines sees at once a thing lying on its
     side or a thousand times too large. A size that cannot be measured is a warning."""
     from .look import size_m
@@ -282,7 +300,7 @@ def _say_size(result: CheckResult, urdf: Path) -> None:
         return
     text = f"size: {_metres(span[0])} m long, {_metres(span[1])} m wide, {_metres(span[2])} m high"
     if min(span) < _SIZE_MIN_M or max(span) > _SIZE_MAX_M:
-        result.warnings.append(f"{text} (check the unit and the scale)")
+        result.warnings.append(f"{text} ({hint})")
     else:
         result.add(True, text)
 
@@ -312,11 +330,17 @@ def _check_object(folder: Path, mesh: Path | None, result: CheckResult) -> Check
         result.add(False, f"object.json: license {obj['license']!r} is not an SPDX identifier")
     if not unfilled and obj.get("unit") in UNITS and is_spdx(obj.get("license")):
         result.add(True, f"object.json: {display['en']}, {obj['license']}, in {obj['unit']}")
+    try:
+        size = object_size(obj)
+    except InputError as e:
+        result.add(False, str(e))
+        return result
     if len(meshes) == 1 and obj.get("unit") in UNITS:
         import tempfile
 
         with tempfile.TemporaryDirectory() as work:
-            _say_size(result, wrap_object(meshes[0], unit=obj["unit"], out_dir=Path(work)))
+            _say_size(result, wrap_object(meshes[0], unit=obj["unit"], size=size, out_dir=Path(work)),
+                      hint=f"check unit, or give {', '.join(list(SIZE_KEYS)[:-1])} or heightM in object.json")
     return result
 
 
@@ -438,8 +462,14 @@ def _copy_obj_material(src: Path, out_dir: Path) -> None:
             break
 
 
-def wrap_object(mesh_path: Path, *, unit: str, out_dir: Path) -> Path:
-    """Write a one-link URDF drawing ``mesh_path`` (copied into ``out_dir``); ``unit`` "mm" scales it by 0.001."""
+def _fmt(value: float) -> str:
+    return f"{value:.9g}"
+
+
+def wrap_object(mesh_path: Path, *, unit: str, out_dir: Path, size: tuple[str, float] | None = None) -> Path:
+    """Write a one-link URDF drawing ``mesh_path`` (copied into ``out_dir``), set on the floor with its middle at
+    the origin. ``unit`` "mm" scales it by 0.001; ``size`` (one of SIZE_KEYS and metres, see ``object_size``)
+    scales the whole so that length is the given one, whatever the unit. The mesh file itself is not changed."""
     if unit not in UNITS:
         raise InputError(f"unit must be \"m\" or \"mm\" (the mesh's unit), not {unit!r}")
     mesh_path = Path(mesh_path).expanduser().resolve()
@@ -453,15 +483,32 @@ def wrap_object(mesh_path: Path, *, unit: str, out_dir: Path) -> Path:
         if mesh_path.suffix.lower() == ".obj":
             _copy_obj_material(mesh_path, out_dir)
     name = _slug(mesh_path.stem)
+    scale, offset = UNITS[unit], None
+    try:
+        from .bundle import read_meshes
+
+        points = [m.positions for m in read_meshes(dest, out_dir)]
+        lo, hi = np.min([p.min(axis=0) for p in points], axis=0), np.max([p.max(axis=0) for p in points], axis=0)
+    except Exception:  # noqa: BLE001 - a mesh that cannot be read is said by check and by the bundle's warnings
+        lo = hi = None
+    if lo is not None:
+        if size is not None:
+            span = float(hi[SIZE_KEYS[size[0]]] - lo[SIZE_KEYS[size[0]]])
+            if span <= 0:
+                raise InputError(f"{mesh_path.name}: {size[0]} cannot set the size of a shape that is flat that way")
+            scale = size[1] / span
+        offset = -scale * np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]])
     mesh = ET.Element("mesh", filename=mesh_path.name)
-    if unit == "mm":
-        mesh.set("scale", "0.001 0.001 0.001")
+    if scale != 1.0:
+        mesh.set("scale", " ".join([_fmt(scale)] * 3))
     robot = ET.Element("robot", name=name)
     link = ET.SubElement(robot, "link", name="base_link")
     inertial = ET.SubElement(link, "inertial")
     ET.SubElement(inertial, "mass", value="1")
     ET.SubElement(inertial, "inertia", ixx="0.01", iyy="0.01", izz="0.01", ixy="0", ixz="0", iyz="0")
     visual = ET.SubElement(link, "visual")
+    if offset is not None and np.any(np.abs(offset) > 1e-12):
+        ET.SubElement(visual, "origin", xyz=" ".join(_fmt(v) for v in offset), rpy="0 0 0")
     ET.SubElement(ET.SubElement(visual, "geometry"), "mesh", mesh.attrib)
     ET.indent(robot)
     urdf = out_dir / f"{name}.urdf"

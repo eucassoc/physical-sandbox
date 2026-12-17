@@ -136,13 +136,13 @@ def test_cli_machine_check_and_init(mini, tmp_path, capsys):
 GLB = Path(__file__).parent / "fixtures" / "glb"
 
 
-def _object(tmp_path: Path, mesh: Path, unit: str = "m") -> Path:
+def _object(tmp_path: Path, mesh: Path, unit: str = "m", **more) -> Path:
     folder = tmp_path / "thing"
     folder.mkdir()
     shutil.copy(mesh, folder / mesh.name)
     (folder / "object.json").write_text(json.dumps({
         "name": "thing", "display": {"ja": "物", "en": "Thing"}, "license": "CC0-1.0", "category": "figure",
-        "unit": unit}))
+        "unit": unit, **more}))
     return folder
 
 
@@ -161,7 +161,7 @@ def test_a_size_that_is_not_believable_is_a_warning_and_not_a_failure(tmp_path):
     # a 0.2 x 0.6 x 0.4 box read as if its numbers were millimetres is under a millimetre across
     result = check(_object(tmp_path, GLB / "box.glb", unit="mm"))
     assert result.ok
-    assert result.warnings == ["size: 0.0004 m long, 0.0002 m wide, 0.0006 m high (check the unit and the scale)"]
+    assert result.warnings == ["size: 0.0004 m long, 0.0002 m wide, 0.0006 m high (check unit, or give lengthM, widthM or heightM in object.json)"]
     assert not any(text.startswith("size:") for _, text in result.items)
 
 
@@ -171,3 +171,47 @@ def test_cli_machine_check_prints_a_warning_line(tmp_path, capsys):
     assert main(["machine", "check", str(_object(tmp_path, GLB / "box.glb", unit="mm"))]) == 0
     out = capsys.readouterr().out
     assert "warn size: 0.0004 m long" in out and "ready to push" in out
+
+
+def _box_of(urdf: Path):
+    import numpy as np
+
+    from physical_sandbox.bundle import shapes_at_rest
+
+    points = np.concatenate([v for v, _ in shapes_at_rest(urdf)])
+    return points.min(axis=0), points.max(axis=0)
+
+
+def test_an_object_is_set_on_the_floor_with_its_middle_at_the_origin(tmp_path):
+    # box.glb stands 0.1 m above the floor in its file
+    lo, hi = _box_of(wrap_object(GLB / "box.glb", unit="m", out_dir=tmp_path / "w"))
+    assert lo == pytest.approx([-0.2, -0.1, 0.0], abs=1e-6) and hi == pytest.approx([0.2, 0.1, 0.6], abs=1e-6)
+
+
+def test_one_given_length_sets_the_whole_size(tmp_path):
+    lo, hi = _box_of(wrap_object(GLB / "box.glb", unit="m", size=("heightM", 1.2), out_dir=tmp_path / "h"))
+    assert lo == pytest.approx([-0.4, -0.2, 0.0], abs=1e-6) and hi == pytest.approx([0.4, 0.2, 1.2], abs=1e-6)
+    # the given length wins over the unit
+    lo, hi = _box_of(wrap_object(GLB / "box.glb", unit="mm", size=("lengthM", 2.0), out_dir=tmp_path / "l"))
+    assert hi - lo == pytest.approx([2.0, 1.0, 3.0], abs=1e-6) and lo[2] == pytest.approx(0.0, abs=1e-6)
+    lo, hi = _box_of(wrap_object(GLB / "box.glb", unit="m", size=("widthM", 0.1), out_dir=tmp_path / "w"))
+    assert hi - lo == pytest.approx([0.2, 0.1, 0.3], abs=1e-6)
+
+
+def test_check_reads_the_length_in_object_json(tmp_path):
+    result = check(_object(tmp_path, GLB / "box.glb", heightM=1.2))
+    assert result.ok and result.warnings == []
+    assert (True, "size: 0.80 m long, 0.40 m wide, 1.20 m high") in result.items
+
+
+def test_two_lengths_in_object_json_are_red(tmp_path):
+    result = check(_object(tmp_path, GLB / "box.glb", heightM=1.2, lengthM=1.0))
+    assert not result.ok
+    assert (False, "object.json: give one of lengthM, widthM, heightM, not 2 (the others follow)") in result.items
+
+
+@pytest.mark.parametrize("value", [0, -1, "1.2", True, float("inf")])
+def test_a_length_that_is_not_a_positive_number_is_red(tmp_path, value):
+    result = check(_object(tmp_path, GLB / "box.glb", widthM=value))
+    assert not result.ok
+    assert any(not ok and text.startswith("object.json: widthM must be a number above 0") for ok, text in result.items)

@@ -158,8 +158,14 @@ and say why in `graspMissing`.
 | `license` | SPDX, as for machines |
 | `category` | `figure` by default |
 | `unit` | the mesh file's unit, `m` or `mm`. A mesh carries no unit, and a model exported from CAD or a 3D scan in millimetres is drawn 1000 times too big if this is wrong. Required; there is no default |
+| `lengthM`, `widthM` or `heightM` | optional, one of the three: a real length of the thing in metres (front to back, side to side, floor to top, once it stands). The whole mesh is scaled so that length is the given one and the other two follow; `unit` then no longer sets the scale. For a model whose numbers are in no real unit (a download, a phone scan). Two of them is an error |
 
 The mesh can be GLB, STL, OBJ or 3MF. A GLB keeps its colours and pictures and is stood up (see the bundle's
 meshes above); an STL, an OBJ and a 3MF are taken as Z up. When it is pushed, psbx wraps it in a one-link URDF
 (`physical_sandbox.machine_tools.wrap_object(mesh, unit="mm", out_dir=...)`, `scale="0.001 0.001 0.001"`
 for millimetres) and makes the same display bundle a machine gets.
+
+An object is always set on the floor with its middle at the origin, wherever it sits in its file: the URDF's
+`<origin>` moves it, and the mesh file is not changed. `psbx machine check` says the size it comes to
+(`ok  size: 0.07 m long, 0.12 m wide, 0.19 m high`); when that is under a millimetre or over 100 m it is a
+`warn` line that names these fields.

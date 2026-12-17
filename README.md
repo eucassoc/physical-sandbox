@@ -381,6 +381,7 @@ psbx machine check my-arm/    # one line per check: the URDF reads, the meshes a
                               # metres, the names and licence are filled in, wheels are continuous joints
 psbx machine bundle my-arm/   # the display bundle (bundle.json, assets/) written to ./my-arm-bundle
 psbx machine init statue.glb  # a mesh-only object: object.json (with its unit, m or mm)
+                              # add "heightM": 0.19 (or lengthM, widthM) to give its real size
 ```
 
 The browser draws a display bundle made from the URDF (`physical_sandbox.bundle.make_bundle`): `bundle.json`

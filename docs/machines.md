@@ -14,6 +14,16 @@ psbx machine check statue.stl
 `init` sets every field a person has to decide to `"<fill>"`, and `check` stays NG until none is left. A
 field you do not need (say `maker` on a generic product) can be deleted instead.
 
+`check` also says how large the thing is at its starting pose, for a machine and for an object:
+
+```
+ok  size: 4.36 m long, 1.87 m wide, 1.35 m high
+```
+
+Length is along X (the front), width along Y, height up Z. Read the line: a model lying on its side, or one
+in the wrong unit, shows here before it is pushed. A size under a millimetre or over 100 m is a `warn` line
+(`warn size: ... (check the unit and the scale)`); it does not stop a push.
+
 The browser does not read URDF. When a machine is pushed, psbx turns it into a **display bundle**:
 `bundle.json` (links and their visual meshes, joints, chains, the profile's figures) and one binary mesh per
 visual under `assets/`. In Python:
@@ -30,16 +40,20 @@ print(result.links, result.joints, result.warnings)
 What the bundle does with the meshes:
 
 - STL (binary or ASCII), OBJ (with its UVs, normals and `map_Kd` texture) and Collada DAE (with the scene's
-  node transforms) are read with numpy alone. GLB, glTF and 3MF need `trimesh` (`pip install trimesh`);
-  without it those visuals are skipped with a warning, and `machine check` says so.
+  node transforms) are read with numpy alone. GLB, glTF and 3MF are read with `trimesh`, which is installed
+  with psbx.
+- A GLB or glTF is stood up as it is read: glTF is Y up with +Z to the front and +X to the left, a URDF is
+  Z up with +X to the front and +Y to the left, so (x, y, z) becomes (z, x, y). It becomes one visual a
+  look: every part of one colour together (`colorHex`, and `opacity` when see-through), every part with one
+  picture together (`texture`, written as a PNG, its longer side at most 1024 px). A `<material>` colour on
+  the URDF's `<visual>` wins over the file's own colours. Bones, animations, lights and cameras are not
+  read. `tests/conformance/glb-read.json` says what a GLB reads as; PS.com reads the same.
 - A `<mesh scale="...">` is baked into the vertices (a mirror reverses the winding). One mesh used at two
   scales becomes two files.
-- A mesh at or under 20,000 triangles is left untouched. One with more is thinned by vertex clustering:
-  vertices are snapped to a grid of cubes and those in one cube merge. The grid starts at 1024 cubes along
-  the mesh's longest side and halves while the mesh still has more than 20,000 triangles, stopping at 64
-  cubes, so the finest grid that fits is used. A warning says how far it was thinned; a mesh still over the
-  limit at 64 cubes is kept as it came out, with the warning "still over 20000 at the coarsest grid". Keep
-  display meshes under 20,000 triangles if the detail matters to you.
+- A mesh at or under 20,000 triangles is left untouched. One with more is thinned to 20,000 with its
+  surface kept whole (quadric decimation, after corners that share a place are made one), so thin shapes
+  such as a skeleton's ribs stay in one piece. A warning says how far it was thinned. A GLB's parts are
+  thinned each on its own. Keep display meshes under 20,000 triangles if the detail matters to you.
 - Only visual meshes are carried; `<box>`, `<cylinder>` and `<sphere>` visuals are not drawn (a warning
   names them).
 - `dimensions` is measured from the meshes with every joint at 0 (not in a home pose, so an arm is measured
@@ -145,6 +159,7 @@ and say why in `graspMissing`.
 | `category` | `figure` by default |
 | `unit` | the mesh file's unit, `m` or `mm`. A mesh carries no unit, and a model exported from CAD or a 3D scan in millimetres is drawn 1000 times too big if this is wrong. Required; there is no default |
 
-The mesh can be GLB, STL, OBJ or 3MF. When it is pushed, psbx wraps it in a one-link URDF
+The mesh can be GLB, STL, OBJ or 3MF. A GLB keeps its colours and pictures and is stood up (see the bundle's
+meshes above); an STL, an OBJ and a 3MF are taken as Z up. When it is pushed, psbx wraps it in a one-link URDF
 (`physical_sandbox.machine_tools.wrap_object(mesh, unit="mm", out_dir=...)`, `scale="0.001 0.001 0.001"`
 for millimetres) and makes the same display bundle a machine gets.

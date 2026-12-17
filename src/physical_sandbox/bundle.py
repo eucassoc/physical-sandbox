@@ -76,7 +76,8 @@ class Mesh:
 
 
 class _Unreadable(Exception):
-    """A mesh format this machine cannot read (GLB without trimesh): the visual is skipped with a warning."""
+    """A mesh this machine cannot read (a format that is not read, a GLB with no triangle): the visual is skipped
+    with a warning."""
 
 
 # ---- reading meshes ----

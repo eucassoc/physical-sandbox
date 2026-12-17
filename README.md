@@ -50,7 +50,7 @@ python3.12 -m venv .venv
 ```
 
 Python 3.10 or newer, macOS or Linux. The core includes everything the stage needs, mesh thinning
-(`fast-simplification`) among it. The extras: `[sam]` cuts out fixed objects with SAM 2.1 (ultralytics), `[mcp]`
+(`fast-simplification`) and the reading of GLB (`trimesh`) among it. The extras: `[sam]` cuts out fixed objects with SAM 2.1 (ultralytics), `[mcp]`
 is the MCP SDK that serves the in-chat screens (`psbx mcp`), `[dev]` runs the tests. The replay video is drawn
 with MuJoCo offscreen: on macOS that works as it is; on a Linux machine without a display set `MUJOCO_GL=egl`
 (or `osmesa`).
@@ -377,14 +377,15 @@ out, the push goes on without it and says so.
 
 ```sh
 psbx machine init my-arm/     # product.json and profile.json templates beside the URDF
-psbx machine check my-arm/    # one line per check: the URDF reads, the meshes are there, the names and
-                              # licence are filled in, wheels are continuous joints
+psbx machine check my-arm/    # one line per check: the URDF reads, the meshes are there, its size in
+                              # metres, the names and licence are filled in, wheels are continuous joints
 psbx machine bundle my-arm/   # the display bundle (bundle.json, assets/) written to ./my-arm-bundle
 psbx machine init statue.glb  # a mesh-only object: object.json (with its unit, m or mm)
 ```
 
 The browser draws a display bundle made from the URDF (`physical_sandbox.bundle.make_bundle`): `bundle.json`
-and binary meshes, large meshes thinned to 20,000 triangles. The fields of `product.json`, `profile.json` and
+and binary meshes, large meshes thinned to 20,000 triangles, a GLB stood up (glTF is Y up) with its colours
+and pictures kept. The fields of `product.json`, `profile.json` and
 `object.json`, and how the SO-101's grasp was measured, are in [docs/machines.md](docs/machines.md). In Claude
 Desktop the same check is the `ps_machine_check` tool.
 

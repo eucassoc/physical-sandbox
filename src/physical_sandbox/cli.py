@@ -772,12 +772,21 @@ def _cmd_machine_bundle(args) -> int:
 
 def _cmd_mcp(args) -> int:
     try:
-        from .mcp.server import main as serve
+        if args.remote:  # numbers and JSON only, over HTTP: no photo, no path, nothing kept (docs/remote-mcp.md)
+            from .mcp.remote import main as serve_remote
+        else:
+            from .mcp.server import main as serve
     except ImportError as e:
         print(f"psbx: the MCP server needs the [mcp] extra (pip install 'physical-sandbox[mcp]'): {e}",
               file=sys.stderr)
         return 1
-    serve()
+    if args.remote:
+        argv = ["--host", args.host, "--port", str(args.port), "--path", args.path]
+        for h in args.allowed_host or []:
+            argv += ["--allowed-host", h]
+        serve_remote(argv)
+    else:
+        serve()
     return 0
 
 
@@ -997,7 +1006,15 @@ def _parser() -> argparse.ArgumentParser:
                     help="a robot's size in metres for noHit (repeatable; else from a pulled machine's bundle.json)")
     tc.set_defaults(run=_cmd_task_check)
 
-    m = sub.add_parser("mcp", help="serve the MCP tools on stdio")
+    m = sub.add_parser("mcp", help="serve the MCP tools on stdio (--remote: the remote tools over HTTP)")
+    m.add_argument("--remote", action="store_true",
+                   help="serve only the tools that take numbers and JSON (no photo, no file path) over HTTP, for a "
+                        "server other people's agents reach (docs/remote-mcp.md)")
+    m.add_argument("--host", default="127.0.0.1", help="with --remote: the address to listen on (default 127.0.0.1)")
+    m.add_argument("--port", type=int, default=8000, help="with --remote: the port (default 8000)")
+    m.add_argument("--path", default="/mcp", help="with --remote: the endpoint's path (default /mcp)")
+    m.add_argument("--allowed-host", action="append", metavar="HOST[:PORT]",
+                   help="with --remote: a Host header to accept (repeatable); given, others are refused")
     m.set_defaults(run=_cmd_mcp)
     return p
 

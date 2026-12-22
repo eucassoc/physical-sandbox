@@ -581,6 +581,14 @@ LeRobot policy runs with `pip install 'physical-sandbox[lerobot]'`. The successf
 written as a LeRobotDataset (`--dataset`). The scene's files are not shipped: they are downloaded once from a
 fixed commit and checked by sha256 (`NOTICE`). Everything is in [docs/sim.md](docs/sim.md).
 
+## A remote MCP server
+
+`psbx mcp --remote` serves, over HTTP, only the MCP tools that take numbers and JSON: the floor solved from four
+corner pixels and two lengths (`ps_floor_solve`), pixels on that floor in metres (`ps_floor_points`), task rules
+checked against a recording given as JSON (`ps_task_check`) and the public catalog (`ps_catalog_search`). No photo
+and no file path reaches it, and it keeps nothing. What it serves and what it leaves out is in
+[docs/remote-mcp.md](docs/remote-mcp.md).
+
 ## License
 
 Apache-2.0. Copyright Atsushi Kojo. The in-chat screens bundle three.js and the MCP Apps SDK; see `NOTICE`.

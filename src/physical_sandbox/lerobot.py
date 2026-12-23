@@ -34,6 +34,14 @@ JOINT_MAP: dict = {
     "gripper": (0.0, 100.0, 1),
 }
 
+# How far past either end of a joint's JOINT_MAP range a value may lie, as a share of the range, before the
+# dataset is taken to be in other units and refused. LeRobot can also record the arm in degrees
+# (``use_degrees``, its default for the SO-101 since 2026-02), and info.json does not say which: degrees read as
+# -100..100 turn the arm too far and draw it past its limits, with no error. A real -100..100 recording goes a
+# little past its ends (-101.6), so a tenth of the range is allowed: -110..110 for the arm, -10..110 for the
+# gripper. The same rule as the pane's reader (node-red-contrib-physical-sandbox, lerobot-read.js ``OVER``).
+UNITS_OVER = 0.1
+
 
 def map_joints(values, joint_names, limits) -> np.ndarray:
     """(N, J) dataset values -> (N, J) radians, through ``JOINT_MAP`` onto ``limits`` (J, 2)."""
@@ -49,6 +57,42 @@ def map_joints(values, joint_names, limits) -> np.ndarray:
         lower, upper = limits[j]
         out[:, j] = lower + u * (upper - lower)
     return out
+
+
+def check_units(lows, highs, joint_names, where: str) -> None:
+    """Refuse values that are not in the units ``JOINT_MAP`` is for: ``lows``/``highs`` are each joint's least
+    and greatest value; one more than ``UNITS_OVER`` of the range past either end raises ``InputError`` naming
+    the joint, the value and ``where`` it was seen."""
+    for name, lo_seen, hi_seen in zip(joint_names, lows, highs):
+        if name not in JOINT_MAP:
+            continue
+        in_lo, in_hi, _ = JOINT_MAP[name]
+        over = UNITS_OVER * (in_hi - in_lo)
+        worst = None
+        if not lo_seen >= in_lo - over:  # also NaN
+            worst = lo_seen
+        elif not hi_seen <= in_hi + over:
+            worst = hi_seen
+        if worst is not None:
+            raise InputError(
+                f"{where}, joint {name} goes to {float(worst):.1f}, past {in_lo:g}..{in_hi:g} by more than a tenth "
+                f"of the range: the values are not in the units psbx reads (the arm's joints as -100..100, the "
+                f"gripper as 0..100). LeRobot can also record the arm in degrees (use_degrees), which psbx does not "
+                f"read; the numbers would be wrong, so the episode is not read")
+
+
+def _dataset_range(dataset_dir: Path, key: str, count: int):
+    """(lows, highs) of ``key`` over the whole dataset from ``meta/stats.json``, or None when it is not there or
+    not as LeRobot writes it (the episode's own values are checked either way)."""
+    try:
+        stats = json.loads((dataset_dir / "meta" / "stats.json").read_text())
+        lows = np.asarray(stats[key]["min"], float).reshape(-1)
+        highs = np.asarray(stats[key]["max"], float).reshape(-1)
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if lows.shape != (count,) or highs.shape != (count,):
+        return None
+    return lows, highs
 
 
 def _info(dataset_dir: Path) -> dict:
@@ -160,6 +204,12 @@ def read_episode(dataset_dir, episode: int, *, machine, key: str, label, machine
     ts = np.array(rows["timestamp"], float)[order]
     if vals.shape[0] != row["length"]:
         raise ValueError(f"episode {episode} has {vals.shape[0]} rows in {data_file.name}, its meta says {row['length']}")
+    # the whole dataset first: an episode that happens to stay inside -110..110 is still in the dataset's units
+    whole = _dataset_range(dataset_dir, key, len(ds_names))
+    if whole is not None:
+        check_units(*whole, ds_names, f"in the dataset's meta/stats.json, {key}")
+    if vals.size:
+        check_units(np.min(vals, axis=0), np.max(vals, axis=0), ds_names, f"in episode {episode}, {key}")
     return Motion(
         machine=machine_name, joint_names=list(machine.joint_names), t=ts - ts[0],
         q=map_joints(vals, machine.joint_names, machine.limits),

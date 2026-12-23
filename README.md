@@ -455,7 +455,12 @@ A motion (`--a`, `--b`) is either a recording file, `file.record.json` or `file.
 motion in it, or one episode of a LeRobot v3 dataset, `lerobot:<dataset folder>#<episode>`. With a LeRobot A
 and no `--video`, the replay is drawn on A's own recording, cut to A's episode; `--lerobot-camera side` names
 the dataset's camera when it is not called like the site camera (a site fixed in the chat calls its camera
-`camera`).
+`camera`). An SO-100/SO-101 episode is read as LeRobot's -100..100 for the arm and 0..100 for the gripper. A
+dataset whose values go more than a tenth of that range past either end (an arm recorded in degrees, LeRobot's
+`use_degrees`) is refused with the joint and the value, not compared: the dataset's `meta/stats.json` is
+checked as well as the episode, so an episode that happens to stay inside the range is refused too. Values
+inside the range are not proof of the units (a small motion in degrees stays inside), so look at the arm on
+the stage over its own video once.
 
 The scene says where each machine stands on the site. It is a small JSON file next to the site:
 

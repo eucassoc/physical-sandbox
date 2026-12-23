@@ -216,3 +216,80 @@ def test_the_check_does_not_follow_links_out_of_the_snapshot(tmp_path):
     data_file.rename(blob)
     data_file.symlink_to(blob)
     assert motion_from_lerobot(ds, 0, machine=ONE_JOINT, machine_name="arm").q.shape == (5, 1)
+
+
+# ---- units: a dataset in other units (an arm in degrees) is refused, not read as -100..100 ----
+
+import json  # noqa: E402
+
+from physical_sandbox.lerobot import check_units  # noqa: E402
+
+SO_JOINTS = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper"]
+SO_MACHINE = SimpleNamespace(joint_names=SO_JOINTS, limits=np.array([[-1.9, 1.9]] * 5 + [[-0.17, 1.7]]))
+
+
+def so_dataset(tmp_path, episodes, stats=None):
+    ds = make_dataset(tmp_path / "so", SO_JOINTS, episodes)
+    if stats is not None:
+        (ds / "meta" / "stats.json").write_text(json.dumps(stats))
+    return ds
+
+
+def rows(*values):
+    return np.array(values, float)
+
+
+def test_an_episode_inside_the_range_reads_as_before(tmp_path):
+    ep = rows([-92.7, -98.9, 16.8, 34.0, -92.3, 1.2], [88.1, 8.8, 99.4, 98.6, -20.2, 32.7])
+    m = motion_from_lerobot(so_dataset(tmp_path, [ep]), 0, machine=SO_MACHINE, machine_name="so101")
+    assert m.q[0, 0] == pytest.approx(-1.9 + (-92.7 + 100) / 200 * 3.8)
+
+
+def test_a_little_past_the_ends_is_still_read(tmp_path):
+    """A real -100..100 recording goes slightly past its ends (-101.6): that is not other units."""
+    ep = rows([-109.9, -101.6, 0, 0, 109.9, -9.9], [0, 0, 0, 0, 0, 109.9])
+    motion_from_lerobot(so_dataset(tmp_path, [ep]), 0, machine=SO_MACHINE, machine_name="so101")
+
+
+@pytest.mark.parametrize("joint, value", [("wrist_roll", -152.9), ("shoulder_lift", 194.4), ("gripper", -11.0),
+                                          ("gripper", 110.5), ("elbow_flex", float("nan"))])
+def test_an_episode_in_other_units_is_refused_with_the_joint_and_the_value(tmp_path, joint, value):
+    ep = rows([0, 0, 0, 0, 0, 50], [0, 0, 0, 0, 0, 50])
+    ep[1, SO_JOINTS.index(joint)] = value
+    with pytest.raises(InputError, match=rf"in episode 0, observation.state, joint {joint} goes to") as e:
+        motion_from_lerobot(so_dataset(tmp_path, [ep]), 0, machine=SO_MACHINE, machine_name="so101")
+    assert "degrees" in str(e.value) and "not read" in str(e.value)
+
+
+def test_the_whole_dataset_is_checked_through_its_stats(tmp_path):
+    """Episode 0 stays inside the range, but the dataset goes to -152.9 elsewhere: it is in degrees all through."""
+    inside = rows([10, -20, 30, 40, -50, 5], [12, -18, 33, 41, -52, 6])
+    outside = rows([10, -20, 30, 40, -152.9, 5], [12, -18, 33, 41, -52, 6])
+    stats = {"observation.state": {"min": [10, -20, 30, 40, -152.9, 5], "max": [12, -18, 33, 41, -50, 6]}}
+    ds = so_dataset(tmp_path, [inside, outside], stats)
+    with pytest.raises(InputError, match=r"meta/stats.json, observation.state, joint wrist_roll goes to -152.9"):
+        motion_from_lerobot(ds, 0, machine=SO_MACHINE, machine_name="so101")
+
+
+@pytest.mark.parametrize("stats", ["not json", {"observation.state": {"min": [0, 0]}}, {"action": {}},
+                                   {"observation.state": {"min": [0] * 6, "max": [0] * 5}}])
+def test_stats_that_cannot_be_read_leave_the_episode_check_alone(tmp_path, stats):
+    ep = rows([10, -20, 30, 40, -50, 5], [12, -18, 33, 41, -52, 6])
+    ds = make_dataset(tmp_path / "so", SO_JOINTS, [ep])
+    (ds / "meta" / "stats.json").write_text(stats if isinstance(stats, str) else json.dumps(stats))
+    motion_from_lerobot(ds, 0, machine=SO_MACHINE, machine_name="so101")
+
+
+def test_check_units_leaves_joints_with_no_table_alone():
+    check_units([-500.0], [500.0], ["not_a_mapped_joint"], "here")
+
+
+def test_compare_refuses_a_dataset_in_degrees(tmp_path):
+    """The case found on 2026-12-22: psbx compare gave numbers for a dataset in degrees with no word."""
+    from physical_sandbox.cli import _load_motion
+
+    ep = rows([0, 0, 0, 0, -152.9, 50], [0, 0, 0, 0, 0, 50])
+    ds = so_dataset(tmp_path, [ep])
+    scene = SimpleNamespace(machines={"so101": SimpleNamespace(machine=SO_MACHINE)})
+    with pytest.raises(InputError, match="joint wrist_roll goes to -152.9"):
+        _load_motion(f"lerobot:{ds}#0", scene)

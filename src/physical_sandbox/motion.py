@@ -79,7 +79,8 @@ def motion_from_numpy(q, *, fps: float | None = None, t=None, joint_names, machi
 
 def motion_from_lerobot(dataset_dir, episode: int, *, machine, key: str = "observation.state",
                         label: str | None = None, machine_name: str = "so101") -> Motion:
-    """One episode of a LeRobot v3 dataset as a motion in radians (see ``lerobot.JOINT_MAP``)."""
+    """One episode of a LeRobot v3 dataset as a motion in radians (see ``lerobot.JOINT_MAP``). A dataset whose
+    values are not in the units JOINT_MAP is for (an arm recorded in degrees) is refused (``lerobot.check_units``)."""
     from .lerobot import read_episode
 
     return read_episode(dataset_dir, episode, machine=machine, key=key, label=label,

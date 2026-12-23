@@ -25,8 +25,10 @@ WORDS = {
     "offline": {"ja": "PS.com に接続できませんでした。接続できるようになったら「再送信する」を押してください",
                 "en": "PS.com could not be reached. Press Send again once it can be reached"},
     "server-down": {"ja": "PS.com が応答できませんでした。しばらくしてから「再送信する」を押してください", "en": "PS.com could not answer. Press Send again after a while"},
-    "local": {"ja": "このパソコンだけにあるロボット（{names}）は PS.com に無いので、このパソコンに残しました。エクスポートはできます",
-              "en": "A robot only this computer has ({names}) is not on PS.com, so the record was kept on this computer. It can be exported"},
+    "local": {"ja": "このパソコンだけにあるロボット（{names}）は PS.com に無いので、このパソコンに残しました。"
+                    "ダウンロードして psbx push に --machine-dir でロボットのフォルダを付けて上げると、ロボットも一緒に上がります",
+              "en": "A robot only this computer has ({names}) is not on PS.com, so the record was kept on this computer. "
+                    "Download it and upload it with psbx push and --machine-dir (the robot's folder): the robot goes up with it"},
     "taken": {"ja": "{ref} はもうあります。別の名前を指定してください", "en": "{ref} exists already. Give another name"},
     "not-saved": {"ja": "PS.com に保存できませんでした（{words}）", "en": "Could not save to PS.com ({words})"},
     "bad-name": {"ja": "名前は英小文字・数字・ハイフン（-）の 2〜39 文字で、先頭と末尾は英小文字か数字にしてください",
@@ -60,6 +62,14 @@ def _filled(words: dict, **params) -> dict:
     return {lang: text.format(**params) for lang, text in words.items()}
 
 
+def _local_products(record) -> list:
+    """The robots a record names that only this computer has (a bare product name, not an item), sorted."""
+    devices = ((record or {}).get("equipment") or {}).get("devices") if isinstance(record, dict) else None
+    return sorted({d["product"] for d in devices or []
+                   if isinstance(d, dict) and isinstance(d.get("product"), str) and d["product"] and "/" not in d["product"]
+                   and d.get("type") != "item"})
+
+
 class Saves:
     def __init__(self, hub, base: str):
         self.hub, self.base = hub, base
@@ -68,19 +78,37 @@ class Saves:
     # ---- the kept copies ----
 
     def shown(self) -> list:
-        """The kept copies as the page lists them: ``[{name, ref, mode, title?}]`` (``title``: the record's own
-        name, when it is another than the copy's)."""
+        """The kept copies as the page lists them: ``[{name, ref, mode, file, title?, local?}]`` (``title``: the
+        record's own name, when it is another than the copy's; ``local``: the robots only this computer has that it
+        names, which keep it here; ``file``: where it is). As the Node-RED pane's (2026-12-23, growth pending 39)."""
         out = []
         for p in unsent.pending(self.hub.work):
-            row = {"name": p["name"], "ref": p["ref"], "mode": p["mode"]}
+            file = Path(self.hub.work) / unsent.FOLDER / f"{p['name']}.record.json"
+            row = {"name": p["name"], "ref": p["ref"], "mode": p["mode"], "file": str(file)}
             try:
-                title = json.loads((Path(self.hub.work) / unsent.FOLDER / f"{p['name']}.record.json").read_text(encoding="utf-8")).get("name")
-            except (OSError, ValueError, AttributeError):
-                title = None
+                record = json.loads(file.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                record = None
+            title = record.get("name") if isinstance(record, dict) else None
             if isinstance(title, str) and title and title != p["name"]:
                 row["title"] = title
+            local = _local_products(record)
+            if local:
+                row["local"] = local
             out.append(row)
         return out
+
+    def copy(self, name) -> dict:
+        """One kept copy as it would have gone, for the page's 「ダウンロード」: ``{name, file, record}``. The name is
+        matched against the copies, never used as a path on its own."""
+        copy = next((p for p in unsent.pending(self.hub.work) if isinstance(name, str) and p["name"] == name), None)
+        try:
+            record = json.loads((Path(self.hub.work) / unsent.FOLDER / f"{copy['name']}.record.json").read_text(encoding="utf-8")) if copy else None
+        except (OSError, ValueError):
+            record = None
+        if record is None:
+            raise Answer(404, "no-unsent", WORDS["no-unsent"])
+        return {"name": copy["name"], "file": f"{copy['name']}.record.json", "record": record}
 
     def _sender(self, path: Path, ref: str, mode: str, base) -> str:
         """``unsent``'s sender: the record at ``path`` to ``ref`` (a ref kept while signed out has no handle: the
@@ -162,8 +190,7 @@ class Saves:
                 return {"saved": False, "unsent": unsent.keep(self.hub.work, record, ref=ref, mode=mode, base=base),
                         "reason": words["ja"], "reasonWords": words, "skipped": skipped}
 
-            local = sorted({d["product"] for d in record.get("equipment", {}).get("devices", [])
-                            if isinstance(d, dict) and isinstance(d.get("product"), str) and "/" not in d["product"] and d.get("type") != "item"})
+            local = _local_products(record)
             if not self._signed_in():
                 return kept(WORDS["sign-in"])
             if local:

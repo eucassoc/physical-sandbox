@@ -4,6 +4,7 @@ import threading
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 import pytest
 
@@ -428,7 +429,9 @@ def test_a_save_signed_out_is_kept_on_this_computer_and_goes_once_signed_in(app,
     status, body = ask(app, "record/save", {"mode": "new", "name": "my-walk", "title": "a walk"})
     assert status == 200 and body["saved"] is False and body["unsent"] == "my-walk" and body["skipped"] == []
     assert body["reasonWords"]["en"] and body["reason"] == body["reasonWords"]["ja"]
-    assert ask(app, "pane/status")[1]["status"]["unsent"] == [{"name": "my-walk", "ref": "my-walk", "mode": "new", "title": "a walk"}]
+    row = ask(app, "pane/status")[1]["status"]["unsent"]
+    assert row == [{"name": "my-walk", "ref": "my-walk", "mode": "new", "title": "a walk", "file": row[0]["file"]}]
+    assert row[0]["file"].endswith("unsent/my-walk.record.json")
     assert page_post(app, "unsent/send")[1]["sent"] == []                         # signed out: none is tried
     push._keep(f"http://127.0.0.1:{catalog_server.port}", "tok-1", 3600, handle="ada")
     status, body = page_post(app, "unsent/send")
@@ -453,6 +456,13 @@ def test_a_save_over_needs_ones_own_opened_record_and_a_kept_copy_can_be_taken_a
     ask(app, "scene/place", {"product": "cart", "xyz": [1, 1]})
     kept = ask(app, "record/save", {"mode": "new", "name": "kept-one"})[1]
     assert kept["saved"] is False
+    # the line says where it is, and it can be taken out as it would have gone (growth pending 39)
+    row = ask(app, "pane/status")[1]["status"]["unsent"][0]
+    assert row["name"] == "kept-one" and row["file"].endswith("kept-one.record.json") and row["local"] == ["cart"], row
+    status, copy = ask(app, "unsent/record?name=kept-one")
+    assert status == 200 and copy["file"] == "kept-one.record.json" and copy["record"] == json.loads(Path(row["file"]).read_text())
+    for other in ("nothing", "../scene", "kept-one.record.json"):
+        assert ask(app, f"unsent/record?name={other}")[0] == 404
     assert ask(app, "unsent/remove", {"name": "nothing"})[1]["reason"] == "no-unsent"
     status, body = ask(app, "unsent/remove", {"name": "kept-one"})
     assert status == 200 and body["removed"] == "kept-one" and body["status"]["unsent"] == []

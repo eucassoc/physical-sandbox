@@ -57428,6 +57428,10 @@ var WORDS = {
   exported: { ja: "\u30A8\u30AF\u30B9\u30DD\u30FC\u30C8\u3057\u307E\u3057\u305F: {file}", en: "Exported: {file}" },
   unsent: { ja: "PS.com \u672A\u4FDD\u5B58: {name}", en: "Not on PS.com: {name}" },
   unsentTitled: { ja: "PS.com \u672A\u4FDD\u5B58: {title}\uFF08{name}\uFF09", en: "Not on PS.com: {title} ({name})" },
+  // A copy naming a robot only this computer has never goes as it is (2026-12-23, growth pending 39)
+  unsentLocal: { ja: "\uFF08\u624B\u5143\u306E\u30ED\u30DC\u30C3\u30C8 {robots} \u3092\u4F7F\u3046\u305F\u3081\u3001psbx push \u3067\u4E0A\u3052\u3066\u304F\u3060\u3055\u3044\uFF09", en: " (it uses the robot {robots} of this computer: upload it with psbx push)" },
+  downloadUnsent: { ja: "\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9", en: "Download" },
+  downloadedUnsent: { ja: "{name} \u3092\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u3057\u307E\u3057\u305F", en: "{name} was downloaded" },
   resend: { ja: "\u518D\u9001\u4FE1\u3059\u308B", en: "Send again" },
   resent: { ja: "{n} \u4EF6\u3092\u9001\u4FE1\u3057\u307E\u3057\u305F", en: "{n} sent" },
   removeUnsentAsk: { ja: "{name} \u3092\u3053\u306E\u30D1\u30BD\u30B3\u30F3\u304B\u3089\u53D6\u308A\u9664\u304D\u307E\u3059\u3002PS.com \u306B\u306F\u4FDD\u5B58\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002\u3088\u308D\u3057\u3044\u3067\u3059\u304B", en: "Remove {name} from this computer? It is not on PS.com" },
@@ -62458,7 +62462,22 @@ function playingLine(status) {
   const named = Object.hasOwn(PLAYING_SOURCES, playing.source) ? say(PLAYING_SOURCES[playing.source]) : playing.source;
   return say("playing", { source: named, d: Math.round(playing.duration * 10) / 10 });
 }
-var unsentLines = (status) => (status?.unsent ?? []).map((u2) => ({ name: u2.name, text: u2.title ? say("unsentTitled", { title: u2.title, name: u2.name }) : say("unsent", { name: u2.name }) }));
+var unsentLines = (status) => (status?.unsent ?? []).map((u2) => ({
+  name: u2.name,
+  text: u2.title ? say("unsentTitled", { title: u2.title, name: u2.name }) : say("unsent", { name: u2.name }),
+  local: Array.isArray(u2.local) && u2.local.length ? say("unsentLocal", { robots: u2.local.join(say("nameSeparator")) }) : "",
+  ...typeof u2.file === "string" ? { file: u2.file } : {}
+}));
+function saveFile(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1e4);
+}
 function mountRecordsUi(opts) {
   const { api: api2 } = opts;
   let lastSaid = "";
@@ -62830,6 +62849,17 @@ function mountRecordsUi(opts) {
     for (const line of unsent) {
       const item = el("li", "ps-error");
       item.dataset.unsent = line.name;
+      if (line.file) item.title = line.file;
+      const downloadButton = buttonOf("downloadUnsent", "ps-button ps-small");
+      downloadButton.addEventListener("click", async () => {
+        try {
+          const answer = await api2.get(`unsent/record?name=${encodeURIComponent(line.name)}`);
+          saveFile(String(answer.file ?? `${line.name}.record.json`), JSON.stringify(answer.record, null, 1) + "\n", "application/json");
+          say3(say("downloadedUnsent", { name: line.name }));
+        } catch (e) {
+          fail(e);
+        }
+      });
       const removeButton = buttonOf("remove", "ps-button ps-small");
       removeButton.addEventListener("click", async () => {
         if (!window.confirm(say("removeUnsentAsk", { name: line.name }))) return;
@@ -62840,7 +62870,7 @@ function mountRecordsUi(opts) {
           fail(e);
         }
       });
-      item.append(line.text, " ", removeButton);
+      item.append(line.text + line.local, " ", downloadButton, " ", removeButton);
       unsentList.append(item);
     }
     resendButton.hidden = unsent.length === 0;
@@ -71166,7 +71196,7 @@ function whyOf(d, name) {
 }
 var ARM_WORDS = { left_arm: "compareArmLeft", right_arm: "compareArmRight" };
 var armName = (name) => Object.hasOwn(ARM_WORDS, name) ? say(ARM_WORDS[name]) : name;
-function saveFile(name, text, type) {
+function saveFile2(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const link = document.createElement("a");
   link.href = url;
@@ -71185,7 +71215,7 @@ function mountCompareUi(opts) {
   };
   const frame = opts.frame ?? ((fn2) => requestAnimationFrame(fn2));
   const cancelFrame = opts.cancelFrame ?? ((handle) => cancelAnimationFrame(handle));
-  const save = opts.save ?? saveFile;
+  const save = opts.save ?? saveFile2;
   const el = (tag, className = "") => {
     const made = document.createElement(tag);
     if (className) made.className = className;

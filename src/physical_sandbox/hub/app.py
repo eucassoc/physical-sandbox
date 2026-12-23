@@ -151,6 +151,7 @@ class StageApp:
         s.post("record/save", lambda req: self.saves.save(req.json or {}))
         s.post("unsent/send", lambda req: self.saves.send_pending())
         s.post("unsent/remove", lambda req: self.saves.remove(req.json or {}))
+        s.get("unsent/record", lambda req: self.saves.copy(req.query.get("name")))
         s.post("scene/floor", lambda req: self.decide_floor(req.json or {}))
         s.post("scene/camera", self._camera)
         s.post("scene/fixed-site", self._fixed_site)

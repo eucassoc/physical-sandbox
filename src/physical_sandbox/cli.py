@@ -770,6 +770,48 @@ def _cmd_machine_bundle(args) -> int:
     return 0
 
 
+def _simready_done(results) -> int:
+    count = {s: sum(r.status == s for r in results) for s in ("done", "skipped", "failed")}
+    print(f"{count['done']} converted, {count['skipped']} already there, {count['failed']} failed")
+    return 1 if count["failed"] else 0
+
+
+def _simready_options(args) -> dict:
+    return {"category": args.category, "max_faces": args.faces, "pixels": args.pixels, "jobs": args.jobs,
+            "again": args.again, "log": lambda text: print(text, flush=True)}  # a long run is often sent to a file
+
+
+def _cmd_simready_convert(args) -> int:
+    from .simready import import_items, read_list
+
+    folders = {}
+    for given in args.path:
+        given = Path(given).expanduser().resolve()
+        if not given.is_dir():
+            raise InputError(f"{given}: no such folder")
+        # one item, or a folder of items
+        one = (given / "com.nvidia.simready.packaging.json").is_file() or (given / "simready_usd").is_dir()
+        for folder in [given] if one else sorted(p for p in given.iterdir() if p.is_dir() and not p.name.startswith(".")):
+            folders[folder.name] = folder
+    names = read_list(Path(args.list)) if args.list else {}
+    if not folders:
+        raise InputError("no item folder there")
+    return _simready_done(import_items({i: names.get(i, {}) for i in folders}, Path(args.out), folders=folders,
+                                       revision=args.revision, **_simready_options(args)))
+
+
+def _cmd_simready_get(args) -> int:
+    from .simready import import_items, read_list
+
+    items = read_list(Path(args.list)) if args.list else {}
+    items.update({name: items.get(name, {}) for name in args.item})
+    if not items:
+        raise InputError("name the items, or give --list FILE")
+    return _simready_done(import_items(items, Path(args.out), revision=args.revision,
+                                       keep=Path(args.keep).expanduser().resolve() if args.keep else None,
+                                       **_simready_options(args)))
+
+
 def _cmd_mcp(args) -> int:
     try:
         if args.remote:  # numbers and JSON only, over HTTP: no photo, no path, nothing kept (docs/remote-mcp.md)
@@ -936,6 +978,26 @@ def _parser() -> argparse.ArgumentParser:
     mb.add_argument("--out", help="the folder to write (default: ./<name>-bundle); an earlier bundle there is replaced")
     mb.add_argument("--name", help="the bundle's name, as a catalog name (default: the folder's name)")
     mb.set_defaults(run=_cmd_machine_bundle)
+
+    sr = sub.add_parser("simready", help="make objects of NVIDIA's SimReady assets (USD; needs the [usd] extra)")
+    srs = sr.add_subparsers(dest="simready_command", required=True)
+    sg = srs.add_parser("get", help="download items of nvidia/simready-assets and convert them, one after another")
+    sg.add_argument("item", nargs="*", help="an item's name (its folder in the dataset)")
+    sg.add_argument("--revision", help="the dataset's commit or branch (default: the latest now)")
+    sg.add_argument("--keep", metavar="DIR", help="keep the downloads here (default: thrown away once converted)")
+    sg.set_defaults(run=_cmd_simready_get)
+    sc = srs.add_parser("convert", help="convert items already on this computer")
+    sc.add_argument("path", nargs="+", help="an item's folder, or a folder of them")
+    sc.add_argument("--revision", help="the dataset's commit they were downloaded at, to record with each")
+    sc.set_defaults(run=_cmd_simready_convert)
+    for q in (sg, sc):
+        q.add_argument("--list", metavar="FILE", help="a CSV with the columns item, ja, en, category (or a name a line)")
+        q.add_argument("--out", required=True, metavar="DIR", help="each item becomes DIR/<item>/, with report.csv beside")
+        q.add_argument("--category", help="the catalog category when the list gives none (default: fixture)")
+        q.add_argument("--faces", type=int, default=60_000, help="triangles an object may have (default 60000)")
+        q.add_argument("--pixels", type=int, default=1024, help="the longer side of a picture (default 1024)")
+        q.add_argument("--jobs", type=int, default=1, help="how many at the same time (default 1)")
+        q.add_argument("--again", action="store_true", help="convert also what is already there")
 
     sm = sub.add_parser("sim", help="a simulated field (MuJoCo): run trials of it and keep every episode as a recording")
     ssm = sm.add_subparsers(dest="sim_command", required=True)

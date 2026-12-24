@@ -45,7 +45,8 @@ Issues = "https://github.com/eucassoc/physical-sandbox/issues"
 [project.optional-dependencies]
 sam = ["ultralytics"]
 mcp = ["mcp>=2.3"]
-dev = ["pytest", "pillow", "jsonschema", "pandas"]
+usd = ["usd-core>=24.8"]
+dev = ["pytest", "pillow", "jsonschema", "pandas", "usd-core>=24.8"]
 sim = []  # paho-mqtt is in the core now (psbx stage --broker); kept so that physical-sandbox[sim] still installs
 lerobot = ["physical-sandbox[sim]", "lerobot[dataset]==0.6.1; python_version >= '3.12'"]
 

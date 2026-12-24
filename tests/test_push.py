@@ -641,3 +641,29 @@ def test_the_waiting_login_is_the_two_steps_and_says_the_same(home, catalog_serv
     push_mod._forget(catalog_server.url)
     with pytest.raises(CatalogError, match="expired"):
         login(catalog_server.url, log=quiet)
+
+
+def test_an_object_s_attribution_and_mass_go_up_with_it(tmp_path, catalog_server):
+    folder = tmp_path / "statue"
+    folder.mkdir()
+    shutil.copy(MINI / "meshes" / "box.stl", folder / "statue.stl")
+    (folder / "collision").mkdir()
+    shutil.copy(MINI / "meshes" / "box.stl", folder / "collision" / "00.stl")
+    work = {"title": "statue_a01", "author": "Someone", "sourceUrl": "https://example.com/statue",
+            "licenseId": "CC-BY-4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"}
+    (folder / "object.json").write_text(json.dumps({
+        "name": "statue", "display": {"ja": "像", "en": "Statue"}, "license": "CC-BY-4.0", "category": "figure",
+        "unit": "mm", "massKg": 3.5, "collision": ["collision/00.stl"], "attribution": [work]}))
+    outside = tmp_path / "secret.txt"
+    outside.write_text("not in the folder")
+    (folder / "NOTICE").symlink_to(outside)
+    for name in ("LICENSE.txt", "SOURCE.md", "MESH_LICENSE", "todo.md", "resource.md", "collision/LICENSE"):
+        (folder / name).write_text(name)
+    push("ada/statue:1", folder, base=catalog_server.url, log=quiet)
+    manifest = catalog_server.items[("ada", "statue")]["versions"]["1"]["manifest"]
+    assert manifest["product"] == {"attribution": [work]}
+    paths = {f["path"] for f in manifest["files"]}
+    assert {"statue.stl", "statue-collision-00.stl", "object.json"} <= paths
+    # what the item's page opens as its licence and source goes too, and nothing else that lies in the folder
+    assert {"LICENSE.txt", "SOURCE.md", "MESH_LICENSE"} <= paths
+    assert not {"todo.md", "resource.md", "NOTICE", "collision/LICENSE"} & paths

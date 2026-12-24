@@ -215,3 +215,53 @@ def test_a_length_that_is_not_a_positive_number_is_red(tmp_path, value):
     result = check(_object(tmp_path, GLB / "box.glb", widthM=value))
     assert not result.ok
     assert any(not ok and text.startswith("object.json: widthM must be a number above 0") for ok, text in result.items)
+
+
+WORK = {"title": "thing_a01", "author": "Someone", "sourceUrl": "https://example.com/thing", "licenseId": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/", "changes": {"ja": "縮小", "en": "Made smaller"}}
+
+
+def test_an_object_with_mass_friction_and_a_collision_shape(tmp_path):
+    folder = _object(tmp_path, GLB / "box.glb", massKg=8, friction={"static": 0.6, "dynamic": 0.5}, restitution=0.1,
+                     collision=["collision/00.stl"])
+    (folder / "collision").mkdir()
+    shutil.copy(MINI / "meshes" / "box.stl", folder / "collision" / "00.stl")
+    result = check(folder)
+    assert result.ok, red(result)
+    assert (True, "physics: 8 kg, friction 0.6/0.5, 1 collision pieces") in result.items
+    urdf = wrap_object(folder / "box.glb", unit="m", size=("heightM", 1.2), out_dir=tmp_path / "w",
+                       physics=json.loads((folder / "object.json").read_text())).read_text()
+    # scaled and moved with the mesh; with no centre of mass given it is the middle of the box
+    assert '<origin xyz="0 0 0.6" rpy="0 0 0" />' in urdf and '<mass value="8" />' in urdf
+    assert urdf.count('scale="2.0') == 2 and "box-collision-00.stl" in urdf
+
+
+def test_an_object_without_physics_is_wrapped_as_before(tmp_path):
+    urdf = wrap_object(GLB / "box.glb", unit="m", out_dir=tmp_path / "w").read_text()
+    assert '<mass value="1" />' in urdf and 'ixx="0.01"' in urdf and "<collision>" not in urdf
+
+
+@pytest.mark.parametrize("field, value", [
+    ("massKg", 0), ("massKg", "8"), ("centerOfMassM", [1, 2]), ("friction", 0.5), ("friction", {"rolling": 1}),
+    ("friction", {"static": -1}), ("restitution", 2), ("collision", []), ("collision", ["../x.stl"]),
+    ("collision", ["none.stl"]), ("collision", ["x.glb"])])
+def test_physics_that_cannot_be_used_is_red(tmp_path, field, value):
+    result = check(_object(tmp_path, GLB / "box.glb", **{field: value}))
+    assert not result.ok and any(field in t for t in red(result))
+
+
+def test_attribution_is_checked_and_a_cc_by_without_one_is_a_warning(tmp_path, mini):
+    folder = _object(tmp_path, GLB / "box.glb", attribution=[WORK])
+    assert (True, "attribution: thing_a01 by Someone (CC-BY-4.0)") in check(folder).items
+    obj = json.loads((folder / "object.json").read_text())
+    for broken, word in (({"author": ""}, "author"), ({"sourceUrl": "javascript:x"}, "sourceUrl"),
+                         ({"licenseId": "free"}, "SPDX"), ({"changes": "smaller"}, "changes")):
+        (folder / "object.json").write_text(json.dumps({**obj, "attribution": [{**WORK, **broken}]}))
+        assert any(word in t for t in red(check(folder)))
+    del obj["attribution"]
+    (folder / "object.json").write_text(json.dumps({**obj, "license": "CC-BY-4.0"}))
+    result = check(folder)
+    assert result.ok and any("asks for the maker to be named" in w for w in result.warnings)
+    product = json.loads((mini / "product.json").read_text())
+    (mini / "product.json").write_text(json.dumps({**product, "attribution": [WORK]}))
+    assert check(mini).ok and any("Someone" in t for _, t in check(mini).items)

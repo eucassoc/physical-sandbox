@@ -219,6 +219,7 @@ def _check_product(folder: Path, result: CheckResult) -> None:
         else:
             result.add(False, f"product.json: licenseId {product['licenseId']!r} is not an SPDX identifier "
                               f"(https://spdx.org/licenses/; LicenseRef-<name> for your own)")
+    _say_attribution(result, product, product.get("licenseId"), "product.json")
 
 
 def _check_profile(folder: Path, model: Path, result: CheckResult) -> None:
@@ -284,6 +285,91 @@ def object_size(obj: dict) -> tuple[str, float] | None:
     return given[0], float(value)
 
 
+def _number(value, least: float | None = None) -> bool:
+    return (isinstance(value, (int, float)) and not isinstance(value, bool) and np.isfinite(value)
+            and (least is None or value >= least))
+
+
+def object_physics(obj: dict, folder: Path | None = None) -> dict:
+    """What object.json says of the thing's physics, checked: ``massKg``, ``centerOfMassM``, ``friction`` (``static``,
+    ``dynamic``), ``restitution`` and ``collision`` (STL files, as paths inside ``folder``). All are optional; {} when
+    there is none. InputError names the field that cannot be used."""
+    from .machine import inside
+
+    out: dict = {}
+    if "massKg" in obj:
+        if not _number(obj["massKg"], 0) or obj["massKg"] == 0:
+            raise InputError(f"object.json: massKg must be a number above 0, not {obj['massKg']!r}")
+        out["massKg"] = float(obj["massKg"])
+    if "centerOfMassM" in obj:
+        at = obj["centerOfMassM"]
+        if not isinstance(at, list) or len(at) != 3 or not all(_number(v) for v in at):
+            raise InputError(f"object.json: centerOfMassM must be three numbers (metres, in the mesh's frame), not {at!r}")
+        out["centerOfMassM"] = [float(v) for v in at]
+    if "friction" in obj:
+        rub = obj["friction"]
+        if not isinstance(rub, dict) or not rub or set(rub) - {"static", "dynamic"} \
+                or not all(_number(v, 0) for v in rub.values()):
+            raise InputError(f"object.json: friction must be {{\"static\": .., \"dynamic\": ..}}, numbers of 0 or more, "
+                             f"not {rub!r}")
+        out["friction"] = {k: float(v) for k, v in rub.items()}
+    if "restitution" in obj:
+        if not _number(obj["restitution"], 0) or obj["restitution"] > 1:
+            raise InputError(f"object.json: restitution must be a number from 0 to 1, not {obj['restitution']!r}")
+        out["restitution"] = float(obj["restitution"])
+    if "collision" in obj:
+        files = obj["collision"]
+        if not isinstance(files, list) or not files or not all(isinstance(f, str) and f.lower().endswith(".stl") for f in files):
+            raise InputError(f"object.json: collision must be a list of .stl files, not {files!r}")
+        out["collision"] = []
+        for f in files:
+            path = inside(folder, folder / f, f"object.json: collision {f!r}") if folder is not None else Path(f)
+            if folder is not None and not path.is_file():
+                raise InputError(f"object.json: collision {f!r}: there is no such file")
+            out["collision"].append(path)
+    return out
+
+
+ATTRIBUTION_NEEDS = ("title", "author", "sourceUrl", "licenseId", "licenseUrl")
+
+
+def attribution(data: dict, what: str = "object.json") -> list[dict]:
+    """The works a machine or an object is made from, checked: each ``{title, author, sourceUrl, licenseId,
+    licenseUrl}`` and, as far as given, ``authorUrl``, ``collection``, ``revision`` and ``changes`` (``{ja, en}``).
+    [] when the file has none; InputError names what is wrong."""
+    given = data.get("attribution")
+    if given is None:
+        return []
+    if not isinstance(given, list) or not all(isinstance(a, dict) for a in given):
+        raise InputError(f"{what}: attribution must be a list of works")
+    for i, a in enumerate(given):
+        lacking = [k for k in ATTRIBUTION_NEEDS if not _given(a.get(k))]
+        if lacking:
+            raise InputError(f"{what}: attribution {i + 1}: fill in {', '.join(lacking)}")
+        for key in ("sourceUrl", "licenseUrl", "authorUrl"):
+            if key in a and not (isinstance(a[key], str) and re.fullmatch(r"https?://[^\s\"'<>]+", a[key])):
+                raise InputError(f"{what}: attribution {i + 1}: {key} must be a web address, not {a[key]!r}")
+        if not is_spdx(a["licenseId"]):
+            raise InputError(f"{what}: attribution {i + 1}: licenseId {a['licenseId']!r} is not an SPDX identifier")
+        changes = a.get("changes")
+        if changes is not None and not (isinstance(changes, dict) and changes and set(changes) <= {"ja", "en"}
+                                        and all(_given(v) for v in changes.values())):
+            raise InputError(f"{what}: attribution {i + 1}: changes must be {{\"ja\": .., \"en\": ..}}")
+    return given
+
+
+def _say_attribution(result: CheckResult, data: dict, licence, what: str) -> None:
+    try:
+        works = attribution(data, what)
+    except InputError as e:
+        result.add(False, str(e))
+        return
+    if works:
+        result.add(True, "attribution: " + "; ".join(f"{a['title']} by {a['author']} ({a['licenseId']})" for a in works))
+    elif isinstance(licence, str) and licence.upper().startswith("CC-BY"):
+        result.warnings.append(f"attribution: {licence} asks for the maker to be named; {what} has no attribution")
+
+
 def _say_size(result: CheckResult, urdf: Path, hint: str = "check the unit and the scale") -> None:
     """The outside size at the starting pose, as a line: who reads the lines sees at once a thing lying on its
     side or a thousand times too large. A size that cannot be measured is a warning."""
@@ -330,6 +416,18 @@ def _check_object(folder: Path, mesh: Path | None, result: CheckResult) -> Check
         result.add(False, f"object.json: license {obj['license']!r} is not an SPDX identifier")
     if not unfilled and obj.get("unit") in UNITS and is_spdx(obj.get("license")):
         result.add(True, f"object.json: {display['en']}, {obj['license']}, in {obj['unit']}")
+    _say_attribution(result, obj, obj.get("license"), "object.json")
+    physics = None
+    try:
+        physics = object_physics(obj, folder)
+        if physics:
+            said = [f"{physics['massKg']:g} kg"] if "massKg" in physics else []
+            said += [f"friction {'/'.join(f'{v:g}' for v in physics['friction'].values())}"] if "friction" in physics else []
+            said += [f"{len(physics['collision'])} collision pieces"] if "collision" in physics else []
+            if said:
+                result.add(True, f"physics: {', '.join(said)}")
+    except InputError as e:
+        result.add(False, str(e))
     try:
         size = object_size(obj)
     except InputError as e:
@@ -466,15 +564,28 @@ def _fmt(value: float) -> str:
     return f"{value:.9g}"
 
 
-def wrap_object(mesh_path: Path, *, unit: str, out_dir: Path, size: tuple[str, float] | None = None) -> Path:
+def _boxed_inertia(mass: float, span) -> list[float]:
+    """The inertia of a solid box of ``span`` (metres) and ``mass`` about its middle: Ixx, Iyy, Izz."""
+    x, y, z = (max(float(v), 1e-3) for v in span)
+    return [mass / 12 * (y * y + z * z), mass / 12 * (x * x + z * z), mass / 12 * (x * x + y * y)]
+
+
+def wrap_object(mesh_path: Path, *, unit: str, out_dir: Path, size: tuple[str, float] | None = None,
+                physics: dict | None = None, folder: Path | None = None) -> Path:
     """Write a one-link URDF drawing ``mesh_path`` (copied into ``out_dir``), set on the floor with its middle at
     the origin. ``unit`` "mm" scales it by 0.001; ``size`` (one of SIZE_KEYS and metres, see ``object_size``)
-    scales the whole so that length is the given one, whatever the unit. The mesh file itself is not changed."""
+    scales the whole so that length is the given one, whatever the unit. The mesh file itself is not changed.
+
+    ``physics`` is an object.json (``object_physics`` reads it; its files are in ``folder``, default the mesh's): its
+    mass, centre of mass and collision pieces go into the URDF, moved and scaled with the mesh. The inertia is that
+    of a solid box of the thing's outside size. Without a mass it is 1 kg, a placeholder. A URDF has no field for
+    friction: it stays in object.json."""
     if unit not in UNITS:
         raise InputError(f"unit must be \"m\" or \"mm\" (the mesh's unit), not {unit!r}")
     mesh_path = Path(mesh_path).expanduser().resolve()
     if not mesh_path.is_file():
         raise InputError(f"{mesh_path}: no such mesh file")
+    known = object_physics(physics or {}, Path(folder or mesh_path.parent).resolve())
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     dest = out_dir / mesh_path.name
@@ -504,12 +615,26 @@ def wrap_object(mesh_path: Path, *, unit: str, out_dir: Path, size: tuple[str, f
     robot = ET.Element("robot", name=name)
     link = ET.SubElement(robot, "link", name="base_link")
     inertial = ET.SubElement(link, "inertial")
-    ET.SubElement(inertial, "mass", value="1")
-    ET.SubElement(inertial, "inertia", ixx="0.01", iyy="0.01", izz="0.01", ixy="0", ixz="0", iyz="0")
+    mass, moments = known.get("massKg", 1.0), [0.01] * 3
+    if "massKg" in known and lo is not None:
+        centre = scale * np.asarray(known.get("centerOfMassM", (lo + hi) / 2)) + offset
+        ET.SubElement(inertial, "origin", xyz=" ".join(_fmt(v) for v in centre), rpy="0 0 0")
+        moments = _boxed_inertia(mass, scale * (hi - lo))
+    ET.SubElement(inertial, "mass", value=_fmt(mass))
+    ET.SubElement(inertial, "inertia", ixx=_fmt(moments[0]), iyy=_fmt(moments[1]), izz=_fmt(moments[2]),
+                  ixy="0", ixz="0", iyz="0")
     visual = ET.SubElement(link, "visual")
     if offset is not None and np.any(np.abs(offset) > 1e-12):
         ET.SubElement(visual, "origin", xyz=" ".join(_fmt(v) for v in offset), rpy="0 0 0")
     ET.SubElement(ET.SubElement(visual, "geometry"), "mesh", mesh.attrib)
+    for i, piece in enumerate(known.get("collision", [])):
+        copied = f"{mesh_path.stem}-collision-{i:02d}.stl"  # beside the mesh: a URDF reader may drop folders
+        shutil.copyfile(piece, out_dir / copied)
+        collision = ET.SubElement(link, "collision")
+        origin = visual.find("origin")
+        if origin is not None:
+            ET.SubElement(collision, "origin", origin.attrib)
+        ET.SubElement(ET.SubElement(collision, "geometry"), "mesh", {**mesh.attrib, "filename": copied})
     ET.indent(robot)
     urdf = out_dir / f"{name}.urdf"
     urdf.write_text('<?xml version="1.0"?>\n' + ET.tostring(robot, encoding="unicode") + "\n", encoding="utf-8")

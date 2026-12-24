@@ -159,6 +159,13 @@ and say why in `graspMissing`.
 | `category` | `figure` by default |
 | `unit` | the mesh file's unit, `m` or `mm`. A mesh carries no unit, and a model exported from CAD or a 3D scan in millimetres is drawn 1000 times too big if this is wrong. Required; there is no default |
 | `lengthM`, `widthM` or `heightM` | optional, one of the three: a real length of the thing in metres (front to back, side to side, floor to top, once it stands). The whole mesh is scaled so that length is the given one and the other two follow; `unit` then no longer sets the scale. For a model whose numbers are in no real unit (a download, a phone scan). Two of them is an error |
+| `massKg` | optional: its mass. Without it the URDF says 1 kg, a placeholder, and the bundle no mass |
+| `centerOfMassM` | optional: three numbers, in the mesh file's own frame (as it is read: a GLB stood up) and unit; else the middle of its outside box |
+| `friction` | optional: `{"static": .., "dynamic": ..}`. A URDF has no field for it: it is kept here for a simulation to read |
+| `restitution` | optional: 0 to 1, kept as `friction` is |
+| `collision` | optional: a list of STL files in a folder beside the mesh (`["collision/00.stl", ...]`), each a convex piece, in the mesh's frame and unit. They become the URDF's `<collision>` shapes and are uploaded with it |
+| `attribution` | optional: whose work it is, for the item's page. See below |
+| `description`, `sourceUrl`, `maker` | optional: carried into the catalog's manifest |
 
 The mesh can be GLB, STL, OBJ or 3MF. A GLB keeps its colours and pictures and is stood up (see the bundle's
 meshes above); an STL, an OBJ and a 3MF are taken as Z up. When it is pushed, psbx wraps it in a one-link URDF
@@ -169,3 +176,42 @@ An object is always set on the floor with its middle at the origin, wherever it 
 `<origin>` moves it, and the mesh file is not changed. `psbx machine check` says the size it comes to
 (`ok  size: 0.07 m long, 0.12 m wide, 0.19 m high`); when that is under a millimetre or over 100 m it is a
 `warn` line that names these fields.
+
+The stage and PS.com find hits by the outside box, not by `collision`, and draw no sliding: the physics fields are
+for what reads the URDF and `object.json` (MuJoCo, a simulator of yours).
+
+## Attribution
+
+Every object and machine can carry whose work it is made from, so that its own page can say it. `attribution` is a
+list (a thing made from two works has two), in `object.json` or `product.json`; a push puts it into the manifest as
+`product.attribution`, for both.
+
+```json
+"attribution": [{
+  "title": "vehicle_forklift_blue_a01",
+  "author": "NVIDIA",
+  "collection": "SimReady Assets",
+  "sourceUrl": "https://huggingface.co/datasets/nvidia/simready-assets/tree/<commit>/vehicle_forklift_blue_a01",
+  "revision": "<commit>",
+  "licenseId": "CC-BY-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "changes": {"ja": "...", "en": "..."}
+}]
+```
+
+| field | required | what |
+|---|---|---|
+| `title` | yes | the work's name, as its author gives it |
+| `author` | yes | who to credit |
+| `authorUrl` | no | the author's page |
+| `collection` | no | the set it comes from |
+| `sourceUrl` | yes | where the work is |
+| `revision` | no | the version of the source it was made from |
+| `licenseId` | yes | SPDX |
+| `licenseUrl` | yes | the licence's text |
+| `changes` | no | `{ja, en}`: what was changed. CC BY asks for this when anything was |
+
+A push also uploads the licence and source notes at the top of the folder (`LICENSE`, `NOTICE`, `SOURCE.md` and the
+like, as `.txt` or `.md` too), which the item's page on PS.com opens under 「ライセンスと出典」.
+
+`check` refuses one that is not complete, and warns when a CC BY item has none. Items without it stay as they are.

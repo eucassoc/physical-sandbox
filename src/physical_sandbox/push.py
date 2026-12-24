@@ -343,6 +343,15 @@ def _walk(folder: Path, log=print) -> dict:
     return out
 
 
+# The names PS.com's item page shows under 「ライセンスと出典」
+_LICENCE_NAME = re.compile(r"(LICEN[SC]E|COPYING|NOTICE|SOURCE|.+[_-](LICEN[SC]E|SOURCE)|LICEN[SC]E[_-].+)(\.(md|txt))?", re.I)
+
+
+def _licence_files(folder: Path, log=print) -> dict:
+    """The licence and source notes at the top of ``folder``, which go up with an object: its page shows them."""
+    return {path: p for path, p in _walk(folder, log).items() if "/" not in path and _LICENCE_NAME.fullmatch(path)}
+
+
 def _add(sources: dict, more: dict) -> None:
     for path, source in more.items():
         if path in sources:
@@ -439,7 +448,7 @@ def _machine_upload(path: Path, handle: str, name: str, version: str, *, categor
 def _object_upload(path: Path, handle: str, name: str, version: str, *, category, tags, work: Path,
                    log, checked: bool = False) -> _Upload:
     from .bundle import make_bundle
-    from .machine_tools import _meshes_in, object_size, wrap_object
+    from .machine_tools import _meshes_in, attribution, object_size, wrap_object
 
     if not checked:
         _checked(path)
@@ -448,20 +457,25 @@ def _object_upload(path: Path, handle: str, name: str, version: str, *, category
     obj = _read(folder / "object.json")
     category = _category(category, obj.get("category"))
     src = work / "object"
-    urdf = wrap_object(mesh, unit=obj["unit"], size=object_size(obj), out_dir=src)
+    urdf = wrap_object(mesh, unit=obj["unit"], size=object_size(obj), out_dir=src, physics=obj, folder=folder)
     out = work / "bundle"
+    profile = {"totalMassKg": obj["massKg"]} if "massKg" in obj else None
     result = make_bundle(urdf, product={"displayName": obj["display"], "licenseId": obj["license"]},
-                         profile=None, name=name, out_dir=out)
+                         profile=profile, name=name, out_dir=out)
     for w in result.warnings:
         log(f"warning: {w}")
     sources = _bundle_files(result, out)
     _add(sources, _walk(src, log))
     _add(sources, {"object.json": folder / "object.json"})
+    _add(sources, _licence_files(folder, log))
     manifest = {
         "format": FORMAT, "name": f"{handle}/{name}", "version": version, "kind": "object",
         "category": category, "license": obj["license"], "display": obj["display"],
         "tags": _tags(category, tags), "unit": obj["unit"], "product": {}, "bundle": _BUNDLE,
     }
+    works = attribution(obj)
+    if works:  # where a machine's product.json has it too: the item's page reads one place, manifest.product
+        manifest["product"] = {"attribution": works}
     for key in ("description", "sourceUrl", "maker", "origin"):
         if isinstance(obj.get(key), str) and obj[key].strip():
             manifest[key] = obj[key]

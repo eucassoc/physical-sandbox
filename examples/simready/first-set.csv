@@ -1,0 +1,50 @@
+# The first items taken from nvidia/simready-assets: factory, warehouse, building site, outdoors.
+# mark: a name that can be read on the thing. CC BY gives no right to a trademark: decide on these before publishing.
+# Left out: warehouse_EF_electricPanel_a01 and hopper_dumpling_steel_red_a07, whose labels name real makers.
+# psbx simready get --list first-set.csv --out simready/
+item,ja,en,category,mark
+equipment_airCompressor_b01,エアコンプレッサー,Air compressor,fixture,PRESSURE
+equipment_liftTable_scissorMobile_a01,移動式リフトテーブル,Mobile scissor lift table,fixture,
+equipment_rolling_tool_cabinet_a01,キャスター付き工具キャビネット,Rolling tool cabinet,fixture,
+equipment_robot_charger_a01,ロボット充電器,Robot charger,fixture,Voltmaster
+furniture_workbench_standard_e01,作業台,Workbench,fixture,
+machineGuard_a01,床置きの安全バー,Machine guard bar,fixture,
+wire_machineGuard_a01,金網の安全柵,Wire machine guard,fixture,
+powerTool_welding_station_c01,溶接ステーション,Welding station,fixture,
+climate_shopFan_floorAxial_a01,工場用の床置き扇風機,Floor fan,fixture,
+workstation_factory_a01,工場の作業ステーション,Factory workstation,fixture,
+conveyor_belt_a02,ローラーコンベヤー（カーブ）,Roller conveyor (curve),fixture,A&M Systems
+warehouse_conveyorBelt_a13,ベルトコンベヤー（カーブ）,Belt conveyor (curve),fixture,A&M Systems
+vehicle_forklift_blue_a01,ウォーキースタッカー（青）,Walkie stacker (blue),vehicle,
+vehicle_forklift_red_c01,フォークリフト（赤）,Forklift (red),vehicle,Lestak Logistics
+palletJack_heavyDuty_a01,ハンドパレットトラック,Pallet jack,fixture,Meridian
+handTruck_convertible_steel_red_a01,台車（赤）,Hand truck (red),fixture,Horizon Logistics
+cart_luggage_platform_a01,手すり付き台車,Platform cart with rails,fixture,
+tiltTruck_red_a04,ダンプ台車,Tilt truck,fixture,
+rack_long_empty_a01,パレットラック（空）,Pallet rack (empty),fixture,
+rack_f04,倉庫ラック,Warehouse rack,fixture,
+storage_shelf_basic_a01,樹脂の棚,Plastic shelf,fixture,
+pallet_block_a01,木製パレット,Wood pallet,fixture,
+pallet_rackable_blue_a01,樹脂パレット（青）,Plastic pallet (blue),fixture,
+pallet_assembly_a02,荷を積んだパレット,Loaded pallet,fixture,
+crate_blue_a01,コンテナ箱（青）,Plastic crate (blue),fixture,
+box_cardboard_a01,段ボール箱,Cardboard box,fixture,
+box_corrugated_white_a10,段ボール箱（白）,Cardboard box (white),fixture,
+ibcTank_a02,IBC タンク,IBC tank,fixture,
+drum_steel_a01,ドラム缶,Steel drum,fixture,
+scaffold_rolling_steel_a01,移動式足場,Rolling scaffold,fixture,Renwer.F
+barrier_gate_safety_a02,伸縮ゲート,Folding safety gate,fixture,
+barrier_wall_plastic_orange_a03,水入れ式バリケード（オレンジ）,Water barrier with fence (orange),fixture,
+environment_barricade_a01,工事用バリケード,Barricade,fixture,
+construction_trafficCone_29inch_a01,カラーコーン,Traffic cone,fixture,
+construction_delineatorPost_chainHook_a01,ポール（チェーン用）,Delineator post,fixture,
+construction_wheelbarrow_metal_a01,一輪車,Wheelbarrow,fixture,
+ladder_step_fiberglass_heavyDuty_a03,脚立,Step ladder,fixture,
+ladder_extention_fiberglass_a03,はしご,Extension ladder,fixture,USOV
+appliance_powerGenerator_taiwanese_a01,発電機,Power generator,fixture,
+barrier_fence_metal_a02,金属フェンス,Metal fence,fixture,
+lighting_taskLight_tripodFlood_a01,三脚の投光器,Tripod floodlight,fixture,
+drainage_pumpSystem_a01,小型ドレンポンプ,Small drain pump,fixture,
+waste_recycling_container_a01,リサイクルコンテナ,Recycling container,fixture,
+warehouse_container_h20_a01,浅型の樹脂コンテナ,Shallow plastic crate,fixture,
+robotics_small_bot_a01,床掃除ロボット,Floor cleaning robot,fixture,

@@ -51,7 +51,8 @@ python3.12 -m venv .venv
 
 Python 3.10 or newer, macOS or Linux. The core includes everything the stage needs, mesh thinning
 (`fast-simplification`) and the reading of GLB (`trimesh`) among it. The extras: `[sam]` cuts out fixed objects with SAM 2.1 (ultralytics), `[mcp]`
-is the MCP SDK that serves the in-chat screens (`psbx mcp`), `[dev]` runs the tests. The replay video is drawn
+is the MCP SDK that serves the in-chat screens (`psbx mcp`), `[usd]` reads SimReady assets (`psbx simready`),
+`[dev]` runs the tests. The replay video is drawn
 with MuJoCo offscreen: on macOS that works as it is; on a Linux machine without a display set `MUJOCO_GL=egl`
 (or `osmesa`).
 
@@ -389,6 +390,18 @@ and binary meshes, large meshes thinned to 20,000 triangles, a GLB stood up (glT
 and pictures kept. The fields of `product.json`, `profile.json` and
 `object.json`, and how the SO-101's grasp was measured, are in [docs/machines.md](docs/machines.md). In Claude
 Desktop the same check is the `ps_machine_check` tool.
+
+## Objects from NVIDIA's SimReady assets
+
+```sh
+pip install 'physical-sandbox[usd]'
+psbx simready get vehicle_forklift_blue_a01 --out simready/    # download, convert: a GLB and its object.json
+psbx simready get --list examples/simready/first-set.csv --out simready/ --jobs 4
+```
+
+makes objects of the things in `nvidia/simready-assets` (OpenUSD, CC BY 4.0), with their mass, friction, a collision
+shape of convex pieces, and whose work they are. A long list goes on where it stopped. What comes over and what does
+not is in [docs/simready.md](docs/simready.md).
 
 ## Push to the catalog
 
